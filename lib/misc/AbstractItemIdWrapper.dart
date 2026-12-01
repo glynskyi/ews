@@ -33,7 +33,7 @@ abstract class AbstractItemIdWrapper {
   /// <summary>
   /// Initializes a new instance of the <see cref="AbstractItemIdWrapper"/> class.
   /// </summary>
-  AbstractItemIdWrapper() {}
+  AbstractItemIdWrapper();
 
   /// <summary>
   /// Obtains the ItemBase object associated with the wrapper.

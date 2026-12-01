@@ -50,5 +50,5 @@ enum ConnectionFailureCause {
   /// <summary>
   /// Other
   /// </summary>
-  Other
+  Other,
 }

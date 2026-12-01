@@ -44,9 +44,12 @@ class FolderIdWrapper extends AbstractFolderIdWrapper {
   /// <param name="folderId">The FolderId object providing the Id.</param>
   FolderIdWrapper(FolderId? folderId) {
     EwsUtilities.Assert(
-        folderId != null, "FolderIdWrapper.ctor", "folderId is null");
+      folderId != null,
+      "FolderIdWrapper.ctor",
+      "folderId is null",
+    );
 
-    this._folderId = folderId;
+    _folderId = folderId;
   }
 
   /// <summary>
@@ -55,7 +58,7 @@ class FolderIdWrapper extends AbstractFolderIdWrapper {
   /// <param name="writer">The writer to write the Id to.</param>
   @override
   void WriteToXml(EwsServiceXmlWriter writer) {
-    this._folderId!.WriteToXmlElemenetName(writer);
+    _folderId!.WriteToXmlElemenetName(writer);
   }
 
   /// <summary>
@@ -64,6 +67,6 @@ class FolderIdWrapper extends AbstractFolderIdWrapper {
   /// <param name="version">The version.</param>
   @override
   void Validate(ExchangeVersion version) {
-    this._folderId!.ValidateExchangeVersion(version);
+    _folderId!.ValidateExchangeVersion(version);
   }
 }

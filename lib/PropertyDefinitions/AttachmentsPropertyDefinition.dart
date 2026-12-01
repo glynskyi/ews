@@ -34,25 +34,27 @@ import 'package:ews/PropertyDefinitions/ComplexPropertyDefinition.dart';
 /// </summary>
 class AttachmentsPropertyDefinition
     extends ComplexPropertyDefinition<AttachmentCollection> {
-  static List<PropertyDefinitionFlags> _Exchange2010SP2PropertyDefinitionFlags =
-      [
+  static final List<PropertyDefinitionFlags>
+  _Exchange2010SP2PropertyDefinitionFlags = [
     PropertyDefinitionFlags.AutoInstantiateOnRead,
     PropertyDefinitionFlags.CanSet,
     PropertyDefinitionFlags.ReuseInstance,
-    PropertyDefinitionFlags.UpdateCollectionItems
+    PropertyDefinitionFlags.UpdateCollectionItems,
   ];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AttachmentsPropertyDefinition"/> class.
   /// </summary>
   AttachmentsPropertyDefinition()
-      : super.withUriAndFlags(
-            XmlElementNames.Attachments,
-            "item:Attachments",
-            [PropertyDefinitionFlags.AutoInstantiateOnRead],
-            ExchangeVersion.Exchange2007_SP1, () {
-          return new AttachmentCollection();
-        }) {}
+    : super.withUriAndFlags(
+        XmlElementNames.Attachments,
+        "item:Attachments",
+        [PropertyDefinitionFlags.AutoInstantiateOnRead],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return AttachmentCollection();
+        },
+      );
 
   /// <summary>
   /// Determines whether the specified flag is set.

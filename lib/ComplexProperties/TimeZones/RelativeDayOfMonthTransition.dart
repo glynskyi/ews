@@ -24,8 +24,6 @@
  */
 
 import 'package:ews/ComplexProperties/TimeZones/AbsoluteMonthTransition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZonePeriod.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -36,7 +34,8 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// Represents a time zone period transition that occurs on a relative day of a specific month.
 /// </summary>
 class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
-  /* private */ enumerations.DayOfTheWeek? dayOfTheWeek;
+  /* private */
+  enumerations.DayOfTheWeek? dayOfTheWeek;
 
   /* private */
   int? weekIndex;
@@ -50,35 +49,35 @@ class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
     return XmlElementNames.RecurringDayTransition;
   }
 
-//        /// <summary>
-//        /// Creates a timw zone transition time.
-//        /// </summary>
-//        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
-//@override
-//        TimeZoneInfo.TransitionTime CreateTransitionTime()
-//        {
-//            return TimeZoneInfo.TransitionTime.CreateFloatingDateRule(
-//                new DateTime(this.TimeOffset.Ticks),
-//                this.Month,
-//                this.WeekIndex == -1 ? 5 : this.WeekIndex,
-//                EwsUtilities.EwsToSystemDayOfWeek(this.DayOfTheWeek));
-//        }
+  //        /// <summary>
+  //        /// Creates a timw zone transition time.
+  //        /// </summary>
+  //        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
+  //@override
+  //        TimeZoneInfo.TransitionTime CreateTransitionTime()
+  //        {
+  //            return TimeZoneInfo.TransitionTime.CreateFloatingDateRule(
+  //                new DateTime(this.TimeOffset.Ticks),
+  //                this.Month,
+  //                this.WeekIndex == -1 ? 5 : this.WeekIndex,
+  //                EwsUtilities.EwsToSystemDayOfWeek(this.DayOfTheWeek));
+  //        }
 
-//        /// <summary>
-//        /// Initializes this transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//@override
-//        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//            super.InitializeFromTransitionTime(transitionTime);
-//
-//            this.dayOfTheWeek = EwsUtilities.SystemToEwsDayOfTheWeek(transitionTime.DayOfWeek);
-//
-//            // TimeZoneInfo uses week indices from 1 to 5, 5 being the last week of the month.
-//            // EWS uses -1 to denote the last week of the month.
-//            this.weekIndex = transitionTime.Week == 5 ? -1 : transitionTime.Week;
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //@override
+  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //            super.InitializeFromTransitionTime(transitionTime);
+  //
+  //            this.dayOfTheWeek = EwsUtilities.SystemToEwsDayOfTheWeek(transitionTime.DayOfWeek);
+  //
+  //            // TimeZoneInfo uses week indices from 1 to 5, 5 being the last week of the month.
+  //            // EWS uses -1 to denote the last week of the month.
+  //            this.weekIndex = transitionTime.Week == 5 ? -1 : transitionTime.Week;
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -92,11 +91,11 @@ class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.DayOfWeek:
-          this.dayOfTheWeek =
+          dayOfTheWeek =
               await reader.ReadElementValue<enumerations.DayOfTheWeek>();
           return true;
         case XmlElementNames.Occurrence:
-          this.weekIndex = await reader.ReadElementValue<int>();
+          weekIndex = await reader.ReadElementValue<int>();
           return true;
         default:
           return false;
@@ -113,18 +112,23 @@ class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
     super.WriteElementsToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.DayOfWeek, this.dayOfTheWeek);
+      XmlNamespace.Types,
+      XmlElementNames.DayOfWeek,
+      dayOfTheWeek,
+    );
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Occurrence, this.weekIndex);
+      XmlNamespace.Types,
+      XmlElementNames.Occurrence,
+      weekIndex,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="RelativeDayOfMonthTransition"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
-  RelativeDayOfMonthTransition(TimeZoneDefinition? timeZoneDefinition)
-      : super(timeZoneDefinition) {}
+  RelativeDayOfMonthTransition(super.timeZoneDefinition);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="RelativeDayOfMonthTransition"/> class.
@@ -132,16 +136,17 @@ class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
   /// <param name="targetPeriod">The period the transition will target.</param>
   RelativeDayOfMonthTransition.withTimeZonePeriod(
-      TimeZoneDefinition timeZoneDefinition, TimeZonePeriod targetPeriod)
-      : super.withTimeZonePeriod(timeZoneDefinition, targetPeriod) {}
+    super.timeZoneDefinition,
+    super.targetPeriod,
+  ) : super.withTimeZonePeriod();
 
   /// <summary>
   /// Gets the day of the week when the transition occurs.
   /// </summary>
-  enumerations.DayOfTheWeek? get DayOfTheWeek => this.dayOfTheWeek;
+  enumerations.DayOfTheWeek? get DayOfTheWeek => dayOfTheWeek;
 
   /// <summary>
   /// Gets the index of the week in the month when the transition occurs.
   /// </summary>
-  int? get WeekIndex => this.weekIndex;
+  int? get WeekIndex => weekIndex;
 }

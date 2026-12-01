@@ -24,8 +24,6 @@
  */
 
 import 'package:ews/ComplexProperties/TimeZones/AbsoluteMonthTransition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZonePeriod.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
@@ -36,7 +34,8 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// Represents a time zone period transition that occurs on a specific day of a specific month.
 /// </summary>
 class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
-  /* private */ int? dayOfMonth;
+  /* private */
+  int? dayOfMonth;
 
   /// <summary>
   /// Gets the XML element name associated with the transition.
@@ -47,30 +46,30 @@ class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
     return XmlElementNames.RecurringDateTransition;
   }
 
-//        /// <summary>
-//        /// Creates a timw zone transition time.
-//        /// </summary>
-//        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
-//@override
-//        TimeZoneInfo.TransitionTime CreateTransitionTime()
-//        {
-//            return TimeZoneInfo.TransitionTime.CreateFixedDateRule(
-//                new DateTime(this.TimeOffset.Ticks),
-//                this.Month,
-//                this.DayOfMonth);
-//        }
+  //        /// <summary>
+  //        /// Creates a timw zone transition time.
+  //        /// </summary>
+  //        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
+  //@override
+  //        TimeZoneInfo.TransitionTime CreateTransitionTime()
+  //        {
+  //            return TimeZoneInfo.TransitionTime.CreateFixedDateRule(
+  //                new DateTime(this.TimeOffset.Ticks),
+  //                this.Month,
+  //                this.DayOfMonth);
+  //        }
 
-//        /// <summary>
-//        /// Initializes this transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//@override
-//        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//            super.InitializeFromTransitionTime(transitionTime);
-//
-//            this.dayOfMonth = transitionTime.Day;
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //@override
+  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //            super.InitializeFromTransitionTime(transitionTime);
+  //
+  //            this.dayOfMonth = transitionTime.Day;
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -83,12 +82,13 @@ class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
       return true;
     } else {
       if (reader.LocalName == XmlElementNames.Day) {
-        this.dayOfMonth = await reader.ReadElementValue<int>();
+        dayOfMonth = await reader.ReadElementValue<int>();
 
         EwsUtilities.Assert(
-            this.dayOfMonth! > 0 && this.dayOfMonth! <= 31,
-            "AbsoluteDayOfMonthTransition.TryReadElementFromXml",
-            "dayOfMonth is not in the valid 1 - 31 range.");
+          dayOfMonth! > 0 && dayOfMonth! <= 31,
+          "AbsoluteDayOfMonthTransition.TryReadElementFromXml",
+          "dayOfMonth is not in the valid 1 - 31 range.",
+        );
 
         return true;
       } else {
@@ -106,15 +106,17 @@ class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
     super.WriteElementsToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Day, this.dayOfMonth);
+      XmlNamespace.Types,
+      XmlElementNames.Day,
+      dayOfMonth,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteDayOfMonthTransition"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
-  AbsoluteDayOfMonthTransition(TimeZoneDefinition? timeZoneDefinition)
-      : super(timeZoneDefinition) {}
+  AbsoluteDayOfMonthTransition(super.timeZoneDefinition);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteDayOfMonthTransition"/> class.
@@ -122,11 +124,12 @@ class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
   /// <param name="targetPeriod">The period the transition will target.</param>
   AbsoluteDayOfMonthTransition.withTimeZonePeriod(
-      TimeZoneDefinition timeZoneDefinition, TimeZonePeriod targetPeriod)
-      : super.withTimeZonePeriod(timeZoneDefinition, targetPeriod) {}
+    super.timeZoneDefinition,
+    super.targetPeriod,
+  ) : super.withTimeZonePeriod();
 
   /// <summary>
   /// Gets the day of then month when this transition occurs.
   /// </summary>
-  int? get DayOfMonth => this.dayOfMonth;
+  int? get DayOfMonth => dayOfMonth;
 }

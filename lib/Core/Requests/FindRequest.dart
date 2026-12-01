@@ -24,13 +24,11 @@
  */
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/MultiResponseServiceRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/Exceptions/ServiceVersionException.dart';
@@ -48,7 +46,7 @@ import 'package:ews/misc/StringUtils.dart';
 abstract class FindRequest<TResponse extends ServiceResponse>
     extends MultiResponseServiceRequest<TResponse> {
   /* private */
-  FolderIdWrapperList parentFolderIds = new FolderIdWrapperList();
+  FolderIdWrapperList parentFolderIds = FolderIdWrapperList();
 
   /* private */
   search.SearchFilter? searchFilter;
@@ -67,8 +65,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  FindRequest(ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  FindRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -77,14 +74,14 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   void Validate() {
     super.Validate();
 
-    this.View!.InternalValidate(this);
+    View!.InternalValidate(this);
 
     // query String parameter is only valid for Exchange2010 or higher
     //
-    if (!StringUtils.IsNullOrEmpty(this.queryString) &&
-        this.Service.RequestedServerVersion.index <
+    if (!StringUtils.IsNullOrEmpty(queryString) &&
+        Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2010.index) {
-      throw new ServiceVersionException("""string.Format(
+      throw ServiceVersionException("""string.Format(
                         Strings.ParameterIncompatibleWithRequestVersion,
                         "queryString",
                         ExchangeVersion.Exchange2010)""");
@@ -92,10 +89,10 @@ abstract class FindRequest<TResponse extends ServiceResponse>
 
     // ReturnHighlightTerms parameter is only valid for Exchange2013 or higher
     //
-    if (this.ReturnHighlightTerms &&
-        this.Service.RequestedServerVersion.index <
+    if (ReturnHighlightTerms &&
+        Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index) {
-      throw new ServiceVersionException("""string.Format(
+      throw ServiceVersionException("""string.Format(
                         Strings.ParameterIncompatibleWithRequestVersion,
                         "returnHighlightTerms",
                         ExchangeVersion.Exchange2013)""");
@@ -103,19 +100,19 @@ abstract class FindRequest<TResponse extends ServiceResponse>
 
     // SeekToConditionItemView is only valid for Exchange2013 or higher
     //
-    if ((this.View is SeekToConditionItemView) &&
-        this.Service.RequestedServerVersion.index <
+    if ((View is SeekToConditionItemView) &&
+        Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index) {
-      throw new ServiceVersionException("""string.Format(
+      throw ServiceVersionException("""string.Format(
                         Strings.ParameterIncompatibleWithRequestVersion,
                         "SeekToConditionItemView",
                         ExchangeVersion.Exchange2013)""");
     }
 
-    if (!StringUtils.IsNullOrEmpty(this.queryString) &&
-        this.searchFilter != null) {
-      throw new ServiceLocalException(
-          "Strings.BothSearchFilterAndQueryStringCannotBeSpecified");
+    if (!StringUtils.IsNullOrEmpty(queryString) && searchFilter != null) {
+      throw ServiceLocalException(
+        "Strings.BothSearchFilterAndQueryStringCannotBeSpecified",
+      );
     }
   }
 
@@ -125,7 +122,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   /// <returns>XML element name.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.ParentFolderIds.Count;
+    return ParentFolderIds.Count;
   }
 
   /// <summary>
@@ -144,7 +141,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    this.View!.WriteAttributesToXml(writer);
+    View!.WriteAttributesToXml(writer);
   }
 
   /// <summary>
@@ -153,32 +150,41 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.View!.WriteToXml(writer, this.GetGroupBy());
+    View!.WriteToXml(writer, GetGroupBy());
 
-    if (this.SearchFilter != null) {
+    if (SearchFilter != null) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.Restriction);
-      this.SearchFilter!.WriteToXmlWithWriter(writer);
+        XmlNamespace.Messages,
+        XmlElementNames.Restriction,
+      );
+      SearchFilter!.WriteToXmlWithWriter(writer);
       writer.WriteEndElement(); // Restriction
     }
 
-    this.View!.WriteOrderByToXml(writer);
+    View!.WriteOrderByToXml(writer);
 
-    this.ParentFolderIds.WriteToXml(
-        writer, XmlNamespace.Messages, XmlElementNames.ParentFolderIds);
+    ParentFolderIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.ParentFolderIds,
+    );
 
-    if (!StringUtils.IsNullOrEmpty(this.queryString)) {
+    if (!StringUtils.IsNullOrEmpty(queryString)) {
       // Emit the QueryString
       //
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.QueryString);
+        XmlNamespace.Messages,
+        XmlElementNames.QueryString,
+      );
 
-      if (this.ReturnHighlightTerms) {
-        writer.WriteAttributeString(XmlAttributeNames.ReturnHighlightTerms,
-            this.ReturnHighlightTerms.toString().toLowerCase());
+      if (ReturnHighlightTerms) {
+        writer.WriteAttributeString(
+          XmlAttributeNames.ReturnHighlightTerms,
+          ReturnHighlightTerms.toString().toLowerCase(),
+        );
       }
 
-      writer.WriteValue(this.queryString, XmlElementNames.QueryString);
+      writer.WriteValue(queryString, XmlElementNames.QueryString);
       writer.WriteEndElement();
     }
   }
@@ -186,35 +192,35 @@ abstract class FindRequest<TResponse extends ServiceResponse>
   /// <summary>
   /// Gets the parent folder ids.
   /// </summary>
-  FolderIdWrapperList get ParentFolderIds => this.parentFolderIds;
+  FolderIdWrapperList get ParentFolderIds => parentFolderIds;
 
   /// <summary>
   /// Gets or sets the search filter. Available search filter classes include SearchFilter.IsEqualTo,
   /// SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection. If SearchFilter
   /// is null, no search filters are applied.
   /// </summary>
-  search.SearchFilter? get SearchFilter => this.searchFilter;
+  search.SearchFilter? get SearchFilter => searchFilter;
 
-  set SearchFilter(search.SearchFilter? value) => this.searchFilter = value;
+  set SearchFilter(search.SearchFilter? value) => searchFilter = value;
 
   /// <summary>
   /// Gets or sets the query String for indexed search.
   /// </summary>
-  String? get QueryString => this.queryString;
+  String? get QueryString => queryString;
 
-  set QueryString(String? value) => this.queryString = value;
+  set QueryString(String? value) => queryString = value;
 
   /// <summary>
   /// Gets or sets the query String highlight terms.
   /// </summary>
-  bool get ReturnHighlightTerms => this.returnHighlightTerms;
+  bool get ReturnHighlightTerms => returnHighlightTerms;
 
-  set ReturnHighlightTerms(bool value) => this.returnHighlightTerms = value;
+  set ReturnHighlightTerms(bool value) => returnHighlightTerms = value;
 
   /// <summary>
   /// Gets or sets the view controlling the number of items or folders returned.
   /// </summary>
-  ViewBase? get View => this.view;
+  ViewBase? get View => view;
 
-  set View(ViewBase? value) => this.view = value;
+  set View(ViewBase? value) => view = value;
 }

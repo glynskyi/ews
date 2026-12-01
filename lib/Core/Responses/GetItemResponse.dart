@@ -28,14 +28,14 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart' as serviceObjects;
+import 'package:ews/Core/ServiceObjects/Items/Item.dart' as service_objects;
 import 'package:ews/Core/XmlElementNames.dart';
 
 /// <summary>
 /// Represents a response to an individual item retrieval operation.
 /// </summary>
 class GetItemResponse extends ServiceResponse {
-  serviceObjects.Item? _item;
+  service_objects.Item? _item;
 
   PropertySet? _propertySet;
 
@@ -44,13 +44,16 @@ class GetItemResponse extends ServiceResponse {
   /// </summary>
   /// <param name="item">The item.</param>
   /// <param name="propertySet">The property set.</param>
-  GetItemResponse(serviceObjects.Item? item, PropertySet? propertySet)
-      : super() {
-    this._item = item;
-    this._propertySet = propertySet;
+  GetItemResponse(service_objects.Item? item, PropertySet? propertySet)
+    : super() {
+    _item = item;
+    _propertySet = propertySet;
 
-    EwsUtilities.Assert(this._propertySet != null, "GetItemResponse.ctor",
-        "PropertySet should not be null");
+    EwsUtilities.Assert(
+      _propertySet != null,
+      "GetItemResponse.ctor",
+      "PropertySet should not be null",
+    );
   }
 
   /// <summary>
@@ -61,17 +64,18 @@ class GetItemResponse extends ServiceResponse {
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await super.ReadElementsFromXml(reader);
 
-    List<serviceObjects.Item> items =
-        await reader.ReadServiceObjectsCollectionFromXml<serviceObjects.Item>(
-            XmlElementNames.Items,
-            this._GetObjectInstance,
-            true,
-            /* clearPropertyBag */
-            this._propertySet,
-            /* requestedPropertySet */
-            false); /* summaryPropertiesOnly */
+    List<service_objects.Item> items =
+        await reader.ReadServiceObjectsCollectionFromXml<service_objects.Item>(
+          XmlElementNames.Items,
+          _GetObjectInstance,
+          true,
+          /* clearPropertyBag */
+          _propertySet,
+          /* requestedPropertySet */
+          false,
+        ); /* summaryPropertiesOnly */
 
-    this._item = items[0];
+    _item = items[0];
   }
 
   /// <summary>
@@ -80,18 +84,21 @@ class GetItemResponse extends ServiceResponse {
   /// <param name="service">The service.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>Item.</returns>
-  serviceObjects.Item _GetObjectInstance(
-      ExchangeService? service, String xmlElementName) {
-    if (this.Item != null) {
-      return this.Item!;
+  service_objects.Item _GetObjectInstance(
+    ExchangeService? service,
+    String xmlElementName,
+  ) {
+    if (Item != null) {
+      return Item!;
     } else {
       return EwsUtilities.CreateEwsObjectFromXmlElementName<
-          serviceObjects.Item>(service, xmlElementName);
+        service_objects.Item
+      >(service, xmlElementName);
     }
   }
 
   /// <summary>
   /// Gets the item that was retrieved.
   /// </summary>
-  serviceObjects.Item? get Item => this._item;
+  service_objects.Item? get Item => _item;
 }

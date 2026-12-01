@@ -40,5 +40,5 @@ enum DeleteMode {
   /// <summary>
   /// The item or folder will be moved to the mailbox' Deleted Items folder.
   /// </summary>
-  MoveToDeletedItems
+  MoveToDeletedItems,
 }

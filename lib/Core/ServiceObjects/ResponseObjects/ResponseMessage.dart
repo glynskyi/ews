@@ -28,7 +28,6 @@ import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/ResponseObject.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/EmailMessageSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ItemSchema.dart';
@@ -55,9 +54,8 @@ class ResponseMessage extends ResponseObject<EmailMessage> {
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
   /// <param name="responseType">Type of the response.</param>
-  ResponseMessage(Item referenceItem, ResponseMessageType responseType)
-      : super(referenceItem) {
-    this._responseType = responseType;
+  ResponseMessage(super.referenceItem, ResponseMessageType responseType) {
+    _responseType = responseType;
   }
 
   /// <summary>
@@ -94,7 +92,7 @@ class ResponseMessage extends ResponseObject<EmailMessage> {
   /// </remarks>
   @override
   String? GetXmlElementNameOverride() {
-    switch (this._responseType) {
+    switch (_responseType) {
       case ResponseMessageType.Reply:
         return XmlElementNames.ReplyToItem;
       case ResponseMessageType.ReplyAll:
@@ -102,8 +100,11 @@ class ResponseMessage extends ResponseObject<EmailMessage> {
       case ResponseMessageType.Forward:
         return XmlElementNames.ForwardItem;
       default:
-        EwsUtilities.Assert(false, "ResponseMessage.GetXmlElementNameOverride",
-            "An unexpected value for responseType could not be handled.");
+        EwsUtilities.Assert(
+          false,
+          "ResponseMessage.GetXmlElementNameOverride",
+          "An unexpected value for responseType could not be handled.",
+        );
         return null; // Because the compiler wants it
     }
   }
@@ -111,49 +112,46 @@ class ResponseMessage extends ResponseObject<EmailMessage> {
   /// <summary>
   /// Gets a value indicating the type of response this object represents.
   /// </summary>
-  ResponseMessageType? get ResponseType => this._responseType;
+  ResponseMessageType? get ResponseType => _responseType;
 
   /// <summary>
   /// Gets or sets the body of the response.
   /// </summary>
-  MessageBody? get Body => this.PropertyBag[ItemSchema.Body] as MessageBody?;
+  MessageBody? get Body => PropertyBag[ItemSchema.Body] as MessageBody?;
 
-  set Body(MessageBody? value) => this.PropertyBag[ItemSchema.Body] = value;
+  set Body(MessageBody? value) => PropertyBag[ItemSchema.Body] = value;
 
   /// <summary>
   /// Gets a list of recipients the response will be sent to.
   /// </summary>
   EmailAddressCollection get ToRecipients =>
-      this.PropertyBag[EmailMessageSchema.ToRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.ToRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets a list of recipients the response will be sent to as Cc.
   /// </summary>
   EmailAddressCollection get CcRecipients =>
-      this.PropertyBag[EmailMessageSchema.CcRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.CcRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets a list of recipients this response will be sent to as Bcc.
   /// </summary>
   EmailAddressCollection get BccRecipients =>
-      this.PropertyBag[EmailMessageSchema.BccRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.BccRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets or sets the subject of this response.
   /// </summary>
-//        String get Subject => this.PropertyBag[EmailMessageSchema.Subject];
-//        set Subject(String value) => this.PropertyBag[EmailMessageSchema.Subject] = value;
+  //        String get Subject => this.PropertyBag[EmailMessageSchema.Subject];
+  //        set Subject(String value) => this.PropertyBag[EmailMessageSchema.Subject] = value;
 
   /// <summary>
   /// Gets or sets the body prefix of this response. The body prefix will be prepended to the original
   /// message's body when the response is created.
   /// </summary>
   MessageBody? get BodyPrefix =>
-      this.PropertyBag[ResponseObjectSchema.BodyPrefix] as MessageBody?;
+      PropertyBag[ResponseObjectSchema.BodyPrefix] as MessageBody?;
 
   set BodyPrefix(MessageBody? value) =>
-      this.PropertyBag[ResponseObjectSchema.BodyPrefix] = value;
+      PropertyBag[ResponseObjectSchema.BodyPrefix] = value;
 }

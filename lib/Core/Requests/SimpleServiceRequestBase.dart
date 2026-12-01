@@ -28,7 +28,6 @@ import 'dart:io';
 
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/ServiceRequestBase.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
 import 'package:ews/Exceptions/ServiceRequestException.dart';
@@ -47,7 +46,7 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
   /// Initializes a new instance of the <see cref="SimpleServiceRequestBase"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
-  SimpleServiceRequestBase(ExchangeService service) : super(service);
+  SimpleServiceRequestBase(super.service);
 
   /// <summary>
   /// Executes this request.
@@ -55,10 +54,9 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
   /// <returns>Service response.</returns>
   Future<Object> InternalExecute() async {
     final requestOut = OutParam<IEwsHttpWebRequest>();
-    IEwsHttpWebResponse response =
-        await this.ValidateAndEmitRequest(requestOut);
+    IEwsHttpWebResponse response = await ValidateAndEmitRequest(requestOut);
 
-    Object responseObject = await this._ReadResponse(response);
+    Object responseObject = await _ReadResponse(response);
 
     return responseObject;
   }
@@ -68,14 +66,14 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
   /// </summary>
   /// <param name="asyncResult">The async result</param>
   /// <returns>Service response object.</returns>
-//        Object EndInternalExecute(IAsyncResult asyncResult)
-//        {
-//            // We have done enough validation before
-//            AsyncRequestResult asyncRequestResult = (AsyncRequestResult)asyncResult;
-//
-//            IEwsHttpWebResponse response = this.EndGetEwsHttpWebResponse(asyncRequestResult.WebRequest, asyncRequestResult.WebAsyncResult);
-//            return this.ReadResponse(response);
-//        }
+  //        Object EndInternalExecute(IAsyncResult asyncResult)
+  //        {
+  //            // We have done enough validation before
+  //            AsyncRequestResult asyncRequestResult = (AsyncRequestResult)asyncResult;
+  //
+  //            IEwsHttpWebResponse response = this.EndGetEwsHttpWebResponse(asyncRequestResult.WebRequest, asyncRequestResult.WebAsyncResult);
+  //            return this.ReadResponse(response);
+  //        }
 
   /// <summary>
   /// Begins executing this async request.
@@ -83,40 +81,40 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
   /// <param name="callback">The AsyncCallback delegate.</param>
   /// <param name="state">An object that contains state information for this request.</param>
   /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-//        IAsyncResult BeginExecute(AsyncCallback callback, object state)
-//        {
-//            this.Validate();
-//
-//            IEwsHttpWebRequest request = this.BuildEwsHttpWebRequest();
-//
-//            WebAsyncCallStateAnchor wrappedState = new WebAsyncCallStateAnchor(this, request, callback /* user callback */, state /* user state */);
-//
-//            // BeginGetResponse() does not throw interesting exceptions
-//            IAsyncResult webAsyncResult = request.BeginGetResponse(SimpleServiceRequestBase.WebRequestAsyncCallback, wrappedState);
-//
-//            return new AsyncRequestResult(this, request, webAsyncResult, state /* user state */);
-//        }
+  //        IAsyncResult BeginExecute(AsyncCallback callback, object state)
+  //        {
+  //            this.Validate();
+  //
+  //            IEwsHttpWebRequest request = this.BuildEwsHttpWebRequest();
+  //
+  //            WebAsyncCallStateAnchor wrappedState = new WebAsyncCallStateAnchor(this, request, callback /* user callback */, state /* user state */);
+  //
+  //            // BeginGetResponse() does not throw interesting exceptions
+  //            IAsyncResult webAsyncResult = request.BeginGetResponse(SimpleServiceRequestBase.WebRequestAsyncCallback, wrappedState);
+  //
+  //            return new AsyncRequestResult(this, request, webAsyncResult, state /* user state */);
+  //        }
 
   /// <summary>
   /// Async callback method for HttpWebRequest async requests.
   /// </summary>
   /// <param name="webAsyncResult">An IAsyncResult that references the asynchronous request.</param>
-//        /* private */ static void WebRequestAsyncCallback(IAsyncResult webAsyncResult)
-//        {
-//            WebAsyncCallStateAnchor wrappedState = webAsyncResult.AsyncState as WebAsyncCallStateAnchor;
-//
-//            if (wrappedState != null && wrappedState.AsyncCallback != null)
-//            {
-//                AsyncRequestResult asyncRequestResult = new AsyncRequestResult(
-//                    wrappedState.ServiceRequest,
-//                    wrappedState.WebRequest,
-//                    webAsyncResult, /* web async result */
-//                    wrappedState.AsyncState /* user state */);
-//
-//                // Call user's call back
-//                wrappedState.AsyncCallback(asyncRequestResult);
-//            }
-//        }
+  //        /* private */ static void WebRequestAsyncCallback(IAsyncResult webAsyncResult)
+  //        {
+  //            WebAsyncCallStateAnchor wrappedState = webAsyncResult.AsyncState as WebAsyncCallStateAnchor;
+  //
+  //            if (wrappedState != null && wrappedState.AsyncCallback != null)
+  //            {
+  //                AsyncRequestResult asyncRequestResult = new AsyncRequestResult(
+  //                    wrappedState.ServiceRequest,
+  //                    wrappedState.WebRequest,
+  //                    webAsyncResult, /* web async result */
+  //                    wrappedState.AsyncState /* user state */);
+  //
+  //                // Call user's call back
+  //                wrappedState.AsyncCallback(asyncRequestResult);
+  //            }
+  //        }
 
   /// <summary>
   /// Reads the response with error handling
@@ -127,14 +125,16 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
     Object serviceResponse;
 
     try {
-      this.Service.ProcessHttpResponseHeaders(
-          TraceFlags.EwsResponseHttpHeaders, response);
+      Service.ProcessHttpResponseHeaders(
+        TraceFlags.EwsResponseHttpHeaders,
+        response,
+      );
 
       // If tracing is enabled, we read the entire response into a MemoryStream so that we
       // can pass it along to the ITraceListener. Then we parse the response from the
       // MemoryStream.
-      if (this.Service.IsTraceEnabledFor(TraceFlags.EwsResponse)) {
-        final memoryStream = new MemoryStream();
+      if (Service.IsTraceEnabledFor(TraceFlags.EwsResponse)) {
+        final memoryStream = MemoryStream();
         {
           Stream<List<int>> serviceResponseStream =
               ServiceRequestBase.GetResponseStream(response);
@@ -145,39 +145,48 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
 
           //serviceResponseStream.Close();
 
-          this.TraceResponseXml(response, memoryStream);
+          TraceResponseXml(response, memoryStream);
 
-          serviceResponse =
-              await this._ReadResponseXml(memoryStream, response.Headers);
+          serviceResponse = await _ReadResponseXml(
+            memoryStream,
+            response.Headers,
+          );
         }
         await memoryStream.close();
       } else {
-        Stream<List<int>> responseStream =
-            ServiceRequestBase.GetResponseStream(response);
+        Stream<List<int>> responseStream = ServiceRequestBase.GetResponseStream(
+          response,
+        );
 
-        serviceResponse =
-            await this._ReadResponseXml(responseStream, response.Headers);
+        serviceResponse = await _ReadResponseXml(
+          responseStream,
+          response.Headers,
+        );
 
         // responseStream.Close();
       }
     } on WebException catch (ex, stacktrace) {
-      if (ex.Response != null) {
-        IEwsHttpWebResponse exceptionResponse =
-            this.Service.HttpWebRequestFactory.CreateExceptionResponse(ex);
-        this.Service.ProcessHttpResponseHeaders(
-            TraceFlags.EwsResponseHttpHeaders, exceptionResponse);
-      }
+      IEwsHttpWebResponse exceptionResponse =
+          Service.HttpWebRequestFactory.CreateExceptionResponse(ex);
+      Service.ProcessHttpResponseHeaders(
+        TraceFlags.EwsResponseHttpHeaders,
+        exceptionResponse,
+      );
 
-      throw new ServiceRequestException(
-          "ServiceRequestFailed(${ex.message})", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed(${ex.message})",
+        ex,
+        stacktrace,
+      );
     } on IOException catch (ex, stacktrace) {
       // Wrap exception.
-      throw new ServiceRequestException(
-          "ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     } finally {
-      if (response != null) {
-        response.Close();
-      }
+      response.Close();
     }
 
     return serviceResponse;
@@ -189,13 +198,16 @@ abstract class SimpleServiceRequestBase extends ServiceRequestBase {
   /// <param name="responseStream">The response stream.</param>
   /// <param name="responseHeaders">The HTTP response headers</param>
   /// <returns></returns>
-  Future<Object> _ReadResponseXml(Stream<List<int>> responseStream,
-      [WebHeaderCollection? responseHeaders = null]) async {
+  Future<Object> _ReadResponseXml(
+    Stream<List<int>> responseStream, [
+    WebHeaderCollection? responseHeaders,
+  ]) async {
     Object serviceResponse;
-    EwsServiceXmlReader ewsXmlReader =
-        await EwsServiceXmlReader.Create(responseStream, this.Service);
-    serviceResponse =
-        this.ReadResponseWithHeaders(ewsXmlReader, responseHeaders);
+    EwsServiceXmlReader ewsXmlReader = await EwsServiceXmlReader.Create(
+      responseStream,
+      Service,
+    );
+    serviceResponse = ReadResponseWithHeaders(ewsXmlReader, responseHeaders);
     return serviceResponse;
   }
 }

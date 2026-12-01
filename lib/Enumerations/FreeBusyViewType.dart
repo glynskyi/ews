@@ -66,5 +66,5 @@ enum FreeBusyViewType {
   /// information. If only merged free/busy information is available, for example if the mailbox exists on a computer
   /// running Exchange 2003, MergedOnly will be returned. Otherwise, FreeBusyMerged or DetailedMerged will be returned.
   /// </summary>
-  DetailedMerged
+  DetailedMerged,
 }

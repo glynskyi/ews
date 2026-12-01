@@ -25,7 +25,7 @@
 
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/EmailMessageSchema.dart'
-    as serviceObjects;
+    as service_objects;
 import 'package:ews/Core/ServiceObjects/Schemas/ResponseObjectSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -39,15 +39,17 @@ import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 /// </summary>
 class CancelMeetingMessageSchema extends ServiceObjectSchema {
   static PropertyDefinition Body =
-      new ComplexPropertyDefinition<MessageBody>.withFlags(
-          XmlElementNames.NewBodyContent,
-          [PropertyDefinitionFlags.CanSet],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new MessageBody();
-  });
+      ComplexPropertyDefinition<MessageBody>.withFlags(
+        XmlElementNames.NewBodyContent,
+        [PropertyDefinitionFlags.CanSet],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return MessageBody();
+        },
+      );
 
   // This must be declared after the property definitions
-  static CancelMeetingMessageSchema Instance = new CancelMeetingMessageSchema();
+  static CancelMeetingMessageSchema Instance = CancelMeetingMessageSchema();
 
   /// <summary>
   /// Registers properties.
@@ -59,11 +61,11 @@ class CancelMeetingMessageSchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(
-        serviceObjects.EmailMessageSchema.IsReadReceiptRequested);
-    this.RegisterProperty(
-        serviceObjects.EmailMessageSchema.IsDeliveryReceiptRequested);
-    this.RegisterProperty(ResponseObjectSchema.ReferenceItemId);
-    this.RegisterProperty(CancelMeetingMessageSchema.Body);
+    RegisterProperty(service_objects.EmailMessageSchema.IsReadReceiptRequested);
+    RegisterProperty(
+      service_objects.EmailMessageSchema.IsDeliveryReceiptRequested,
+    );
+    RegisterProperty(ResponseObjectSchema.ReferenceItemId);
+    RegisterProperty(CancelMeetingMessageSchema.Body);
   }
 }

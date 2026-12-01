@@ -36,9 +36,11 @@ class ServiceLocalException implements Exception {
   /// ServiceLocalException Constructor.
   /// </summary>
   /// <param name="message">Error message text.</param>
-  ServiceLocalException(this.message,
-      [this.innerException, this.innerStackTrace])
-      : super();
+  ServiceLocalException(
+    this.message, [
+    this.innerException,
+    this.innerStackTrace,
+  ]) : super();
 
   @override
   String toString() {
@@ -50,13 +52,13 @@ class ServiceLocalException implements Exception {
   /// </summary>
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
-//  ServiceLocalException(String message, Exception innerException)
-//      : super(message, innerException);
+  //  ServiceLocalException(String message, Exception innerException)
+  //      : super(message, innerException);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.ServiceLocalException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-// ServiceLocalException(SerializationInfo info, StreamingContext context) : super(info, context);
+  // ServiceLocalException(SerializationInfo info, StreamingContext context) : super(info, context);
 }

@@ -35,7 +35,7 @@ class OccurrenceInfoCollection
   /// <summary>
   /// Initializes a new instance of the <see cref="OccurrenceInfoCollection"/> class.
   /// </summary>
-  OccurrenceInfoCollection() {}
+  OccurrenceInfoCollection();
 
   /// <summary>
   /// Creates the complex property.
@@ -45,7 +45,7 @@ class OccurrenceInfoCollection
   @override
   OccurrenceInfo? CreateComplexProperty(String xmlElementName) {
     if (xmlElementName == XmlElementNames.Occurrence) {
-      return new OccurrenceInfo();
+      return OccurrenceInfo();
     } else {
       return null;
     }

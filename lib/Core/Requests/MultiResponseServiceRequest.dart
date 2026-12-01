@@ -43,7 +43,8 @@ import '../EwsUtilities.dart';
 /// <typeparam name="TResponse">The type of the response.</typeparam>
 abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
     extends SimpleServiceRequestBase {
-  /* private */ ServiceErrorHandling? errorHandlingMode;
+  /* private */
+  ServiceErrorHandling? errorHandlingMode;
 
   /// <summary>
   /// Parses the response.
@@ -53,23 +54,26 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
   @override
   Future<Object> ParseResponse(EwsServiceXmlReader reader) async {
     ServiceResponseCollection<TResponse> serviceResponses =
-        new ServiceResponseCollection<TResponse>();
+        ServiceResponseCollection<TResponse>();
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.ResponseMessages);
+      XmlNamespace.Messages,
+      XmlElementNames.ResponseMessages,
+    );
 
-    for (int i = 0; i < this.GetExpectedResponseMessageCount(); i++) {
+    for (int i = 0; i < GetExpectedResponseMessageCount(); i++) {
       // Read ahead to see if we've reached the end of the response messages early.
       await reader.Read();
       if (reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.ResponseMessages)) {
+        XmlNamespace.Messages,
+        XmlElementNames.ResponseMessages,
+      )) {
         break;
       }
 
-      TResponse response = this.CreateServiceResponse(reader.Service, i);
+      TResponse response = CreateServiceResponse(reader.Service, i);
 
-      await response.LoadFromXml(
-          reader, this.GetResponseMessageXmlElementName());
+      await response.LoadFromXml(reader, GetResponseMessageXmlElementName());
 
       // Add the response to the list after it has been deserialized because the response
       // list updates an overall result as individual responses are added to it.
@@ -81,12 +85,12 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
     // (for example, if the SavedItemFolderId is bogus in a batch CreateItem
     // call). In this case, throw a ServiceResponseException. Otherwise this
     // is an unexpected server error.
-    if (serviceResponses.Count < this.GetExpectedResponseMessageCount()) {
+    if (serviceResponses.Count < GetExpectedResponseMessageCount()) {
       if ((serviceResponses.Count == 1) &&
           (serviceResponses[0].Result == ServiceResult.Error)) {
-        throw new ServiceResponseException(serviceResponses[0]);
+        throw ServiceResponseException(serviceResponses[0]);
       } else {
-        throw new ServiceXmlDeserializationException("""string.Format(
+        throw ServiceXmlDeserializationException("""string.Format(
                                     Strings.TooFewServiceReponsesReturned,
                                     this.GetResponseMessageXmlElementName(),
                                     this.GetExpectedResponseMessageCount(),
@@ -95,7 +99,9 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
     }
 
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Messages, XmlElementNames.ResponseMessages);
+      XmlNamespace.Messages,
+      XmlElementNames.ResponseMessages,
+    );
 
     return serviceResponses;
   }
@@ -126,10 +132,9 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
   MultiResponseServiceRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service) {
-    this.errorHandlingMode = errorHandlingMode;
-  }
+    super.service,
+    ServiceErrorHandling this.errorHandlingMode,
+  );
 
   /// <summary>
   /// Executes this request.
@@ -137,13 +142,14 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
   /// <returns>Service response collection.</returns>
   Future<ServiceResponseCollection<TResponse>> Execute() async {
     ServiceResponseCollection<TResponse> serviceResponses =
-        (await this.InternalExecute()) as ServiceResponseCollection<TResponse>;
+        (await InternalExecute()) as ServiceResponseCollection<TResponse>;
 
-    if (this.ErrorHandlingMode == ServiceErrorHandling.ThrowOnError) {
+    if (ErrorHandlingMode == ServiceErrorHandling.ThrowOnError) {
       EwsUtilities.Assert(
-          serviceResponses.Count == 1,
-          "MultiResponseServiceRequest.Execute",
-          "ServiceErrorHandling.ThrowOnError error handling is only valid for singleton request");
+        serviceResponses.Count == 1,
+        "MultiResponseServiceRequest.Execute",
+        "ServiceErrorHandling.ThrowOnError error handling is only valid for singleton request",
+      );
 
       serviceResponses[0].ThrowIfNecessary();
     }
@@ -156,25 +162,25 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
   /// </summary>
   /// <param name="asyncResult">The async result</param>
   /// <returns>Service response collection.</returns>
-//        ServiceResponseCollection<TResponse> EndExecute(IAsyncResult asyncResult)
-//        {
-//            ServiceResponseCollection<TResponse> serviceResponses = (ServiceResponseCollection<TResponse>)this.EndInternalExecute(asyncResult);
-//
-//            if (this.ErrorHandlingMode == ServiceErrorHandling.ThrowOnError)
-//            {
-////                EwsUtilities.Assert(
-////                    serviceResponses.Count == 1,
-////                    "MultiResponseServiceRequest.Execute",
-////                    "ServiceErrorHandling.ThrowOnError error handling is only valid for singleton request");
-//
-//                serviceResponses[0].ThrowIfNecessary();
-//            }
-//
-//            return serviceResponses;
-//        }
+  //        ServiceResponseCollection<TResponse> EndExecute(IAsyncResult asyncResult)
+  //        {
+  //            ServiceResponseCollection<TResponse> serviceResponses = (ServiceResponseCollection<TResponse>)this.EndInternalExecute(asyncResult);
+  //
+  //            if (this.ErrorHandlingMode == ServiceErrorHandling.ThrowOnError)
+  //            {
+  ////                EwsUtilities.Assert(
+  ////                    serviceResponses.Count == 1,
+  ////                    "MultiResponseServiceRequest.Execute",
+  ////                    "ServiceErrorHandling.ThrowOnError error handling is only valid for singleton request");
+  //
+  //                serviceResponses[0].ThrowIfNecessary();
+  //            }
+  //
+  //            return serviceResponses;
+  //        }
 
   /// <summary>
   /// Gets a value indicating how errors should be handled.
   /// </summary>
-  ServiceErrorHandling? get ErrorHandlingMode => this.errorHandlingMode;
+  ServiceErrorHandling? get ErrorHandlingMode => errorHandlingMode;
 }

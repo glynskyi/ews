@@ -31,8 +31,6 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/EffectiveRights.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 
@@ -47,9 +45,12 @@ class EffectiveRightsPropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  EffectiveRightsPropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  EffectiveRightsPropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Loads from XML.
@@ -58,11 +59,15 @@ class EffectiveRightsPropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
-    Set<EffectiveRights> value = Set();
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
+    Set<EffectiveRights> value = {};
 
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, this.XmlElementName);
+      XmlNamespace.Types,
+      XmlElementName,
+    );
 
     if (!reader.IsEmptyElement) {
       do {
@@ -108,7 +113,9 @@ class EffectiveRightsPropertyDefinition extends PropertyDefinition {
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, this.XmlElementName));
+        XmlNamespace.Types,
+        XmlElementName,
+      ));
     }
 
     propertyBag[this] = value;
@@ -121,8 +128,11 @@ class EffectiveRightsPropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     // EffectiveRights is a read-only property, no need to implement this.
   }
 

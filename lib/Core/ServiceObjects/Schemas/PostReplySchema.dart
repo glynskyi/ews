@@ -32,7 +32,7 @@ import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 /// </summary>
 class PostReplySchema extends ServiceObjectSchema {
   // This must be declared after the property definitions
-  static PostReplySchema Instance = new PostReplySchema();
+  static PostReplySchema Instance = PostReplySchema();
 
   /// <summary>
   /// Registers properties.
@@ -44,9 +44,9 @@ class PostReplySchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ItemSchema.Subject);
-    this.RegisterProperty(ItemSchema.Body);
-    this.RegisterProperty(ResponseObjectSchema.ReferenceItemId);
-    this.RegisterProperty(ResponseObjectSchema.BodyPrefix);
+    RegisterProperty(ItemSchema.Subject);
+    RegisterProperty(ItemSchema.Body);
+    RegisterProperty(ResponseObjectSchema.ReferenceItemId);
+    RegisterProperty(ResponseObjectSchema.BodyPrefix);
   }
 }

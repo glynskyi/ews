@@ -1,3 +1,3 @@
 abstract class IDisposable {
-  Dispose();
+  dynamic Dispose();
 }

@@ -43,25 +43,23 @@ class Attendee extends EmailAddress {
   /// <param name="name">The name used to initialize the Attendee.</param>
   /// <param name="smtpAddress">The SMTP address used to initialize the Attendee.</param>
   /// <param name="routingType">The routing type used to initialize the Attendee.</param>
-  Attendee({String? name, String? smtpAddress, String? routingType})
-      : super(name: name, smtpAddress: smtpAddress, routingType: routingType);
+  Attendee({super.name, super.smtpAddress, super.routingType});
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Attendee"/> class from an EmailAddress.
   /// </summary>
   /// <param name="mailbox">The mailbox used to initialize the Attendee.</param>
-  Attendee.withEmailAddress(EmailAddress mailbox)
-      : super.withEmailAddress(mailbox);
+  Attendee.withEmailAddress(super.mailbox) : super.withEmailAddress();
 
   /// <summary>
   /// Gets the type of response the attendee gave to the meeting invitation it received.
   /// </summary>
-  MeetingResponseType? get ResponseType => this._responseType;
+  MeetingResponseType? get ResponseType => _responseType;
 
   /// <summary>
   /// Gets the date and time when the attendee last responded to a meeting invitation or update.
   /// </summary>
-  DateTime? get LastResponseTime => this._lastResponseTime;
+  DateTime? get LastResponseTime => _lastResponseTime;
 
   /// <summary>
   /// Tries to read element from XML.
@@ -72,14 +70,13 @@ class Attendee extends EmailAddress {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Mailbox:
-        await this.LoadFromXml(reader, reader.LocalName);
+        await LoadFromXml(reader, reader.LocalName);
         return true;
       case XmlElementNames.ResponseType:
-        this._responseType =
-            await reader.ReadElementValue<MeetingResponseType>();
+        _responseType = await reader.ReadElementValue<MeetingResponseType>();
         return true;
       case XmlElementNames.LastResponseTime:
-        this._lastResponseTime = await reader.ReadElementValueAsDateTime();
+        _lastResponseTime = await reader.ReadElementValueAsDateTime();
         return true;
       default:
         return super.TryReadElementFromXml(reader);
@@ -92,7 +89,7 @@ class Attendee extends EmailAddress {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteStartElement(this.Namespace, XmlElementNames.Mailbox);
+    writer.WriteStartElement(Namespace, XmlElementNames.Mailbox);
     super.WriteElementsToXml(writer);
     writer.WriteEndElement();
   }

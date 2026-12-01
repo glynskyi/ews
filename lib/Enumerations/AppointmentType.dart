@@ -45,5 +45,5 @@ enum AppointmentType {
   /// <summary>
   /// The appointment is the recurring master of a series.
   /// </summary>
-  RecurringMaster
+  RecurringMaster,
 }

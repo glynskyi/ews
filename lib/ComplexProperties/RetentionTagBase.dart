@@ -57,24 +57,24 @@ class RetentionTagBase extends ComplexProperty {
   /// <summary>
   /// Gets or sets if the tag is explicit.
   /// </summary>
-  bool? get IsExplicit => this._isExplicit;
+  bool? get IsExplicit => _isExplicit;
 
   set IsExplicit(bool? value) {
-    if (this.CanSetFieldValue(this._isExplicit, value)) {
-      this._isExplicit = value;
-      this.Changed();
+    if (CanSetFieldValue(_isExplicit, value)) {
+      _isExplicit = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the retention id.
   /// </summary>
-  Uuid? get RetentionId => this._retentionId;
+  Uuid? get RetentionId => _retentionId;
 
   set RetentionId(Uuid? value) {
-    if (this.CanSetFieldValue(this._retentionId, value)) {
-      this._retentionId = value;
-      this.Changed();
+    if (CanSetFieldValue(_retentionId, value)) {
+      _retentionId = value;
+      Changed();
     }
   }
 
@@ -84,8 +84,7 @@ class RetentionTagBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this._isExplicit =
-        reader.ReadAttributeValue<bool>(XmlAttributeNames.IsExplicit);
+    _isExplicit = reader.ReadAttributeValue<bool>(XmlAttributeNames.IsExplicit);
   }
 
   /// <summary>
@@ -94,7 +93,7 @@ class RetentionTagBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this._retentionId = new Uuid(await reader.ReadValue());
+    _retentionId = Uuid(await reader.ReadValue());
   }
 
   /// <summary>
@@ -103,7 +102,7 @@ class RetentionTagBase extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.IsExplicit, this._isExplicit);
+    writer.WriteAttributeValue(XmlAttributeNames.IsExplicit, _isExplicit);
   }
 
   /// <summary>
@@ -112,8 +111,8 @@ class RetentionTagBase extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this._retentionId != null) {
-      writer.WriteValue(this._retentionId.toString(), this._xmlElementName);
+    if (_retentionId != null) {
+      writer.WriteValue(_retentionId.toString(), _xmlElementName);
     }
   }
 
@@ -125,10 +124,10 @@ class RetentionTagBase extends ComplexProperty {
   /// </returns>
   @override
   String toString() {
-    if (this._retentionId == null) {
+    if (_retentionId == null) {
       return "";
     } else {
-      return this._retentionId.toString();
+      return _retentionId.toString();
     }
   }
 }

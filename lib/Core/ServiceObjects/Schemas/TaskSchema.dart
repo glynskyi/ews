@@ -78,139 +78,150 @@ class TaskSchema extends ItemSchema {
   /// Defines the ActualWork property.
   /// </summary>
   static PropertyDefinition ActualWork =
-      new IntPropertyDefinition.withFlagsAndNullable(
-          XmlElementNames.ActualWork,
-          _TaskSchemaFieldUris.ActualWork,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      IntPropertyDefinition.withFlagsAndNullable(
+        XmlElementNames.ActualWork,
+        _TaskSchemaFieldUris.ActualWork,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the AssignedTime property.
   /// </summary>
   static PropertyDefinition AssignedTime =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.AssignedTime,
-          _TaskSchemaFieldUris.AssignedTime,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.AssignedTime,
+        _TaskSchemaFieldUris.AssignedTime,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the BillingInformation property.
   /// </summary>
-  static PropertyDefinition BillingInformation = new StringPropertyDefinition(
-      XmlElementNames.BillingInformation,
-      _TaskSchemaFieldUris.BillingInformation,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition BillingInformation = StringPropertyDefinition(
+    XmlElementNames.BillingInformation,
+    _TaskSchemaFieldUris.BillingInformation,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ChangeCount property.
   /// </summary>
-  static PropertyDefinition ChangeCount =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.ChangeCount,
-          _TaskSchemaFieldUris.ChangeCount,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition ChangeCount = IntPropertyDefinition.withUriAndFlags(
+    XmlElementNames.ChangeCount,
+    _TaskSchemaFieldUris.ChangeCount,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Companies property.
   /// </summary>
   static PropertyDefinition Companies =
-      new ComplexPropertyDefinition<StringList>.withUriAndFlags(
-          XmlElementNames.Companies,
-          _TaskSchemaFieldUris.Companies,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new StringList();
-  });
+      ComplexPropertyDefinition<StringList>.withUriAndFlags(
+        XmlElementNames.Companies,
+        _TaskSchemaFieldUris.Companies,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return StringList();
+        },
+      );
 
   /// <summary>
   /// Defines the CompleteDate property.
   /// </summary>
   static PropertyDefinition CompleteDate =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.CompleteDate,
-          _TaskSchemaFieldUris.CompleteDate,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.CompleteDate,
+        _TaskSchemaFieldUris.CompleteDate,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the Contacts property.
   /// </summary>
   static PropertyDefinition Contacts =
-      new ComplexPropertyDefinition<StringList>.withUriAndFlags(
-          XmlElementNames.Contacts,
-          _TaskSchemaFieldUris.Contacts,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new StringList();
-  });
+      ComplexPropertyDefinition<StringList>.withUriAndFlags(
+        XmlElementNames.Contacts,
+        _TaskSchemaFieldUris.Contacts,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return StringList();
+        },
+      );
 
   /// <summary>
   /// Defines the DelegationState property.
   /// </summary>
   static PropertyDefinition DelegationState =
-      new TaskDelegationStatePropertyDefinition(
-          XmlElementNames.DelegationState,
-          _TaskSchemaFieldUris.DelegationState,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      TaskDelegationStatePropertyDefinition(
+        XmlElementNames.DelegationState,
+        _TaskSchemaFieldUris.DelegationState,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Delegator property.
   /// </summary>
-  static PropertyDefinition Delegator = new StringPropertyDefinition(
-      XmlElementNames.Delegator,
-      _TaskSchemaFieldUris.Delegator,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Delegator = StringPropertyDefinition(
+    XmlElementNames.Delegator,
+    _TaskSchemaFieldUris.Delegator,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the DueDate property.
   /// </summary>
   static PropertyDefinition DueDate =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.DueDate,
-          _TaskSchemaFieldUris.DueDate,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.DueDate,
+        _TaskSchemaFieldUris.DueDate,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   // TODO : This is the worst possible name for that property
 
@@ -218,148 +229,158 @@ class TaskSchema extends ItemSchema {
   /// Defines the Mode property.
   /// </summary>
   static PropertyDefinition Mode =
-      new GenericPropertyDefinition<TaskMode>.withUriAndFlags(
-          XmlElementNames.IsAssignmentEditable,
-          _TaskSchemaFieldUris.IsAssignmentEditable,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<TaskMode>.withUriAndFlags(
+        XmlElementNames.IsAssignmentEditable,
+        _TaskSchemaFieldUris.IsAssignmentEditable,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsComplete property.
   /// </summary>
-  static PropertyDefinition IsComplete =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsComplete,
-          _TaskSchemaFieldUris.IsComplete,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition IsComplete = BoolPropertyDefinition.withUriAndFlags(
+    XmlElementNames.IsComplete,
+    _TaskSchemaFieldUris.IsComplete,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the IsRecurring property.
   /// </summary>
   static PropertyDefinition IsRecurring =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsRecurring,
-          _TaskSchemaFieldUris.IsRecurring,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsRecurring,
+        _TaskSchemaFieldUris.IsRecurring,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsTeamTask property.
   /// </summary>
-  static PropertyDefinition IsTeamTask =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsTeamTask,
-          _TaskSchemaFieldUris.IsTeamTask,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition IsTeamTask = BoolPropertyDefinition.withUriAndFlags(
+    XmlElementNames.IsTeamTask,
+    _TaskSchemaFieldUris.IsTeamTask,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Mileage property.
   /// </summary>
-  static PropertyDefinition Mileage = new StringPropertyDefinition(
-      XmlElementNames.Mileage,
-      _TaskSchemaFieldUris.Mileage,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Mileage = StringPropertyDefinition(
+    XmlElementNames.Mileage,
+    _TaskSchemaFieldUris.Mileage,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Owner property.
   /// </summary>
-  static PropertyDefinition Owner = new StringPropertyDefinition(
-      XmlElementNames.Owner,
-      _TaskSchemaFieldUris.Owner,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Owner = StringPropertyDefinition(
+    XmlElementNames.Owner,
+    _TaskSchemaFieldUris.Owner,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the PercentComplete property.
   /// </summary>
-  static PropertyDefinition PercentComplete = new DoublePropertyDefinition(
-      XmlElementNames.PercentComplete,
-      _TaskSchemaFieldUris.PercentComplete,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition PercentComplete = DoublePropertyDefinition(
+    XmlElementNames.PercentComplete,
+    _TaskSchemaFieldUris.PercentComplete,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Recurrence property.
   /// </summary>
-  static PropertyDefinition Recurrence = new RecurrencePropertyDefinition(
-      XmlElementNames.Recurrence,
-      _TaskSchemaFieldUris.Recurrence,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Recurrence = RecurrencePropertyDefinition(
+    XmlElementNames.Recurrence,
+    _TaskSchemaFieldUris.Recurrence,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the StartDate property.
   /// </summary>
   static PropertyDefinition StartDate =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.StartDate,
-          _TaskSchemaFieldUris.StartDate,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.StartDate,
+        _TaskSchemaFieldUris.StartDate,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the Status property.
   /// </summary>
   static PropertyDefinition Status =
-      new GenericPropertyDefinition<TaskStatus>.withUriAndFlags(
-          XmlElementNames.Status,
-          _TaskSchemaFieldUris.Status,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<TaskStatus>.withUriAndFlags(
+        XmlElementNames.Status,
+        _TaskSchemaFieldUris.Status,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the StatusDescription property.
   /// </summary>
-  static PropertyDefinition StatusDescription = new StringPropertyDefinition(
-      XmlElementNames.StatusDescription,
-      _TaskSchemaFieldUris.StatusDescription,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition StatusDescription = StringPropertyDefinition(
+    XmlElementNames.StatusDescription,
+    _TaskSchemaFieldUris.StatusDescription,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the TotalWork property.
   /// </summary>
   static PropertyDefinition TotalWork =
-      new IntPropertyDefinition.withFlagsAndNullable(
-          XmlElementNames.TotalWork,
-          _TaskSchemaFieldUris.TotalWork,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      IntPropertyDefinition.withFlagsAndNullable(
+        XmlElementNames.TotalWork,
+        _TaskSchemaFieldUris.TotalWork,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   // This must be declared after the property definitions
-  static TaskSchema Instance = new TaskSchema();
+  static TaskSchema Instance = TaskSchema();
 
   /// <summary>
   /// Registers properties.
@@ -371,34 +392,34 @@ class TaskSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ActualWork);
-    this.RegisterProperty(AssignedTime);
-    this.RegisterProperty(BillingInformation);
-    this.RegisterProperty(ChangeCount);
-    this.RegisterProperty(Companies);
-    this.RegisterProperty(CompleteDate);
-    this.RegisterProperty(Contacts);
-    this.RegisterProperty(DelegationState);
-    this.RegisterProperty(Delegator);
-    this.RegisterProperty(DueDate);
-    this.RegisterProperty(Mode);
-    this.RegisterProperty(IsComplete);
-    this.RegisterProperty(IsRecurring);
-    this.RegisterProperty(IsTeamTask);
-    this.RegisterProperty(Mileage);
-    this.RegisterProperty(Owner);
-    this.RegisterProperty(PercentComplete);
-    this.RegisterProperty(Recurrence);
-    this.RegisterProperty(StartDate);
-    this.RegisterProperty(Status);
-    this.RegisterProperty(StatusDescription);
-    this.RegisterProperty(TotalWork);
+    RegisterProperty(ActualWork);
+    RegisterProperty(AssignedTime);
+    RegisterProperty(BillingInformation);
+    RegisterProperty(ChangeCount);
+    RegisterProperty(Companies);
+    RegisterProperty(CompleteDate);
+    RegisterProperty(Contacts);
+    RegisterProperty(DelegationState);
+    RegisterProperty(Delegator);
+    RegisterProperty(DueDate);
+    RegisterProperty(Mode);
+    RegisterProperty(IsComplete);
+    RegisterProperty(IsRecurring);
+    RegisterProperty(IsTeamTask);
+    RegisterProperty(Mileage);
+    RegisterProperty(Owner);
+    RegisterProperty(PercentComplete);
+    RegisterProperty(Recurrence);
+    RegisterProperty(StartDate);
+    RegisterProperty(Status);
+    RegisterProperty(StatusDescription);
+    RegisterProperty(TotalWork);
   }
 
-//        /// <summary>
-//        /// Initializes a new instance of the <see cref="TaskSchema"/> class.
-//        /// </summary>
-//        TaskSchema(): super()
-//        {
-//        }
+  //        /// <summary>
+  //        /// Initializes a new instance of the <see cref="TaskSchema"/> class.
+  //        /// </summary>
+  //        TaskSchema(): super()
+  //        {
+  //        }
 }

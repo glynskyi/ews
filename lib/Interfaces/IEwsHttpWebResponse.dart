@@ -83,5 +83,5 @@ abstract class IEwsHttpWebResponse implements IDisposable {
   /// Gets the version of the HTTP protocol that is used in the response.
   /// </summary>
   /// <returns>System.Version that contains the HTTP protocol version of the response.</returns>
-//  Version get ProtocolVersion;
+  //  Version get ProtocolVersion;
 }

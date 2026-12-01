@@ -56,10 +56,11 @@ class TimeZonePeriod extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.id = reader.ReadAttributeValue(XmlAttributeNames.Id);
-    this.name = reader.ReadAttributeValue(XmlAttributeNames.Name);
-    this.bias = EwsUtilities.XSDurationToTimeSpan(
-        reader.ReadAttributeValue(XmlAttributeNames.Bias));
+    id = reader.ReadAttributeValue(XmlAttributeNames.Id);
+    name = reader.ReadAttributeValue(XmlAttributeNames.Name);
+    bias = EwsUtilities.XSDurationToTimeSpan(
+      reader.ReadAttributeValue(XmlAttributeNames.Bias),
+    );
   }
 
   /// <summary>
@@ -69,9 +70,11 @@ class TimeZonePeriod extends ComplexProperty {
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     writer.WriteAttributeValue(
-        XmlAttributeNames.Bias, EwsUtilities.TimeSpanToXSDuration(this.bias!));
-    writer.WriteAttributeValue(XmlAttributeNames.Name, this.name);
-    writer.WriteAttributeValue(XmlAttributeNames.Id, this.id);
+      XmlAttributeNames.Bias,
+      EwsUtilities.TimeSpanToXSDuration(bias!),
+    );
+    writer.WriteAttributeValue(XmlAttributeNames.Name, name);
+    writer.WriteAttributeValue(XmlAttributeNames.Id, id);
   }
 
   /// <summary>
@@ -79,7 +82,7 @@ class TimeZonePeriod extends ComplexProperty {
   /// </summary>
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXmlElementName(EwsServiceXmlReader reader) async {
-    await this.LoadFromXml(reader, XmlElementNames.Period);
+    await LoadFromXml(reader, XmlElementNames.Period);
   }
 
   /// <summary>
@@ -87,13 +90,13 @@ class TimeZonePeriod extends ComplexProperty {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlElementName(EwsServiceXmlWriter writer) {
-    this.WriteToXml(writer, XmlElementNames.Period);
+    WriteToXml(writer, XmlElementNames.Period);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZonePeriod"/> class.
   /// </summary>
-  TimeZonePeriod() : super() {}
+  TimeZonePeriod() : super();
 
   /// <summary>
   /// Gets a value indicating whether this period represents the Standard period.
@@ -103,27 +106,29 @@ class TimeZonePeriod extends ComplexProperty {
   /// </value>
   bool get IsStandardPeriod {
     return StringUtils.EqualsIgnoreCase(
-        this.name!, TimeZonePeriod.StandardPeriodName);
+      name!,
+      TimeZonePeriod.StandardPeriodName,
+    );
   }
 
   /// <summary>
   /// Gets or sets the bias to UTC associated with this period.
   /// </summary>
-  TimeSpan? get Bias => this.bias;
+  TimeSpan? get Bias => bias;
 
-  set Bias(TimeSpan? value) => this.bias = value;
+  set Bias(TimeSpan? value) => bias = value;
 
   /// <summary>
   /// Gets or sets the name of this period.
   /// </summary>
-  String? get Name => this.name;
+  String? get Name => name;
 
-  set Name(String? value) => this.name = value;
+  set Name(String? value) => name = value;
 
   /// <summary>
   /// Gets or sets the id of this period.
   /// </summary>
-  String? get Id => this.id;
+  String? get Id => id;
 
-  set Id(String? value) => this.id = value;
+  set Id(String? value) => id = value;
 }

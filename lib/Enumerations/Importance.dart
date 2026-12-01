@@ -40,5 +40,5 @@ enum Importance {
   /// <summary>
   /// High importance.
   /// </summary>
-  High
+  High,
 }

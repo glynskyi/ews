@@ -1,7 +1,7 @@
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:test/test.dart';
 
-main() {
+void main() {
   test('parces seconds', () {
     final xsTimeDuration = "T21M42S";
 

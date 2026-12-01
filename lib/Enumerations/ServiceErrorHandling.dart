@@ -35,5 +35,5 @@ enum ServiceErrorHandling {
   /// <summary>
   /// Service method should throw exception when error occurs.
   /// </summary>
-  ThrowOnError
+  ThrowOnError,
 }

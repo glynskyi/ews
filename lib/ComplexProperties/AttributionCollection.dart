@@ -47,10 +47,12 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   /// </summary>
   /// <param name="collectionItemXmlElementName">Name of the collection item XML element.</param>
   AttributionCollection.withElementName(String collectionItemXmlElementName)
-      : super() {
+    : super() {
     EwsUtilities.ValidateParam(
-        collectionItemXmlElementName, "collectionItemXmlElementName");
-    this._collectionItemXmlElementName = collectionItemXmlElementName;
+      collectionItemXmlElementName,
+      "collectionItemXmlElementName",
+    );
+    _collectionItemXmlElementName = collectionItemXmlElementName;
   }
 
   /// <summary>
@@ -58,7 +60,7 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   /// </summary>
   /// <param name="attribution">Attributions to be added</param>
   void Add(Attribution attribution) {
-    this.InternalAdd(attribution);
+    InternalAdd(attribution);
   }
 
   /// <summary>
@@ -67,7 +69,7 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   /// <param name="attributions">Attributions to be added</param>
   void AddRange(Iterable<Attribution> attributions) {
     for (Attribution attribution in attributions) {
-      this.Add(attribution);
+      Add(attribution);
     }
   }
 
@@ -75,7 +77,7 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -86,8 +88,8 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   @override
   Attribution? CreateComplexProperty(String xmlElementName) {
     EwsUtilities.ValidateParam(xmlElementName, "xmlElementName");
-    if (xmlElementName == this._collectionItemXmlElementName) {
-      return new Attribution();
+    if (xmlElementName == _collectionItemXmlElementName) {
+      return Attribution();
     } else {
       return null;
     }
@@ -100,7 +102,7 @@ class AttributionCollection extends ComplexPropertyCollection<Attribution> {
   /// <returns>The XML element name corresponding to the provided attribution object.</returns>
   @override
   String? GetCollectionItemXmlElementName(Attribution attribution) {
-    return this._collectionItemXmlElementName;
+    return _collectionItemXmlElementName;
   }
 
   /// <summary>

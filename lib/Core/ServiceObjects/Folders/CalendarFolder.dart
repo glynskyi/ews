@@ -52,24 +52,27 @@ class CalendarFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A CalendarFolder instance representing the calendar folder corresponding to the specified Id.</returns>
   static Future<CalendarFolder> BindWithFolderIdAndPropertySet(
-      ExchangeService service, FolderId id, PropertySet propertySet) {
+    ExchangeService service,
+    FolderId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToFolderGeneric<CalendarFolder>(id, propertySet);
   }
 
-//        /// <summary>
-//        /// Binds to an existing calendar folder and loads its first class properties.
-//        /// Calling this method results in a call to EWS.
-//        /// </summary>
-//        /// <param name="service">The service to use to bind to the calendar folder.</param>
-//        /// <param name="id">The Id of the calendar folder to bind to.</param>
-//        /// <returns>A CalendarFolder instance representing the calendar folder corresponding to the specified Id.</returns>
-// static CalendarFolder Bind(ExchangeService service, FolderId id)
-//        {
-//            return CalendarFolder.Bind(
-//                service,
-//                id,
-//                PropertySet.FirstClassProperties);
-//        }
+  //        /// <summary>
+  //        /// Binds to an existing calendar folder and loads its first class properties.
+  //        /// Calling this method results in a call to EWS.
+  //        /// </summary>
+  //        /// <param name="service">The service to use to bind to the calendar folder.</param>
+  //        /// <param name="id">The Id of the calendar folder to bind to.</param>
+  //        /// <returns>A CalendarFolder instance representing the calendar folder corresponding to the specified Id.</returns>
+  // static CalendarFolder Bind(ExchangeService service, FolderId id)
+  //        {
+  //            return CalendarFolder.Bind(
+  //                service,
+  //                id,
+  //                PropertySet.FirstClassProperties);
+  //        }
 
   /// <summary>
   /// Binds to an existing calendar folder and loads the specified set of properties.
@@ -80,33 +83,37 @@ class CalendarFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A CalendarFolder instance representing the calendar folder with the specified name.</returns>
   static Future<CalendarFolder> BindWithWellKnownFolderAndPropertySet(
-      ExchangeService service,
-      WellKnownFolderName name,
-      PropertySet propertySet) {
+    ExchangeService service,
+    WellKnownFolderName name,
+    PropertySet propertySet,
+  ) {
     return CalendarFolder.BindWithFolderIdAndPropertySet(
-        service, new FolderId.fromWellKnownFolder(name), propertySet);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      propertySet,
+    );
   }
 
-//        /// <summary>
-//        /// Binds to an existing calendar folder and loads its first class properties.
-//        /// Calling this method results in a call to EWS.
-//        /// </summary>
-//        /// <param name="service">The service to use to bind to the calendar folder.</param>
-//        /// <param name="name">The name of the calendar folder to bind to.</param>
-//        /// <returns>A CalendarFolder instance representing the calendar folder with the specified name.</returns>
-// static  CalendarFolder Bind(ExchangeService service, WellKnownFolderName name)
-//        {
-//            return CalendarFolder.Bind(
-//                service,
-//                new FolderId(name),
-//                PropertySet.FirstClassProperties);
-//        }
+  //        /// <summary>
+  //        /// Binds to an existing calendar folder and loads its first class properties.
+  //        /// Calling this method results in a call to EWS.
+  //        /// </summary>
+  //        /// <param name="service">The service to use to bind to the calendar folder.</param>
+  //        /// <param name="name">The name of the calendar folder to bind to.</param>
+  //        /// <returns>A CalendarFolder instance representing the calendar folder with the specified name.</returns>
+  // static  CalendarFolder Bind(ExchangeService service, WellKnownFolderName name)
+  //        {
+  //            return CalendarFolder.Bind(
+  //                service,
+  //                new FolderId(name),
+  //                PropertySet.FirstClassProperties);
+  //        }
 
   /// <summary>
   /// Initializes an unsaved local instance of <see cref="CalendarFolder"/>. To bind to an existing calendar folder, use CalendarFolder.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the calendar folder will be bound.</param>
-  CalendarFolder(ExchangeService service) : super(service) {}
+  CalendarFolder(super.service);
 
   /// <summary>
   /// Obtains a list of appointments by searching the contents of this folder and performing recurrence expansion
@@ -115,14 +122,14 @@ class CalendarFolder extends Folder {
   /// <param name="view">The view controlling the range of appointments returned.</param>
   /// <returns>An object representing the results of the search operation.</returns>
   Future<FindItemsResults<Appointment>> FindAppointments(
-      CalendarView view) async {
+    CalendarView view,
+  ) async {
     EwsUtilities.ValidateParam(view, "view");
 
     ServiceResponseCollection<FindItemResponse<Appointment>> responses =
-        await this
-            .InternalFindItems<Appointment>(null, view, null /* groupBy */);
+        await InternalFindItems<Appointment>(null, view, null /* groupBy */);
 
-    return responses[0].Results;
+    return responses[0].Results!;
   }
 
   /// <summary>

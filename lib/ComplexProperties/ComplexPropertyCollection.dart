@@ -36,14 +36,17 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// </summary>
 /// <typeparam name="TComplexProperty">ComplexProperty type.</typeparam>
 abstract class ComplexPropertyCollection<
-        TComplexProperty extends ComplexProperty> extends ComplexProperty
+  TComplexProperty extends ComplexProperty
+>
+    extends ComplexProperty
     with IterableMixin<TComplexProperty>
-    implements Iterable<TComplexProperty> //, ICustomUpdateSerializer
-{
-  List<TComplexProperty> _items = <TComplexProperty>[];
-  List<TComplexProperty> _addedItems = <TComplexProperty>[];
-  List<TComplexProperty> _modifiedItems = <TComplexProperty>[];
-  List<TComplexProperty?> _removedItems = <TComplexProperty>[];
+    implements
+        Iterable<TComplexProperty> //, ICustomUpdateSerializer
+        {
+  final List<TComplexProperty> _items = <TComplexProperty>[];
+  final List<TComplexProperty> _addedItems = <TComplexProperty>[];
+  final List<TComplexProperty> _modifiedItems = <TComplexProperty>[];
+  final List<TComplexProperty?> _removedItems = <TComplexProperty>[];
 
   /// <summary>
   /// Creates the complex property.
@@ -71,15 +74,10 @@ abstract class ComplexPropertyCollection<
   void ItemChanged(ComplexProperty complexProperty) {
     TComplexProperty property = complexProperty as TComplexProperty;
 
-    EwsUtilities.Assert(
-        property != null,
-        "ComplexPropertyCollection.ItemChanged",
-        "ComplexPropertyCollection.ItemChanged: the type of the complexProperty argument (${complexProperty.runtimeType}) is not supported.");
-
-    if (!this._addedItems.contains(property)) {
-      if (!this._modifiedItems.contains(property)) {
-        this._modifiedItems.add(property);
-        this.Changed();
+    if (!_addedItems.contains(property)) {
+      if (!_modifiedItems.contains(property)) {
+        _modifiedItems.add(property);
+        Changed();
       }
     }
   }
@@ -91,9 +89,14 @@ abstract class ComplexPropertyCollection<
   /// <param name="localElementName">Name of the local element.</param>
   @override
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? localElementName) async {
-    await this
-        .LoadFromXmlWithNamespace(reader, XmlNamespace.Types, localElementName);
+    EwsServiceXmlReader reader,
+    String? localElementName,
+  ) async {
+    await LoadFromXmlWithNamespace(
+      reader,
+      XmlNamespace.Types,
+      localElementName,
+    );
   }
 
   /// <summary>
@@ -103,28 +106,36 @@ abstract class ComplexPropertyCollection<
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localElementName">Name of the local element.</param>
   @override
-  Future<void> LoadFromXmlWithNamespace(EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace, String? localElementName) async {
+  Future<void> LoadFromXmlWithNamespace(
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String? localElementName,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        xmlNamespace, localElementName);
+      xmlNamespace,
+      localElementName,
+    );
 
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.IsStartElement()) {
-          TComplexProperty? complexProperty =
-              this.CreateComplexProperty(reader.LocalName);
+          TComplexProperty? complexProperty = CreateComplexProperty(
+            reader.LocalName,
+          );
 
           if (complexProperty != null) {
             await complexProperty.LoadFromXml(reader, reader.LocalName);
-            this.InternalAdd(complexProperty, true);
+            InternalAdd(complexProperty, true);
           } else {
             await reader.SkipCurrentElement();
           }
         }
-      } while (
-          !reader.IsEndElementWithNamespace(xmlNamespace, localElementName));
+      } while (!reader.IsEndElementWithNamespace(
+        xmlNamespace,
+        localElementName,
+      ));
     }
   }
 
@@ -135,10 +146,15 @@ abstract class ComplexPropertyCollection<
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   @override
-  Future<void> UpdateFromXmlWithNamespace(EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace, String xmlElementName) async {
+  Future<void> UpdateFromXmlWithNamespace(
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String xmlElementName,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        xmlNamespace, xmlElementName);
+      xmlNamespace,
+      xmlElementName,
+    );
 
     if (!reader.IsEmptyElement) {
       int index = 0;
@@ -146,18 +162,22 @@ abstract class ComplexPropertyCollection<
         await reader.Read();
 
         if (reader.IsStartElement()) {
-          TComplexProperty? complexProperty =
-              this.CreateComplexProperty(reader.LocalName);
+          TComplexProperty? complexProperty = CreateComplexProperty(
+            reader.LocalName,
+          );
           TComplexProperty actualComplexProperty = this[index++];
 
           // todo("implement check")
-//                        if (complexProperty == null || !complexProperty.GetType().IsInstanceOfType(actualComplexProperty))
-//                        {
-//                            throw new ServiceLocalException("Strings.PropertyTypeIncompatibleWhenUpdatingCollection");
-//                        }
+          //                        if (complexProperty == null || !complexProperty.GetType().IsInstanceOfType(actualComplexProperty))
+          //                        {
+          //                            throw new ServiceLocalException("Strings.PropertyTypeIncompatibleWhenUpdatingCollection");
+          //                        }
 
           await actualComplexProperty.UpdateFromXmlWithNamespace(
-              reader, xmlNamespace, reader.LocalName);
+            reader,
+            xmlNamespace,
+            reader.LocalName,
+          );
         }
       } while (!reader.IsEndElementWithNamespace(xmlNamespace, xmlElementName));
     }
@@ -170,9 +190,12 @@ abstract class ComplexPropertyCollection<
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   @override
-  void WriteToXmlWithNamespace(EwsServiceXmlWriter writer,
-      XmlNamespace xmlNamespace, String? xmlElementName) {
-    if (this.ShouldWriteToRequest()) {
+  void WriteToXmlWithNamespace(
+    EwsServiceXmlWriter writer,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+  ) {
+    if (ShouldWriteToRequest()) {
       super.WriteToXmlWithNamespace(writer, xmlNamespace, xmlElementName);
     }
   }
@@ -183,7 +206,7 @@ abstract class ComplexPropertyCollection<
   /// <returns>True if collection contains at least one element.</returns>
   bool ShouldWriteToRequest() {
     // Only write collection if it has at least one element.
-    return this.Count > 0;
+    return Count > 0;
   }
 
   /// <summary>
@@ -194,7 +217,9 @@ abstract class ComplexPropertyCollection<
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     for (TComplexProperty complexProperty in this) {
       complexProperty.WriteToXml(
-          writer, this.GetCollectionItemXmlElementName(complexProperty));
+        writer,
+        GetCollectionItemXmlElementName(complexProperty),
+      );
     }
   }
 
@@ -203,9 +228,9 @@ abstract class ComplexPropertyCollection<
   /// </summary>
   @override
   void ClearChangeLog() {
-    this._removedItems.clear();
-    this._addedItems.clear();
-    this._modifiedItems.clear();
+    _removedItems.clear();
+    _addedItems.clear();
+    _modifiedItems.clear();
   }
 
   /// <summary>
@@ -213,34 +238,34 @@ abstract class ComplexPropertyCollection<
   /// </summary>
   /// <param name="complexProperty">The complex property.</param>
   void RemoveFromChangeLog(TComplexProperty? complexProperty) {
-    this._removedItems.remove(complexProperty);
-    this._modifiedItems.remove(complexProperty);
-    this._addedItems.remove(complexProperty);
+    _removedItems.remove(complexProperty);
+    _modifiedItems.remove(complexProperty);
+    _addedItems.remove(complexProperty);
   }
 
   /// <summary>
   /// Gets the items.
   /// </summary>
   /// <value>The items.</value>
-  List<TComplexProperty> get Items => this._items;
+  List<TComplexProperty> get Items => _items;
 
   /// <summary>
   /// Gets the added items.
   /// </summary>
   /// <value>The added items.</value>
-  List<TComplexProperty> get AddedItems => this._addedItems;
+  List<TComplexProperty> get AddedItems => _addedItems;
 
   /// <summary>
   /// Gets the modified items.
   /// </summary>
   /// <value>The modified items.</value>
-  List<TComplexProperty> get ModifiedItems => this._modifiedItems;
+  List<TComplexProperty> get ModifiedItems => _modifiedItems;
 
   /// <summary>
   /// Gets the removed items.
   /// </summary>
   /// <value>The removed items.</value>
-  List<TComplexProperty?> get RemovedItems => this._removedItems;
+  List<TComplexProperty?> get RemovedItems => _removedItems;
 
   /// <summary>
   /// Add complex property.
@@ -249,17 +274,14 @@ abstract class ComplexPropertyCollection<
   /// <param name="loading">If true, collection is being loaded.</param>
   /* private */
   void InternalAdd(TComplexProperty complexProperty, [bool loading = false]) {
-    EwsUtilities.Assert(complexProperty != null,
-        "ComplexPropertyCollection.InternalAdd", "complexProperty is null");
-
-    if (!this._items.contains(complexProperty)) {
-      this._items.add(complexProperty);
+    if (!_items.contains(complexProperty)) {
+      _items.add(complexProperty);
       if (!loading) {
-        this._removedItems.remove(complexProperty);
-        this._addedItems.add(complexProperty);
+        _removedItems.remove(complexProperty);
+        _addedItems.add(complexProperty);
       }
-      complexProperty.addOnChangeEvent(this.ItemChanged);
-      this.Changed();
+      complexProperty.addOnChangeEvent(ItemChanged);
+      Changed();
     }
   }
 
@@ -267,8 +289,8 @@ abstract class ComplexPropertyCollection<
   /// Clear collection.
   /// </summary>
   void InternalClear() {
-    while (this.Count > 0) {
-      this.InternalRemoveAt(0);
+    while (Count > 0) {
+      InternalRemoveAt(0);
     }
   }
 
@@ -277,10 +299,13 @@ abstract class ComplexPropertyCollection<
   /// </summary>
   /// <param name="index">The index.</param>
   void InternalRemoveAt(int index) {
-    EwsUtilities.Assert(index >= 0 && index < this.Count,
-        "ComplexPropertyCollection.InternalRemoveAt", "index is out of range.");
+    EwsUtilities.Assert(
+      index >= 0 && index < Count,
+      "ComplexPropertyCollection.InternalRemoveAt",
+      "index is out of range.",
+    );
 
-    this.InternalRemove(this._items[index]);
+    InternalRemove(_items[index]);
   }
 
   /// <summary>
@@ -289,19 +314,21 @@ abstract class ComplexPropertyCollection<
   /// <param name="complexProperty">The complex property.</param>
   /// <returns>True if the complex property was successfully removed from the collection, false otherwise.</returns>
   bool InternalRemove(TComplexProperty? complexProperty) {
-    EwsUtilities.Assert(complexProperty != null,
-        "ComplexPropertyCollection.InternalRemove", "complexProperty is null");
+    EwsUtilities.Assert(
+      complexProperty != null,
+      "ComplexPropertyCollection.InternalRemove",
+      "complexProperty is null",
+    );
+    if (_items.remove(complexProperty)) {
+      complexProperty!.removeChangeEvent(ItemChanged);
 
-    if (this._items.remove(complexProperty)) {
-      complexProperty!.removeChangeEvent(this.ItemChanged);
-
-      if (!this._addedItems.contains(complexProperty)) {
-        this._removedItems.add(complexProperty);
+      if (!_addedItems.contains(complexProperty)) {
+        _removedItems.add(complexProperty);
       } else {
-        this._addedItems.remove(complexProperty);
+        _addedItems.remove(complexProperty);
       }
-      this._modifiedItems.remove(complexProperty);
-      this.Changed();
+      _modifiedItems.remove(complexProperty);
+      Changed();
       return true;
     } else {
       return false;
@@ -314,7 +341,7 @@ abstract class ComplexPropertyCollection<
   /// <param name="complexProperty">The property to locate in the collection.</param>
   /// <returns>True if the property was found in the collection, false otherwise.</returns>
   bool Contains(TComplexProperty complexProperty) {
-    return this._items.contains(complexProperty);
+    return _items.contains(complexProperty);
   }
 
   /// <summary>
@@ -323,13 +350,13 @@ abstract class ComplexPropertyCollection<
   /// <param name="complexProperty">The property to locate in the collection.</param>
   /// <returns>The zero-based index of the property within the collection.</returns>
   int IndexOf(TComplexProperty complexProperty) {
-    return this._items.indexOf(complexProperty);
+    return _items.indexOf(complexProperty);
   }
 
   /// <summary>
   /// Gets the total number of properties in the collection.
   /// </summary>
-  int get Count => this._items.length;
+  int get Count => _items.length;
 
   /// <summary>
   /// Gets the property at the specified index.
@@ -337,12 +364,17 @@ abstract class ComplexPropertyCollection<
   /// <param name="index">The zero-based index of the property to get.</param>
   /// <returns>The property at the specified index.</returns>
   TComplexProperty operator [](int index) {
-    if (index < 0 || index >= this.length) {
-      throw new RangeError.range(
-          index, 0, this.length, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= length) {
+      throw RangeError.range(
+        index,
+        0,
+        length,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    return this._items[index];
+    return _items[index];
   }
 
   /// <summary>
@@ -350,20 +382,20 @@ abstract class ComplexPropertyCollection<
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<TComplexProperty> get iterator => this._items.iterator;
+  Iterator<TComplexProperty> get iterator => _items.iterator;
 
-// IEnumerator<TComplexProperty> GetEnumerator() {
-//   return this.items.GetEnumerator();
-// }
+  // IEnumerator<TComplexProperty> GetEnumerator() {
+  //   return this.items.GetEnumerator();
+  // }
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
-//        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
-//        {
-//            return this.items.GetEnumerator();
-//        }
+  //        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
+  //        {
+  //            return this.items.GetEnumerator();
+  //        }
 
   /// <summary>
   /// Writes the update to XML.
@@ -372,26 +404,26 @@ abstract class ComplexPropertyCollection<
   /// <param name="ewsObject">The ews object.</param>
   /// <param name="propertyDefinition">Property definition.</param>
   /// <returns>True if property generated serialization.</returns>
-//        bool ICustomUpdateSerializer.WriteSetUpdateToXml(
-//            EwsServiceXmlWriter writer,
-//            ServiceObject ewsObject,
-//            PropertyDefinition propertyDefinition)
-//        {
-//            // If the collection is empty, delete the property.
-//            if (this.Count == 0)
-//            {
-//                writer.WriteStartElement(XmlNamespace.Types, ewsObject.GetDeleteFieldXmlElementName());
-//                propertyDefinition.WriteToXml(writer);
-//                writer.WriteEndElement();
-//                return true;
-//            }
-//
-//            // Otherwise, use the default XML serializer.
-//            else
-//            {
-//                return false;
-//            }
-//        }
+  //        bool ICustomUpdateSerializer.WriteSetUpdateToXml(
+  //            EwsServiceXmlWriter writer,
+  //            ServiceObject ewsObject,
+  //            PropertyDefinition propertyDefinition)
+  //        {
+  //            // If the collection is empty, delete the property.
+  //            if (this.Count == 0)
+  //            {
+  //                writer.WriteStartElement(XmlNamespace.Types, ewsObject.GetDeleteFieldXmlElementName());
+  //                propertyDefinition.WriteToXml(writer);
+  //                writer.WriteEndElement();
+  //                return true;
+  //            }
+  //
+  //            // Otherwise, use the default XML serializer.
+  //            else
+  //            {
+  //                return false;
+  //            }
+  //        }
 
   /// <summary>
   /// Writes the deletion update to XML.
@@ -399,9 +431,9 @@ abstract class ComplexPropertyCollection<
   /// <param name="writer">The writer.</param>
   /// <param name="ewsObject">The ews object.</param>
   /// <returns>True if property generated serialization.</returns>
-//        bool ICustomUpdateSerializer.WriteDeleteUpdateToXml(EwsServiceXmlWriter writer, ServiceObject ewsObject)
-//        {
-//            // Use the default XML serializer.
-//            return false;
-//        }
+  //        bool ICustomUpdateSerializer.WriteDeleteUpdateToXml(EwsServiceXmlWriter writer, ServiceObject ewsObject)
+  //        {
+  //            // Use the default XML serializer.
+  //            return false;
+  //        }
 }

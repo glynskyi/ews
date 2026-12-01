@@ -29,7 +29,7 @@ import 'package:ews/Interfaces/ITraceListener.dart';
 /// EwsTraceListener logs request/responses to a text writer.
 /// </summary>
 class EwsTraceListener implements ITraceListener {
-//        /* private */ TextWriter writer;
+  //        /* private */ TextWriter writer;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EwsTraceListener"/> class.
@@ -37,31 +37,32 @@ class EwsTraceListener implements ITraceListener {
   /// </summary>
   EwsTraceListener();
 
-//            : this(Console.Out)
-//        {
-//        }
+  //            : this(Console.Out)
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EwsTraceListener"/> class.
   /// </summary>
   /// <param name="writer">The writer.</param>
-//        EwsTraceListener(TextWriter writer)
-//        {
-//            this.writer = writer;
-//        }
+  //        EwsTraceListener(TextWriter writer)
+  //        {
+  //            this.writer = writer;
+  //        }
 
   /// <summary>
   /// Handles a trace message
   /// </summary>
   /// <param name="traceType">Type of trace message.</param>
   /// <param name="traceMessage">The trace message.</param>
+  @override
   void Trace(String traceType, String traceMessage) {
     _printWrapped(traceMessage);
-//            this.writer.Write(traceMessage);
+    //            this.writer.Write(traceMessage);
   }
 
   void _printWrapped(String text) {
-    final pattern = new RegExp('.{1,800}'); // 800 is the size of each chunk
+    final pattern = RegExp('.{1,800}'); // 800 is the size of each chunk
     pattern.allMatches(text).forEach((match) => print(match.group(0)));
   }
 }

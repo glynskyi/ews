@@ -27,8 +27,6 @@ import 'dart:core';
 import 'dart:core' as core;
 
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/TypedPropertyDefinition.dart';
 
 /// <summary>
@@ -44,8 +42,10 @@ class GenericPropertyDefinition<TPropertyValue>
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
   GenericPropertyDefinition.withUri(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version);
+    super.xmlElementName,
+    super.uri,
+    super.version,
+  ) : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GenericPropertyDefinition&lt;T&gt;"/> class.
@@ -54,9 +54,12 @@ class GenericPropertyDefinition<TPropertyValue>
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  GenericPropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  GenericPropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GenericPropertyDefinition&lt;T&gt;"/> class.
@@ -67,13 +70,12 @@ class GenericPropertyDefinition<TPropertyValue>
   /// <param name="version">The version.</param>
   /// <param name="isNullable">if set to true, property value is nullable.</param>
   GenericPropertyDefinition.withFlagsAndNullable(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      bool isNullable)
-      : super.withUriAndFlagsAndNullable(
-            xmlElementName, uri, flags, version, isNullable);
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    super.isNullable,
+  ) : super.withUriAndFlagsAndNullable();
 
   /// <summary>
   /// Parses the specified value.
@@ -90,5 +92,5 @@ class GenericPropertyDefinition<TPropertyValue>
   /// </summary>
   @override
   core.Type get Type => TPropertyValue;
-//      this.IsNullable ? Nullable<TPropertyValue> :TPropertyValue;
+  //      this.IsNullable ? Nullable<TPropertyValue> :TPropertyValue;
 }

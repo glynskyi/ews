@@ -45,7 +45,7 @@ class ServiceResponse {
   ServiceError? _errorCode;
   String? _errorMessage;
   Map<String?, String?>? _errorDetails = {};
-  List<PropertyDefinitionBase?> _errorProperties = [];
+  final List<PropertyDefinitionBase?> _errorProperties = [];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ServiceResponse"/> class.
@@ -57,10 +57,10 @@ class ServiceResponse {
   /// </summary>
   /// <param name="soapFaultDetails">The SOAP fault details.</param>
   ServiceResponse.withSoapFault(SoapFaultDetails soapFaultDetails) {
-    this._result = ServiceResult.Error;
-    this._errorCode = soapFaultDetails.ResponseCode;
-    this._errorMessage = soapFaultDetails.FaultString;
-    this._errorDetails = soapFaultDetails.ErrorDetails;
+    _result = ServiceResult.Error;
+    _errorCode = soapFaultDetails.ResponseCode;
+    _errorMessage = soapFaultDetails.FaultString;
+    _errorDetails = soapFaultDetails.ErrorDetails;
   }
 
   /// <summary>
@@ -70,10 +70,10 @@ class ServiceResponse {
   /// <param name="responseCode">Response code</param>
   /// <param name="errorMessage">Detailed error message</param>
   ServiceResponse.withError(ServiceError responseCode, String errorMessage) {
-    this._result = ServiceResult.Error;
-    this._errorCode = responseCode;
-    this._errorMessage = errorMessage;
-    this._errorDetails = null;
+    _result = ServiceResult.Error;
+    _errorCode = responseCode;
+    _errorMessage = errorMessage;
+    _errorDetails = null;
   }
 
   /// <summary>
@@ -82,69 +82,90 @@ class ServiceResponse {
   /// <param name="reader">The reader.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String xmlElementName) async {
+    EwsServiceXmlReader reader,
+    String xmlElementName,
+  ) async {
     if (!reader.IsStartElementWithNamespace(
-        XmlNamespace.Messages, xmlElementName)) {
+      XmlNamespace.Messages,
+      xmlElementName,
+    )) {
       await reader.ReadStartElementWithNamespace(
-          XmlNamespace.Messages, xmlElementName);
+        XmlNamespace.Messages,
+        xmlElementName,
+      );
     }
 
-    this._result = reader.ReadAttributeValue<ServiceResult>(
-        XmlAttributeNames.ResponseClass);
+    _result = reader.ReadAttributeValue<ServiceResult>(
+      XmlAttributeNames.ResponseClass,
+    );
 
-    if (this._result == ServiceResult.Success ||
-        this._result == ServiceResult.Warning) {
-      if (this._result == ServiceResult.Warning) {
-        this._errorMessage = await reader.ReadElementValueWithNamespace(
-            XmlNamespace.Messages, XmlElementNames.MessageText);
+    if (_result == ServiceResult.Success || _result == ServiceResult.Warning) {
+      if (_result == ServiceResult.Warning) {
+        _errorMessage = await reader.ReadElementValueWithNamespace(
+          XmlNamespace.Messages,
+          XmlElementNames.MessageText,
+        );
       }
 
-      this._errorCode =
-          await reader.ReadElementValueWithNamespace<ServiceError>(
-              XmlNamespace.Messages, XmlElementNames.ResponseCode);
+      _errorCode = await reader.ReadElementValueWithNamespace<ServiceError>(
+        XmlNamespace.Messages,
+        XmlElementNames.ResponseCode,
+      );
 
-      if (this._result == ServiceResult.Warning) {
+      if (_result == ServiceResult.Warning) {
         await reader.ReadElementValueWithNamespace<int>(
-            XmlNamespace.Messages, XmlElementNames.DescriptiveLinkKey);
+          XmlNamespace.Messages,
+          XmlElementNames.DescriptiveLinkKey,
+        );
       }
 
       // If batch processing stopped, EWS returns an empty element. Skip over it.
-      if (this.BatchProcessingStopped) {
+      if (BatchProcessingStopped) {
         do {
           await reader.Read();
         } while (!reader.IsEndElementWithNamespace(
-            XmlNamespace.Messages, xmlElementName));
+          XmlNamespace.Messages,
+          xmlElementName,
+        ));
       } else {
-        await this.ReadElementsFromXml(reader);
+        await ReadElementsFromXml(reader);
 
         await reader.ReadEndElementIfNecessary(
-            XmlNamespace.Messages, xmlElementName);
+          XmlNamespace.Messages,
+          xmlElementName,
+        );
       }
     } else {
-      this._errorMessage = await reader.ReadElementValueWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.MessageText);
-      this._errorCode =
-          await reader.ReadElementValueWithNamespace<ServiceError>(
-              XmlNamespace.Messages, XmlElementNames.ResponseCode);
+      _errorMessage = await reader.ReadElementValueWithNamespace(
+        XmlNamespace.Messages,
+        XmlElementNames.MessageText,
+      );
+      _errorCode = await reader.ReadElementValueWithNamespace<ServiceError>(
+        XmlNamespace.Messages,
+        XmlElementNames.ResponseCode,
+      );
       await reader.ReadElementValueWithNamespace<int>(
-          XmlNamespace.Messages, XmlElementNames.DescriptiveLinkKey);
+        XmlNamespace.Messages,
+        XmlElementNames.DescriptiveLinkKey,
+      );
 
       while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, xmlElementName)) {
+        XmlNamespace.Messages,
+        xmlElementName,
+      )) {
         await reader.Read();
 
         if (reader.IsStartElement()) {
-          if (!await this
-              .LoadExtraErrorDetailsFromXml(reader, reader.LocalName)) {
+          if (!await LoadExtraErrorDetailsFromXml(reader, reader.LocalName)) {
             await reader.SkipCurrentElement();
           }
         }
       }
     }
 
-    this.MapErrorCodeToErrorMessage();
+    MapErrorCodeToErrorMessage();
 
-    this.Loaded();
+    Loaded();
   }
 
   /// <summary>
@@ -159,28 +180,32 @@ class ServiceResponse {
       if (reader.IsStartElement()) {
         switch (reader.LocalName) {
           case XmlElementNames.Value:
-            this._errorDetails![
-                    reader.ReadAttributeValue(XmlAttributeNames.Name)] =
+            _errorDetails![reader.ReadAttributeValue(XmlAttributeNames.Name)] =
                 await reader.ReadElementValue<String>();
             break;
 
           case XmlElementNames.FieldURI:
-            this._errorProperties.add(
-                ServiceObjectSchema.FindPropertyDefinition(
-                    reader.ReadAttributeValue(XmlAttributeNames.FieldURI)));
+            _errorProperties.add(
+              ServiceObjectSchema.FindPropertyDefinition(
+                reader.ReadAttributeValue(XmlAttributeNames.FieldURI),
+              ),
+            );
             break;
 
           case XmlElementNames.IndexedFieldURI:
-            this._errorProperties.add(new IndexedPropertyDefinition(
+            _errorProperties.add(
+              IndexedPropertyDefinition(
                 reader.ReadAttributeValue(XmlAttributeNames.FieldURI),
-                reader.ReadAttributeValue(XmlAttributeNames.FieldIndex)));
+                reader.ReadAttributeValue(XmlAttributeNames.FieldIndex),
+              ),
+            );
             break;
 
           case XmlElementNames.ExtendedFieldURI:
             ExtendedPropertyDefinition extendedPropDef =
-                new ExtendedPropertyDefinition();
+                ExtendedPropertyDefinition();
             await extendedPropDef.LoadFromXml(reader);
-            this._errorProperties.add(extendedPropDef);
+            _errorProperties.add(extendedPropDef);
             break;
 
           default:
@@ -188,7 +213,9 @@ class ServiceResponse {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.MessageXml));
+      XmlNamespace.Messages,
+      XmlElementNames.MessageXml,
+    ));
   }
 
   /// <summary>
@@ -201,8 +228,8 @@ class ServiceResponse {
   /// </summary>
   void MapErrorCodeToErrorMessage() {
     // Use a better error message when an item cannot be updated because its changeKey is old.
-    if (this.ErrorCode == ServiceError.ErrorIrresolvableConflict) {
-      this.ErrorMessage = "Strings.ItemIsOutOfDate";
+    if (ErrorCode == ServiceError.ErrorIrresolvableConflict) {
+      ErrorMessage = "Strings.ItemIsOutOfDate";
     }
   }
 
@@ -216,9 +243,9 @@ class ServiceResponse {
   /// Reads the headers from a HTTP response
   /// </summary>
   /// <param name="responseHeaders">a collection of response headers</param>
-//        void ReadHeader(WebHeaderCollection responseHeaders)
-//        {
-//        }
+  //        void ReadHeader(WebHeaderCollection responseHeaders)
+  //        {
+  //        }
 
   /// <summary>
   /// Loads extra error details from XML
@@ -228,11 +255,15 @@ class ServiceResponse {
   /// <returns>True if the expected extra details is loaded;
   /// False if the element name does not match the expected element. </returns>
   Future<bool> LoadExtraErrorDetailsFromXml(
-      EwsServiceXmlReader reader, String xmlElementName) async {
+    EwsServiceXmlReader reader,
+    String xmlElementName,
+  ) async {
     if (reader.IsStartElementWithNamespace(
-            XmlNamespace.Messages, XmlElementNames.MessageXml) &&
+          XmlNamespace.Messages,
+          XmlElementNames.MessageXml,
+        ) &&
         !reader.IsEmptyElement) {
-      await this.ParseMessageXml(reader);
+      await ParseMessageXml(reader);
 
       return true;
     } else {
@@ -244,15 +275,15 @@ class ServiceResponse {
   /// Throws a ServiceResponseException if this response has its Result property set to Error.
   /// </summary>
   void ThrowIfNecessary() {
-    this.InternalThrowIfNecessary();
+    InternalThrowIfNecessary();
   }
 
   /// <summary>
   /// method that throws a ServiceResponseException if this response has its Result property set to Error.
   /// </summary>
   void InternalThrowIfNecessary() {
-    if (this.Result == ServiceResult.Error) {
-      throw new ServiceResponseException(this);
+    if (Result == ServiceResult.Error) {
+      throw ServiceResponseException(this);
     }
   }
 
@@ -260,28 +291,28 @@ class ServiceResponse {
   /// Gets a value indicating whether a batch request stopped processing before the end.
   /// </summary>
   bool get BatchProcessingStopped =>
-      (this._result == ServiceResult.Warning) &&
-      (this._errorCode == ServiceError.ErrorBatchProcessingStopped);
+      (_result == ServiceResult.Warning) &&
+      (_errorCode == ServiceError.ErrorBatchProcessingStopped);
 
   /// <summary>
   /// Gets the result associated with this response.
   /// </summary>
-  ServiceResult? get Result => this._result;
+  ServiceResult? get Result => _result;
 
   /// <summary>
   /// Gets the error code associated with this response.
   /// </summary>
-  ServiceError? get ErrorCode => this._errorCode;
+  ServiceError? get ErrorCode => _errorCode;
 
   /// <summary>
   /// Gets a detailed error message associated with the response. If Result is set to Success, ErrorMessage returns null.
   /// ErrorMessage is localized according to the PreferredCulture property of the ExchangeService object that
   /// was used to call the method that generated the response.
   /// </summary>
-  String? get ErrorMessage => this._errorMessage;
+  String? get ErrorMessage => _errorMessage;
 
   set ErrorMessage(String? value) {
-    this._errorMessage = value;
+    _errorMessage = value;
   }
 
   /// <summary>
@@ -290,7 +321,7 @@ class ServiceResponse {
   /// the ErrorDetailsDictionary will contain keys for EffectiveStartDate and EffectiveEndDate.
   /// </summary>
   /// <value>The error details dictionary.</value>
-  Map<String?, String?>? get ErrorDetails => this._errorDetails;
+  Map<String?, String?>? get ErrorDetails => _errorDetails;
 
   /// <summary>
   /// Gets information about property errors associated with the response. If Result is set to Success, ErrorProperties returns null.
@@ -298,7 +329,7 @@ class ServiceResponse {
   /// ErrorProperties will contain the definition of the property that was invalid for the request.
   /// </summary>
   /// <value>The error properties list.</value>
-  List<PropertyDefinitionBase?> get ErrorProperties => this._errorProperties;
+  List<PropertyDefinitionBase?> get ErrorProperties => _errorProperties;
 
   @override
   String toString() {

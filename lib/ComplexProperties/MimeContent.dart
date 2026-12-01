@@ -36,7 +36,7 @@ class MimeContent extends MimeContentBase {
   /// <summary>
   /// Initializes a new instance of the <see cref="MimeContent"/> class.
   /// </summary>
-  MimeContent() {}
+  MimeContent();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MimeContent"/> class.
@@ -44,8 +44,8 @@ class MimeContent extends MimeContentBase {
   /// <param name="characterSet">The character set of the content.</param>
   /// <param name="content">The content.</param>
   MimeContent.withContent(String characterSet, Uint8List content) {
-    this.CharacterSet = characterSet;
-    this.Content = content;
+    CharacterSet = characterSet;
+    Content = content;
   }
 
   /// <summary>
@@ -56,20 +56,20 @@ class MimeContent extends MimeContentBase {
   /// </returns>
   @override
   String toString() {
-    if (this.Content == null) {
+    if (Content == null) {
       return "";
     } else {
       try {
         // return the Base64 representation of the content.
         // Note: Encoding.GetString can throw DecoderFallbackException which is a subclass
         // of ArgumentException.
-        String? charSet = StringUtils.IsNullOrEmpty(this.CharacterSet)
+        String? charSet = StringUtils.IsNullOrEmpty(CharacterSet)
             ? utf8.name
-            : this.CharacterSet;
+            : CharacterSet;
         Encoding encoding = Encoding.getByName(charSet)!;
-        return encoding.decode(this.Content!);
+        return encoding.decode(Content!);
       } catch (ArgumentException) {
-        return base64.encode(this.Content!);
+        return base64.encode(Content!);
       }
     }
   }

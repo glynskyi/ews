@@ -49,7 +49,7 @@ class ExtendedPropertyCollection
   /// <returns>Complex property instance.</returns>
   @override
   ExtendedProperty CreateComplexProperty(String xmlElementName) {
-    return new ExtendedProperty();
+    return ExtendedProperty();
   }
 
   /// <summary>
@@ -70,11 +70,13 @@ class ExtendedPropertyCollection
   /// <param name="localElementName">Name of the local element.</param>
   @override
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? localElementName) async {
-    ExtendedProperty extendedProperty = new ExtendedProperty();
+    EwsServiceXmlReader reader,
+    String? localElementName,
+  ) async {
+    ExtendedProperty extendedProperty = ExtendedProperty();
 
     await extendedProperty.LoadFromXml(reader, reader.LocalName);
-    this.InternalAdd(extendedProperty);
+    InternalAdd(extendedProperty);
   }
 
   /// <summary>
@@ -95,14 +97,14 @@ class ExtendedPropertyCollection
   /// <param name="propertyDefinition">The property definition.</param>
   /// <returns>ExtendedProperty.</returns>
   ExtendedProperty _GetOrAddExtendedProperty(
-      ExtendedPropertyDefinition propertyDefinition) {
-    ExtendedProperty? extendedProperty = null;
+    ExtendedPropertyDefinition propertyDefinition,
+  ) {
+    ExtendedProperty? extendedProperty;
     OutParam<ExtendedProperty> extendedPropertyOut =
-        new OutParam<ExtendedProperty>();
-    if (!this._TryGetProperty(propertyDefinition, extendedPropertyOut)) {
-      extendedProperty =
-          new ExtendedProperty.withDefinition(propertyDefinition);
-      this.InternalAdd(extendedProperty);
+        OutParam<ExtendedProperty>();
+    if (!_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
+      extendedProperty = ExtendedProperty.withDefinition(propertyDefinition);
+      InternalAdd(extendedProperty);
     } else {
       extendedProperty = extendedPropertyOut.param;
     }
@@ -115,9 +117,12 @@ class ExtendedPropertyCollection
   /// <param name="propertyDefinition">The property definition.</param>
   /// <param name="value">The value.</param>
   void SetExtendedProperty(
-      ExtendedPropertyDefinition propertyDefinition, Object value) {
-    ExtendedProperty extendedProperty =
-        this._GetOrAddExtendedProperty(propertyDefinition);
+    ExtendedPropertyDefinition propertyDefinition,
+    Object value,
+  ) {
+    ExtendedProperty extendedProperty = _GetOrAddExtendedProperty(
+      propertyDefinition,
+    );
     extendedProperty.Value = value;
   }
 
@@ -129,12 +134,12 @@ class ExtendedPropertyCollection
   bool RemoveExtendedProperty(ExtendedPropertyDefinition propertyDefinition) {
     EwsUtilities.ValidateParam(propertyDefinition, "propertyDefinition");
 
-    ExtendedProperty? extendedProperty = null;
+    ExtendedProperty? extendedProperty;
     OutParam<ExtendedProperty> extendedPropertyOut =
-        new OutParam<ExtendedProperty>();
-    if (this._TryGetProperty(propertyDefinition, extendedPropertyOut)) {
+        OutParam<ExtendedProperty>();
+    if (_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
       extendedProperty = extendedPropertyOut.param;
-      return this.InternalRemove(extendedProperty);
+      return InternalRemove(extendedProperty);
     } else {
       return false;
     }
@@ -146,11 +151,13 @@ class ExtendedPropertyCollection
   /// <param name="propertyDefinition">The property definition.</param>
   /// <param name="extendedProperty">The extended property.</param>
   /// <returns>True of property exists in collection.</returns>
-  bool _TryGetProperty(ExtendedPropertyDefinition propertyDefinition,
-      OutParam<ExtendedProperty> extendedPropertyOut) {
+  bool _TryGetProperty(
+    ExtendedPropertyDefinition propertyDefinition,
+    OutParam<ExtendedProperty> extendedPropertyOut,
+  ) {
     bool found = false;
     extendedPropertyOut.param = null;
-    for (ExtendedProperty prop in this.Items) {
+    for (ExtendedProperty prop in Items) {
       if (prop.PropertyDefinition == propertyDefinition) {
         found = true;
         extendedPropertyOut.param = prop;
@@ -167,48 +174,50 @@ class ExtendedPropertyCollection
   /// <param name="propertyValue">The property value.</param>
   /// <typeparam name="T">Type of expected property value.</typeparam>
   /// <returns>True if property exists in collection.</returns>
-  bool TryGetValue<T>(ExtendedPropertyDefinition propertyDefinition,
-      OutParam<T> propertyValueOut) {
-    ExtendedProperty? extendedProperty = null;
+  bool TryGetValue<T>(
+    ExtendedPropertyDefinition propertyDefinition,
+    OutParam<T> propertyValueOut,
+  ) {
+    ExtendedProperty? extendedProperty;
     OutParam<ExtendedProperty> extendedPropertyOut =
-        new OutParam<ExtendedProperty>();
-    if (this._TryGetProperty(propertyDefinition, extendedPropertyOut)) {
+        OutParam<ExtendedProperty>();
+    if (_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
       extendedProperty = extendedPropertyOut.param;
       // todo ("implement runtimeType check")
-//      if (T.runtimeType is propertyDefinition.Type) {
-//        String errorMessage = String.format(
-//            "Property definition type '%s' and type parameter '%s' aren't compatible.",
-//            propertyDefinition.getType().getSimpleName(),
-//            cls.getSimpleName());
-//        throw new ArgumentException(errorMessage, "propertyDefinition");
-//      }
+      //      if (T.runtimeType is propertyDefinition.Type) {
+      //        String errorMessage = String.format(
+      //            "Property definition type '%s' and type parameter '%s' aren't compatible.",
+      //            propertyDefinition.getType().getSimpleName(),
+      //            cls.getSimpleName());
+      //        throw new ArgumentException(errorMessage, "propertyDefinition");
+      //      }
       propertyValueOut.param = extendedProperty!.Value as T?;
       return true;
     } else {
       propertyValueOut.param = null;
       return false;
     }
-//  ExtendedProperty extendedProperty;
-//  if (this.TryGetProperty(propertyDefinition, out extendedProperty))
-//  {
-//  // Verify that the type parameter and property definition's type are compatible.
-//  if (!typeof(T).IsAssignableFrom(propertyDefinition.Type))
-//  {
-//  String errorMessage = string.Format(
-//  Strings.PropertyDefinitionTypeMismatch,
-//  EwsUtilities.GetPrintableTypeName(propertyDefinition.Type),
-//  EwsUtilities.GetPrintableTypeName(typeof(T)));
-//  throw new ArgumentException(errorMessage, "propertyDefinition");
-//  }
-//
-//  propertyValue = (T)extendedProperty.Value;
-//  return true;
-//  }
-//  else
-//  {
-//  propertyValue = default(T);
-//  return false;
-//  }
+    //  ExtendedProperty extendedProperty;
+    //  if (this.TryGetProperty(propertyDefinition, out extendedProperty))
+    //  {
+    //  // Verify that the type parameter and property definition's type are compatible.
+    //  if (!typeof(T).IsAssignableFrom(propertyDefinition.Type))
+    //  {
+    //  String errorMessage = string.Format(
+    //  Strings.PropertyDefinitionTypeMismatch,
+    //  EwsUtilities.GetPrintableTypeName(propertyDefinition.Type),
+    //  EwsUtilities.GetPrintableTypeName(typeof(T)));
+    //  throw new ArgumentException(errorMessage, "propertyDefinition");
+    //  }
+    //
+    //  propertyValue = (T)extendedProperty.Value;
+    //  return true;
+    //  }
+    //  else
+    //  {
+    //  propertyValue = default(T);
+    //  return false;
+    //  }
   }
 
   /// <summary>
@@ -220,29 +229,39 @@ class ExtendedPropertyCollection
   /// <returns>
   /// True if property generated serialization.
   /// </returns>
-  bool WriteSetUpdateToXml(EwsServiceXmlWriter writer, ServiceObject? ewsObject,
-      PropertyDefinition propertyDefinition) {
+  @override
+  bool WriteSetUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+    PropertyDefinition propertyDefinition,
+  ) {
     List<ExtendedProperty> propertiesToSet = <ExtendedProperty>[];
 
-    propertiesToSet.addAll(this.AddedItems);
-    propertiesToSet.addAll(this.ModifiedItems);
+    propertiesToSet.addAll(AddedItems);
+    propertiesToSet.addAll(ModifiedItems);
 
     for (ExtendedProperty extendedProperty in propertiesToSet) {
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject!.GetSetFieldXmlElementName());
+        XmlNamespace.Types,
+        ewsObject!.GetSetFieldXmlElementName(),
+      );
       extendedProperty.PropertyDefinition!.WriteToXml(writer);
 
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject.GetXmlElementName());
+        XmlNamespace.Types,
+        ewsObject.GetXmlElementName(),
+      );
       extendedProperty.WriteToXml(writer, XmlElementNames.ExtendedProperty);
       writer.WriteEndElement();
 
       writer.WriteEndElement();
     }
 
-    for (ExtendedProperty? extendedProperty in this.RemovedItems) {
+    for (ExtendedProperty? extendedProperty in RemovedItems) {
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject!.GetDeleteFieldXmlElementName());
+        XmlNamespace.Types,
+        ewsObject!.GetDeleteFieldXmlElementName(),
+      );
       extendedProperty!.PropertyDefinition!.WriteToXml(writer);
       writer.WriteEndElement();
     }
@@ -258,11 +277,16 @@ class ExtendedPropertyCollection
   /// <returns>
   /// True if property generated serialization.
   /// </returns>
+  @override
   bool WriteDeleteUpdateToXml(
-      EwsServiceXmlWriter writer, ServiceObject? ewsObject) {
-    for (ExtendedProperty extendedProperty in this.Items) {
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+  ) {
+    for (ExtendedProperty extendedProperty in Items) {
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject!.GetDeleteFieldXmlElementName());
+        XmlNamespace.Types,
+        ewsObject!.GetDeleteFieldXmlElementName(),
+      );
       extendedProperty.PropertyDefinition!.WriteToXml(writer);
       writer.WriteEndElement();
     }

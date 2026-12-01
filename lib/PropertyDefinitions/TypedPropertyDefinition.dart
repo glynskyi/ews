@@ -26,8 +26,6 @@
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/misc/StringUtils.dart';
@@ -46,9 +44,11 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
   TypedPropertyDefinition.withUri(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version) {
-    this.isNullable = false;
+    super.xmlElementName,
+    super.uri,
+    super.version,
+  ) : super.withUri() {
+    isNullable = false;
   }
 
   /// <summary>
@@ -58,9 +58,12 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  TypedPropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  TypedPropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TypedPropertyDefinition"/> class.
@@ -71,14 +74,12 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// <param name="version">The version.</param>
   /// <param name="isNullable">Indicates that this property definition is for a nullable property.</param>
   TypedPropertyDefinition.withUriAndFlagsAndNullable(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      bool isNullable)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {
-    this.isNullable = isNullable;
-  }
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    this.isNullable,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Parses the specified value.
@@ -91,7 +92,7 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// Gets a value indicating whether this property definition is for a nullable type (ref, int?, bool?...).
   /// </summary>
   @override
-  bool get IsNullable => this.isNullable;
+  bool get IsNullable => isNullable;
 
   /// <summary>
   /// Convert instance to string.
@@ -109,12 +110,16 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
     String? value = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Types, this.XmlElementName);
+      XmlNamespace.Types,
+      XmlElementName,
+    );
 
     if (!StringUtils.IsNullOrEmpty(value)) {
-      propertyBag[this] = this.Parse(value);
+      propertyBag[this] = Parse(value);
     }
   }
 
@@ -125,13 +130,15 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     Object? value = propertyBag[this];
 
     if (value != null) {
-      writer.WriteElementValue(
-          XmlNamespace.Types, this.XmlElementName, this.Name, value);
+      writer.WriteElementValue(XmlNamespace.Types, XmlElementName, Name, value);
     }
   }
 }

@@ -50,5 +50,5 @@ enum ContainmentMode {
   /// <summary>
   /// The comparison is between an exact phrase in the String and the constant.
   /// </summary>
-  ExactPhrase
+  ExactPhrase,
 }

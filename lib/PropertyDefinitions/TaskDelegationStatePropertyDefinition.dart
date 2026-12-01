@@ -24,8 +24,6 @@
  */
 
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/TaskDelegationState.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 
@@ -53,9 +51,12 @@ class TaskDelegationStatePropertyDefinition
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  TaskDelegationStatePropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  TaskDelegationStatePropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Parses the specified value.
@@ -75,9 +76,10 @@ class TaskDelegationStatePropertyDefinition
         return TaskDelegationState.Declined;
       default:
         EwsUtilities.Assert(
-            false,
-            "TaskDelegationStatePropertyDefinition.Parse",
-            """string.Format("TaskDelegationStatePropertyDefinition.Parse(): value {0} cannot be handled.", value)""");
+          false,
+          "TaskDelegationStatePropertyDefinition.Parse",
+          """string.Format("TaskDelegationStatePropertyDefinition.Parse(): value {0} cannot be handled.", value)""",
+        );
         return null; // To keep the compiler happy
     }
   }
@@ -100,12 +102,6 @@ class TaskDelegationStatePropertyDefinition
         return Owned;
       case TaskDelegationState.Declined:
         return Accepted;
-      default:
-        EwsUtilities.Assert(
-            false,
-            "TaskDelegationStatePropertyDefinition.ToString",
-            "Invalid TaskDelegationState value.");
-        return null; // To keep the compiler happy
     }
   }
 }

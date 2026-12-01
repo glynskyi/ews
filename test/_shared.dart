@@ -25,8 +25,10 @@ BasicCredentials wrongUserCredential = BasicCredentials(
   null,
 );
 
-ExchangeService prepareExchangeService(BasicCredentials credentials,
-    [requestedExchangeVersion = ExchangeVersion.Exchange2010_SP1]) {
+ExchangeService prepareExchangeService(
+  BasicCredentials credentials, [
+  requestedExchangeVersion = ExchangeVersion.Exchange2010_SP1,
+]) {
   return ExchangeService.withVersion(requestedExchangeVersion)
     ..Url = Uri.parse("https://outlook.office365.com/ews/exchange.asmx")
     ..Credentials = credentials

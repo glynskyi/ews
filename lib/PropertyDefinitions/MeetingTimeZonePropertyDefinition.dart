@@ -30,8 +30,6 @@ import 'package:ews/ComplexProperties/MeetingTimeZone.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 
@@ -46,9 +44,12 @@ class MeetingTimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  MeetingTimeZonePropertyDefinition.withUriAndFlags(String xmlElementName,
-      String uri, List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  MeetingTimeZonePropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Loads from XML.
@@ -57,12 +58,14 @@ class MeetingTimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
-    MeetingTimeZone meetingTimeZone = new MeetingTimeZone();
-    await meetingTimeZone.LoadFromXml(reader, this.XmlElementName);
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
+    MeetingTimeZone meetingTimeZone = MeetingTimeZone();
+    await meetingTimeZone.LoadFromXml(reader, XmlElementName);
 
     throw NotImplementedException("LoadPropertyValueFromXml");
-//            propertyBag[AppointmentSchema.StartTimeZone] = meetingTimeZone.ToTimeZoneInfo();
+    //            propertyBag[AppointmentSchema.StartTimeZone] = meetingTimeZone.ToTimeZoneInfo();
   }
 
   /// <summary>
@@ -72,12 +75,15 @@ class MeetingTimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     MeetingTimeZone? value = propertyBag[this] as MeetingTimeZone?;
 
     if (value != null) {
-      value.WriteToXml(writer, this.XmlElementName);
+      value.WriteToXml(writer, XmlElementName);
     }
   }
 

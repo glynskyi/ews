@@ -35,7 +35,7 @@ class StreamingSubscription extends SubscriptionBase {
   /// Initializes a new instance of the <see cref="StreamingSubscription"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
-  StreamingSubscription(ExchangeService service) : super(service) {}
+  StreamingSubscription(super.service);
 
   /// <summary>
   /// Initializes a new instance with the specified subscription id, for continuing an existing subscription.
@@ -43,16 +43,17 @@ class StreamingSubscription extends SubscriptionBase {
   /// <param name="service">The service.</param>
   /// <param name="subscriptionId">The id of a previously created streaming subscription.</param>
   StreamingSubscription.witSubscriptionId(
-      ExchangeService service, String subscriptionId)
-      : super(service) {
-    this.Id = subscriptionId;
+    super.service,
+    String subscriptionId,
+  ) {
+    Id = subscriptionId;
   }
 
   /// <summary>
   /// Unsubscribes from the streaming subscription.
   /// </summary>
   void Unsubscribe() {
-    this.Service.Unsubscribe(this.Id);
+    Service.Unsubscribe(Id);
   }
 
   /// <summary>
@@ -61,23 +62,24 @@ class StreamingSubscription extends SubscriptionBase {
   /// <param name="callback">The AsyncCallback delegate.</param>
   /// <param name="state">An object that contains state information for this request.</param>
   /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-// IAsyncResult BeginUnsubscribe(AsyncCallback callback, object state)
-//        {
-//            return this.Service.BeginUnsubscribe(callback, state, this.Id);
-//        }
+  // IAsyncResult BeginUnsubscribe(AsyncCallback callback, object state)
+  //        {
+  //            return this.Service.BeginUnsubscribe(callback, state, this.Id);
+  //        }
 
   /// <summary>
   /// Ends an asynchronous request to unsubscribe from the streaming subscription.
   /// </summary>
   /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-// void EndUnsubscribe(IAsyncResult asyncResult)
-//        {
-//            this.Service.EndUnsubscribe(asyncResult);
-//        }
+  // void EndUnsubscribe(IAsyncResult asyncResult)
+  //        {
+  //            this.Service.EndUnsubscribe(asyncResult);
+  //        }
 
   /// <summary>
   /// Gets the service used to create this subscription.
   /// </summary>
+  @override
   ExchangeService get Service => super.Service;
 
   /// <summary>

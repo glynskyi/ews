@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/CalendarResponseMessage.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -35,7 +34,8 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 /// </summary>
 class AcceptMeetingInvitationMessage
     extends CalendarResponseMessage<MeetingResponse> {
-  /* private */ bool? tentative;
+  /* private */
+  bool? tentative;
 
   @override
   ServiceObjectDefinitionAttribute? getServiceObjectDefinitionAttribute() {
@@ -47,10 +47,7 @@ class AcceptMeetingInvitationMessage
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
   /// <param name="tentative">if set to <c>true</c> accept invitation tentatively.</param>
-  AcceptMeetingInvitationMessage(Item referenceItem, bool tentative)
-      : super(referenceItem) {
-    this.tentative = tentative;
-  }
+  AcceptMeetingInvitationMessage(super.referenceItem, bool this.tentative);
 
   /// <summary>
   /// This methods lets subclasses of ServiceObject override the default mechanism
@@ -68,7 +65,7 @@ class AcceptMeetingInvitationMessage
   /// </remarks>
   @override
   String GetXmlElementNameOverride() {
-    if (this.tentative!) {
+    if (tentative!) {
       return XmlElementNames.TentativelyAcceptItem;
     } else {
       return XmlElementNames.AcceptItem;
@@ -87,5 +84,5 @@ class AcceptMeetingInvitationMessage
   /// <summary>
   /// Gets a value indicating whether the associated meeting is tentatively accepted.
   /// </summary>
-  bool? get Tentative => this.tentative;
+  bool? get Tentative => tentative;
 }

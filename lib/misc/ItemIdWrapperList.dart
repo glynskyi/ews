@@ -27,7 +27,7 @@ import 'dart:collection';
 
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart' as serviceObjects;
+import 'package:ews/Core/ServiceObjects/Items/Item.dart' as service_objects;
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/AbstractItemIdWrapper.dart';
 import 'package:ews/misc/ItemIdWrapper.dart';
@@ -48,23 +48,23 @@ class ItemIdWrapperList
   /// <summary>
   /// Initializes a new instance of the <see cref="ItemIdWrapperList"/> class.
   /// </summary>
-  ItemIdWrapperList() {}
+  ItemIdWrapperList();
 
   /// <summary>
   /// Adds the specified item.
   /// </summary>
   /// <param name="item">The item.</param>
-  void Add(serviceObjects.Item item) {
-    this.itemIds.add(new ItemWrapper(item));
+  void Add(service_objects.Item item) {
+    itemIds.add(ItemWrapper(item));
   }
 
   /// <summary>
   /// Adds the range.
   /// </summary>
   /// <param name="items">The items.</param>
-  void AddRange(Iterable<serviceObjects.Item> items) {
-    for (serviceObjects.Item item in items) {
-      this.Add(item);
+  void AddRange(Iterable<service_objects.Item> items) {
+    for (service_objects.Item item in items) {
+      Add(item);
     }
   }
 
@@ -73,7 +73,7 @@ class ItemIdWrapperList
   /// </summary>
   /// <param name="itemId">The item id.</param>
   void AddItemId(ItemId? itemId) {
-    this.itemIds.add(new ItemIdWrapper(itemId));
+    itemIds.add(ItemIdWrapper(itemId));
   }
 
   /// <summary>
@@ -82,7 +82,7 @@ class ItemIdWrapperList
   /// <param name="itemIds">The item ids.</param>
   void AddRangeItemIds(Iterable<ItemId?> itemIds) {
     for (ItemId? itemId in itemIds) {
-      this.AddItemId(itemId);
+      AddItemId(itemId);
     }
   }
 
@@ -92,12 +92,15 @@ class ItemIdWrapperList
   /// <param name="writer">The writer.</param>
   /// <param name="ewsNamesapce">The ews namesapce.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
-  void WriteToXml(EwsServiceXmlWriter writer, XmlNamespace ewsNamesapce,
-      String xmlElementName) {
-    if (this.Count > 0) {
+  void WriteToXml(
+    EwsServiceXmlWriter writer,
+    XmlNamespace ewsNamesapce,
+    String xmlElementName,
+  ) {
+    if (Count > 0) {
       writer.WriteStartElement(ewsNamesapce, xmlElementName);
 
-      for (AbstractItemIdWrapper itemIdWrapper in this.itemIds) {
+      for (AbstractItemIdWrapper itemIdWrapper in itemIds) {
         itemIdWrapper.WriteToXml(writer);
       }
 
@@ -109,14 +112,14 @@ class ItemIdWrapperList
   /// Gets the count.
   /// </summary>
   /// <value>The count.</value>
-  int get Count => this.itemIds.length;
+  int get Count => itemIds.length;
 
   /// <summary>
   /// Gets the <see cref="Microsoft.Exchange.WebServices.Data.Item"/> at the specified index.
   /// </summary>
   /// <param name="index">the index</param>
-  serviceObjects.Item? operator [](int index) {
-    return this.itemIds[index].GetItem();
+  service_objects.Item? operator [](int index) {
+    return itemIds[index].GetItem();
   }
 
   /// <summary>
@@ -126,20 +129,20 @@ class ItemIdWrapperList
   ///
   @override
   // TODO: implement iterator
-  Iterator<AbstractItemIdWrapper> get iterator => this.itemIds.iterator;
+  Iterator<AbstractItemIdWrapper> get iterator => itemIds.iterator;
 
-//
-// IEnumerator<AbstractItemIdWrapper> GetEnumerator()
-//        {
-//            return this.itemIds.GetEnumerator();
-//        }
+  //
+  // IEnumerator<AbstractItemIdWrapper> GetEnumerator()
+  //        {
+  //            return this.itemIds.GetEnumerator();
+  //        }
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
-//        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
-//        {
-//            return this.itemIds.GetEnumerator();
-//        }
+  //        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
+  //        {
+  //            return this.itemIds.GetEnumerator();
+  //        }
 }

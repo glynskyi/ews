@@ -28,7 +28,6 @@ import 'package:ews/Core/Requests/FindRequest.dart';
 import 'package:ews/Core/Responses/FindFolderResponse.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a FindFolder request.
@@ -39,9 +38,7 @@ class FindFolderRequest extends FindRequest<FindFolderResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  FindFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  FindFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Creates the service response.
@@ -51,8 +48,10 @@ class FindFolderRequest extends FindRequest<FindFolderResponse> {
   /// <returns>Service response.</returns>
   @override
   FindFolderResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new FindFolderResponse(this.View!.GetPropertySetOrDefault());
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return FindFolderResponse(View!.GetPropertySetOrDefault());
   }
 
   /// <summary>

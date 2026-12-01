@@ -56,18 +56,19 @@ abstract class CreateItemResponseBase extends ServiceResponse {
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await super.ReadElementsFromXml(reader);
 
-    this._items = await reader.ReadServiceObjectsCollectionFromXml<Item>(
-        XmlElementNames.Items,
-        this.GetObjectInstance,
-        false,
-        /* clearPropertyBag */
-        null,
-        /* requestedPropertySet */
-        false); /* summaryPropertiesOnly */
+    _items = await reader.ReadServiceObjectsCollectionFromXml<Item>(
+      XmlElementNames.Items,
+      GetObjectInstance,
+      false,
+      /* clearPropertyBag */
+      null,
+      /* requestedPropertySet */
+      false,
+    ); /* summaryPropertiesOnly */
   }
 
   /// <summary>
   /// Gets the items.
   /// </summary>
-  List<Item?>? get Items => this._items;
+  List<Item?>? get Items => _items;
 }

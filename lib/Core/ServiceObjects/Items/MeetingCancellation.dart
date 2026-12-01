@@ -25,7 +25,6 @@
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/EnhancedLocation.dart' as complex;
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
     as complex;
@@ -47,14 +46,14 @@ class MeetingCancellation extends MeetingMessage {
   /// Initializes a new instance of the <see cref="MeetingCancellation"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  MeetingCancellation.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment) {}
+  MeetingCancellation.withAttachment(super.parentAttachment)
+    : super.withAttachment();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingCancellation"/> class.
   /// </summary>
   /// <param name="service">EWS service to which this object belongs.</param>
-  MeetingCancellation(ExchangeService service) : super(service) {}
+  MeetingCancellation(super.service);
 
   /// <summary>
   /// Binds to an existing meeting cancellation message and loads the specified set of properties.
@@ -65,7 +64,10 @@ class MeetingCancellation extends MeetingMessage {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A MeetingCancellation instance representing the meeting cancellation message corresponding to the specified Id.</returns>
   static Future<MeetingCancellation> Bind(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<MeetingCancellation>(id, propertySet);
   }
 
@@ -77,9 +79,14 @@ class MeetingCancellation extends MeetingMessage {
   /// <param name="id">The Id of the meeting cancellation message to bind to.</param>
   /// <returns>A MeetingCancellation instance representing the meeting cancellation message corresponding to the specified Id.</returns>
   static Future<MeetingCancellation> BindWithItemId(
-      ExchangeService service, ItemId id) {
+    ExchangeService service,
+    ItemId id,
+  ) {
     return MeetingCancellation.Bind(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -98,10 +105,10 @@ class MeetingCancellation extends MeetingMessage {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-// CalendarActionResults RemoveMeetingFromCalendar()
-//        {
-//            return new CalendarActionResults(new RemoveFromCalendar(this).InternalCreate(null, null));
-//        }
+  // CalendarActionResults RemoveMeetingFromCalendar()
+  //        {
+  //            return new CalendarActionResults(new RemoveFromCalendar(this).InternalCreate(null, null));
+  //        }
 
   /// <summary>
   /// Gets the minimum required server version.
@@ -115,34 +122,35 @@ class MeetingCancellation extends MeetingMessage {
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-// DateTime get Start =>this.PropertyBag[MeetingCancellationSchema.Start];
+  // DateTime get Start =>this.PropertyBag[MeetingCancellationSchema.Start];
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-// DateTime get  End => this.PropertyBag[MeetingCancellationSchema.End];
+  // DateTime get  End => this.PropertyBag[MeetingCancellationSchema.End];
 
   /// <summary>
   /// Gets the location of this appointment.
   /// </summary>
-// String get Location => this.PropertyBag[MeetingCancellationSchema.Location];
+  // String get Location => this.PropertyBag[MeetingCancellationSchema.Location];
 
   /// <summary>
   /// Gets the recurrence pattern for this meeting request.
   /// </summary>
   complex.Recurrence? get Recurrence =>
-      this.PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
+      PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
 
   /// <summary>
   /// Gets the Enhanced location object.
   /// </summary>
   complex.EnhancedLocation? get EnhancedLocation =>
-      this.PropertyBag[MeetingCancellationSchema.EnhancedLocation]
+      PropertyBag[MeetingCancellationSchema.EnhancedLocation]
           as complex.EnhancedLocation?;
 
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {
     return ServiceObjectDefinitionAttribute(
-        XmlElementNames.MeetingCancellation);
+      XmlElementNames.MeetingCancellation,
+    );
   }
 }

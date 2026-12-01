@@ -42,18 +42,20 @@ class AttributedStringCollection
   /// Creates a new instance of the <see cref="AttributedStringCollection"/> class.
   /// </summary>
   AttributedStringCollection()
-      : this.withElementName(XmlElementNames.StringAttributedValue);
+    : this.withElementName(XmlElementNames.StringAttributedValue);
 
   /// <summary>
   /// Creates a new instance of the <see cref="AttributedStringCollection"/> class.
   /// </summary>
   /// <param name="collectionItemXmlElementName">Name of the collection item XML element.</param>
   AttributedStringCollection.withElementName(
-      String collectionItemXmlElementName)
-      : super() {
+    String collectionItemXmlElementName,
+  ) : super() {
     EwsUtilities.ValidateParam(
-        collectionItemXmlElementName, "collectionItemXmlElementName");
-    this._collectionItemXmlElementName = collectionItemXmlElementName;
+      collectionItemXmlElementName,
+      "collectionItemXmlElementName",
+    );
+    _collectionItemXmlElementName = collectionItemXmlElementName;
   }
 
   /// <summary>
@@ -61,7 +63,7 @@ class AttributedStringCollection
   /// </summary>
   /// <param name="attributedString">Attributed String to be added</param>
   void Add(AttributedString attributedString) {
-    this.InternalAdd(attributedString);
+    InternalAdd(attributedString);
   }
 
   /// <summary>
@@ -69,10 +71,8 @@ class AttributedStringCollection
   /// </summary>
   /// <param name="attributedStrings">Attributed strings to be added</param>
   void AddRange(Iterable<AttributedString> attributedStrings) {
-    if (attributedStrings != null) {
-      for (AttributedString attributedString in attributedStrings) {
-        this.Add(attributedString);
-      }
+    for (AttributedString attributedString in attributedStrings) {
+      Add(attributedString);
     }
   }
 
@@ -82,10 +82,9 @@ class AttributedStringCollection
   /// <param name="stringValue">The SMTP address used to initialize the e-mail address.</param>
   /// <returns>An AttributedString object initialized with the provided SMTP address.</returns>
   AttributedString AddValue(String stringValue) {
-    AttributedString attributedString =
-        new AttributedString.withValue(stringValue);
+    AttributedString attributedString = AttributedString.withValue(stringValue);
 
-    this.Add(attributedString);
+    Add(attributedString);
 
     return attributedString;
   }
@@ -97,11 +96,13 @@ class AttributedStringCollection
   /// <param name="attributions">Attributions of the attributed String being added</param>
   /// <returns>The added attributedString object</returns>
   AttributedString AddValueWithAttributions(
-      String stringValue, List<String> attributions) {
+    String stringValue,
+    List<String> attributions,
+  ) {
     AttributedString attributedString =
-        new AttributedString.withValueAndAttibutions(stringValue, attributions);
+        AttributedString.withValueAndAttibutions(stringValue, attributions);
 
-    this.Add(attributedString);
+    Add(attributedString);
 
     return attributedString;
   }
@@ -110,7 +111,7 @@ class AttributedStringCollection
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -121,7 +122,7 @@ class AttributedStringCollection
   bool Remove(AttributedString attributedString) {
     EwsUtilities.ValidateParam(attributedString, "attributedString");
 
-    return this.InternalRemove(attributedString);
+    return InternalRemove(attributedString);
   }
 
   /// <summary>
@@ -132,8 +133,8 @@ class AttributedStringCollection
   @override
   AttributedString? CreateComplexProperty(String xmlElementName) {
     EwsUtilities.ValidateParam(xmlElementName, "xmlElementName");
-    if (xmlElementName == this._collectionItemXmlElementName) {
-      return new AttributedString();
+    if (xmlElementName == _collectionItemXmlElementName) {
+      return AttributedString();
     } else {
       return null;
     }
@@ -146,7 +147,7 @@ class AttributedStringCollection
   /// <returns>The XML element name corresponding to the provided AttributedString object.</returns>
   @override
   String? GetCollectionItemXmlElementName(AttributedString attributedString) {
-    return this._collectionItemXmlElementName;
+    return _collectionItemXmlElementName;
   }
 
   /// <summary>

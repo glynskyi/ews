@@ -33,15 +33,15 @@ import 'package:ews/misc/NameResolutionCollection.dart';
 /// Represents the response to a name resolution operation.
 /// </summary>
 class ResolveNamesResponse extends ServiceResponse {
-  NameResolutionCollection? _resolutions;
+  final NameResolutionCollection? _resolutions;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ResolveNamesResponse"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   ResolveNamesResponse(ExchangeService service)
-      : this._resolutions = new NameResolutionCollection(service),
-        super();
+    : _resolutions = NameResolutionCollection(service),
+      super();
 
   /// <summary>
   /// Reads response elements from XML.
@@ -51,7 +51,7 @@ class ResolveNamesResponse extends ServiceResponse {
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await super.ReadElementsFromXml(reader);
 
-    await this.Resolutions!.LoadFromXml(reader);
+    await Resolutions!.LoadFromXml(reader);
   }
 
   /// <summary>
@@ -60,7 +60,7 @@ class ResolveNamesResponse extends ServiceResponse {
   /// </summary>
   @override
   void InternalThrowIfNecessary() {
-    if (this.ErrorCode != ServiceError.ErrorNameResolutionNoResults) {
+    if (ErrorCode != ServiceError.ErrorNameResolutionNoResults) {
       super.InternalThrowIfNecessary();
     }
   }
@@ -68,5 +68,5 @@ class ResolveNamesResponse extends ServiceResponse {
   /// <summary>
   /// Gets a list of name resolution suggestions.
   /// </summary>
-  NameResolutionCollection? get Resolutions => this._resolutions;
+  NameResolutionCollection? get Resolutions => _resolutions;
 }

@@ -31,14 +31,13 @@ import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/Enumerations.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
 
 /// <summary>
 /// Represents an EmptyFolder request.
 /// </summary>
 class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
-  FolderIdWrapperList _folderIds = new FolderIdWrapperList();
+  final FolderIdWrapperList _folderIds = FolderIdWrapperList();
 
   bool _deleteSubFolders = false;
 
@@ -47,9 +46,7 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  EmptyFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  EmptyFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validates request.
@@ -57,8 +54,8 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.FolderIds, "FolderIds");
-    this.FolderIds.Validate(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParam(FolderIds, "FolderIds");
+    FolderIds.Validate(Service.RequestedServerVersion);
   }
 
   /// <summary>
@@ -67,7 +64,7 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.FolderIds.Count;
+    return FolderIds.Count;
   }
 
   /// <summary>
@@ -78,8 +75,10 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Service object.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ServiceResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ServiceResponse();
   }
 
   /// <summary>
@@ -115,9 +114,11 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this
-        .FolderIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.FolderIds);
+    FolderIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.FolderIds,
+    );
   }
 
   /// <summary>
@@ -129,7 +130,9 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
     super.WriteAttributesToXml(writer);
 
     writer.WriteAttributeValue(
-        XmlAttributeNames.DeleteSubFolders, this.DeleteSubFolders);
+      XmlAttributeNames.DeleteSubFolders,
+      DeleteSubFolders,
+    );
   }
 
   /// <summary>
@@ -145,7 +148,7 @@ class EmptyFolderRequest extends DeleteRequest<ServiceResponse> {
   /// Gets the folder ids.
   /// </summary>
   /// <value>The folder ids.</value>
-  FolderIdWrapperList get FolderIds => this._folderIds;
+  FolderIdWrapperList get FolderIds => _folderIds;
 
   /// <summary>
   /// Gets or sets a value indicating whether empty folder should also delete sub folders.

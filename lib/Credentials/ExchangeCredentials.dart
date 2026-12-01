@@ -47,10 +47,10 @@ abstract class ExchangeCredentials implements ICredentials {
   /// </example>
   /// <param name="credentials">The credentials.</param>
   /// <returns>The result of the conversion.</returns>
-// static implicit operator ExchangeCredentials(NetworkCredential credentials)
-//        {
-//            return new WebCredentials(credentials);
-//        }
+  // static implicit operator ExchangeCredentials(NetworkCredential credentials)
+  //        {
+  //            return new WebCredentials(credentials);
+  //        }
 
   /// <summary>
   /// Performs an implicit conversion from <see cref="System.Net.CredentialCache"/> to <see cref="Microsoft.Exchange.WebServices.Data.ExchangeCredentials"/>.
@@ -69,10 +69,10 @@ abstract class ExchangeCredentials implements ICredentials {
   /// </example>
   /// <param name="credentials">The credentials.</param>
   /// <returns>The result of the conversion.</returns>
-// static implicit operator ExchangeCredentials(CredentialCache credentials)
-//        {
-//            return new WebCredentials(credentials);
-//        }
+  // static implicit operator ExchangeCredentials(CredentialCache credentials)
+  //        {
+  //            return new WebCredentials(credentials);
+  //        }
 
   /// <summary>
   /// Return the url without suffix.
@@ -151,8 +151,8 @@ abstract class ExchangeCredentials implements ICredentials {
   /// Add the signature element to the memory stream.
   /// </summary>
   /// <param name="memoryStream">The memory stream.</param>
-//        void Sign(MemoryStream memoryStream)
-//        {
-//            throw new InvalidOperationException();
-//        }
+  //        void Sign(MemoryStream memoryStream)
+  //        {
+  //            throw new InvalidOperationException();
+  //        }
 }

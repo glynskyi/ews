@@ -74,10 +74,10 @@ abstract class ServiceRequestBase {
   static const String _AnchorMailboxHeaderName = "X-AnchorMailbox";
   static const String _ExplicitLogonUserHeaderName = "X-OWA-ExplicitLogonUser";
 
-//  static const List<String> _RequestIdResponseHeaders = ["RequestId", "request-id"];
-//  static const String _XMLSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
-//  static const String _XMLSchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
-//  static const String _ClientStatisticsRequestHeader = "X-ClientStatistics";
+  //  static const List<String> _RequestIdResponseHeaders = ["RequestId", "request-id"];
+  //  static const String _XMLSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+  //  static const String _XMLSchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
+  //  static const String _ClientStatisticsRequestHeader = "X-ClientStatistics";
 
   /// <summary>
   /// Gets or sets the anchor mailbox associated with the request
@@ -92,9 +92,9 @@ abstract class ServiceRequestBase {
   /// <summary>
   /// Maintains the collection of client side statistics for requests already completed
   /// </summary>
-  static List<String> _clientStatisticsCache = <String>[];
+  static final List<String> _clientStatisticsCache = <String>[];
 
-  ExchangeService _service;
+  final ExchangeService _service;
 
   /// <summary>
   /// Gets the response stream (may be wrapped with GZip/Deflate stream to decompress content)
@@ -115,16 +115,22 @@ abstract class ServiceRequestBase {
   /// <param name="readTimeout">read timeout in milliseconds</param>
   /// <returns>ResponseStream</returns>
   static Stream<List<int>> GetResponseStreamWithTimeout(
-      IEwsHttpWebResponse response, int readTimeout) {
+    IEwsHttpWebResponse response,
+    int readTimeout,
+  ) {
     Stream responseStream = response.GetResponseStream();
 
-//            responseStream.ReadTimeout = readTimeout;
+    //            responseStream.ReadTimeout = readTimeout;
     return _WrapStream(
-        responseStream as Stream<List<int>>, response.ContentEncoding);
+      responseStream as Stream<List<int>>,
+      response.ContentEncoding,
+    );
   }
 
   static Stream<List<int>> _WrapStream(
-      Stream<List<int>> responseStream, String contentEncoding) {
+    Stream<List<int>> responseStream,
+    String contentEncoding,
+  ) {
     if (contentEncoding.toLowerCase().contains("gzip")) {
       return GZipCodec().decoder.bind(responseStream);
       // return new GZipStream(responseStream, CompressionMode.Decompress);
@@ -166,8 +172,9 @@ abstract class ServiceRequestBase {
   /// <param name="reader">The reader.</param>
   /// <returns>Response object.</returns>
   Future<Object> ParseResponse(EwsServiceXmlReader reader) async {
-    throw new NotImplementedException(
-        "you must override either this or the 2-parameter version");
+    throw NotImplementedException(
+      "you must override either this or the 2-parameter version",
+    );
   }
 
   /// <summary>
@@ -178,8 +185,10 @@ abstract class ServiceRequestBase {
   /// <returns>Response object.</returns>
   /// <remarks>If this is overriden instead of the 1-parameter version, you can read response headers</remarks>
   Future<Object> ParseResponseWithHeaders(
-      EwsServiceXmlReader reader, WebHeaderCollection responseHeaders) async {
-    return this.ParseResponse(reader);
+    EwsServiceXmlReader reader,
+    WebHeaderCollection responseHeaders,
+  ) async {
+    return ParseResponse(reader);
   }
 
   /// <summary>
@@ -192,7 +201,7 @@ abstract class ServiceRequestBase {
   /// Validate request.
   /// </summary>
   void Validate() {
-    this.Service.Validate();
+    Service.Validate();
   }
 
   /// <summary>
@@ -200,10 +209,10 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteBodyToXml(EwsServiceXmlWriter writer) {
-    writer.WriteStartElement(XmlNamespace.Messages, this.GetXmlElementName());
+    writer.WriteStartElement(XmlNamespace.Messages, GetXmlElementName());
 
-    this.WriteAttributesToXml(writer);
-    this.WriteElementsToXml(writer);
+    WriteAttributesToXml(writer);
+    WriteElementsToXml(writer);
 
     writer.WriteEndElement(); // m:this.GetXmlElementName()
   }
@@ -222,9 +231,9 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="webHeaderCollection">The HTTP request headers</param>
   void AddHeaders(WebHeaderCollection? webHeaderCollection) {
-    if (!StringUtils.IsNullOrEmpty(this.AnchorMailbox)) {
-      webHeaderCollection!.Set(_AnchorMailboxHeaderName, this.AnchorMailbox);
-      webHeaderCollection.Set(_ExplicitLogonUserHeaderName, this.AnchorMailbox);
+    if (!StringUtils.IsNullOrEmpty(AnchorMailbox)) {
+      webHeaderCollection!.Set(_AnchorMailboxHeaderName, AnchorMailbox);
+      webHeaderCollection.Set(_ExplicitLogonUserHeaderName, AnchorMailbox);
     }
   }
 
@@ -233,23 +242,23 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="service">The service.</param>
   ServiceRequestBase(this._service) {
-    this.ThrowIfNotSupportedByRequestedServerVersion();
+    ThrowIfNotSupportedByRequestedServerVersion();
   }
 
   /// <summary>
   /// Gets the service.
   /// </summary>
   /// <value>The service.</value>
-  ExchangeService get Service => this._service;
+  ExchangeService get Service => _service;
 
   /// <summary>
   /// Throw exception if request is not supported in requested server version.
   /// </summary>
   /// <exception cref="ServiceVersionException">Raised if request requires a later version of Exchange.</exception>
   void ThrowIfNotSupportedByRequestedServerVersion() {
-    if (this.Service.RequestedServerVersion.index <
-        this.GetMinimumRequiredServerVersion().index) {
-      throw new ServiceVersionException("""string.Format(
+    if (Service.RequestedServerVersion.index <
+        GetMinimumRequiredServerVersion().index) {
+      throw ServiceVersionException("""string.Format(
                         Strings.RequestIncompatibleWithRequestVersion,
                         this.GetXmlElementName(),
                         this.GetMinimumRequiredServerVersion())""");
@@ -262,40 +271,53 @@ abstract class ServiceRequestBase {
   /// <param name="writer">The writer.</param>
   void WriteToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPEnvelopeElementName,
+    );
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.EwsXmlSchemaInstanceNamespacePrefix,
-        EwsUtilities.EwsXmlSchemaInstanceNamespace);
+      "xmlns",
+      EwsUtilities.EwsXmlSchemaInstanceNamespacePrefix,
+      EwsUtilities.EwsXmlSchemaInstanceNamespace,
+    );
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.EwsMessagesNamespacePrefix,
-        EwsUtilities.EwsMessagesNamespace);
-    writer.WriteAttributeValueWithPrefix("xmlns",
-        EwsUtilities.EwsTypesNamespacePrefix, EwsUtilities.EwsTypesNamespace);
+      "xmlns",
+      EwsUtilities.EwsMessagesNamespacePrefix,
+      EwsUtilities.EwsMessagesNamespace,
+    );
+    writer.WriteAttributeValueWithPrefix(
+      "xmlns",
+      EwsUtilities.EwsTypesNamespacePrefix,
+      EwsUtilities.EwsTypesNamespace,
+    );
     if (writer.RequireWSSecurityUtilityNamespace) {
       writer.WriteAttributeValueWithPrefix(
-          "xmlns",
-          EwsUtilities.WSSecurityUtilityNamespacePrefix,
-          EwsUtilities.WSSecurityUtilityNamespace);
+        "xmlns",
+        EwsUtilities.WSSecurityUtilityNamespacePrefix,
+        EwsUtilities.WSSecurityUtilityNamespace,
+      );
     }
 
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    );
 
-    if (this.Service.Credentials != null) {
-      this
-          .Service
-          .Credentials!
-          .EmitExtraSoapHeaderNamespaceAliases(writer.InternalWriter);
+    if (Service.Credentials != null) {
+      Service.Credentials!.EmitExtraSoapHeaderNamespaceAliases(
+        writer.InternalWriter,
+      );
     }
 
     // Emit the RequestServerVersion header
-    if (!this.Service.SuppressXmlVersionHeader) {
+    if (!Service.SuppressXmlVersionHeader) {
       writer.WriteStartElement(
-          XmlNamespace.Types, XmlElementNames.RequestServerVersion);
+        XmlNamespace.Types,
+        XmlElementNames.RequestServerVersion,
+      );
       writer.WriteAttributeValue(
-          XmlAttributeNames.Version, this._GetRequestedServiceVersionString());
+        XmlAttributeNames.Version,
+        _GetRequestedServiceVersionString(),
+      );
       writer.WriteEndElement(); // RequestServerVersion
     }
 
@@ -306,68 +328,71 @@ abstract class ServiceRequestBase {
     // The exception to this is if we are in Exchange2007 Compat Mode, in which case we should never emit
     // the header.  (Note: Exchange2007 Compat Mode is enabled for testability purposes only.)
     //
-    if ((this.Service.RequestedServerVersion ==
-                ExchangeVersion.Exchange2007_SP1 ||
-            this.EmitTimeZoneHeader) &&
-        (!this.Service.Exchange2007CompatibilityMode)) {
-//                writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.TimeZoneContext);
+    if ((Service.RequestedServerVersion == ExchangeVersion.Exchange2007_SP1 ||
+            EmitTimeZoneHeader) &&
+        (!Service.Exchange2007CompatibilityMode)) {
+      //                writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.TimeZoneContext);
 
       // todo("implement time zone definitions")
-//                this.Service.TimeZoneDefinition.WriteToXml(writer);
+      //                this.Service.TimeZoneDefinition.WriteToXml(writer);
 
-//                writer.WriteEndElement(); // TimeZoneContext
+      //                writer.WriteEndElement(); // TimeZoneContext
 
       writer.IsTimeZoneHeaderEmitted = true;
     }
 
     // Emit the MailboxCulture header
     // todo("restore this features")
-//            if (this.Service.PreferredCulture != null)
-//            {
-//                writer.WriteElementValueWithNamespace(
-//                    XmlNamespace.Types,
-//                    XmlElementNames.MailboxCulture,
-//                    this.Service.PreferredCulture.Name);
-//            }
+    //            if (this.Service.PreferredCulture != null)
+    //            {
+    //                writer.WriteElementValueWithNamespace(
+    //                    XmlNamespace.Types,
+    //                    XmlElementNames.MailboxCulture,
+    //                    this.Service.PreferredCulture.Name);
+    //            }
 
     // Emit the DateTimePrecision header
     // todo("restore this features")
-//            if (this.Service.DateTimePrecision != DateTimePrecision.Default)
-//            {
-//                writer.WriteElementValueWithNamespace(
-//                    XmlNamespace.Types,
-//                    XmlElementNames.DateTimePrecision,
-//                    this.Service.DateTimePrecision.ToString());
-//            }
+    //            if (this.Service.DateTimePrecision != DateTimePrecision.Default)
+    //            {
+    //                writer.WriteElementValueWithNamespace(
+    //                    XmlNamespace.Types,
+    //                    XmlElementNames.DateTimePrecision,
+    //                    this.Service.DateTimePrecision.ToString());
+    //            }
 
     // Emit the ExchangeImpersonation header
     // todo("restore this features")
-//            if (this.Service.ImpersonatedUserId != null)
-//            {
-//                this.Service.ImpersonatedUserId.WriteToXml(writer);
-//            }
-//            else if (this.Service.PrivilegedUserId != null)
-//            {
-//                this.Service.PrivilegedUserId.WriteToXml(writer, this.Service.RequestedServerVersion);
-//            }
-//            else if (this.Service.ManagementRoles != null)
-//            {
-//                this.Service.ManagementRoles.WriteToXml(writer);
-//            }
+    //            if (this.Service.ImpersonatedUserId != null)
+    //            {
+    //                this.Service.ImpersonatedUserId.WriteToXml(writer);
+    //            }
+    //            else if (this.Service.PrivilegedUserId != null)
+    //            {
+    //                this.Service.PrivilegedUserId.WriteToXml(writer, this.Service.RequestedServerVersion);
+    //            }
+    //            else if (this.Service.ManagementRoles != null)
+    //            {
+    //                this.Service.ManagementRoles.WriteToXml(writer);
+    //            }
 
-    if (this.Service.Credentials != null) {
-      this.Service.Credentials!.SerializeExtraSoapHeaders(
-          writer.InternalWriter, this.GetXmlElementName());
+    if (Service.Credentials != null) {
+      Service.Credentials!.SerializeExtraSoapHeaders(
+        writer.InternalWriter,
+        GetXmlElementName(),
+      );
     }
 
-    this.Service.DoOnSerializeCustomSoapHeaders(writer.InternalWriter);
+    Service.DoOnSerializeCustomSoapHeaders(writer.InternalWriter);
 
     writer.WriteEndElement(); // soap:Header
 
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
 
-    this.WriteBodyToXml(writer);
+    WriteBodyToXml(writer);
 
     writer.WriteEndElement(); // soap:Body
     writer.WriteEndElement(); // soap:Envelope
@@ -382,12 +407,11 @@ abstract class ServiceRequestBase {
   /// </remarks>
   /// <returns>String representation of requested server version.</returns>
   String? _GetRequestedServiceVersionString() {
-    if (this.Service.Exchange2007CompatibilityMode &&
-        this.Service.RequestedServerVersion ==
-            ExchangeVersion.Exchange2007_SP1) {
+    if (Service.Exchange2007CompatibilityMode &&
+        Service.RequestedServerVersion == ExchangeVersion.Exchange2007_SP1) {
       return "Exchange2007";
     } else {
-      return EnumToString.parse(this.Service.RequestedServerVersion);
+      return EnumToString.parse(Service.RequestedServerVersion);
     }
   }
 
@@ -396,11 +420,11 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="request">The request.</param>
   Future<void> _EmitRequest(IEwsHttpWebRequest request) async {
-    StreamConsumer<List<int>>? requestStream =
-        await this._GetWebRequestStream(request);
-    EwsServiceXmlWriter writer =
-        new EwsServiceXmlWriter(this.Service, requestStream);
-    this.WriteToXml(writer);
+    StreamConsumer<List<int>>? requestStream = await _GetWebRequestStream(
+      request,
+    );
+    EwsServiceXmlWriter writer = EwsServiceXmlWriter(Service, requestStream);
+    WriteToXml(writer);
     await writer.Flush();
     await writer.Dispose();
   }
@@ -412,28 +436,31 @@ abstract class ServiceRequestBase {
   /// <param name="needSignature"></param>
   /// <param name="needTrace"></param>
   Future<void> _TraceAndEmitRequest(
-      IEwsHttpWebRequest request, bool needSignature, bool needTrace) async {
-    MemoryStream memoryStream = new MemoryStream();
+    IEwsHttpWebRequest request,
+    bool needSignature,
+    bool needTrace,
+  ) async {
+    MemoryStream memoryStream = MemoryStream();
 
-    EwsServiceXmlWriter writer =
-        new EwsServiceXmlWriter(this.Service, memoryStream);
+    EwsServiceXmlWriter writer = EwsServiceXmlWriter(Service, memoryStream);
 
     writer.RequireWSSecurityUtilityNamespace = needSignature;
-    this.WriteToXml(writer);
+    WriteToXml(writer);
 
     await writer.Flush();
     await writer.Dispose();
 
     if (needSignature) {
-      this._service.Credentials!.Sign(memoryStream);
+      _service.Credentials!.Sign(memoryStream);
     }
 
     if (needTrace) {
-      this.TraceXmlRequest(memoryStream);
+      TraceXmlRequest(memoryStream);
     }
 
-    StreamConsumer<List<int>> serviceRequestStream = await (this
-        ._GetWebRequestStream(request) as FutureOr<StreamConsumer<List<int>>>);
+    StreamConsumer<List<int>> serviceRequestStream =
+        await (_GetWebRequestStream(request)
+            as FutureOr<StreamConsumer<List<int>>>);
 
     await EwsUtilities.CopyStream(memoryStream, serviceRequestStream);
     await serviceRequestStream.close();
@@ -447,14 +474,15 @@ abstract class ServiceRequestBase {
   /// <param name="request">The request</param>
   /// <returns>The Request stream</returns>
   Future<StreamConsumer<List<int>>> _GetWebRequestStream(
-      IEwsHttpWebRequest request) {
+    IEwsHttpWebRequest request,
+  ) {
     // In the async case, although we can use async callback to make the entire worflow completely async,
     // there is little perf gain with this approach because of EWS's message nature.
     // The overall latency of BeginGetRequestStream() is same as GetRequestStream() in this case.
     // The overhead to implement a two-step async operation includes wait handle synchronization, exception handling and wrapping.
     // Therefore, we only leverage BeginGetResponse() and EndGetResponse() to provide the async functionality.
     // Reference: http://www.wintellect.com/CS/blogs/jeffreyr/archive/2009/02/08/httpwebrequest-its-request-stream-and-sending-data-in-chunks.aspx
-//            return request.EndGetRequestStream(request.BeginGetRequestStream(null, null));
+    //            return request.EndGetRequestStream(request.BeginGetRequestStream(null, null));
     return request.GetRequestStream();
   }
 
@@ -464,34 +492,50 @@ abstract class ServiceRequestBase {
   /// <param name="ewsXmlReader">The XML reader.</param>
   /// <param name="responseHeaders">HTTP response headers</param>
   /// <returns>Service response.</returns>
-  Future<Object> ReadResponseWithHeaders(EwsServiceXmlReader ewsXmlReader,
-      WebHeaderCollection? responseHeaders) async {
+  Future<Object> ReadResponseWithHeaders(
+    EwsServiceXmlReader ewsXmlReader,
+    WebHeaderCollection? responseHeaders,
+  ) async {
     Object serviceResponse;
 
-    await this.ReadPreamble(ewsXmlReader);
+    await ReadPreamble(ewsXmlReader);
     await ewsXmlReader.ReadStartElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
-    await this._ReadSoapHeader(ewsXmlReader);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPEnvelopeElementName,
+    );
+    await _ReadSoapHeader(ewsXmlReader);
     await ewsXmlReader.ReadStartElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
 
     await ewsXmlReader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, this.GetResponseXmlElementName());
+      XmlNamespace.Messages,
+      GetResponseXmlElementName(),
+    );
 
     if (responseHeaders != null) {
-      serviceResponse =
-          await this.ParseResponseWithHeaders(ewsXmlReader, responseHeaders);
+      serviceResponse = await ParseResponseWithHeaders(
+        ewsXmlReader,
+        responseHeaders,
+      );
     } else {
-      serviceResponse = await this.ParseResponse(ewsXmlReader);
+      serviceResponse = await ParseResponse(ewsXmlReader);
     }
 
     await ewsXmlReader.ReadEndElementIfNecessary(
-        XmlNamespace.Messages, this.GetResponseXmlElementName());
+      XmlNamespace.Messages,
+      GetResponseXmlElementName(),
+    );
 
     await ewsXmlReader.ReadEndElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
     await ewsXmlReader.ReadEndElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPEnvelopeElementName,
+    );
     return serviceResponse;
   }
 
@@ -500,7 +544,7 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="ewsXmlReader">The EwsServiceXmlReader.</param>
   Future<void> ReadPreamble(EwsServiceXmlReader ewsXmlReader) async {
-    await this._ReadXmlDeclaration(ewsXmlReader);
+    await _ReadXmlDeclaration(ewsXmlReader);
   }
 
   /// <summary>
@@ -509,19 +553,25 @@ abstract class ServiceRequestBase {
   /// <param name="reader">EwsServiceXmlReader</param>
   Future<void> _ReadSoapHeader(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    );
     do {
       await reader.Read();
 
       // Is this the ServerVersionInfo?
       if (reader.IsStartElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.ServerVersionInfo)) {
-        this.Service.ServerInfo = ExchangeServerInfo.Parse(reader);
+        XmlNamespace.Types,
+        XmlElementNames.ServerVersionInfo,
+      )) {
+        Service.ServerInfo = ExchangeServerInfo.Parse(reader);
       }
 
       // Ignore anything else inside the SOAP header
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName));
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    ));
   }
 
   /// <summary>
@@ -530,10 +580,10 @@ abstract class ServiceRequestBase {
   /// <param name="reader">The reader.</param>
   /// <returns>SOAP fault details.</returns>
   Future<SoapFaultDetails?> ReadSoapFault(EwsServiceXmlReader reader) async {
-    SoapFaultDetails? soapFaultDetails = null;
+    SoapFaultDetails? soapFaultDetails;
 
     try {
-      await this._ReadXmlDeclaration(reader);
+      await _ReadXmlDeclaration(reader);
 
       await reader.Read();
       if (!reader.IsStartElement() ||
@@ -543,8 +593,9 @@ abstract class ServiceRequestBase {
 
       // namespace URI from the envelope element and use it for the rest of the parsing.
       // If it's not 1.1 or 1.2, we can't continue.
-      XmlNamespace soapNamespace =
-          EwsUtilities.GetNamespaceFromUri(reader.NamespaceUri);
+      XmlNamespace soapNamespace = EwsUtilities.GetNamespaceFromUri(
+        reader.NamespaceUri,
+      );
       if (soapNamespace == XmlNamespace.NotSpecified) {
         return soapFaultDetails;
       }
@@ -554,16 +605,22 @@ abstract class ServiceRequestBase {
       // EWS doesn't always return a SOAP header. If this response contains a header element,
       // read the server version information contained in the header.
       if (reader.IsStartElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPHeaderElementName)) {
+        soapNamespace,
+        XmlElementNames.SOAPHeaderElementName,
+      )) {
         do {
           await reader.Read();
 
           if (reader.IsStartElementWithNamespace(
-              XmlNamespace.Types, XmlElementNames.ServerVersionInfo)) {
-            this.Service.ServerInfo = ExchangeServerInfo.Parse(reader);
+            XmlNamespace.Types,
+            XmlElementNames.ServerVersionInfo,
+          )) {
+            Service.ServerInfo = ExchangeServerInfo.Parse(reader);
           }
         } while (!reader.IsEndElementWithNamespace(
-            soapNamespace, XmlElementNames.SOAPHeaderElementName));
+          soapNamespace,
+          XmlElementNames.SOAPHeaderElementName,
+        ));
 
         // Queue up the next read
         await reader.Read();
@@ -571,23 +628,33 @@ abstract class ServiceRequestBase {
 
       // Parse the fault element contained within the SOAP body.
       if (reader.IsStartElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPBodyElementName)) {
+        soapNamespace,
+        XmlElementNames.SOAPBodyElementName,
+      )) {
         do {
           await reader.Read();
 
           // Parse Fault element
           if (reader.IsStartElementWithNamespace(
-              soapNamespace, XmlElementNames.SOAPFaultElementName)) {
-            soapFaultDetails =
-                await SoapFaultDetails.Parse(reader, soapNamespace);
+            soapNamespace,
+            XmlElementNames.SOAPFaultElementName,
+          )) {
+            soapFaultDetails = await SoapFaultDetails.Parse(
+              reader,
+              soapNamespace,
+            );
           }
         } while (!reader.IsEndElementWithNamespace(
-            soapNamespace, XmlElementNames.SOAPBodyElementName));
+          soapNamespace,
+          XmlElementNames.SOAPBodyElementName,
+        ));
       }
 
       await reader.ReadEndElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPEnvelopeElementName);
-    } on XmlException catch (e) {
+        soapNamespace,
+        XmlElementNames.SOAPEnvelopeElementName,
+      );
+    } on XmlException {
       // If response doesn't contain a valid SOAP fault, just ignore exception and
       // return null for SOAP fault details.
     }
@@ -601,86 +668,87 @@ abstract class ServiceRequestBase {
   /// <param name="request">The request.</param>
   /// <returns>The response returned by the server.</returns>
   Future<IEwsHttpWebResponse> ValidateAndEmitRequest(
-      OutParam<IEwsHttpWebRequest> requestOut) async {
-    this.Validate();
+    OutParam<IEwsHttpWebRequest> requestOut,
+  ) async {
+    Validate();
 
     // todo("implement validation")
-    IEwsHttpWebRequest request = await this.BuildEwsHttpWebRequest();
+    IEwsHttpWebRequest request = await BuildEwsHttpWebRequest();
     requestOut.param = request;
-//
-//            if (this.service.SendClientLatencies)
-//            {
-//                String clientStatisticsToAdd = null;
-//
-//                lock (clientStatisticsCache)
-//                {
-//                    if (clientStatisticsCache.Count > 0)
-//                    {
-//                        clientStatisticsToAdd = clientStatisticsCache[0];
-//                        clientStatisticsCache.RemoveAt(0);
-//                    }
-//                }
-//
-//                if (!StringUtils.IsNullOrEmpty(clientStatisticsToAdd))
-//                {
-//                    if (request.Headers[ClientStatisticsRequestHeader] != null)
-//                    {
-//                        request.Headers[ClientStatisticsRequestHeader] =
-//                            request.Headers[ClientStatisticsRequestHeader]
-//                            + clientStatisticsToAdd;
-//                    }
-//                    else
-//                    {
-//                        request.Headers.Add(
-//                            ClientStatisticsRequestHeader,
-//                            clientStatisticsToAdd);
-//                    }
-//                }
-//            }
-//
-//            DateTime startTime = DateTime.UtcNow;
-    IEwsHttpWebResponse? response = null;
-//
-//            try
-//            {
-    response = await this.GetEwsHttpWebResponse(request);
-//            }
-//            finally
-//            {
-//                if (this.service.SendClientLatencies)
-//                {
-//                    int clientSideLatency = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
-//                    String requestId = "";
-//                    String soapAction = this.GetType().Name.Replace("Request", "");
-//
-//                    if (response != null && response.Headers != null)
-//                    {
-//                        for (String requestIdHeader in ServiceRequestBase.RequestIdResponseHeaders)
-//                        {
-//                            String requestIdValue = response.Headers.Get(requestIdHeader);
-//                            if (!StringUtils.IsNullOrEmpty(requestIdValue))
-//                            {
-//                                requestId = requestIdValue;
-//                                break;
-//                            }
-//                        }
-//                    }
-//
-//                    StringBuffer sb = new StringBuffer();
-//                    sb.write("MessageId=");
-//                    sb.write(requestId);
-//                    sb.write(",ResponseTime=");
-//                    sb.write(clientSideLatency);
-//                    sb.write(",SoapAction=");
-//                    sb.write(soapAction);
-//                    sb.write(";");
-//
-//                    lock (clientStatisticsCache)
-//                    {
-//                        clientStatisticsCache.Add(sb.toString());
-//                    }
-//                }
-//            }
+    //
+    //            if (this.service.SendClientLatencies)
+    //            {
+    //                String clientStatisticsToAdd = null;
+    //
+    //                lock (clientStatisticsCache)
+    //                {
+    //                    if (clientStatisticsCache.Count > 0)
+    //                    {
+    //                        clientStatisticsToAdd = clientStatisticsCache[0];
+    //                        clientStatisticsCache.RemoveAt(0);
+    //                    }
+    //                }
+    //
+    //                if (!StringUtils.IsNullOrEmpty(clientStatisticsToAdd))
+    //                {
+    //                    if (request.Headers[ClientStatisticsRequestHeader] != null)
+    //                    {
+    //                        request.Headers[ClientStatisticsRequestHeader] =
+    //                            request.Headers[ClientStatisticsRequestHeader]
+    //                            + clientStatisticsToAdd;
+    //                    }
+    //                    else
+    //                    {
+    //                        request.Headers.Add(
+    //                            ClientStatisticsRequestHeader,
+    //                            clientStatisticsToAdd);
+    //                    }
+    //                }
+    //            }
+    //
+    //            DateTime startTime = DateTime.UtcNow;
+    IEwsHttpWebResponse? response;
+    //
+    //            try
+    //            {
+    response = await GetEwsHttpWebResponse(request);
+    //            }
+    //            finally
+    //            {
+    //                if (this.service.SendClientLatencies)
+    //                {
+    //                    int clientSideLatency = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
+    //                    String requestId = "";
+    //                    String soapAction = this.GetType().Name.Replace("Request", "");
+    //
+    //                    if (response != null && response.Headers != null)
+    //                    {
+    //                        for (String requestIdHeader in ServiceRequestBase.RequestIdResponseHeaders)
+    //                        {
+    //                            String requestIdValue = response.Headers.Get(requestIdHeader);
+    //                            if (!StringUtils.IsNullOrEmpty(requestIdValue))
+    //                            {
+    //                                requestId = requestIdValue;
+    //                                break;
+    //                            }
+    //                        }
+    //                    }
+    //
+    //                    StringBuffer sb = new StringBuffer();
+    //                    sb.write("MessageId=");
+    //                    sb.write(requestId);
+    //                    sb.write(",ResponseTime=");
+    //                    sb.write(clientSideLatency);
+    //                    sb.write(",SoapAction=");
+    //                    sb.write(soapAction);
+    //                    sb.write(";");
+    //
+    //                    lock (clientStatisticsCache)
+    //                    {
+    //                        clientStatisticsCache.Add(sb.toString());
+    //                    }
+    //                }
+    //            }
 
     return response;
   }
@@ -690,48 +758,53 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <returns>An IEwsHttpWebRequest instance</returns>
   Future<IEwsHttpWebRequest> BuildEwsHttpWebRequest() async {
-    IEwsHttpWebRequest? request = null;
+    IEwsHttpWebRequest? request;
     try {
-      request =
-          await this.Service.PrepareHttpWebRequest(this.GetXmlElementName());
+      request = await Service.PrepareHttpWebRequest(GetXmlElementName());
 
-      this
-          .Service
-          .TraceHttpRequestHeaders(TraceFlags.EwsRequestHttpHeaders, request);
+      Service.TraceHttpRequestHeaders(
+        TraceFlags.EwsRequestHttpHeaders,
+        request,
+      );
 
-      bool needSignature = this.Service.Credentials != null &&
-          this.Service.Credentials!.NeedSignature;
-      bool needTrace = this.Service.IsTraceEnabledFor(TraceFlags.EwsRequest);
+      bool needSignature =
+          Service.Credentials != null && Service.Credentials!.NeedSignature;
+      bool needTrace = Service.IsTraceEnabledFor(TraceFlags.EwsRequest);
 
       // The request might need to add additional headers
-      this.AddHeaders(request.Headers);
+      AddHeaders(request.Headers);
 
       // If tracing is enabled, we generate the request in-memory so that we
       // can pass it along to the ITraceListener. Then we copy the stream to
       // the request stream.
       if (needSignature || needTrace) {
-        await this._TraceAndEmitRequest(request, needSignature, needTrace);
+        await _TraceAndEmitRequest(request, needSignature, needTrace);
       } else {
-        await this._EmitRequest(request);
+        await _EmitRequest(request);
       }
 
       return request;
     } on WebException catch (ex, stacktrace) {
-      if (ex.Status == WebExceptionStatus.ProtocolError &&
-          ex.Response != null) {
-        await this._ProcessWebException(ex);
+      if (ex.Status == WebExceptionStatus.ProtocolError) {
+        await _ProcessWebException(ex);
       }
 
       // Wrap exception if the above code block didn't throw
-      throw new ServiceRequestException(
-          "ServiceRequestFailed(${ex.message})", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed(${ex.message})",
+        ex,
+        stacktrace,
+      );
     } on IOException catch (ex, stacktrace) {
       if (request != null) {
         request.Abort();
       }
       // Wrap exception.
-      throw new ServiceRequestException(
-          "ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -741,23 +814,29 @@ abstract class ServiceRequestBase {
   /// <param name="request">The specified IEwsHttpWebRequest</param>
   /// <returns>An IEwsHttpWebResponse instance</returns>
   Future<IEwsHttpWebResponse> GetEwsHttpWebResponse(
-      IEwsHttpWebRequest request) async {
+    IEwsHttpWebRequest request,
+  ) async {
     try {
       IEwsHttpWebResponse response = await request.GetResponse();
       return response;
     } on WebException catch (ex, stacktrace) {
-      if (ex.Status == WebExceptionStatus.ProtocolError &&
-          ex.Response != null) {
-        await this._ProcessWebException(ex);
+      if (ex.Status == WebExceptionStatus.ProtocolError) {
+        await _ProcessWebException(ex);
       }
 
       // Wrap exception if the above code block didn't throw
-      throw new ServiceRequestException(
-          "Strings.ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "Strings.ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     } on IOException catch (ex, stacktrace) {
       // Wrap exception.
-      throw new ServiceRequestException(
-          "ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -767,119 +846,126 @@ abstract class ServiceRequestBase {
   /// <param name="request">The specified IEwsHttpWebRequest</param>
   /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
   /// <returns>An IEwsHttpWebResponse instance</returns>
-//        IEwsHttpWebResponse EndGetEwsHttpWebResponse(IEwsHttpWebRequest request, IAsyncResult asyncResult)
-//        {
-//            try
-//            {
-//                // Note that this call may throw ArgumentException if the HttpWebRequest instance is not the original one,
-//                // and we just let it out
-//                return request.EndGetResponse(asyncResult);
-//            }
-//            on WebException catch(ex)
-//            {
-//                if (ex.Status == WebExceptionStatus.ProtocolError && ex.Response != null)
-//                {
-//                    this.ProcessWebException(ex);
-//                }
-//
-//                // Wrap exception if the above code block didn't throw
-//                throw new ServiceRequestException("string.Format(Strings.ServiceRequestFailed, ex.Message)", ex);
-//            }
-//            on IOException catch (e)
-//            {
-//                // Wrap exception.
-//                throw new ServiceRequestException("string.Format(Strings.ServiceRequestFailed, e.Message)"", e);
-//            }
-//        }
+  //        IEwsHttpWebResponse EndGetEwsHttpWebResponse(IEwsHttpWebRequest request, IAsyncResult asyncResult)
+  //        {
+  //            try
+  //            {
+  //                // Note that this call may throw ArgumentException if the HttpWebRequest instance is not the original one,
+  //                // and we just let it out
+  //                return request.EndGetResponse(asyncResult);
+  //            }
+  //            on WebException catch(ex)
+  //            {
+  //                if (ex.Status == WebExceptionStatus.ProtocolError && ex.Response != null)
+  //                {
+  //                    this.ProcessWebException(ex);
+  //                }
+  //
+  //                // Wrap exception if the above code block didn't throw
+  //                throw new ServiceRequestException("string.Format(Strings.ServiceRequestFailed, ex.Message)", ex);
+  //            }
+  //            on IOException catch (e)
+  //            {
+  //                // Wrap exception.
+  //                throw new ServiceRequestException("string.Format(Strings.ServiceRequestFailed, e.Message)"", e);
+  //            }
+  //        }
 
   /// <summary>
   /// Processes the web exception.
   /// </summary>
   /// <param name="webException">The web exception.</param>
   Future<void> _ProcessWebException(WebException webException) async {
-    if (webException.Response != null) {
-      IEwsHttpWebResponse httpWebResponse = this
-          .Service
-          .HttpWebRequestFactory
-          .CreateExceptionResponse(webException);
-      SoapFaultDetails? soapFaultDetails = null;
+    IEwsHttpWebResponse httpWebResponse =
+        Service.HttpWebRequestFactory.CreateExceptionResponse(webException);
+    SoapFaultDetails? soapFaultDetails;
 
-      if (httpWebResponse.StatusCode == HttpStatusCode.InternalServerError) {
-        this.Service.ProcessHttpResponseHeaders(
-            TraceFlags.EwsResponseHttpHeaders, httpWebResponse);
+    if (httpWebResponse.StatusCode == HttpStatusCode.InternalServerError) {
+      Service.ProcessHttpResponseHeaders(
+        TraceFlags.EwsResponseHttpHeaders,
+        httpWebResponse,
+      );
 
-        // If tracing is enabled, we read the entire response into a MemoryStream so that we
-        // can pass it along to the ITraceListener. Then we parse the response from the
-        // MemoryStream.
-        if (this.Service.IsTraceEnabledFor(TraceFlags.EwsResponse)) {
-          MemoryStream memoryStream = new MemoryStream();
-          Stream serviceResponseStream =
-              ServiceRequestBase.GetResponseStream(httpWebResponse);
+      // If tracing is enabled, we read the entire response into a MemoryStream so that we
+      // can pass it along to the ITraceListener. Then we parse the response from the
+      // MemoryStream.
+      if (Service.IsTraceEnabledFor(TraceFlags.EwsResponse)) {
+        MemoryStream memoryStream = MemoryStream();
+        Stream serviceResponseStream = ServiceRequestBase.GetResponseStream(
+          httpWebResponse,
+        );
 
-          // Copy response to in-memory stream and reset position to start.
-          await EwsUtilities.CopyStream(
-              serviceResponseStream as Stream<List<int>>, memoryStream);
-          memoryStream.Position = 0;
+        // Copy response to in-memory stream and reset position to start.
+        await EwsUtilities.CopyStream(
+          serviceResponseStream as Stream<List<int>>,
+          memoryStream,
+        );
+        memoryStream.Position = 0;
 
-//                            await serviceResponseStream.close();
+        //                            await serviceResponseStream.close();
 
-          this.TraceResponseXml(httpWebResponse, memoryStream);
+        TraceResponseXml(httpWebResponse, memoryStream);
 
-          EwsServiceXmlReader reader =
-              await EwsServiceXmlReader.Create(memoryStream, this.Service);
-          soapFaultDetails = await this.ReadSoapFault(reader);
-          await memoryStream.close();
-        } else {
-          Stream stream = ServiceRequestBase.GetResponseStream(httpWebResponse);
-
-          EwsServiceXmlReader reader = await EwsServiceXmlReader.Create(
-              stream as Stream<List<int>>, this.Service);
-          soapFaultDetails = await this.ReadSoapFault(reader);
-//                        await stream.close();
-        }
-
-        if (soapFaultDetails != null) {
-          switch (soapFaultDetails.ResponseCode) {
-            case ServiceError.ErrorInvalidServerVersion:
-              throw new ServiceVersionException(
-                  "Strings.ServerVersionNotSupported");
-
-            case ServiceError.ErrorSchemaValidation:
-              // If we're talking to an E12 server (8.00.xxxx.xxx), a schema validation error is the same as a version mismatch error.
-              // (Which only will happen if we send a request that's not valid for E12).
-              if ((this.Service.ServerInfo != null) &&
-                  (this.Service.ServerInfo!.MajorVersion == 8) &&
-                  (this.Service.ServerInfo!.MinorVersion == 0)) {
-                throw new ServiceVersionException(
-                    "Strings.ServerVersionNotSupported");
-              }
-
-              break;
-
-            case ServiceError.ErrorIncorrectSchemaVersion:
-              // This shouldn't happen. It indicates that a request wasn't valid for the version that was specified.
-//                                EwsUtilities.Assert(
-//                                    false,
-//                                    "ServiceRequestBase.ProcessWebException",
-//                                    "Exchange server supports requested version but request was invalid for that version");
-              break;
-
-            case ServiceError.ErrorServerBusy:
-              throw new ServerBusyException(
-                  new ServiceResponse.withSoapFault(soapFaultDetails));
-
-            default:
-              // Other error codes will be reported as remote error
-              break;
-          }
-
-          // General fall-through case: throw a ServiceResponseException
-          throw new ServiceResponseException(
-              new ServiceResponse.withSoapFault(soapFaultDetails));
-        }
+        EwsServiceXmlReader reader = await EwsServiceXmlReader.Create(
+          memoryStream,
+          Service,
+        );
+        soapFaultDetails = await ReadSoapFault(reader);
+        await memoryStream.close();
       } else {
-        this.Service.ProcessHttpErrorResponse(httpWebResponse, webException);
+        Stream stream = ServiceRequestBase.GetResponseStream(httpWebResponse);
+
+        EwsServiceXmlReader reader = await EwsServiceXmlReader.Create(
+          stream as Stream<List<int>>,
+          Service,
+        );
+        soapFaultDetails = await ReadSoapFault(reader);
+        //                        await stream.close();
       }
+
+      if (soapFaultDetails != null) {
+        switch (soapFaultDetails.ResponseCode) {
+          case ServiceError.ErrorInvalidServerVersion:
+            throw ServiceVersionException("Strings.ServerVersionNotSupported");
+
+          case ServiceError.ErrorSchemaValidation:
+            // If we're talking to an E12 server (8.00.xxxx.xxx), a schema validation error is the same as a version mismatch error.
+            // (Which only will happen if we send a request that's not valid for E12).
+            if ((Service.ServerInfo != null) &&
+                (Service.ServerInfo!.MajorVersion == 8) &&
+                (Service.ServerInfo!.MinorVersion == 0)) {
+              throw ServiceVersionException(
+                "Strings.ServerVersionNotSupported",
+              );
+            }
+
+            break;
+
+          case ServiceError.ErrorIncorrectSchemaVersion:
+            // This shouldn't happen. It indicates that a request wasn't valid for the version that was specified.
+            //                                EwsUtilities.Assert(
+            //                                    false,
+            //                                    "ServiceRequestBase.ProcessWebException",
+            //                                    "Exchange server supports requested version but request was invalid for that version");
+            break;
+
+          case ServiceError.ErrorServerBusy:
+            throw ServerBusyException(
+              ServiceResponse.withSoapFault(soapFaultDetails),
+            );
+
+          default:
+            // Other error codes will be reported as remote error
+            break;
+        }
+
+        // General fall-through case: throw a ServiceResponseException
+        throw ServiceResponseException(
+          ServiceResponse.withSoapFault(soapFaultDetails),
+        );
+      }
+    } else {
+      Service.ProcessHttpErrorResponse(httpWebResponse, webException);
     }
   }
 
@@ -889,7 +975,7 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="memoryStream">The request content in a MemoryStream.</param>
   void TraceXmlRequest(MemoryStream memoryStream) {
-    this.Service.TraceXml(TraceFlags.EwsRequest, memoryStream);
+    Service.TraceXml(TraceFlags.EwsRequest, memoryStream);
   }
 
   /// <summary>
@@ -899,16 +985,20 @@ abstract class ServiceRequestBase {
   /// <param name="response">The response.</param>
   /// <param name="memoryStream">The response content in a MemoryStream.</param>
   void TraceResponseXml(
-      IEwsHttpWebResponse response, MemoryStream memoryStream) {
+    IEwsHttpWebResponse response,
+    MemoryStream memoryStream,
+  ) {
     // todo("check OrdinalIgnoreCase argument");
     if (!StringUtils.IsNullOrEmpty(response.ContentType) &&
         (response.ContentType.startsWith(
-                "text/" /*, StringComparison.OrdinalIgnoreCase*/) ||
+              "text/" /*, StringComparison.OrdinalIgnoreCase*/,
+            ) ||
             response.ContentType.startsWith(
-                "application/soap" /*, StringComparison.OrdinalIgnoreCase)*/))) {
-      this.Service.TraceXml(TraceFlags.EwsResponse, memoryStream);
+              "application/soap" /*, StringComparison.OrdinalIgnoreCase)*/,
+            ))) {
+      Service.TraceXml(TraceFlags.EwsResponse, memoryStream);
     } else {
-      this.Service.TraceMessage(TraceFlags.EwsResponse, "Non-textual response");
+      Service.TraceMessage(TraceFlags.EwsResponse, "Non-textual response");
     }
   }
 
@@ -920,11 +1010,17 @@ abstract class ServiceRequestBase {
     try {
       await reader.Read(nodeType: XmlNodeType.XmlDeclaration);
     } on XmlException catch (ex, stacktrace) {
-      throw new ServiceRequestException(
-          "ServiceResponseDoesNotContainXml", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceResponseDoesNotContainXml",
+        ex,
+        stacktrace,
+      );
     } on ServiceXmlDeserializationException catch (ex, stacktrace) {
-      throw new ServiceRequestException(
-          "ServiceResponseDoesNotContainXml", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceResponseDoesNotContainXml",
+        ex,
+        stacktrace,
+      );
     }
   }
 }

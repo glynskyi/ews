@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
     as complex;
@@ -54,14 +53,13 @@ class Task extends Item {
   /// Initializes an unsaved local instance of <see cref="Task"/>. To bind to an existing task, use Task.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService instance to which this task is bound.</param>
-  Task(ExchangeService service) : super(service);
+  Task(super.service);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Task"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  Task.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment);
+  Task.withAttachment(super.parentAttachment) : super.withAttachment();
 
   /// <summary>
   /// Binds to an existing task and loads the specified set of properties.
@@ -72,7 +70,10 @@ class Task extends Item {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A Task instance representing the task corresponding to the specified Id.</returns>
   static Future<Task> BindWithPropertySet(
-      ExchangeService service, ItemId? id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId? id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<Task>(id, propertySet);
   }
 
@@ -85,7 +86,10 @@ class Task extends Item {
   /// <returns>A Task instance representing the task corresponding to the specified Id.</returns>
   static Future<Task> BindWithItemId(ExchangeService service, ItemId? id) {
     return Task.BindWithPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -126,8 +130,11 @@ class Task extends Item {
   /// </summary>
   /// <param name="deleteMode">The deletion mode.</param>
   void DeleteCurrentOccurrence(DeleteMode deleteMode) {
-    this.InternalDelete(
-        deleteMode, null, AffectedTaskOccurrence.SpecifiedOccurrenceOnly);
+    InternalDelete(
+      deleteMode,
+      null,
+      AffectedTaskOccurrence.SpecifiedOccurrenceOnly,
+    );
   }
 
   /// <summary>
@@ -140,165 +147,166 @@ class Task extends Item {
   /// a Task object representing the current occurrence if the task is recurring and the uypdate changed its recurrence
   /// pattern; or null in every other case.
   /// </returns>
-  Future<Task?> Update(ConflictResolutionMode conflictResolutionMode,
-      [bool suppressReadReceipts = false]) async {
-    Item? item = await this.InternalUpdate(null /* parentFolder */,
-        conflictResolutionMode, MessageDisposition.SaveOnly, null);
+  @override
+  Future<Task?> Update(
+    ConflictResolutionMode conflictResolutionMode, [
+    bool suppressReadReceipts = false,
+  ]) async {
+    Item? item = await InternalUpdate(
+      null /* parentFolder */,
+      conflictResolutionMode,
+      MessageDisposition.SaveOnly,
+      null,
+    );
     return item as Task?;
   }
 
   /// <summary>
   /// Gets or sets the actual amount of time that is spent on the task.
   /// </summary>
-  int? get ActualWork => this.PropertyBag[TaskSchema.ActualWork] as int?;
+  int? get ActualWork => PropertyBag[TaskSchema.ActualWork] as int?;
 
-  set ActualWork(int? value) => this.PropertyBag[TaskSchema.ActualWork] = value;
+  set ActualWork(int? value) => PropertyBag[TaskSchema.ActualWork] = value;
 
   /// <summary>
   /// Gets the date and time the task was assigned.
   /// </summary>
   DateTime? get AssignedTime =>
-      this.PropertyBag[TaskSchema.AssignedTime] as DateTime?;
+      PropertyBag[TaskSchema.AssignedTime] as DateTime?;
 
   /// <summary>
   /// Gets or sets the billing information of the task.
   /// </summary>
   String? get BillingInformation =>
-      this.PropertyBag[TaskSchema.BillingInformation] as String?;
+      PropertyBag[TaskSchema.BillingInformation] as String?;
 
   set BillingInformation(String? value) =>
-      this.PropertyBag[TaskSchema.BillingInformation] = value;
+      PropertyBag[TaskSchema.BillingInformation] = value;
 
   /// <summary>
   /// Gets the number of times the task has changed since it was created.
   /// </summary>
-  int? get ChangeCount => this.PropertyBag[TaskSchema.ChangeCount] as int?;
+  int? get ChangeCount => PropertyBag[TaskSchema.ChangeCount] as int?;
 
   /// <summary>
   /// Gets or sets a list of companies associated with the task.
   /// </summary>
-  StringList get Companies =>
-      this.PropertyBag[TaskSchema.Companies] as StringList;
+  StringList get Companies => PropertyBag[TaskSchema.Companies] as StringList;
 
-  set Companies(StringList value) =>
-      this.PropertyBag[TaskSchema.Companies] = value;
+  set Companies(StringList value) => PropertyBag[TaskSchema.Companies] = value;
 
   /// <summary>
   /// Gets or sets the date and time on which the task was completed.
   /// </summary>
   DateTime? get CompleteDate =>
-      this.PropertyBag[TaskSchema.CompleteDate] as DateTime?;
+      PropertyBag[TaskSchema.CompleteDate] as DateTime?;
 
   set CompleteDate(DateTime? value) =>
-      this.PropertyBag[TaskSchema.CompleteDate] = value;
+      PropertyBag[TaskSchema.CompleteDate] = value;
 
   /// <summary>
   /// Gets or sets a list of contacts associated with the task.
   /// </summary>
-  StringList get Contacts =>
-      this.PropertyBag[TaskSchema.Contacts] as StringList;
+  StringList get Contacts => PropertyBag[TaskSchema.Contacts] as StringList;
 
-  set Contacts(StringList value) =>
-      this.PropertyBag[TaskSchema.Contacts] = value;
+  set Contacts(StringList value) => PropertyBag[TaskSchema.Contacts] = value;
 
   /// <summary>
   /// Gets the current delegation state of the task.
   /// </summary>
   TaskDelegationState? get DelegationState =>
-      this.PropertyBag[TaskSchema.DelegationState] as TaskDelegationState?;
+      PropertyBag[TaskSchema.DelegationState] as TaskDelegationState?;
 
   /// <summary>
   /// Gets the name of the delegator of this task.
   /// </summary>
-  String? get Delegator => this.PropertyBag[TaskSchema.Delegator] as String?;
+  String? get Delegator => PropertyBag[TaskSchema.Delegator] as String?;
 
   /// <summary>
   /// Gets or sets the date and time on which the task is due.
   /// </summary>
-  DateTime? get DueDate => this.PropertyBag[TaskSchema.DueDate] as DateTime?;
+  DateTime? get DueDate => PropertyBag[TaskSchema.DueDate] as DateTime?;
 
-  set DueDate(DateTime? value) => this.PropertyBag[TaskSchema.DueDate] = value;
+  set DueDate(DateTime? value) => PropertyBag[TaskSchema.DueDate] = value;
 
   /// <summary>
   /// Gets a value indicating the mode of the task.
   /// </summary>
-  TaskMode? get Mode => this.PropertyBag[TaskSchema.Mode] as TaskMode?;
+  TaskMode? get Mode => PropertyBag[TaskSchema.Mode] as TaskMode?;
 
   /// <summary>
   ///  Gets a value indicating whether the task is complete.
   /// </summary>
-  bool? get IsComplete => this.PropertyBag[TaskSchema.IsComplete] as bool?;
+  bool? get IsComplete => PropertyBag[TaskSchema.IsComplete] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the task is recurring.
   /// </summary>
-  bool? get IsRecurring => this.PropertyBag[TaskSchema.IsRecurring] as bool?;
+  bool? get IsRecurring => PropertyBag[TaskSchema.IsRecurring] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the task is a team task.
   /// </summary>
-  bool? get IsTeamTask => this.PropertyBag[TaskSchema.IsTeamTask] as bool?;
+  bool? get IsTeamTask => PropertyBag[TaskSchema.IsTeamTask] as bool?;
 
   /// <summary>
   /// Gets or sets the mileage of the task.
   /// </summary>
-  String? get Mileage => this.PropertyBag[TaskSchema.Mileage] as String?;
+  String? get Mileage => PropertyBag[TaskSchema.Mileage] as String?;
 
-  set Mileage(String? value) => this.PropertyBag[TaskSchema.Mileage] = value;
+  set Mileage(String? value) => PropertyBag[TaskSchema.Mileage] = value;
 
   /// <summary>
   /// Gets the name of the owner of the task.
   /// </summary>
-  String? get Owner => this.PropertyBag[TaskSchema.Owner] as String?;
+  String? get Owner => PropertyBag[TaskSchema.Owner] as String?;
 
   /// <summary>
   /// Gets or sets the completeion percentage of the task. PercentComplete must be between 0 and 100.
   /// </summary>
   double? get PercentComplete =>
-      this.PropertyBag[TaskSchema.PercentComplete] as double?;
+      PropertyBag[TaskSchema.PercentComplete] as double?;
 
   set PercentComplete(double? value) =>
-      this.PropertyBag[TaskSchema.PercentComplete] = value;
+      PropertyBag[TaskSchema.PercentComplete] = value;
 
   /// <summary>
   /// Gets or sets the recurrence pattern for this task. Available recurrence pattern classes include
   /// Recurrence.DailyPattern, Recurrence.MonthlyPattern and Recurrence.YearlyPattern.
   /// </summary>
   complex.Recurrence? get Recurrence =>
-      this.PropertyBag[TaskSchema.Recurrence] as complex.Recurrence?;
+      PropertyBag[TaskSchema.Recurrence] as complex.Recurrence?;
 
   set Recurrence(complex.Recurrence? value) =>
-      this.PropertyBag[TaskSchema.Recurrence] = value;
+      PropertyBag[TaskSchema.Recurrence] = value;
 
   /// <summary>
   /// Gets or sets the date and time on which the task starts.
   /// </summary>
-  DateTime? get StartDate =>
-      this.PropertyBag[TaskSchema.StartDate] as DateTime?;
+  DateTime? get StartDate => PropertyBag[TaskSchema.StartDate] as DateTime?;
 
-  set StartDate(DateTime? value) =>
-      this.PropertyBag[TaskSchema.StartDate] = value;
+  set StartDate(DateTime? value) => PropertyBag[TaskSchema.StartDate] = value;
 
   /// <summary>
   /// Gets or sets the status of the task.
   /// </summary>
-  TaskStatus? get Status => this.PropertyBag[TaskSchema.Status] as TaskStatus?;
+  TaskStatus? get Status => PropertyBag[TaskSchema.Status] as TaskStatus?;
 
-  set Status(TaskStatus? value) => this.PropertyBag[TaskSchema.Status] = value;
+  set Status(TaskStatus? value) => PropertyBag[TaskSchema.Status] = value;
 
   /// <summary>
   /// Gets a String representing the status of the task, localized according to the PreferredCulture
   /// property of the ExchangeService object the task is bound to.
   /// </summary>
   String? get StatusDescription =>
-      this.PropertyBag[TaskSchema.StatusDescription] as String?;
+      PropertyBag[TaskSchema.StatusDescription] as String?;
 
   /// <summary>
   /// Gets or sets the total amount of work spent on the task.
   /// </summary>
-  int? get TotalWork => this.PropertyBag[TaskSchema.TotalWork] as int?;
+  int? get TotalWork => PropertyBag[TaskSchema.TotalWork] as int?;
 
-  set TotalWork(int? value) => this.PropertyBag[TaskSchema.TotalWork] = value;
+  set TotalWork(int? value) => PropertyBag[TaskSchema.TotalWork] = value;
 
   /// <summary>
   /// Gets the default setting for how to treat affected task occurrences on Delete.

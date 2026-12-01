@@ -45,5 +45,5 @@ enum ServiceObjectType {
   /// <summary>
   /// Data represents a persona
   /// </summary>
-  Persona
+  Persona,
 }

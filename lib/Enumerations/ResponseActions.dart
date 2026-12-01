@@ -81,5 +81,5 @@ enum ResponseActions {
   /// <summary>
   /// A reply to the item can be posted.
   /// </summary>
-  PostReply
+  PostReply,
 }

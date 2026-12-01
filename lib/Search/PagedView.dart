@@ -50,9 +50,8 @@ abstract class PagedView extends ViewBase {
   void InternalWriteViewToXml(EwsServiceXmlWriter writer) {
     super.InternalWriteViewToXml(writer);
 
-    writer.WriteAttributeValue(XmlAttributeNames.Offset, this.Offset);
-    writer.WriteAttributeValue(
-        XmlAttributeNames.BasePoint, this.OffsetBasePoint);
+    writer.WriteAttributeValue(XmlAttributeNames.Offset, Offset);
+    writer.WriteAttributeValue(XmlAttributeNames.BasePoint, OffsetBasePoint);
   }
 
   /// <summary>
@@ -61,7 +60,7 @@ abstract class PagedView extends ViewBase {
   /// <returns>The maximum number of items or folders that should be returned by the search operation.</returns>
   @override
   int GetMaxEntriesReturned() {
-    return this.PageSize;
+    return PageSize;
   }
 
   /// <summary>
@@ -71,7 +70,9 @@ abstract class PagedView extends ViewBase {
   /// <param name="groupBy">The group by clause.</param>
   @override
   void InternalWriteSearchSettingsToXml(
-      EwsServiceXmlWriter writer, Grouping? groupBy) {
+    EwsServiceXmlWriter writer,
+    Grouping? groupBy,
+  ) {
     if (groupBy != null) {
       groupBy.WriteToXml(writer);
     }
@@ -99,7 +100,7 @@ abstract class PagedView extends ViewBase {
   /// </summary>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   PagedView.withPageSize(int pageSize) : super() {
-    this.PageSize = pageSize;
+    PageSize = pageSize;
   }
 
   /// <summary>
@@ -108,8 +109,8 @@ abstract class PagedView extends ViewBase {
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   /// <param name="offset">The offset of the view from the base point.</param>
   PagedView.withPageSizeAndOffset(int pageSize, int offset) : super() {
-    this.PageSize = pageSize;
-    this.Offset = offset;
+    PageSize = pageSize;
+    Offset = offset;
   }
 
   /// <summary>
@@ -119,44 +120,46 @@ abstract class PagedView extends ViewBase {
   /// <param name="offset">The offset of the view from the base point.</param>
   /// <param name="offsetBasePoint">The base point of the offset.</param>
   PagedView.withPageSizeAndOffsetAndBasePoint(
-      int pageSize, int offset, enumerations.OffsetBasePoint offsetBasePoint)
-      : super() {
-    this.PageSize = pageSize;
-    this.Offset = offset;
-    this.OffsetBasePoint = offsetBasePoint;
+    int pageSize,
+    int offset,
+    enumerations.OffsetBasePoint offsetBasePoint,
+  ) : super() {
+    PageSize = pageSize;
+    Offset = offset;
+    OffsetBasePoint = offsetBasePoint;
   }
 
   /// <summary>
   /// The maximum number of items or folders the search operation should return.
   /// </summary>
-  int get PageSize => this._pageSize;
+  int get PageSize => _pageSize;
 
   set PageSize(int value) {
     if (value <= 0) {
-      throw new ArgumentException("Strings.ValueMustBeGreaterThanZero");
+      throw ArgumentException("Strings.ValueMustBeGreaterThanZero");
     }
 
-    this._pageSize = value;
+    _pageSize = value;
   }
 
   /// <summary>
   /// Gets or sets the base point of the offset.
   /// </summary>
-  enumerations.OffsetBasePoint get OffsetBasePoint => this._offsetBasePoint;
+  enumerations.OffsetBasePoint get OffsetBasePoint => _offsetBasePoint;
 
   set OffsetBasePoint(enumerations.OffsetBasePoint value) =>
-      this._offsetBasePoint = value;
+      _offsetBasePoint = value;
 
   /// <summary>
   /// Gets or sets the offset.
   /// </summary>
-  int get Offset => this._offset;
+  int get Offset => _offset;
 
   set Offset(int value) {
     if (value >= 0) {
-      this._offset = value;
+      _offset = value;
     } else {
-      throw new ArgumentException("OffsetMustBeGreaterThanZero");
+      throw ArgumentException("OffsetMustBeGreaterThanZero");
     }
   }
 }

@@ -42,7 +42,7 @@ class AlternateMailbox {
   /// <summary>
   /// Initializes a new instance of the <see cref="AlternateMailbox"/> class.
   /// </summary>
-  AlternateMailbox._() {}
+  AlternateMailbox._();
 
   /// <summary>
   /// Loads AlternateMailbox instance from XML.
@@ -50,7 +50,7 @@ class AlternateMailbox {
   /// <param name="reader">The reader.</param>
   /// <returns>AlternateMailbox.</returns>
   static Future<AlternateMailbox> LoadFromXml(EwsXmlReader reader) async {
-    AlternateMailbox altMailbox = new AlternateMailbox._();
+    AlternateMailbox altMailbox = AlternateMailbox._();
 
     do {
       await reader.Read();
@@ -81,7 +81,9 @@ class AlternateMailbox {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.AlternateMailbox));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.AlternateMailbox,
+    ));
 
     return altMailbox;
   }
@@ -90,43 +92,43 @@ class AlternateMailbox {
   /// Gets the alternate mailbox type.
   /// </summary>
   /// <value>The type.</value>
-  String? get Type => this._type;
+  String? get Type => _type;
 
-  set Type(String? value) => this._type = value;
+  set Type(String? value) => _type = value;
 
   /// <summary>
   /// Gets the alternate mailbox display name.
   /// </summary>
-  String? get DisplayName => this._displayName;
+  String? get DisplayName => _displayName;
 
-  set DisplayName(String? value) => this._displayName = value;
+  set DisplayName(String? value) => _displayName = value;
 
   /// <summary>
   /// Gets the alternate mailbox legacy DN.
   /// </summary>
-  String? get LegacyDN => this._legacyDN;
+  String? get LegacyDN => _legacyDN;
 
-  set LegacyDN(String? value) => this._legacyDN = value;
+  set LegacyDN(String? value) => _legacyDN = value;
 
   /// <summary>
   /// Gets the alernate mailbox server.
   /// </summary>
-  String? get Server => this._server;
+  String? get Server => _server;
 
-  set Server(String? value) => this._server = value;
+  set Server(String? value) => _server = value;
 
   /// <summary>
   /// Gets the alternate mailbox address.
   /// It has value only when Server and LegacyDN is empty.
   /// </summary>
-  String? get SmtpAddress => this._smtpAddress;
+  String? get SmtpAddress => _smtpAddress;
 
-  set SmtpAddress(String? value) => this._smtpAddress = value;
+  set SmtpAddress(String? value) => _smtpAddress = value;
 
   /// <summary>
   /// Gets the alternate mailbox owner SmtpAddress.
   /// </summary>
-  String? get OwnerSmtpAddress => this._ownerSmtpAddress;
+  String? get OwnerSmtpAddress => _ownerSmtpAddress;
 
-  set OwnerSmtpAddress(String? value) => this._ownerSmtpAddress = value;
+  set OwnerSmtpAddress(String? value) => _ownerSmtpAddress = value;
 }

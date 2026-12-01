@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
@@ -44,14 +43,14 @@ class MeetingMessage extends EmailMessage {
   /// Initializes a new instance of the <see cref="MeetingMessage"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  MeetingMessage.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment) {}
+  MeetingMessage.withAttachment(super.parentAttachment)
+    : super.withAttachment();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingMessage"/> class.
   /// </summary>
   /// <param name="service">EWS service to which this object belongs.</param>
-  MeetingMessage(ExchangeService service) : super(service) {}
+  MeetingMessage(super.service);
 
   /// <summary>
   /// Binds to an existing meeting message and loads the specified set of properties.
@@ -62,7 +61,10 @@ class MeetingMessage extends EmailMessage {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A MeetingMessage instance representing the meeting message corresponding to the specified Id.</returns>
   static Future<MeetingMessage> BindWithItemIdAndPropertySet(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<MeetingMessage>(id, propertySet);
   }
 
@@ -74,9 +76,14 @@ class MeetingMessage extends EmailMessage {
   /// <param name="id">The Id of the meeting message to bind to.</param>
   /// <returns>A MeetingMessage instance representing the meeting message corresponding to the specified Id.</returns>
   static Future<MeetingMessage> BindWithItemId(
-      ExchangeService service, ItemId id) {
+    ExchangeService service,
+    ItemId id,
+  ) {
     return MeetingMessage.BindWithItemIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -101,57 +108,56 @@ class MeetingMessage extends EmailMessage {
   /// Gets the Id of the appointment associated with the meeting message.
   /// </summary>
   ItemId? get AssociatedAppointmentId =>
-      this.PropertyBag[MeetingMessageSchema.AssociatedAppointmentId] as ItemId?;
+      PropertyBag[MeetingMessageSchema.AssociatedAppointmentId] as ItemId?;
 
   /// <summary>
   /// Gets a value indicating whether the meeting message is delegated.
   /// </summary>
   bool? get IsDelegated =>
-      this.PropertyBag[MeetingMessageSchema.IsDelegated] as bool?;
+      PropertyBag[MeetingMessageSchema.IsDelegated] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the meeting message is out of date.
   /// </summary>
   bool? get IsOutOfDate =>
-      this.PropertyBag[MeetingMessageSchema.IsOutOfDate] as bool?;
+      PropertyBag[MeetingMessageSchema.IsOutOfDate] as bool?;
 
   /// <summary>
   ///  Gets a value indicating whether the meeting message has been processed by Exchange (i.e. Exchange has noted
   ///  the arrival of a meeting request and has created the associated meeting item in the calendar).
   /// </summary>
   bool? get HasBeenProcessed =>
-      this.PropertyBag[MeetingMessageSchema.HasBeenProcessed] as bool?;
+      PropertyBag[MeetingMessageSchema.HasBeenProcessed] as bool?;
 
   /// <summary>
   /// Gets the isorganizer property for this meeting
   /// </summary>
   bool? get IsOrganizer =>
-      this.PropertyBag[MeetingMessageSchema.IsOrganizer] as bool?;
+      PropertyBag[MeetingMessageSchema.IsOrganizer] as bool?;
 
   /// <summary>
   /// Gets the type of response the meeting message represents.
   /// </summary>
   MeetingResponseType? get ResponseType =>
-      this.PropertyBag[MeetingMessageSchema.ResponseType]
-          as MeetingResponseType?;
+      PropertyBag[MeetingMessageSchema.ResponseType] as MeetingResponseType?;
 
   /// <summary>
   /// Gets the ICalendar Uid.
   /// </summary>
-  String? get ICalUid =>
-      this.PropertyBag[MeetingMessageSchema.ICalUid] as String?;
+  @override
+  String? get ICalUid => PropertyBag[MeetingMessageSchema.ICalUid] as String?;
 
   /// <summary>
   /// Gets the ICalendar RecurrenceId.
   /// </summary>
   DateTime? get ICalRecurrenceId =>
-      this.PropertyBag[MeetingMessageSchema.ICalRecurrenceId] as DateTime?;
+      PropertyBag[MeetingMessageSchema.ICalRecurrenceId] as DateTime?;
 
   /// <summary>
   /// Gets the ICalendar DateTimeStamp.
   /// </summary>
   DateTime? get ICalDateTimeStamp =>
-      this.PropertyBag[MeetingMessageSchema.ICalDateTimeStamp] as DateTime?;
+      PropertyBag[MeetingMessageSchema.ICalDateTimeStamp] as DateTime?;
 
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {

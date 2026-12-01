@@ -27,7 +27,6 @@ import 'package:ews/ComplexProperties/Attachment.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
@@ -75,9 +74,12 @@ class ReferenceAttachment extends Attachment {
   /// Initializes a new instance of the <see cref="ReferenceAttachment"/> class.
   /// </summary>
   /// <param name="owner">The owner.</param>
-  ReferenceAttachment.withOwner(Item owner) : super.withOwner(owner) {
-    EwsUtilities.ValidateClassVersion(this.Owner!.Service,
-        ExchangeVersion.Exchange2015, this.runtimeType.toString());
+  ReferenceAttachment.withOwner(super.owner) : super.withOwner() {
+    EwsUtilities.ValidateClassVersion(
+      Owner!.Service,
+      ExchangeVersion.Exchange2015,
+      runtimeType.toString(),
+    );
   }
 
   /// <summary>
@@ -100,37 +102,37 @@ class ReferenceAttachment extends Attachment {
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.AttachLongPathName) {
-        this._attachLongPathName = await reader.ReadElementValue<String>();
+        _attachLongPathName = await reader.ReadElementValue<String>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.ProviderType) {
-        this._providerType = await reader.ReadElementValue<String>();
+        _providerType = await reader.ReadElementValue<String>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.ProviderEndpointUrl) {
-        this._providerEndpointUrl = await reader.ReadElementValue<String>();
+        _providerEndpointUrl = await reader.ReadElementValue<String>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.AttachmentThumbnailUrl) {
-        this._attachmentThumbnailUrl = await reader.ReadElementValue<String>();
+        _attachmentThumbnailUrl = await reader.ReadElementValue<String>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.AttachmentPreviewUrl) {
-        this._attachmentPreviewUrl = await reader.ReadElementValue<String>();
+        _attachmentPreviewUrl = await reader.ReadElementValue<String>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.PermissionType) {
-        this._permissionType = await reader.ReadElementValue<int>();
+        _permissionType = await reader.ReadElementValue<int>();
         return true;
       }
 
       if (reader.LocalName == XmlElementNames.AttachmentIsFolder) {
-        this._attachmentIsFolder = await reader.ReadElementValue<bool>();
+        _attachmentIsFolder = await reader.ReadElementValue<bool>();
         return true;
       }
     }
@@ -156,103 +158,124 @@ class ReferenceAttachment extends Attachment {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.AttachLongPathName, this.AttachmentLongPathName);
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.ProviderType, this.ProviderType);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.ProviderEndpointUrl, this.ProviderEndpointUrl);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.AttachmentThumbnailUrl, this.AttachmentThumbnailUrl);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.AttachmentPreviewUrl, this.AttachmentPreviewUrl);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.PermissionType, this.PermissionType);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.AttachmentIsFolder, this.AttachmentIsFolder);
+      XmlNamespace.Types,
+      XmlElementNames.AttachLongPathName,
+      AttachmentLongPathName,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.ProviderType,
+      ProviderType,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.ProviderEndpointUrl,
+      ProviderEndpointUrl,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.AttachmentThumbnailUrl,
+      AttachmentThumbnailUrl,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.AttachmentPreviewUrl,
+      AttachmentPreviewUrl,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.PermissionType,
+      PermissionType,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.AttachmentIsFolder,
+      AttachmentIsFolder,
+    );
   }
 
   /// <summary>
   /// Gets or sets a fully-qualified path identifying the attachment.
   /// </summary>
-  String? get AttachmentLongPathName => this._attachLongPathName;
+  String? get AttachmentLongPathName => _attachLongPathName;
 
   set AttachmentLongPathName(String? value) {
-    if (this.CanSetFieldValue(this._attachLongPathName, value)) {
-      this._attachLongPathName = value;
-      this.Changed();
+    if (CanSetFieldValue(_attachLongPathName, value)) {
+      _attachLongPathName = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the type of the attachment provider.
   /// </summary>
-  String? get ProviderType => this._providerType;
+  String? get ProviderType => _providerType;
 
   set ProviderType(String? value) {
-    if (this.CanSetFieldValue(this._providerType, value)) {
-      this._providerType = value;
-      this.Changed();
+    if (CanSetFieldValue(_providerType, value)) {
+      _providerType = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the URL of the attachment provider.
   /// </summary>
-  String? get ProviderEndpointUrl => this._providerEndpointUrl;
+  String? get ProviderEndpointUrl => _providerEndpointUrl;
 
   set ProviderEndpointUrl(String? value) {
-    if (this.CanSetFieldValue(this._providerEndpointUrl, value)) {
-      this._providerEndpointUrl = value;
-      this.Changed();
+    if (CanSetFieldValue(_providerEndpointUrl, value)) {
+      _providerEndpointUrl = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the URL of the attachment thumbnail.
   /// </summary>
-  String? get AttachmentThumbnailUrl => this._attachmentThumbnailUrl;
+  String? get AttachmentThumbnailUrl => _attachmentThumbnailUrl;
 
   set AttachmentThumbnailUrl(String? value) {
-    if (this.CanSetFieldValue(this._attachmentThumbnailUrl, value)) {
-      this._attachmentThumbnailUrl = value;
-      this.Changed();
+    if (CanSetFieldValue(_attachmentThumbnailUrl, value)) {
+      _attachmentThumbnailUrl = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the URL of the attachment preview.
   /// </summary>
-  String? get AttachmentPreviewUrl => this._attachmentPreviewUrl;
+  String? get AttachmentPreviewUrl => _attachmentPreviewUrl;
 
   set AttachmentPreviewUrl(String? value) {
-    if (this.CanSetFieldValue(this._attachmentPreviewUrl, value)) {
-      this._attachmentPreviewUrl = value;
-      this.Changed();
+    if (CanSetFieldValue(_attachmentPreviewUrl, value)) {
+      _attachmentPreviewUrl = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the permission of the attachment.
   /// </summary>
-  int? get PermissionType => this._permissionType;
+  int? get PermissionType => _permissionType;
 
   set PermissionType(int? value) {
-    if (this.CanSetFieldValue(this._permissionType, value)) {
-      this._permissionType = value;
-      this.Changed();
+    if (CanSetFieldValue(_permissionType, value)) {
+      _permissionType = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the attachment points to a folder.
   /// </summary>
-  bool? get AttachmentIsFolder => this._attachmentIsFolder;
+  bool? get AttachmentIsFolder => _attachmentIsFolder;
 
   set AttachmentIsFolder(bool? value) {
-    if (this.CanSetFieldValue(this._attachmentIsFolder, value)) {
-      this._attachmentIsFolder = value;
-      this.Changed();
+    if (CanSetFieldValue(_attachmentIsFolder, value)) {
+      _attachmentIsFolder = value;
+      Changed();
     }
   }
 }

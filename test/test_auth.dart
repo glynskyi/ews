@@ -7,7 +7,9 @@ void main() {
   test('uses the wrong credentials', () async {
     final service = prepareExchangeService(wrongUserCredential);
 
-    expect(Folder.BindWithWellKnownFolder(service, WellKnownFolderName.Notes),
-        throwsA(const TypeMatcher<ServiceRequestException>()));
+    expect(
+      Folder.BindWithWellKnownFolder(service, WellKnownFolderName.Notes),
+      throwsA(const TypeMatcher<ServiceRequestException>()),
+    );
   });
 }

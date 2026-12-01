@@ -38,10 +38,10 @@ class CreateAttachmentException
   /// </summary>
   /// <param name="serviceResponses">The list of responses to be associated with this exception.</param>
   /// <param name="message">The message that describes the error.</param>
-//        CreateAttachmentException(
-//            ServiceResponseCollection<CreateAttachmentResponse> serviceResponses,
-//            String message)
-//            : super(serviceResponses, message);
+  //        CreateAttachmentException(
+  //            ServiceResponseCollection<CreateAttachmentResponse> serviceResponses,
+  //            String message)
+  //            : super(serviceResponses, message);
 
   /// <summary>
   /// Initializes a new instance of CreateAttachmentException.
@@ -50,10 +50,10 @@ class CreateAttachmentException
   /// <param name="message">The message that describes the error.</param>
   /// <param name="innerException">The exception that is the cause of the current exception.</param>
   CreateAttachmentException(
-      ServiceResponseCollection<CreateAttachmentResponse> serviceResponses,
-      String message,
-      [Exception? innerException])
-      : super(serviceResponses, message, innerException);
+    ServiceResponseCollection<CreateAttachmentResponse> super.serviceResponses,
+    super.message, [
+    super.innerException,
+  ]);
 
   @override
   String toString() {
@@ -65,8 +65,8 @@ class CreateAttachmentException
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		/* private */ CreateAttachmentException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//		}
+  //		/* private */ CreateAttachmentException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //		}
 }

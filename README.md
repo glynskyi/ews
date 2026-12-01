@@ -1,9 +1,8 @@
 # EWS
 
-[![pub](https://img.shields.io/pub/v/ews)](https://pub.dartlang.org/packages/ews)
-[![build](https://www.travis-ci.com/glynskyi/ews.svg?branch=master)](https://travis-ci.com/glynskyi/ews)
-[![coverage](https://coveralls.io/repos/github/dmytro-glynskyi/ews/badge.svg?branch=master)](https://coveralls.io/github/dmytro-glynskyi/ews?branch=master)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/renggli/dart-xml/master/LICENSE)
+[![pub](https://img.shields.io/pub/v/ews)](https://pub.dev/packages/ews)
+[![CI](https://github.com/glynskyi/ews/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/glynskyi/ews/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/glynskyi/ews/blob/master/LICENSE)
 
 This project is a Dart client library to access Microsoft Exchange web services. The library works against Office 365 Exchange Online as well as on premises Exchange.
 By using it you can access almost all the information stored in an Office 365, Exchange Online, or Exchange Server mailbox.

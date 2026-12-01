@@ -42,7 +42,8 @@ import 'package:ews/Search/ViewBase.dart';
 /// Represents the view settings in a folder search operation.
 /// </summary>
 class SeekToConditionItemView extends ViewBase {
-  /* private */ late int pageSize;
+  /* private */
+  late int pageSize;
 
   /* private */
   ItemTraversal? traversal;
@@ -55,7 +56,7 @@ class SeekToConditionItemView extends ViewBase {
       enumerations.OffsetBasePoint.Beginning;
 
   /* private */
-  OrderByCollection orderBy = new OrderByCollection();
+  OrderByCollection orderBy = OrderByCollection();
 
   /* private */
   ServiceObjectType? serviceObjType;
@@ -66,7 +67,7 @@ class SeekToConditionItemView extends ViewBase {
   /// <returns>A ServiceObjectType value.</returns>
   @override
   ServiceObjectType? GetServiceObjectType() {
-    return this.serviceObjType;
+    return serviceObjType;
   }
 
   /// <summary>
@@ -74,7 +75,7 @@ class SeekToConditionItemView extends ViewBase {
   /// </summary>
   /// <param name="objType">Service object type</param>
   void SetServiceObjectType(ServiceObjectType objType) {
-    this.serviceObjType = objType;
+    serviceObjType = objType;
   }
 
   /// <summary>
@@ -83,8 +84,8 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    if (this.serviceObjType == ServiceObjectType.Item) {
-      writer.WriteAttributeValue(XmlAttributeNames.Traversal, this.Traversal);
+    if (serviceObjType == ServiceObjectType.Item) {
+      writer.WriteAttributeValue(XmlAttributeNames.Traversal, Traversal);
     }
   }
 
@@ -113,12 +114,11 @@ class SeekToConditionItemView extends ViewBase {
   void InternalWriteViewToXml(EwsServiceXmlWriter writer) {
     super.InternalWriteViewToXml(writer);
 
-    writer.WriteAttributeValue(
-        XmlAttributeNames.BasePoint, this.OffsetBasePoint);
+    writer.WriteAttributeValue(XmlAttributeNames.BasePoint, OffsetBasePoint);
 
-    if (this.Condition != null) {
+    if (Condition != null) {
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Condition);
-      this.Condition!.WriteToXmlWithWriter(writer);
+      Condition!.WriteToXmlWithWriter(writer);
       writer.WriteEndElement(); // Restriction
     }
   }
@@ -130,7 +130,9 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="groupBy">The group by.</param>
   @override
   void InternalWriteSearchSettingsToXml(
-      EwsServiceXmlWriter writer, Grouping? groupBy) {
+    EwsServiceXmlWriter writer,
+    Grouping? groupBy,
+  ) {
     if (groupBy != null) {
       groupBy.WriteToXml(writer);
     }
@@ -142,7 +144,7 @@ class SeekToConditionItemView extends ViewBase {
   /// <returns>The maximum number of items that should be returned by the search operation.</returns>
   @override
   int GetMaxEntriesReturned() {
-    return this.PageSize;
+    return PageSize;
   }
 
   /// <summary>
@@ -151,7 +153,7 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="writer">The writer</param>
   @override
   void WriteOrderByToXml(EwsServiceXmlWriter writer) {
-    this.orderBy.WriteToXml(writer, XmlElementNames.SortOrder);
+    orderBy.WriteToXml(writer, XmlElementNames.SortOrder);
   }
 
   /// <summary>
@@ -161,20 +163,17 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="groupBy">The group by clause.</param>
   @override
   void WriteToXml(EwsServiceXmlWriter writer, Grouping? groupBy) {
-    if (this.serviceObjType == ServiceObjectType.Item) {
-      this
-          .GetPropertySetOrDefault()
-          .WriteToXml(writer, this.GetServiceObjectType());
+    if (serviceObjType == ServiceObjectType.Item) {
+      GetPropertySetOrDefault().WriteToXml(writer, GetServiceObjectType());
     }
 
-    writer.WriteStartElement(
-        XmlNamespace.Messages, this.GetViewXmlElementName());
+    writer.WriteStartElement(XmlNamespace.Messages, GetViewXmlElementName());
 
-    this.InternalWriteViewToXml(writer);
+    InternalWriteViewToXml(writer);
 
     writer.WriteEndElement(); // this.GetViewXmlElementName()
 
-    this.InternalWriteSearchSettingsToXml(writer, groupBy);
+    InternalWriteSearchSettingsToXml(writer, groupBy);
   }
 
   /// <summary>
@@ -183,9 +182,9 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="condition">Condition to be used when seeking.</param>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   SeekToConditionItemView(SearchFilter condition, int pageSize) {
-    this.Condition = condition;
-    this.PageSize = pageSize;
-    this.serviceObjType = ServiceObjectType.Item;
+    Condition = condition;
+    PageSize = pageSize;
+    serviceObjType = ServiceObjectType.Item;
   }
 
   /// <summary>
@@ -194,59 +193,62 @@ class SeekToConditionItemView extends ViewBase {
   /// <param name="condition">Condition to be used when seeking.</param>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   /// <param name="offsetBasePoint">The base point of the offset.</param>
-  SeekToConditionItemView.withBasePoint(SearchFilter condition, int pageSize,
-      enumerations.OffsetBasePoint offsetBasePoint) {
-    this.Condition = condition;
-    this.PageSize = pageSize;
-    this.serviceObjType = ServiceObjectType.Item;
-    this.OffsetBasePoint = offsetBasePoint;
+  SeekToConditionItemView.withBasePoint(
+    SearchFilter condition,
+    int pageSize,
+    enumerations.OffsetBasePoint offsetBasePoint,
+  ) {
+    Condition = condition;
+    PageSize = pageSize;
+    serviceObjType = ServiceObjectType.Item;
+    OffsetBasePoint = offsetBasePoint;
   }
 
   /// <summary>
   /// The maximum number of items or folders the search operation should return.
   /// </summary>
-  int get PageSize => this.pageSize;
+  int get PageSize => pageSize;
 
   set PageSize(int value) {
     if (value <= 0) {
-      throw new ArgumentException("ValueMustBeGreaterThanZero");
+      throw ArgumentException("ValueMustBeGreaterThanZero");
     }
 
-    this.pageSize = value;
+    pageSize = value;
   }
 
   /// <summary>
   /// Gets or sets the base point of the offset.
   /// </summary>
-  enumerations.OffsetBasePoint get OffsetBasePoint => this.offsetBasePoint;
+  enumerations.OffsetBasePoint get OffsetBasePoint => offsetBasePoint;
 
   set OffsetBasePoint(enumerations.OffsetBasePoint value) =>
-      this.offsetBasePoint = value;
+      offsetBasePoint = value;
 
   /// <summary>
   /// Gets or sets the condition for seek. Available search filter classes include SearchFilter.IsEqualTo,
   /// SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection. If SearchFilter
   /// is null, no search filters are applied.
   /// </summary>
-  SearchFilter? get Condition => this.condition;
+  SearchFilter? get Condition => condition;
 
   set Condition(SearchFilter? value) {
     if (value == null) {
-      throw new ArgumentNullException("Condition");
+      throw ArgumentNullException("Condition");
     }
 
-    this.condition = value;
+    condition = value;
   }
 
   /// <summary>
   /// Gets or sets the search traversal mode. Defaults to ItemTraversal.Shallow.
   /// </summary>
-  ItemTraversal? get Traversal => this.traversal;
+  ItemTraversal? get Traversal => traversal;
 
-  set Traversal(ItemTraversal? value) => this.traversal = value;
+  set Traversal(ItemTraversal? value) => traversal = value;
 
   /// <summary>
   /// Gets the properties against which the returned items should be ordered.
   /// </summary>
-  OrderByCollection get OrderBy => this.orderBy;
+  OrderByCollection get OrderBy => orderBy;
 }

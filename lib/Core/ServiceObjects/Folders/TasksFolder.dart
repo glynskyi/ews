@@ -41,7 +41,7 @@ class TasksFolder extends Folder {
   /// Initializes an unsaved local instance of <see cref="TasksFolder"/>. To bind to an existing tasks folder, use TasksFolder.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the tasks folder will be bound.</param>
-  TasksFolder(ExchangeService service) : super(service);
+  TasksFolder(super.service);
 
   /// <summary>
   /// Binds to an existing tasks folder and loads the specified set of properties.
@@ -52,7 +52,10 @@ class TasksFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A TasksFolder instance representing the task folder corresponding to the specified Id.</returns>
   static Future<TasksFolder> BindWithFolderIdAndPropertySet(
-      ExchangeService service, FolderId id, PropertySet propertySet) {
+    ExchangeService service,
+    FolderId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToFolderGeneric<TasksFolder>(id, propertySet);
   }
 
@@ -64,9 +67,14 @@ class TasksFolder extends Folder {
   /// <param name="id">The Id of the tasks folder to bind to.</param>
   /// <returns>A TasksFolder instance representing the task folder corresponding to the specified Id.</returns>
   static Future<TasksFolder> BindWithFolderId(
-      ExchangeService service, FolderId id) {
+    ExchangeService service,
+    FolderId id,
+  ) {
     return TasksFolder.BindWithFolderIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -78,11 +86,15 @@ class TasksFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A TasksFolder instance representing the tasks folder with the specified name.</returns>
   static Future<TasksFolder> BindWithWellKnownFolderAndPropertySet(
-      ExchangeService service,
-      WellKnownFolderName name,
-      PropertySet propertySet) {
+    ExchangeService service,
+    WellKnownFolderName name,
+    PropertySet propertySet,
+  ) {
     return TasksFolder.BindWithFolderIdAndPropertySet(
-        service, new FolderId.fromWellKnownFolder(name), propertySet);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      propertySet,
+    );
   }
 
   /// <summary>
@@ -93,11 +105,14 @@ class TasksFolder extends Folder {
   /// <param name="name">The name of the tasks folder to bind to.</param>
   /// <returns>A TasksFolder instance representing the tasks folder with the specified name.</returns>
   static Future<TasksFolder> BindWithWellKnownFolder(
-      ExchangeService service, WellKnownFolderName name) {
+    ExchangeService service,
+    WellKnownFolderName name,
+  ) {
     return TasksFolder.BindWithFolderIdAndPropertySet(
-        service,
-        new FolderId.fromWellKnownFolder(name),
-        PropertySet.FirstClassProperties);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>

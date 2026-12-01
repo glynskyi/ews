@@ -46,7 +46,7 @@ class ContactsFolder extends Folder {
   /// Initializes an unsaved local instance of <see cref="ContactsFolder"/>. To bind to an existing contacts folder, use ContactsFolder.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the contacts folder will be bound.</param>
-  ContactsFolder(ExchangeService service) : super(service) {}
+  ContactsFolder(super.service);
 
   /// <summary>
   /// Binds to an existing contacts folder and loads the specified set of properties.
@@ -56,7 +56,10 @@ class ContactsFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A ContactsFolder instance representing the contacts folder corresponding to the specified Id.</returns>
   static Future<ContactsFolder> BindWithFolderIdAndPropertySet(
-      ExchangeService service, FolderId id, PropertySet propertySet) {
+    ExchangeService service,
+    FolderId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToFolderGeneric<ContactsFolder>(id, propertySet);
   }
 
@@ -67,9 +70,14 @@ class ContactsFolder extends Folder {
   /// <param name="id">The Id of the contacts folder to bind to.</param>
   /// <returns>A ContactsFolder instance representing the contacts folder corresponding to the specified Id.</returns>
   static Future<ContactsFolder> BindWithFolderId(
-      ExchangeService service, FolderId id) {
+    ExchangeService service,
+    FolderId id,
+  ) {
     return ContactsFolder.BindWithFolderIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -80,11 +88,15 @@ class ContactsFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A ContactsFolder instance representing the contacts folder with the specified name.</returns>
   static Future<ContactsFolder> BindWithWellKnownFolderAndPropertySet(
-      ExchangeService service,
-      WellKnownFolderName name,
-      PropertySet propertySet) {
+    ExchangeService service,
+    WellKnownFolderName name,
+    PropertySet propertySet,
+  ) {
     return ContactsFolder.BindWithFolderIdAndPropertySet(
-        service, new FolderId.fromWellKnownFolder(name), propertySet);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      propertySet,
+    );
   }
 
   /// <summary>
@@ -94,11 +106,14 @@ class ContactsFolder extends Folder {
   /// <param name="name">The name of the contacts folder to bind to.</param>
   /// <returns>A ContactsFolder instance representing the contacts folder with the specified name.</returns>
   static Future<ContactsFolder> BindWithWellKnownFolder(
-      ExchangeService service, WellKnownFolderName name) {
+    ExchangeService service,
+    WellKnownFolderName name,
+  ) {
     return ContactsFolder.BindWithFolderIdAndPropertySet(
-        service,
-        new FolderId.fromWellKnownFolder(name),
-        PropertySet.FirstClassProperties);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>

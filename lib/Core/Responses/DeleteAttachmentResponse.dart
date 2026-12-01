@@ -43,10 +43,13 @@ class DeleteAttachmentResponse extends ServiceResponse {
   /// </summary>
   /// <param name="attachment">The attachment.</param>
   DeleteAttachmentResponse(complex.Attachment? attachment) : super() {
-    EwsUtilities.Assert(attachment != null, "DeleteAttachmentResponse.ctor",
-        "attachment is null");
+    EwsUtilities.Assert(
+      attachment != null,
+      "DeleteAttachmentResponse.ctor",
+      "attachment is null",
+    );
 
-    this._attachment = attachment;
+    _attachment = attachment;
   }
 
   /// <summary>
@@ -58,21 +61,25 @@ class DeleteAttachmentResponse extends ServiceResponse {
     await super.ReadElementsFromXml(reader);
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.RootItemId);
+      XmlNamespace.Messages,
+      XmlElementNames.RootItemId,
+    );
 
-    String? changeKey =
-        reader.ReadAttributeValue(XmlAttributeNames.RootItemChangeKey);
-    if (!StringUtils.IsNullOrEmpty(changeKey) &&
-        this._attachment!.Owner != null) {
-      this._attachment!.Owner!.RootItemId!.ChangeKey = changeKey;
+    String? changeKey = reader.ReadAttributeValue(
+      XmlAttributeNames.RootItemChangeKey,
+    );
+    if (!StringUtils.IsNullOrEmpty(changeKey) && _attachment!.Owner != null) {
+      _attachment!.Owner!.RootItemId!.ChangeKey = changeKey;
     }
 
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Messages, XmlElementNames.RootItemId);
+      XmlNamespace.Messages,
+      XmlElementNames.RootItemId,
+    );
   }
 
   /// <summary>
   /// Gets the attachment that was deleted.
   /// </summary>
-  complex.Attachment? get Attachment => this._attachment;
+  complex.Attachment? get Attachment => _attachment;
 }

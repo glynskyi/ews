@@ -33,40 +33,40 @@ class ConversationId extends ServiceId {
   /// <summary>
   /// Initializes a new instance of the <see cref="ConversationId"/> class.
   /// </summary>
-  ConversationId() : super() {}
+  ConversationId() : super();
 
   /// <summary>
   /// Defines an implicit conversion between String and ConversationId.
   /// </summary>
   /// <param name="uniqueId">The unique Id to convert to ConversationId.</param>
   /// <returns>A ConversationId initialized with the specified unique Id.</returns>
-// static implicit operator ConversationId(String uniqueId)
-//        {
-//            return new ConversationId(uniqueId);
-//        }
+  // static implicit operator ConversationId(String uniqueId)
+  //        {
+  //            return new ConversationId(uniqueId);
+  //        }
 
   /// <summary>
   /// Defines an implicit conversion between ConversationId and String.
   /// </summary>
   /// <param name="conversationId">The conversationId to String.</param>
   /// <returns>A ConversationId initialized with the specified unique Id.</returns>
-// static implicit operator String(ConversationId conversationId)
-//        {
-//            if (conversationId == null)
-//            {
-//                throw new ArgumentNullException("conversationId");
-//            }
-//
-//            if (StringUtils.IsNullOrEmpty(conversationId.UniqueId))
-//            {
-//                return String.Empty;
-//            }
-//            else
-//            {
-//                // Ignoring the change key info
-//                return conversationId.UniqueId;
-//            }
-//        }
+  // static implicit operator String(ConversationId conversationId)
+  //        {
+  //            if (conversationId == null)
+  //            {
+  //                throw new ArgumentNullException("conversationId");
+  //            }
+  //
+  //            if (StringUtils.IsNullOrEmpty(conversationId.UniqueId))
+  //            {
+  //                return String.Empty;
+  //            }
+  //            else
+  //            {
+  //                // Ignoring the change key info
+  //                return conversationId.UniqueId;
+  //            }
+  //        }
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -81,7 +81,7 @@ class ConversationId extends ServiceId {
   /// Initializes a new instance of ConversationId.
   /// </summary>
   /// <param name="uniqueId">The unique Id used to initialize the <see cref="ConversationId"/>.</param>
-  ConversationId.fromUniqueId(String uniqueId) : super.fromUniqueId(uniqueId) {}
+  ConversationId.fromUniqueId(super.uniqueId) : super.fromUniqueId();
 
   /// <summary>
   /// Gets a String representation of the Conversation Id.
@@ -90,6 +90,6 @@ class ConversationId extends ServiceId {
   @override
   String toString() {
     // We have ignored the change key portion
-    return this.UniqueId!;
+    return UniqueId!;
   }
 }

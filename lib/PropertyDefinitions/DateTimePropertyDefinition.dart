@@ -31,8 +31,6 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeServiceBase.dart';
 import 'package:ews/Core/PropertyBag.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 
@@ -48,9 +46,8 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
-  DateTimePropertyDefinition(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version);
+  DateTimePropertyDefinition(super.xmlElementName, super.uri, super.version)
+    : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DateTimePropertyDefinition"/> class.
@@ -59,9 +56,12 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  DateTimePropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  DateTimePropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DateTimePropertyDefinition"/> class.
@@ -72,13 +72,13 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="version">The version.</param>
   /// <param name="isNullable">Indicates that this property definition is for a nullable property.</param>
   DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      bool isNullable)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {
-    this._isNullable = isNullable;
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    bool isNullable,
+  ) : super.withUriAndFlags() {
+    _isNullable = isNullable;
   }
 
   /// <summary>
@@ -88,9 +88,13 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
     String? value = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Types, this.XmlElementName);
+      XmlNamespace.Types,
+      XmlElementName,
+    );
 
     propertyBag[this] =
         reader.Service.ConvertUniversalDateTimeStringToLocalDateTime(value);
@@ -104,27 +108,31 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the scoping is to be performed in the context of an update operation.</param>
   /// <returns>The converted DateTime.</returns>
-  DateTime ScopeToTimeZone(ExchangeServiceBase service, DateTime dateTime,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  DateTime ScopeToTimeZone(
+    ExchangeServiceBase service,
+    DateTime dateTime,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     // todo : unsafe ScopeToTimeZone
     print("!!! using unsafe ScopeToTimeZone");
     return dateTime;
-//            try
-//            {
-//                DateTime convertedDateTime = EwsUtilities.ConvertTime(
-//                    dateTime,
-//                    service.TimeZone,
-//                    TimeZoneInfo.Utc);
-//
-//                return new DateTime(convertedDateTime.Ticks, DateTimeKind.Utc);
-//            }
-//            catch (TimeZoneConversionException e)
-//            {
-//                throw new PropertyException(
-//                    string.Format(Strings.InvalidDateTime, dateTime),
-//                    this.Name,
-//                    e);
-//            }
+    //            try
+    //            {
+    //                DateTime convertedDateTime = EwsUtilities.ConvertTime(
+    //                    dateTime,
+    //                    service.TimeZone,
+    //                    TimeZoneInfo.Utc);
+    //
+    //                return new DateTime(convertedDateTime.Ticks, DateTimeKind.Utc);
+    //            }
+    //            catch (TimeZoneConversionException e)
+    //            {
+    //                throw new PropertyException(
+    //                    string.Format(Strings.InvalidDateTime, dateTime),
+    //                    this.Name,
+    //                    e);
+    //            }
   }
 
   /// <summary>
@@ -134,18 +142,27 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     Object? value = propertyBag[this];
 
     if (value != null) {
-      writer.WriteStartElement(XmlNamespace.Types, this.XmlElementName);
+      writer.WriteStartElement(XmlNamespace.Types, XmlElementName);
 
       DateTime convertedDateTime = _GetConvertedDateTime(
-          writer.Service, propertyBag, isUpdateOperation, value);
+        writer.Service,
+        propertyBag,
+        isUpdateOperation,
+        value,
+      );
 
       writer.WriteValue(
-          EwsUtilities.DateTimeToXSDateTime(convertedDateTime), this.Name);
+        EwsUtilities.DateTimeToXSDateTime(convertedDateTime),
+        Name,
+      );
 
       writer.WriteEndElement();
     }
@@ -159,36 +176,40 @@ class DateTimePropertyDefinition extends PropertyDefinition {
   /// <param name="isUpdateOperation">if set to <c>true</c> [is update operation].</param>
   /// <param name="value">The value.</param>
   /// <returns></returns>
-  DateTime _GetConvertedDateTime(ExchangeServiceBase? service,
-      PropertyBag propertyBag, bool isUpdateOperation, Object value) {
+  DateTime _GetConvertedDateTime(
+    ExchangeServiceBase? service,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+    Object value,
+  ) {
     // TODO : fix GetConvertedDateTime
     print(".. used incorect GetConvertedDateTime");
     DateTime dateTime = value as core.DateTime;
 
     return dateTime;
-//            DateTime convertedDateTime;
-//
-//            // If the date/time is unspecified, we may need to scope it to time zone.
-//            if (dateTime.Kind == DateTimeKind.Unspecified)
-//            {
-//                convertedDateTime = this.ScopeToTimeZone(
-//                    service,
-//                    (DateTime)value,
-//                    propertyBag,
-//                    isUpdateOperation);
-//            }
-//            else
-//            {
-//                convertedDateTime = dateTime;
-//            }
-//            return convertedDateTime;
+    //            DateTime convertedDateTime;
+    //
+    //            // If the date/time is unspecified, we may need to scope it to time zone.
+    //            if (dateTime.Kind == DateTimeKind.Unspecified)
+    //            {
+    //                convertedDateTime = this.ScopeToTimeZone(
+    //                    service,
+    //                    (DateTime)value,
+    //                    propertyBag,
+    //                    isUpdateOperation);
+    //            }
+    //            else
+    //            {
+    //                convertedDateTime = dateTime;
+    //            }
+    //            return convertedDateTime;
   }
 
   /// <summary>
   /// Gets a value indicating whether this property definition is for a nullable type (ref, int?, bool?...).
   /// </summary>
   @override
-  bool get IsNullable => this._isNullable;
+  bool get IsNullable => _isNullable;
 
   /// <summary>
   /// Gets the property type.

@@ -34,7 +34,8 @@ abstract class Change {
   /// <summary>
   /// The type of change.
   /// </summary>
-  /* private */ enumerations.ChangeType? changeType;
+  /* private */
+  enumerations.ChangeType? changeType;
 
   /// <summary>
   /// The service object the change applies to.
@@ -51,7 +52,7 @@ abstract class Change {
   /// <summary>
   /// Initializes a new instance of Change.
   /// </summary>
-  Change() {}
+  Change();
 
   /// <summary>
   /// Creates an Id of the appropriate class.
@@ -62,28 +63,27 @@ abstract class Change {
   /// <summary>
   /// Gets the type of the change.
   /// </summary>
-  enumerations.ChangeType? get ChangeType => this.changeType;
+  enumerations.ChangeType? get ChangeType => changeType;
 
   set ChangeType(enumerations.ChangeType? value) {
-    this.changeType = value;
+    changeType = value;
   }
 
   /// <summary>
   /// Gets or sets the service object the change applies to.
   /// </summary>
-  core.ServiceObject? get ServiceObject => this.serviceObject;
+  core.ServiceObject? get ServiceObject => serviceObject;
 
   set ServiceObject(core.ServiceObject? value) {
-    this.serviceObject = value;
+    serviceObject = value;
   }
 
   /// <summary>
   /// Gets or sets the Id of the service object the change applies to.
   /// </summary>
-  ServiceId? get Id =>
-      this.ServiceObject != null ? this.ServiceObject!.GetId() : this.id;
+  ServiceId? get Id => ServiceObject != null ? ServiceObject!.GetId() : id;
 
   set Id(ServiceId? value) {
-    this.id = value;
+    id = value;
   }
 }

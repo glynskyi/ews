@@ -40,5 +40,5 @@ enum ItemFlagStatus {
   /// <summary>
   /// Complete.
   /// </summary>
-  Complete
+  Complete,
 }

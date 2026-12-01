@@ -15,11 +15,16 @@ void main() {
       ..ToRecipients.Add(EmailAddress(smtpAddress: "test@test.com"));
     final fileContent = Uint8List.fromList(utf8.encode("Hello world"));
     message.Attachments.AddFileAttachmentWithContent(
-        'filename.txt', fileContent);
+      'filename.txt',
+      fileContent,
+    );
     await message.Save();
     await Future.delayed(Duration(seconds: 5));
     final draftMessage = await EmailMessage.Bind(
-        exchangeService, message.Id, PropertySet.FirstClassProperties);
+      exchangeService,
+      message.Id,
+      PropertySet.FirstClassProperties,
+    );
     await draftMessage.Send();
   });
 }

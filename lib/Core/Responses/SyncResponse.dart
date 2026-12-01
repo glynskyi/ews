@@ -41,9 +41,12 @@ import 'package:ews/misc/Std/EnumToString.dart';
 /// </summary>
 /// <typeparam name="TServiceObject">ServiceObject type.</typeparam>
 /// <typeparam name="TChange">Change type.</typeparam>
-abstract class SyncResponse<TServiceObject extends ServiceObject,
-    TChange extends Change> extends ServiceResponse {
-  ChangeCollection<TChange> _changes = new ChangeCollection<TChange>();
+abstract class SyncResponse<
+  TServiceObject extends ServiceObject,
+  TChange extends Change
+>
+    extends ServiceResponse {
+  final ChangeCollection<TChange> _changes = ChangeCollection<TChange>();
 
   PropertySet? _propertySet;
 
@@ -52,10 +55,13 @@ abstract class SyncResponse<TServiceObject extends ServiceObject,
   /// </summary>
   /// <param name="propertySet">Property set.</param>
   SyncResponse(PropertySet? propertySet) : super() {
-    this._propertySet = propertySet;
+    _propertySet = propertySet;
 
-    EwsUtilities.Assert(this._propertySet != null, "SyncResponse.ctor",
-        "PropertySet should not be null");
+    EwsUtilities.Assert(
+      _propertySet != null,
+      "SyncResponse.ctor",
+      "PropertySet should not be null",
+    );
   }
 
   /// <summary>
@@ -88,21 +94,26 @@ abstract class SyncResponse<TServiceObject extends ServiceObject,
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
-    this.Changes.SyncState = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.SyncState);
-    this.Changes.MoreChangesAvailable =
+    Changes.SyncState = await reader.ReadElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.SyncState,
+    );
+    Changes.MoreChangesAvailable =
         !(await reader.ReadElementValueWithNamespace<bool>(
-            XmlNamespace.Messages,
-            this.GetIncludesLastInRangeXmlElementName()))!;
+          XmlNamespace.Messages,
+          GetIncludesLastInRangeXmlElementName(),
+        ))!;
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Changes);
+      XmlNamespace.Messages,
+      XmlElementNames.Changes,
+    );
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.IsStartElement()) {
-          TChange change = this.CreateChangeInstance();
+          TChange change = CreateChangeInstance();
 
           switch (reader.LocalName) {
             case XmlElementNames.Create:
@@ -122,63 +133,66 @@ abstract class SyncResponse<TServiceObject extends ServiceObject,
               break;
           }
 
-          if (change != null) {
-            await reader.Read();
-            reader.EnsureCurrentNodeIsStartElement();
+          await reader.Read();
+          reader.EnsureCurrentNodeIsStartElement();
 
-            switch (change.ChangeType) {
-              case ChangeType.Delete:
-              case ChangeType.ReadFlagChange:
-                change.Id = change.CreateId();
-                await change.Id!
-                    .LoadFromXml(reader, change.Id!.GetXmlElementName());
+          switch (change.ChangeType) {
+            case ChangeType.Delete:
+            case ChangeType.ReadFlagChange:
+              change.Id = change.CreateId();
+              await change.Id!.LoadFromXml(
+                reader,
+                change.Id!.GetXmlElementName(),
+              );
 
-                if (change.ChangeType == ChangeType.ReadFlagChange) {
-                  await reader.Read();
-                  reader.EnsureCurrentNodeIsStartElement();
+              if (change.ChangeType == ChangeType.ReadFlagChange) {
+                await reader.Read();
+                reader.EnsureCurrentNodeIsStartElement();
 
-                  ItemChange itemChange = change as ItemChange;
+                ItemChange itemChange = change as ItemChange;
 
-                  EwsUtilities.Assert(
-                      itemChange != null,
-                      "SyncResponse.ReadElementsFromXml",
-                      "ReadFlagChange is only valid on ItemChange");
+                itemChange.IsRead =
+                    await reader.ReadElementValueWithNamespace<bool>(
+                      XmlNamespace.Types,
+                      XmlElementNames.IsRead,
+                    );
+              }
 
-                  itemChange.IsRead =
-                      await reader.ReadElementValueWithNamespace<bool>(
-                          XmlNamespace.Types, XmlElementNames.IsRead);
-                }
+              break;
+            default:
+              change.ServiceObject =
+                  EwsUtilities.CreateEwsObjectFromXmlElementName<
+                    TServiceObject
+                  >(reader.Service, reader.LocalName);
 
-                break;
-              default:
-                change.ServiceObject =
-                    EwsUtilities.CreateEwsObjectFromXmlElementName<
-                        TServiceObject>(reader.Service, reader.LocalName);
-
-                await change.ServiceObject!.LoadFromXmlWithPropertySet(
-                    reader,
-                    true,
-                    /* clearPropertyBag */
-                    this._propertySet,
-                    this.SummaryPropertiesOnly);
-                break;
-            }
-
-            await reader.ReadEndElementIfNecessary(
-                XmlNamespace.Types, EnumToString.parse(change.ChangeType));
-
-            this._changes.Add(change);
+              await change.ServiceObject!.LoadFromXmlWithPropertySet(
+                reader,
+                true,
+                /* clearPropertyBag */
+                _propertySet,
+                SummaryPropertiesOnly,
+              );
+              break;
           }
+
+          await reader.ReadEndElementIfNecessary(
+            XmlNamespace.Types,
+            EnumToString.parse(change.ChangeType),
+          );
+
+          _changes.Add(change);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.Changes));
+        XmlNamespace.Messages,
+        XmlElementNames.Changes,
+      ));
     }
   }
 
   /// <summary>
   /// Gets a list of changes that occurred on the synchronized folder.
   /// </summary>
-  ChangeCollection<TChange> get Changes => this._changes;
+  ChangeCollection<TChange> get Changes => _changes;
 
   /// <summary>
   /// Gets a value indicating whether this request returns full or summary properties.

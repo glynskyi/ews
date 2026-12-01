@@ -33,16 +33,16 @@ class AutodiscoverLocalException extends ServiceLocalException {
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverLocalException"/> class.
   /// </summary>
-// AutodiscoverLocalException()
-//            : super()
-//        {
-//        }
+  // AutodiscoverLocalException()
+  //            : super()
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverLocalException"/> class.
   /// </summary>
   /// <param name="message">The message.</param>
-  AutodiscoverLocalException([String message = ""]) : super(message) {}
+  AutodiscoverLocalException([String super.message = ""]);
 
   @override
   String toString() {
@@ -54,18 +54,18 @@ class AutodiscoverLocalException extends ServiceLocalException {
   /// </summary>
   /// <param name="message">The message.</param>
   /// <param name="innerException">The inner exception.</param>
-// AutodiscoverLocalException.withMessageAndInnerException(String message, Exception innerException)
-//            : super.(message, innerException)
-//        {
-//		}
+  // AutodiscoverLocalException.withMessageAndInnerException(String message, Exception innerException)
+  //            : super.(message, innerException)
+  //        {
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.AutodiscoverLocalException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected AutodiscoverLocalException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//		}
+  //		protected AutodiscoverLocalException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //		}
 }

@@ -49,7 +49,10 @@ class SearchFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A SearchFolder instance representing the search folder corresponding to the specified Id.</returns>
   static Future<SearchFolder> BindWithFolderIdAndPropertySet(
-      ExchangeService service, FolderId id, PropertySet propertySet) {
+    ExchangeService service,
+    FolderId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToFolderGeneric<SearchFolder>(id, propertySet);
   }
 
@@ -61,9 +64,14 @@ class SearchFolder extends Folder {
   /// <param name="id">The Id of the search folder to bind to.</param>
   /// <returns>A SearchFolder instance representing the search folder corresponding to the specified Id.</returns>
   static Future<SearchFolder> BindWithFolderId(
-      ExchangeService service, FolderId id) {
+    ExchangeService service,
+    FolderId id,
+  ) {
     return SearchFolder.BindWithFolderIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -75,11 +83,15 @@ class SearchFolder extends Folder {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A SearchFolder instance representing the search folder with the specified name.</returns>
   static Future<SearchFolder> BindWithWellKnownFolderAndPropertySet(
-      ExchangeService service,
-      WellKnownFolderName name,
-      PropertySet propertySet) {
+    ExchangeService service,
+    WellKnownFolderName name,
+    PropertySet propertySet,
+  ) {
     return SearchFolder.BindWithFolderIdAndPropertySet(
-        service, new FolderId.fromWellKnownFolder(name), propertySet);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      propertySet,
+    );
   }
 
   /// <summary>
@@ -90,18 +102,21 @@ class SearchFolder extends Folder {
   /// <param name="name">The name of the search folder to bind to.</param>
   /// <returns>A SearchFolder instance representing the search folder with the specified name.</returns>
   static Future<SearchFolder> BindWithWellKnownFolder(
-      ExchangeService service, WellKnownFolderName name) {
+    ExchangeService service,
+    WellKnownFolderName name,
+  ) {
     return SearchFolder.BindWithFolderIdAndPropertySet(
-        service,
-        new FolderId.fromWellKnownFolder(name),
-        PropertySet.FirstClassProperties);
+      service,
+      FolderId.fromWellKnownFolder(name),
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
   /// Initializes an unsaved local instance of <see cref="SearchFolder"/>. To bind to an existing search folder, use SearchFolder.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the search folder will be bound.</param>
-  SearchFolder(ExchangeService service) : super(service) {}
+  SearchFolder(super.service);
 
   /// <summary>
   /// method to return the schema associated with this type of object.
@@ -118,7 +133,7 @@ class SearchFolder extends Folder {
   @override
   void Validate() {
     super.Validate();
-    this.SearchParameters.Validate();
+    SearchParameters.Validate();
   }
 
   /// <summary>
@@ -134,7 +149,7 @@ class SearchFolder extends Folder {
   /// Gets the search parameters associated with the search folder.
   /// </summary>
   SearchFolderParameters get SearchParameters =>
-      this.PropertyBag[SearchFolderSchema.SearchParameters]
+      PropertyBag[SearchFolderSchema.SearchParameters]
           as SearchFolderParameters;
 
   @override

@@ -40,5 +40,5 @@ enum ImAddressKey {
   /// <summary>
   /// The third Instant Messaging address.
   /// </summary>
-  ImAddress3
+  ImAddress3,
 }

@@ -35,24 +35,23 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <summary>
   /// XML element name
   /// </summary>
-  /* private */ String? collectionItemXmlElementName;
+  /* private */
+  String? collectionItemXmlElementName;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EmailAddressCollection"/> class.
   /// </summary>
   /// <param name="collectionItemXmlElementName">Name of the collection item XML element.</param>
-  EmailAddressCollection(
-      [String collectionItemXmlElementName = XmlElementNames.Mailbox])
-      : super() {
-    this.collectionItemXmlElementName = collectionItemXmlElementName;
-  }
+  EmailAddressCollection([
+    String this.collectionItemXmlElementName = XmlElementNames.Mailbox,
+  ]) : super();
 
   /// <summary>
   /// Adds an e-mail address to the collection.
   /// </summary>
   /// <param name="emailAddress">The e-mail address to add.</param>
   void Add(EmailAddress emailAddress) {
-    this.InternalAdd(emailAddress);
+    InternalAdd(emailAddress);
   }
 
   /// <summary>
@@ -61,7 +60,7 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <param name="emailAddresses">The e-mail addresses to add.</param>
   void AddRange(Iterable<EmailAddress> emailAddresses) {
     for (EmailAddress emailAddress in emailAddresses) {
-      this.Add(emailAddress);
+      Add(emailAddress);
     }
   }
 
@@ -71,9 +70,9 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <param name="smtpAddress">The SMTP address used to initialize the e-mail address.</param>
   /// <returns>An EmailAddress object initialized with the provided SMTP address.</returns>
   EmailAddress AddWithSmptpAddress(String smtpAddress) {
-    EmailAddress emailAddress = new EmailAddress(smtpAddress: smtpAddress);
+    EmailAddress emailAddress = EmailAddress(smtpAddress: smtpAddress);
 
-    this.Add(emailAddress);
+    Add(emailAddress);
 
     return emailAddress;
   }
@@ -84,7 +83,7 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <param name="smtpAddresses">The SMTP addresses used to initialize the e-mail addresses.</param>
   void AddRangeWithSmtpAddresses(Iterable<String> smtpAddresses) {
     for (String smtpAddress in smtpAddresses) {
-      this.AddWithSmptpAddress(smtpAddress);
+      AddWithSmptpAddress(smtpAddress);
     }
   }
 
@@ -95,10 +94,12 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <param name="smtpAddress">The SMTP address used to initialize the e-mail address.</param>
   /// <returns>An EmailAddress object initialized with the provided SMTP address.</returns>
   EmailAddress AddWithNameAndSmtpAddress(String name, String smtpAddress) {
-    EmailAddress emailAddress =
-        new EmailAddress(name: name, smtpAddress: smtpAddress);
+    EmailAddress emailAddress = EmailAddress(
+      name: name,
+      smtpAddress: smtpAddress,
+    );
 
-    this.Add(emailAddress);
+    Add(emailAddress);
 
     return emailAddress;
   }
@@ -107,7 +108,7 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -115,12 +116,17 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// </summary>
   /// <param name="index">The index of the e-mail address to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this.InternalRemoveAt(index);
+    InternalRemoveAt(index);
   }
 
   /// <summary>
@@ -131,7 +137,7 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   bool Remove(EmailAddress emailAddress) {
     EwsUtilities.ValidateParam(emailAddress, "emailAddress");
 
-    return this.InternalRemove(emailAddress);
+    return InternalRemove(emailAddress);
   }
 
   /// <summary>
@@ -141,8 +147,8 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <returns>An EmailAddress object.</returns>
   @override
   EmailAddress? CreateComplexProperty(String xmlElementName) {
-    if (xmlElementName == this.collectionItemXmlElementName) {
-      return new EmailAddress();
+    if (xmlElementName == collectionItemXmlElementName) {
+      return EmailAddress();
     } else {
       return null;
     }
@@ -155,7 +161,7 @@ class EmailAddressCollection extends ComplexPropertyCollection<EmailAddress> {
   /// <returns>The XML element name corresponding to the provided EmailAddress object.</returns>
   @override
   String? GetCollectionItemXmlElementName(EmailAddress emailAddress) {
-    return this.collectionItemXmlElementName;
+    return collectionItemXmlElementName;
   }
 
   /// <summary>

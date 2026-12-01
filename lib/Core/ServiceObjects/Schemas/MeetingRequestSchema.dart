@@ -50,30 +50,31 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// Defines the MeetingRequestType property.
   /// </summary>
   static PropertyDefinition MeetingRequestType =
-      new GenericPropertyDefinition<enumerations.MeetingRequestType>.withUri(
-          XmlElementNames.MeetingRequestType,
-          _MeetingRequestSchemaFieldUris.MeetingRequestType,
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<enumerations.MeetingRequestType>.withUri(
+        XmlElementNames.MeetingRequestType,
+        _MeetingRequestSchemaFieldUris.MeetingRequestType,
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IntendedFreeBusyStatus property.
   /// </summary>
-// static PropertyDefinition IntendedFreeBusyStatus =
-//            new GenericPropertyDefinition<LegacyFreeBusyStatus>(
-//                XmlElementNames.IntendedFreeBusyStatus,
-//                MeetingRequestSchemaFieldUris.IntendedFreeBusyStatus,
-//                [PropertyDefinitionFlags.CanFind],
-//                ExchangeVersion.Exchange2007_SP1);
+  // static PropertyDefinition IntendedFreeBusyStatus =
+  //            new GenericPropertyDefinition<LegacyFreeBusyStatus>(
+  //                XmlElementNames.IntendedFreeBusyStatus,
+  //                MeetingRequestSchemaFieldUris.IntendedFreeBusyStatus,
+  //                [PropertyDefinitionFlags.CanFind],
+  //                ExchangeVersion.Exchange2007_SP1);
 
   /// <summary>
   /// Defines the ChangeHighlights property.
   /// </summary>
-// static PropertyDefinition ChangeHighlights =
-//            new ComplexPropertyDefinition<ChangeHighlights>.withUri(
-//                XmlElementNames.ChangeHighlights,
-//                MeetingRequestSchemaFieldUris.ChangeHighlights,
-//                ExchangeVersion.Exchange2013,
-//                () { return new ChangeHighlights(); });
+  // static PropertyDefinition ChangeHighlights =
+  //            new ComplexPropertyDefinition<ChangeHighlights>.withUri(
+  //                XmlElementNames.ChangeHighlights,
+  //                MeetingRequestSchemaFieldUris.ChangeHighlights,
+  //                ExchangeVersion.Exchange2013,
+  //                () { return new ChangeHighlights(); });
 
   /// <summary>
   /// Enhanced Location property.
@@ -84,20 +85,20 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the Start property.
   /// </summary>
-// static PropertyDefinition Start =
-//            AppointmentSchema.Start;
+  // static PropertyDefinition Start =
+  //            AppointmentSchema.Start;
 
   /// <summary>
   /// Defines the End property.
   /// </summary>
-// static PropertyDefinition End =
-//            AppointmentSchema.End;
+  // static PropertyDefinition End =
+  //            AppointmentSchema.End;
 
   /// <summary>
   /// Defines the OriginalStart property.
   /// </summary>
-// static PropertyDefinition OriginalStart =
-//            AppointmentSchema.OriginalStart;
+  // static PropertyDefinition OriginalStart =
+  //            AppointmentSchema.OriginalStart;
 
   /// <summary>
   /// Defines the IsAllDayEvent property.
@@ -107,8 +108,8 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the LegacyFreeBusyStatus property.
   /// </summary>
-// static PropertyDefinition LegacyFreeBusyStatus =
-//            AppointmentSchema.LegacyFreeBusyStatus;
+  // static PropertyDefinition LegacyFreeBusyStatus =
+  //            AppointmentSchema.LegacyFreeBusyStatus;
 
   /// <summary>
   /// Defines the Location property.
@@ -154,8 +155,8 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the Organizer property.
   /// </summary>
-// static PropertyDefinition Organizer =
-//            AppointmentSchema.Organizer;
+  // static PropertyDefinition Organizer =
+  //            AppointmentSchema.Organizer;
 
   /// <summary>
   /// Defines the RequiredAttendees property.
@@ -201,8 +202,8 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the Duration property.
   /// </summary>
-// static PropertyDefinition Duration =
-//            AppointmentSchema.Duration;
+  // static PropertyDefinition Duration =
+  //            AppointmentSchema.Duration;
 
   /// <summary>
   /// Defines the TimeZone property.
@@ -235,44 +236,44 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the FirstOccurrence property.
   /// </summary>
-// static PropertyDefinition FirstOccurrence =
-//            AppointmentSchema.FirstOccurrence;
+  // static PropertyDefinition FirstOccurrence =
+  //            AppointmentSchema.FirstOccurrence;
 
   /// <summary>
   /// Defines the LastOccurrence property.
   /// </summary>
-// static PropertyDefinition LastOccurrence =
-//            AppointmentSchema.LastOccurrence;
+  // static PropertyDefinition LastOccurrence =
+  //            AppointmentSchema.LastOccurrence;
 
   /// <summary>
   /// Defines the ModifiedOccurrences property.
   /// </summary>
-// static PropertyDefinition ModifiedOccurrences =
-//            AppointmentSchema.ModifiedOccurrences;
+  // static PropertyDefinition ModifiedOccurrences =
+  //            AppointmentSchema.ModifiedOccurrences;
 
   /// <summary>
   /// Defines the DeletedOccurrences property.
   /// </summary>
-// static PropertyDefinition DeletedOccurrences =
-//            AppointmentSchema.DeletedOccurrences;
+  // static PropertyDefinition DeletedOccurrences =
+  //            AppointmentSchema.DeletedOccurrences;
 
   /// <summary>
   /// Defines the MeetingTimeZone property.
   /// </summary>
-//        static PropertyDefinition MeetingTimeZone =
-//            AppointmentSchema.MeetingTimeZone;
+  //        static PropertyDefinition MeetingTimeZone =
+  //            AppointmentSchema.MeetingTimeZone;
 
   /// <summary>
   /// Defines the StartTimeZone property.
   /// </summary>
-// static PropertyDefinition StartTimeZone =
-//            AppointmentSchema.StartTimeZone;
+  // static PropertyDefinition StartTimeZone =
+  //            AppointmentSchema.StartTimeZone;
 
   /// <summary>
   /// Defines the EndTimeZone property.
   /// </summary>
-// static PropertyDefinition EndTimeZone =
-//            AppointmentSchema.EndTimeZone;
+  // static PropertyDefinition EndTimeZone =
+  //            AppointmentSchema.EndTimeZone;
 
   /// <summary>
   /// Defines the ConferenceType property.
@@ -302,7 +303,7 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   static PropertyDefinition NetShowUrl = AppointmentSchema.NetShowUrl;
 
   // This must be after the declaration of property definitions
-  static MeetingRequestSchema Instance = new MeetingRequestSchema();
+  static MeetingRequestSchema Instance = MeetingRequestSchema();
 
   /// <summary>
   /// Registers properties.
@@ -314,54 +315,54 @@ class MeetingRequestSchema extends MeetingMessageSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-//            this.RegisterProperty(MeetingRequestType);
-//            this.RegisterProperty(IntendedFreeBusyStatus);
-//            this.RegisterProperty(ChangeHighlights);
+    //            this.RegisterProperty(MeetingRequestType);
+    //            this.RegisterProperty(IntendedFreeBusyStatus);
+    //            this.RegisterProperty(ChangeHighlights);
 
-//            this.RegisterProperty(Start);
-//            this.RegisterProperty(End);
-//            this.RegisterProperty(OriginalStart);
-    this.RegisterProperty(IsAllDayEvent);
-//            this.RegisterProperty(LegacyFreeBusyStatus);
-    this.RegisterProperty(Location);
-    this.RegisterProperty(When);
-    this.RegisterProperty(IsMeeting);
-    this.RegisterProperty(IsCancelled);
-    this.RegisterProperty(IsRecurring);
-    this.RegisterProperty(MeetingRequestWasSent);
-    this.RegisterProperty(AppointmentType);
-    this.RegisterProperty(MyResponseType);
-//            this.RegisterProperty(Organizer);
-    this.RegisterProperty(RequiredAttendees);
-    this.RegisterProperty(OptionalAttendees);
-    this.RegisterProperty(Resources);
-    this.RegisterProperty(ConflictingMeetingCount);
-    this.RegisterProperty(AdjacentMeetingCount);
-    this.RegisterProperty(ConflictingMeetings);
-    this.RegisterProperty(AdjacentMeetings);
-//            this.RegisterProperty(Duration);
-    this.RegisterProperty(TimeZone);
-    this.RegisterProperty(AppointmentReplyTime);
-    this.RegisterProperty(AppointmentSequenceNumber);
-    this.RegisterProperty(AppointmentState);
-    this.RegisterProperty(Recurrence);
-//            this.RegisterProperty(FirstOccurrence);
-//            this.RegisterProperty(LastOccurrence);
-//            this.RegisterProperty(ModifiedOccurrences);
-//            this.RegisterProperty(DeletedOccurrences);
-//            this.RegisterInternalProperty(MeetingTimeZone);
-//            this.RegisterProperty(StartTimeZone);
-//            this.RegisterProperty(EndTimeZone);
-    this.RegisterProperty(ConferenceType);
-    this.RegisterProperty(AllowNewTimeProposal);
-    this.RegisterProperty(IsOnlineMeeting);
-    this.RegisterProperty(MeetingWorkspaceUrl);
-    this.RegisterProperty(NetShowUrl);
-    this.RegisterProperty(EnhancedLocation);
+    //            this.RegisterProperty(Start);
+    //            this.RegisterProperty(End);
+    //            this.RegisterProperty(OriginalStart);
+    RegisterProperty(IsAllDayEvent);
+    //            this.RegisterProperty(LegacyFreeBusyStatus);
+    RegisterProperty(Location);
+    RegisterProperty(When);
+    RegisterProperty(IsMeeting);
+    RegisterProperty(IsCancelled);
+    RegisterProperty(IsRecurring);
+    RegisterProperty(MeetingRequestWasSent);
+    RegisterProperty(AppointmentType);
+    RegisterProperty(MyResponseType);
+    //            this.RegisterProperty(Organizer);
+    RegisterProperty(RequiredAttendees);
+    RegisterProperty(OptionalAttendees);
+    RegisterProperty(Resources);
+    RegisterProperty(ConflictingMeetingCount);
+    RegisterProperty(AdjacentMeetingCount);
+    RegisterProperty(ConflictingMeetings);
+    RegisterProperty(AdjacentMeetings);
+    //            this.RegisterProperty(Duration);
+    RegisterProperty(TimeZone);
+    RegisterProperty(AppointmentReplyTime);
+    RegisterProperty(AppointmentSequenceNumber);
+    RegisterProperty(AppointmentState);
+    RegisterProperty(Recurrence);
+    //            this.RegisterProperty(FirstOccurrence);
+    //            this.RegisterProperty(LastOccurrence);
+    //            this.RegisterProperty(ModifiedOccurrences);
+    //            this.RegisterProperty(DeletedOccurrences);
+    //            this.RegisterInternalProperty(MeetingTimeZone);
+    //            this.RegisterProperty(StartTimeZone);
+    //            this.RegisterProperty(EndTimeZone);
+    RegisterProperty(ConferenceType);
+    RegisterProperty(AllowNewTimeProposal);
+    RegisterProperty(IsOnlineMeeting);
+    RegisterProperty(MeetingWorkspaceUrl);
+    RegisterProperty(NetShowUrl);
+    RegisterProperty(EnhancedLocation);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingRequestSchema"/> class.
   /// </summary>
-  MeetingRequestSchema() : super() {}
+  MeetingRequestSchema() : super();
 }

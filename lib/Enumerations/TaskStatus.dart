@@ -50,5 +50,5 @@ enum TaskStatus {
   /// <summary>
   /// The execution of the task is deferred.
   /// </summary>
-  Deferred
+  Deferred,
 }

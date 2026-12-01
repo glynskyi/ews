@@ -136,7 +136,7 @@ enum FileAsMapping {
   /// Empty (Exchange 2010 or later).
   /// </summary>
   /// [RequiredServerVersion(ExchangeVersion.Exchange2010)]
-  Empty
+  Empty,
 }
 
 const FileAsMappingRequiredServerVersion = {

@@ -40,5 +40,5 @@ enum PermissionScope {
   /// <summary>
   /// The user has the associated permission on all items.
   /// </summary>
-  All
+  All,
 }

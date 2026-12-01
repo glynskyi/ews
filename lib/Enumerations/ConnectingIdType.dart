@@ -40,5 +40,5 @@ enum ConnectingIdType {
   /// <summary>
   /// The Id is an SMTP address.
   /// </summary>
-  SmtpAddress
+  SmtpAddress,
 }

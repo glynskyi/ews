@@ -27,8 +27,7 @@ import 'package:ews/ComplexProperties/AttachmentCollection.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart'
-    as serviceObjects;
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
+    as service_objects;
 import 'package:ews/Core/ServiceObjects/ResponseObjects/CalendarResponseMessageBase.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/CalendarResponseObjectSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/EmailMessageSchema.dart';
@@ -41,13 +40,14 @@ import 'package:ews/Enumerations/Sensitivity.dart' as enumerations;
 /// </summary>
 /// <typeparam name="TMessage">The type of message that is created when this response message is saved.</typeparam>
 abstract class CalendarResponseMessage<
-        TMessage extends serviceObjects.EmailMessage>
+  TMessage extends service_objects.EmailMessage
+>
     extends CalendarResponseMessageBase<TMessage> {
   /// <summary>
   /// Initializes a new instance of the <see cref="CalendarResponseMessage&lt;TMessage&gt;"/> class.
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
-  CalendarResponseMessage(Item referenceItem) : super(referenceItem) {}
+  CalendarResponseMessage(super.referenceItem);
 
   /// <summary>
   /// method to return the schema associated with this type of object.
@@ -61,59 +61,54 @@ abstract class CalendarResponseMessage<
   /// <summary>
   /// Gets or sets the body of the response.
   /// </summary>
-  MessageBody? get Body => this.PropertyBag[ItemSchema.Body] as MessageBody?;
+  MessageBody? get Body => PropertyBag[ItemSchema.Body] as MessageBody?;
 
-  set Body(MessageBody? value) => this.PropertyBag[ItemSchema.Body] = value;
+  set Body(MessageBody? value) => PropertyBag[ItemSchema.Body] = value;
 
   /// <summary>
   /// Gets a list of recipients the response will be sent to.
   /// </summary>
   EmailAddressCollection get ToRecipients =>
-      this.PropertyBag[EmailMessageSchema.ToRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.ToRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets a list of recipients the response will be sent to as Cc.
   /// </summary>
   EmailAddressCollection get CcRecipients =>
-      this.PropertyBag[EmailMessageSchema.CcRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.CcRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets a list of recipients this response will be sent to as Bcc.
   /// </summary>
   EmailAddressCollection get BccRecipients =>
-      this.PropertyBag[EmailMessageSchema.BccRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.BccRecipients] as EmailAddressCollection;
 
   // TODO : Does this need to be exposed?
-  String? get ItemClass => this.PropertyBag[ItemSchema.ItemClass] as String?;
+  String? get ItemClass => PropertyBag[ItemSchema.ItemClass] as String?;
 
-  set ItemClass(String? value) =>
-      this.PropertyBag[ItemSchema.ItemClass] = value;
+  set ItemClass(String? value) => PropertyBag[ItemSchema.ItemClass] = value;
 
   /// <summary>
   /// Gets or sets the sensitivity of this response.
   /// </summary>
   enumerations.Sensitivity? get Sensitivity =>
-      this.PropertyBag[ItemSchema.Sensitivity] as enumerations.Sensitivity?;
+      PropertyBag[ItemSchema.Sensitivity] as enumerations.Sensitivity?;
 
   set Sensitivity(enumerations.Sensitivity? value) =>
-      this.PropertyBag[ItemSchema.Sensitivity] = value;
+      PropertyBag[ItemSchema.Sensitivity] = value;
 
   /// <summary>
   /// Gets a list of attachments to this response.
   /// </summary>
   AttachmentCollection? get Attachments =>
-      this.PropertyBag[ItemSchema.Attachments] as AttachmentCollection?;
+      PropertyBag[ItemSchema.Attachments] as AttachmentCollection?;
 
-// TODO : Does this need to be exposed?
-//               InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
+  // TODO : Does this need to be exposed?
+  //               InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
 
   /// <summary>
   /// Gets or sets the sender of this response.
   /// </summary>
-//        EmailAddress get Sender => this.PropertyBag[EmailMessageSchema.Sender];
-//        set Sender(EmailAddress value) => this.PropertyBag[EmailMessageSchema.Sender] = value;
-
+  //        EmailAddress get Sender => this.PropertyBag[EmailMessageSchema.Sender];
+  //        set Sender(EmailAddress value) => this.PropertyBag[EmailMessageSchema.Sender] = value;
 }

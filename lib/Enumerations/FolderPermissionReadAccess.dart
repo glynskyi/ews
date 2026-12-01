@@ -45,5 +45,5 @@ enum FolderPermissionReadAccess {
   /// <summary>
   /// The user has access to the full details of items.
   /// </summary>
-  FullDetails
+  FullDetails,
 }

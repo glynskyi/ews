@@ -40,6 +40,6 @@ enum ItemTraversal {
   /// <summary>
   /// Only associated items are retrieved (Exchange 2010 or later).
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
-  Associated
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
+  Associated,
 }

@@ -43,7 +43,7 @@ class AutodiscoverError {
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverError"/> class.
   /// </summary>
-  AutodiscoverError._() {}
+  AutodiscoverError._();
 
   /// <summary>
   /// Parses the XML through the specified reader and creates an Autodiscover error.
@@ -51,7 +51,7 @@ class AutodiscoverError {
   /// <param name="reader">The reader.</param>
   /// <returns>An Autodiscover error.</returns>
   static Future<AutodiscoverError> Parse(EwsXmlReader reader) async {
-    AutodiscoverError error = new AutodiscoverError._();
+    AutodiscoverError error = AutodiscoverError._();
 
     error._time = reader.ReadAttributeValue(XmlAttributeNames.Time);
     error._id = reader.ReadAttributeValue(XmlAttributeNames.Id);
@@ -76,7 +76,9 @@ class AutodiscoverError {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Error));
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Error,
+    ));
 
     return error;
   }
@@ -84,25 +86,25 @@ class AutodiscoverError {
   /// <summary>
   /// Gets the time when the error was returned.
   /// </summary>
-  String? get Time => this._time;
+  String? get Time => _time;
 
   /// <summary>
   /// Gets a hash of the name of the computer that is running Microsoft Exchange Server that has the Client Access server role installed.
   /// </summary>
-  String? get Id => this._id;
+  String? get Id => _id;
 
   /// <summary>
   /// Gets the error code.
   /// </summary>
-  int? get ErrorCode => this._errorCode;
+  int? get ErrorCode => _errorCode;
 
   /// <summary>
   /// Gets the error message.
   /// </summary>
-  String? get Message => this._message;
+  String? get Message => _message;
 
   /// <summary>
   /// Gets the debug data.
   /// </summary>
-  String? get DebugData => this._debugData;
+  String? get DebugData => _debugData;
 }

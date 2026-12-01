@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 import '_shared.dart';
 
-main() {
+void main() {
   ExchangeService? service;
   Completer<Iterable<NotificationEvent>>? completer;
   StreamingSubscriptionConnection? connection;
@@ -20,15 +20,12 @@ main() {
   setUp(() async {
     print("!!!!!!!!!!!!!!!!!!!!!!!! setUp");
     completer = Completer<Iterable<NotificationEvent>>();
-    final subscription = await service!.SubscribeToStreamingNotifications([
-      FolderId.fromWellKnownFolder(WellKnownFolderName.Notes)
-    ], [
-      EventType.Created,
-      EventType.Modified,
-      EventType.Deleted,
-    ]);
+    final subscription = await service!.SubscribeToStreamingNotifications(
+      [FolderId.fromWellKnownFolder(WellKnownFolderName.Notes)],
+      [EventType.Created, EventType.Modified, EventType.Deleted],
+    );
     await Future.delayed(const Duration(seconds: 3));
-    connection = new StreamingSubscriptionConnection(service!, 30)
+    connection = StreamingSubscriptionConnection(service!, 30)
       ..AddSubscription(subscription)
       ..OnNotificationEvent.add((sender, args) {
         print("OnNotificationEvent(${args.Events}, ${args.Subscription})");
@@ -57,13 +54,22 @@ main() {
     // assert
     final notificationEvents = await completer!.future;
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is FolderEvent && event.EventType == EventType.Modified)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) =>
+              event is FolderEvent && event.EventType == EventType.Modified,
+        ),
+      ),
+    );
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is ItemEvent && event.EventType == EventType.Created)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) => event is ItemEvent && event.EventType == EventType.Created,
+        ),
+      ),
+    );
   });
 
   test('observes item updating', () async {
@@ -77,17 +83,31 @@ main() {
     // assert
     final notificationEvents = await completer!.future;
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is FolderEvent && event.EventType == EventType.Modified)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) =>
+              event is FolderEvent && event.EventType == EventType.Modified,
+        ),
+      ),
+    );
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is ItemEvent && event.EventType == EventType.Created)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) => event is ItemEvent && event.EventType == EventType.Created,
+        ),
+      ),
+    );
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is ItemEvent && event.EventType == EventType.Modified)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) =>
+              event is ItemEvent && event.EventType == EventType.Modified,
+        ),
+      ),
+    );
   });
 
   test('observes item deleting', () async {
@@ -100,16 +120,29 @@ main() {
     // assert
     final notificationEvents = await completer!.future;
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is FolderEvent && event.EventType == EventType.Modified)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) =>
+              event is FolderEvent && event.EventType == EventType.Modified,
+        ),
+      ),
+    );
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is ItemEvent && event.EventType == EventType.Created)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) => event is ItemEvent && event.EventType == EventType.Created,
+        ),
+      ),
+    );
     expect(
-        notificationEvents,
-        contains(predicate((event) =>
-            event is ItemEvent && event.EventType == EventType.Deleted)));
+      notificationEvents,
+      contains(
+        predicate(
+          (event) => event is ItemEvent && event.EventType == EventType.Deleted,
+        ),
+      ),
+    );
   });
 }

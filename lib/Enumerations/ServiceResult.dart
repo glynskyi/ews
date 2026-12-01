@@ -41,5 +41,5 @@ enum ServiceResult {
   /// <summary>
   /// The call triggered at least one error
   /// </summary>
-  Error
+  Error,
 }

@@ -40,5 +40,5 @@ enum MemberStatus {
   /// <summary>
   /// The member is demoted.
   /// </summary>
-  Demoted
+  Demoted,
 }

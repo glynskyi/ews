@@ -25,7 +25,6 @@
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/EnhancedLocation.dart' as complex;
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
     as complex;
@@ -47,14 +46,14 @@ class MeetingResponse extends MeetingMessage {
   /// Initializes a new instance of the <see cref="MeetingResponse"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  MeetingResponse.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment);
+  MeetingResponse.withAttachment(super.parentAttachment)
+    : super.withAttachment();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingResponse"/> class.
   /// </summary>
   /// <param name="service">EWS service to which this object belongs.</param>
-  MeetingResponse(ExchangeService service) : super(service);
+  MeetingResponse(super.service);
 
   /// <summary>
   /// Binds to an existing meeting response and loads the specified set of properties.
@@ -65,7 +64,10 @@ class MeetingResponse extends MeetingMessage {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A MeetingResponse instance representing the meeting response corresponding to the specified Id.</returns>
   static Future<MeetingResponse> BindWithItemIdAndPropertySet(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<MeetingResponse>(id, propertySet);
   }
 
@@ -77,9 +79,14 @@ class MeetingResponse extends MeetingMessage {
   /// <param name="id">The Id of the meeting response to bind to.</param>
   /// <returns>A MeetingResponse instance representing the meeting response corresponding to the specified Id.</returns>
   static Future<MeetingResponse> BindWithItemId(
-      ExchangeService service, ItemId id) {
+    ExchangeService service,
+    ItemId id,
+  ) {
     return MeetingResponse.BindWithItemIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -103,40 +110,40 @@ class MeetingResponse extends MeetingMessage {
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-// DateTime get Start => this.PropertyBag[MeetingResponseSchema.Start];
+  // DateTime get Start => this.PropertyBag[MeetingResponseSchema.Start];
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-// DateTime get End => this.PropertyBag[MeetingResponseSchema.End];
+  // DateTime get End => this.PropertyBag[MeetingResponseSchema.End];
 
   /// <summary>
   /// Gets the location of this appointment.
   /// </summary>
   String? get Location =>
-      this.PropertyBag[MeetingResponseSchema.Location] as String?;
+      PropertyBag[MeetingResponseSchema.Location] as String?;
 
   /// <summary>
   /// Gets the recurrence pattern for this meeting request.
   /// </summary>
   complex.Recurrence? get Recurrence =>
-      this.PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
+      PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
 
   /// <summary>
   /// Gets the proposed start time of the appointment.
   /// </summary>
-// DateTime get ProposedStart =>this.PropertyBag[MeetingResponseSchema.ProposedStart];
+  // DateTime get ProposedStart =>this.PropertyBag[MeetingResponseSchema.ProposedStart];
 
   /// <summary>
   /// Gets the proposed end time of the appointment.
   /// </summary>
-// DateTime get ProposedEnd => this.PropertyBag[MeetingResponseSchema.ProposedEnd];
+  // DateTime get ProposedEnd => this.PropertyBag[MeetingResponseSchema.ProposedEnd];
 
   /// <summary>
   /// Gets the Enhanced location object.
   /// </summary>
   complex.EnhancedLocation? get EnhancedLocation =>
-      this.PropertyBag[MeetingResponseSchema.EnhancedLocation]
+      PropertyBag[MeetingResponseSchema.EnhancedLocation]
           as complex.EnhancedLocation?;
 
   @override

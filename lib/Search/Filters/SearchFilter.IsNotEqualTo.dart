@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Core/XmlElementNames.dart';
-import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/Search/Filters/SearchFilter.RelationalFilter.dart';
 
 //    /// <content>
@@ -40,7 +39,7 @@ class IsNotEqualTo extends RelationalFilter {
   /// <summary>
   /// Initializes a new instance of the <see cref="IsNotEqualTo"/> class.
   /// </summary>
-  IsNotEqualTo() : super() {}
+  IsNotEqualTo() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IsNotEqualTo"/> class.
@@ -48,19 +47,17 @@ class IsNotEqualTo extends RelationalFilter {
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="otherPropertyDefinition">The definition of the property to compare with. Property definitions are available on schema classes (EmailMessageSchema, AppointmentSchema, etc.)</param>
   IsNotEqualTo.withPropertyAndProperty(
-      PropertyDefinitionBase propertyDefinition,
-      PropertyDefinitionBase otherPropertyDefinition)
-      : super.withPropertyAndProperty(
-            propertyDefinition, otherPropertyDefinition) {}
+    super.propertyDefinition,
+    super.otherPropertyDefinition,
+  ) : super.withPropertyAndProperty();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IsNotEqualTo"/> class.
   /// </summary>
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="value">The value to compare the property with.</param>
-  IsNotEqualTo.withPropertyAndValue(
-      PropertyDefinitionBase propertyDefinition, Object value)
-      : super.withPropertyAndValue(propertyDefinition, value) {}
+  IsNotEqualTo.withPropertyAndValue(super.propertyDefinition, super.value)
+    : super.withPropertyAndValue();
 
   /// <summary>
   /// Gets the name of the XML element.

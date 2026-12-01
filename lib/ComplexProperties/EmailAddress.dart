@@ -80,18 +80,15 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// <param name="address">The address used to initialize the EmailAddress.</param>
   /// <param name="routingType">The routing type used to initialize the EmailAddress.</param>
   /// <param name="mailboxType">Mailbox type of the participant.</param>
-  EmailAddress(
-      {String? name,
-      String? smtpAddress,
-      String? routingType,
-      enumerations.MailboxType? mailboxType,
-      ItemId? itemId})
-      : super() {
-    this.name = name;
-    this.address = smtpAddress;
-    this.routingType = routingType;
-    this.mailboxType = mailboxType;
-    this.id = itemId;
+  EmailAddress({
+    this.name,
+    String? smtpAddress,
+    this.routingType,
+    this.mailboxType,
+    ItemId? itemId,
+  }) : super() {
+    address = smtpAddress;
+    id = itemId;
   }
 
   /// <summary>
@@ -102,17 +99,17 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// <param name="routingType">The routing type used to initialize the EmailAddress.</param>
   /// <param name="mailboxType">Mailbox type of the participant.</param>
   /// <param name="itemId">ItemId of a Contact or PDL.</param>
-//        EmailAddress(
-//            String name,
-//            String address,
-//            String routingType,
-//            MailboxType mailboxType,
-//            ItemId itemId)
-//            : this(name, address, routingType)
-//        {
-//            this.mailboxType = mailboxType;
-//            this.id = itemId;
-//        }
+  //        EmailAddress(
+  //            String name,
+  //            String address,
+  //            String routingType,
+  //            MailboxType mailboxType,
+  //            ItemId itemId)
+  //            : this(name, address, routingType)
+  //        {
+  //            this.mailboxType = mailboxType;
+  //            this.id = itemId;
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EmailAddress"/> class from another EmailAddress instance.
@@ -121,22 +118,22 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   EmailAddress.withEmailAddress(EmailAddress mailbox) : super() {
     EwsUtilities.ValidateParam(mailbox, "mailbox");
 
-    this.Name = mailbox.Name;
-    this.Address = mailbox.Address;
-    this.RoutingType = mailbox.RoutingType;
-    this.MailboxType = mailbox.MailboxType;
-    this.Id = mailbox.Id;
+    Name = mailbox.Name;
+    Address = mailbox.Address;
+    RoutingType = mailbox.RoutingType;
+    MailboxType = mailbox.MailboxType;
+    Id = mailbox.Id;
   }
 
   /// <summary>
   /// Gets or sets the name associated with the e-mail address.
   /// </summary>
-  String? get Name => this.name;
+  String? get Name => name;
 
   set Name(String? value) {
-    if (this.CanSetFieldValue(this.name, value)) {
-      this.name = value;
-      this.Changed();
+    if (CanSetFieldValue(name, value)) {
+      name = value;
+      Changed();
     }
   }
 
@@ -145,12 +142,12 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// must match the specified routing type. If RoutingType is not set, Address is assumed to be an SMTP
   /// address.
   /// </summary>
-  String? get Address => this.address;
+  String? get Address => address;
 
   set Address(String? value) {
-    if (this.CanSetFieldValue(this.address, value)) {
-      this.address = value;
-      this.Changed();
+    if (CanSetFieldValue(address, value)) {
+      address = value;
+      Changed();
     }
   }
 
@@ -158,24 +155,24 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// Gets or sets the routing type associated with the e-mail address. If RoutingType is not set,
   /// Address is assumed to be an SMTP address.
   /// </summary>
-  String? get RoutingType => this.routingType;
+  String? get RoutingType => routingType;
 
   set RoutingType(String? value) {
-    if (this.CanSetFieldValue(this.routingType, value)) {
-      this.routingType = value;
-      this.Changed();
+    if (CanSetFieldValue(routingType, value)) {
+      routingType = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the type of the e-mail address.
   /// </summary>
-  enumerations.MailboxType? get MailboxType => this.mailboxType;
+  enumerations.MailboxType? get MailboxType => mailboxType;
 
   set MailboxType(enumerations.MailboxType? value) {
-    if (this.CanSetFieldValue(this.mailboxType, value)) {
-      this.mailboxType = value;
-      this.Changed();
+    if (CanSetFieldValue(mailboxType, value)) {
+      mailboxType = value;
+      Changed();
     }
   }
 
@@ -183,12 +180,12 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// Gets or sets the Id of the contact the e-mail address represents. When Id is specified, Address
   /// should be set to null.
   /// </summary>
-  ItemId? get Id => this.id;
+  ItemId? get Id => id;
 
   set Id(ItemId? value) {
-    if (this.CanSetFieldValue(this.id, value)) {
-      this.id = value;
-      this.Changed();
+    if (CanSetFieldValue(id, value)) {
+      id = value;
+      Changed();
     }
   }
 
@@ -197,10 +194,10 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   /// </summary>
   /// <param name="smtpAddress">The SMTP address to convert to EmailAddress.</param>
   /// <returns>An EmailAddress initialized with the specified SMTP address.</returns>
-// static implicit operator EmailAddress(String smtpAddress)
-//        {
-//            return new EmailAddress(smtpAddress);
-//        }
+  // static implicit operator EmailAddress(String smtpAddress)
+  //        {
+  //            return new EmailAddress(smtpAddress);
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -211,21 +208,20 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Name:
-        this.name = await reader.ReadElementValue<String>();
+        name = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.EmailAddress:
-        this.address = await reader.ReadElementValue<String>();
+        address = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.RoutingType:
-        this.routingType = await reader.ReadElementValue<String>();
+        routingType = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.MailboxType:
-        this.mailboxType =
-            await reader.ReadElementValue<enumerations.MailboxType>();
+        mailboxType = await reader.ReadElementValue<enumerations.MailboxType>();
         return true;
       case XmlElementNames.ItemId:
-        this.id = new ItemId();
-        await this.id!.LoadFromXml(reader, reader.LocalName);
+        id = ItemId();
+        await id!.LoadFromXml(reader, reader.LocalName);
         return true;
       default:
         return false;
@@ -239,16 +235,28 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Name, this.Name);
+      XmlNamespace.Types,
+      XmlElementNames.Name,
+      Name,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.EmailAddress, this.Address);
+      XmlNamespace.Types,
+      XmlElementNames.EmailAddress,
+      Address,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.RoutingType, this.RoutingType);
+      XmlNamespace.Types,
+      XmlElementNames.RoutingType,
+      RoutingType,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.MailboxType, this.MailboxType);
+      XmlNamespace.Types,
+      XmlElementNames.MailboxType,
+      MailboxType,
+    );
 
-    if (this.Id != null) {
-      this.Id!.WriteToXml(writer, XmlElementNames.ItemId);
+    if (Id != null) {
+      Id!.WriteToXml(writer, XmlElementNames.ItemId);
     }
   }
 
@@ -256,8 +264,9 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
 
   /// </summary>
   /// <returns>String representation of instance.</returns>
+  @override
   String? GetSearchString() {
-    return this.Address;
+    return Address;
   }
 
   /// <summary>
@@ -270,18 +279,18 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   String toString() {
     String? addressPart;
 
-    if (StringUtils.IsNullOrEmpty(this.Address)) {
+    if (StringUtils.IsNullOrEmpty(Address)) {
       return "";
     }
 
-    if (!StringUtils.IsNullOrEmpty(this.RoutingType)) {
-      addressPart = this.RoutingType! + ":" + this.Address!;
+    if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+      addressPart = "${RoutingType!}:${Address!}";
     } else {
-      addressPart = this.Address;
+      addressPart = Address;
     }
 
-    if (!StringUtils.IsNullOrEmpty(this.Name)) {
-      return this.Name! + " <" + addressPart! + ">";
+    if (!StringUtils.IsNullOrEmpty(Name)) {
+      return "${Name!} <${addressPart!}>";
     } else {
       return addressPart!;
     }

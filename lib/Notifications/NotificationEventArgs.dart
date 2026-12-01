@@ -38,9 +38,11 @@ class NotificationEventArgs {
   /// <param name="events">The events that were received.</param>
 
   NotificationEventArgs(
-      StreamingSubscription subscription, Iterable<NotificationEvent> events) {
-    this.Subscription = subscription;
-    this.Events = events;
+    StreamingSubscription subscription,
+    Iterable<NotificationEvent> events,
+  ) {
+    Subscription = subscription;
+    Events = events;
   }
 
   /// <summary>

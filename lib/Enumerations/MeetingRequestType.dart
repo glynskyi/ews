@@ -60,5 +60,5 @@ enum MeetingRequestType {
   /// <summary>
   /// The meeting update was forwarded to a delegate, and this copy is informational.
   /// </summary>
-  PrincipalWantsCopy
+  PrincipalWantsCopy,
 }

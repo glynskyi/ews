@@ -25,7 +25,6 @@
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/GroupMemberCollection.dart';
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
@@ -47,46 +46,44 @@ class ContactGroup extends Item {
   /// Initializes an unsaved local instance of the <see cref="ContactGroup"/> class.
   /// </summary>
   /// <param name="service">EWS service to which this object belongs.</param>
-  ContactGroup(ExchangeService service) : super(service) {}
+  ContactGroup(super.service);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ContactGroup"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  ContactGroup.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment) {}
+  ContactGroup.withAttachment(super.parentAttachment) : super.withAttachment();
 
-//        #region Properties
+  //        #region Properties
 
   /// <summary>
   /// Gets the name under which this contact group is filed as.
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
   String? get FileAs {
-    return this.PropertyBag[ContactSchema.FileAs] as String?;
+    return PropertyBag[ContactSchema.FileAs] as String?;
   }
 
   /// <summary>
   /// Gets or sets the display name of the contact group.
   /// </summary>
   String? get DisplayName {
-    return this.PropertyBag[ContactSchema.DisplayName] as String?;
+    return PropertyBag[ContactSchema.DisplayName] as String?;
   }
 
   set DisplayName(String? value) {
-    this.PropertyBag[ContactSchema.DisplayName] = value;
+    PropertyBag[ContactSchema.DisplayName] = value;
   }
 
   /// <summary>
   /// Gets the members of the contact group.
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
   GroupMemberCollection get Members {
-    return this.PropertyBag[ContactGroupSchema.Members]
-        as GroupMemberCollection;
+    return PropertyBag[ContactGroupSchema.Members] as GroupMemberCollection;
   }
 
-//        #endregion
+  //        #endregion
 
   /// <summary>
   /// Binds to an existing contact group and loads the specified set of properties.
@@ -97,7 +94,10 @@ class ContactGroup extends Item {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A ContactGroup instance representing the contact group corresponding to the specified Id.</returns>
   static Future<ContactGroup> BindWithPropertySet(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<ContactGroup>(id, propertySet);
   }
 
@@ -110,7 +110,10 @@ class ContactGroup extends Item {
   /// <returns>A ContactGroup instance representing the contact group corresponding to the specified Id.</returns>
   static Future<ContactGroup> Bind(ExchangeService service, ItemId id) {
     return ContactGroup.BindWithPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -139,13 +142,17 @@ class ContactGroup extends Item {
   void SetSubject(String? subject) {
     // Set is disabled in client API even though it is implemented in protocol for Item.Subject.
     // Setting Subject out of sync with DisplayName breaks interop with OLK.
-    throw new ServiceObjectPropertyException.withMessage(
-        "Strings.PropertyIsReadOnly", ItemSchema.Subject);
+    throw ServiceObjectPropertyException.withMessage(
+      "Strings.PropertyIsReadOnly",
+      ItemSchema.Subject,
+    );
   }
 
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {
     return ServiceObjectDefinitionAttribute(
-        XmlElementNames.DistributionList, false);
+      XmlElementNames.DistributionList,
+      false,
+    );
   }
 }

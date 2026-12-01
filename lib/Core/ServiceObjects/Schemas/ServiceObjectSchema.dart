@@ -61,7 +61,10 @@ import 'package:ews/misc/OutParam.dart';
 /// </summary>
 /// <param name="propertyDefinition">Property definition.</param>
 /// <param name="fieldInfo">Field info.</param>
-typedef void PropertyFieldInfoDelegate(PropertyDefinition, FieldInfo);
+typedef PropertyFieldInfoDelegate = void Function(
+  dynamic propertyDefinition,
+  dynamic fieldInfo,
+);
 
 //typedef LazyMember<Map<String, PropertyDefinitionBase>> = LazyMember<Map<String, PropertyDefinitionBase>>;
 //typedef SchemaTypeList = LazyMember<System.Collections.Generic.List<System.Type>>;
@@ -72,7 +75,7 @@ typedef void PropertyFieldInfoDelegate(PropertyDefinition, FieldInfo);
 abstract class ServiceObjectSchema
     with IterableMixin<PropertyDefinition>
     implements Iterable<PropertyDefinition> {
-  static Object _lockObject = new Object();
+  static final Object _lockObject = Object();
 
   /// <summary>
   /// List of all schema types.
@@ -81,42 +84,46 @@ abstract class ServiceObjectSchema
   /// If you add a new ServiceObject subclass that has an associated schema, add the schema type
   /// to the list below.
   /// </remarks>
-  static LazyMember<List<Type>> _allSchemaTypes = LazyMember<List<Type>>(() {
-    return [
-      AppointmentSchema,
-      CalendarResponseObjectSchema,
-      CancelMeetingMessageSchema,
-      ContactGroupSchema,
-      ContactSchema,
-      ConversationSchema,
-      EmailMessageSchema,
-      FolderSchema,
-      ItemSchema,
-      MeetingMessageSchema,
-      MeetingRequestSchema,
-      MeetingCancellationSchema,
-      MeetingResponseSchema,
-      PersonaSchema,
-      PostItemSchema,
-      PostReplySchema,
-      ResponseMessageSchema,
-      ResponseObjectSchema,
-      ServiceObjectSchema,
-      SearchFolderSchema,
-      TaskSchema
-    ];
-  });
+  static final LazyMember<List<Type>> _allSchemaTypes = LazyMember<List<Type>>(
+    () {
+      return [
+        AppointmentSchema,
+        CalendarResponseObjectSchema,
+        CancelMeetingMessageSchema,
+        ContactGroupSchema,
+        ContactSchema,
+        ConversationSchema,
+        EmailMessageSchema,
+        FolderSchema,
+        ItemSchema,
+        MeetingMessageSchema,
+        MeetingRequestSchema,
+        MeetingCancellationSchema,
+        MeetingResponseSchema,
+        PersonaSchema,
+        PostItemSchema,
+        PostReplySchema,
+        ResponseMessageSchema,
+        ResponseObjectSchema,
+        ServiceObjectSchema,
+        SearchFolderSchema,
+        TaskSchema,
+      ];
+    },
+  );
 
   /// <summary>
   /// Dictionary of all property definitions.
   /// </summary>
-  static LazyMember<Map<String, PropertyDefinitionBase>> _allSchemaProperties =
-      new LazyMember<Map<String, PropertyDefinitionBase>>(() {
+  static final LazyMember<Map<String, PropertyDefinitionBase>>
+  _allSchemaProperties = LazyMember<Map<String, PropertyDefinitionBase>>(() {
     Map<String, PropertyDefinitionBase> propDefDictionary =
-        new Map<String, PropertyDefinitionBase>();
+        <String, PropertyDefinitionBase>{};
     for (Type type in ServiceObjectSchema._allSchemaTypes.Member!) {
       ServiceObjectSchema.AddSchemaPropertiesToDictionary(
-          type, propDefDictionary);
+        type,
+        propDefDictionary,
+      );
     }
     return propDefDictionary;
   });
@@ -126,19 +133,19 @@ abstract class ServiceObjectSchema
   /// </summary>
   /// <param name="type">The type.</param>
   /// <param name="propFieldDelegate">The property field delegate.</param>
-//        static void ForeachPublicStaticPropertyFieldInType(Type type, PropertyFieldInfoDelegate propFieldDelegate)
-//        {
-//            FieldInfo[] fieldInfos = type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
-//
-//            for (FieldInfo fieldInfo in fieldInfos)
-//            {
-//                if (fieldInfo.FieldType == typeof(PropertyDefinition) || fieldInfo.FieldType.IsSubclassOf(typeof(PropertyDefinition)))
-//                {
-//                    PropertyDefinition propertyDefinition = (PropertyDefinition)fieldInfo.GetValue(null);
-//                    propFieldDelegate(propertyDefinition, fieldInfo);
-//                }
-//            }
-//        }
+  //        static void ForeachPublicStaticPropertyFieldInType(Type type, PropertyFieldInfoDelegate propFieldDelegate)
+  //        {
+  //            FieldInfo[] fieldInfos = type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
+  //
+  //            for (FieldInfo fieldInfo in fieldInfos)
+  //            {
+  //                if (fieldInfo.FieldType == typeof(PropertyDefinition) || fieldInfo.FieldType.IsSubclassOf(typeof(PropertyDefinition)))
+  //                {
+  //                    PropertyDefinition propertyDefinition = (PropertyDefinition)fieldInfo.GetValue(null);
+  //                    propFieldDelegate(propertyDefinition, fieldInfo);
+  //                }
+  //            }
+  //        }
 
   /// <summary>
   /// Adds schema properties to dictionary.
@@ -146,38 +153,40 @@ abstract class ServiceObjectSchema
   /// <param name="type">Schema type.</param>
   /// <param name="propDefDictionary">The property definition dictionary.</param>
   static void AddSchemaPropertiesToDictionary(
-      Type type, Map<String, PropertyDefinitionBase> propDefDictionary) {
-//            ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
-//                type,
-//                (propertyDefinition, fieldInfo) {
-//                    // Some property definitions descend from ServiceObjectPropertyDefinition but don't have
-//                    // a Uri, like ExtendedProperties. Ignore them.
-//                    if (propertyDefinition.Uri != null && propertyDefinition.Uri.isNotEmpty))
-//                    {
-//                        PropertyDefinitionBase existingPropertyDefinition;
-//                        if (propDefDictionary.TryGetValue(propertyDefinition.Uri, out existingPropertyDefinition))
-//                        {
-//                            EwsUtilities.Assert(
-//                                existingPropertyDefinition == propertyDefinition,
-//                                "Schema.allSchemaProperties.delegate",
-//                                string.Format("There are at least two distinct property definitions with the following URI: {0}", propertyDefinition.Uri));
-//                        }
-//                        else
-//                        {
-//                            propDefDictionary.Add(propertyDefinition.Uri, propertyDefinition);
-//
-//                            // The following is a "generic hack" to register properties that are not public and
-//                            // thus not returned by the above GetFields call. It is currently solely used to register
-//                            // the MeetingTimeZone property.
-//                            List<PropertyDefinition> associatedInternalProperties = propertyDefinition.GetAssociatedInternalProperties();
-//
-//                            for (PropertyDefinition associatedInternalProperty in associatedInternalProperties)
-//                            {
-//                                propDefDictionary.Add(associatedInternalProperty.Uri, associatedInternalProperty);
-//                            }
-//                        }
-//                    }
-//                });
+    Type type,
+    Map<String, PropertyDefinitionBase> propDefDictionary,
+  ) {
+    //            ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
+    //                type,
+    //                (propertyDefinition, fieldInfo) {
+    //                    // Some property definitions descend from ServiceObjectPropertyDefinition but don't have
+    //                    // a Uri, like ExtendedProperties. Ignore them.
+    //                    if (propertyDefinition.Uri != null && propertyDefinition.Uri.isNotEmpty))
+    //                    {
+    //                        PropertyDefinitionBase existingPropertyDefinition;
+    //                        if (propDefDictionary.TryGetValue(propertyDefinition.Uri, out existingPropertyDefinition))
+    //                        {
+    //                            EwsUtilities.Assert(
+    //                                existingPropertyDefinition == propertyDefinition,
+    //                                "Schema.allSchemaProperties.delegate",
+    //                                string.Format("There are at least two distinct property definitions with the following URI: {0}", propertyDefinition.Uri));
+    //                        }
+    //                        else
+    //                        {
+    //                            propDefDictionary.Add(propertyDefinition.Uri, propertyDefinition);
+    //
+    //                            // The following is a "generic hack" to register properties that are not public and
+    //                            // thus not returned by the above GetFields call. It is currently solely used to register
+    //                            // the MeetingTimeZone property.
+    //                            List<PropertyDefinition> associatedInternalProperties = propertyDefinition.GetAssociatedInternalProperties();
+    //
+    //                            for (PropertyDefinition associatedInternalProperty in associatedInternalProperties)
+    //                            {
+    //                                propDefDictionary.Add(associatedInternalProperty.Uri, associatedInternalProperty);
+    //                            }
+    //                        }
+    //                    }
+    //                });
   }
 
   /// <summary>
@@ -186,18 +195,20 @@ abstract class ServiceObjectSchema
   /// <param name="type">The type.</param>
   /// <param name="propertyNameDictionary">The property name dictionary.</param>
   static void _AddSchemaPropertyNamesToDictionary(
-      Type type, Map<PropertyDefinition, String> propertyNameDictionary) {
-//            ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
-//                type,
-//                delegate(PropertyDefinition propertyDefinition, FieldInfo fieldInfo)
-//                { propertyNameDictionary.Add(propertyDefinition, fieldInfo.Name); });
+    Type type,
+    Map<PropertyDefinition, String> propertyNameDictionary,
+  ) {
+    //            ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
+    //                type,
+    //                delegate(PropertyDefinition propertyDefinition, FieldInfo fieldInfo)
+    //                { propertyNameDictionary.Add(propertyDefinition, fieldInfo.Name); });
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ServiceObjectSchema"/> class.
   /// </summary>
   ServiceObjectSchema() {
-    this.RegisterProperties();
+    RegisterProperties();
   }
 
   /// <summary>
@@ -215,9 +226,9 @@ abstract class ServiceObjectSchema
   static void InitializeSchemaPropertyNames() {
     lock(lockObject) {
       for (Type type in ServiceObjectSchema._allSchemaTypes.Member!) {
-//                    ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
-//                        type,
-//                        delegate(PropertyDefinition propDef, FieldInfo fieldInfo) { propDef.Name = fieldInfo.Name; });
+        //                    ServiceObjectSchema.ForeachPublicStaticPropertyFieldInType(
+        //                        type,
+        //                        delegate(PropertyDefinition propDef, FieldInfo fieldInfo) { propDef.Name = fieldInfo.Name; });
       }
     }
   }
@@ -227,28 +238,30 @@ abstract class ServiceObjectSchema
   /// </summary>
   static PropertyDefinition ExtendedProperties =
       ComplexPropertyDefinition<ExtendedPropertyCollection>.withFlags(
-          XmlElementNames.ExtendedProperty,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.ReuseInstance,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ExtendedPropertyCollection();
-  });
+        XmlElementNames.ExtendedProperty,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.ReuseInstance,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ExtendedPropertyCollection();
+        },
+      );
 
-  Map<String?, PropertyDefinition> _properties =
-      new Map<String?, PropertyDefinition>();
+  final Map<String?, PropertyDefinition> _properties =
+      <String?, PropertyDefinition>{};
 
-  List<PropertyDefinition> _visibleProperties = <PropertyDefinition>[];
+  final List<PropertyDefinition> _visibleProperties = <PropertyDefinition>[];
 
-  List<PropertyDefinition> _firstClassProperties = <PropertyDefinition>[];
+  final List<PropertyDefinition> _firstClassProperties = <PropertyDefinition>[];
 
-  List<PropertyDefinition> _firstClassSummaryProperties =
+  final List<PropertyDefinition> _firstClassSummaryProperties =
       <PropertyDefinition>[];
 
-  List<IndexedPropertyDefinition> _indexedProperties =
+  final List<IndexedPropertyDefinition> _indexedProperties =
       <IndexedPropertyDefinition>[];
 
   /// <summary>
@@ -257,24 +270,28 @@ abstract class ServiceObjectSchema
   /// <param name="property">The property to register.</param>
   /// <param name="isInternal">Indicates whether the property is or should be visible to developers.</param>
   void _RegisterPropertyWithInternal(
-      PropertyDefinition property, bool isInternal) {
-    this._properties[property.XmlElementName] = property;
+    PropertyDefinition property,
+    bool isInternal,
+  ) {
+    _properties[property.XmlElementName] = property;
 
     if (!isInternal) {
-      this._visibleProperties.add(property);
+      _visibleProperties.add(property);
     }
 
     // If this property does not have to be requested explicitly, add
     // it to the list of firstClassProperties.
     if (!property.HasFlagWithoutExchangeVersion(
-        PropertyDefinitionFlags.MustBeExplicitlyLoaded)) {
-      this._firstClassProperties.add(property);
+      PropertyDefinitionFlags.MustBeExplicitlyLoaded,
+    )) {
+      _firstClassProperties.add(property);
     }
 
     // If this property can be found, add it to the list of firstClassSummaryProperties
     if (property.HasFlagWithoutExchangeVersion(
-        PropertyDefinitionFlags.CanFind)) {
-      this._firstClassSummaryProperties.add(property);
+      PropertyDefinitionFlags.CanFind,
+    )) {
+      _firstClassSummaryProperties.add(property);
     }
   }
 
@@ -283,7 +300,7 @@ abstract class ServiceObjectSchema
   /// </summary>
   /// <param name="property">The property to register.</param>
   void RegisterProperty(PropertyDefinition property) {
-    this._RegisterPropertyWithInternal(property, false);
+    _RegisterPropertyWithInternal(property, false);
   }
 
   /// <summary>
@@ -291,7 +308,7 @@ abstract class ServiceObjectSchema
   /// </summary>
   /// <param name="property">The property to register.</param>
   void RegisterInternalProperty(PropertyDefinition property) {
-    this._RegisterPropertyWithInternal(property, true);
+    _RegisterPropertyWithInternal(property, true);
   }
 
   /// <summary>
@@ -299,7 +316,7 @@ abstract class ServiceObjectSchema
   /// </summary>
   /// <param name="indexedProperty">The indexed property to register.</param>
   void RegisterIndexedProperty(IndexedPropertyDefinition indexedProperty) {
-    this._indexedProperties.add(indexedProperty);
+    _indexedProperties.add(indexedProperty);
   }
 
   /// <summary>
@@ -310,20 +327,18 @@ abstract class ServiceObjectSchema
   /// <summary>
   /// Gets the list of first class properties for this service object type.
   /// </summary>
-  List<PropertyDefinition> get FirstClassProperties =>
-      this._firstClassProperties;
+  List<PropertyDefinition> get FirstClassProperties => _firstClassProperties;
 
   /// <summary>
   /// Gets the list of first class summary properties for this service object type.
   /// </summary>
   List<PropertyDefinition> get FirstClassSummaryProperties =>
-      this._firstClassSummaryProperties;
+      _firstClassSummaryProperties;
 
   /// <summary>
   /// Gets the list of indexed properties for this service object type.
   /// </summary>
-  List<IndexedPropertyDefinition> get IndexedProperties =>
-      this._indexedProperties;
+  List<IndexedPropertyDefinition> get IndexedProperties => _indexedProperties;
 
   /// <summary>
   /// Tries to get property definition.
@@ -331,10 +346,12 @@ abstract class ServiceObjectSchema
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="propertyDefinition">The property definition.</param>
   /// <returns>True if property definition exists.</returns>
-  bool TryGetPropertyDefinition(String xmlElementName,
-      OutParam<PropertyDefinition> propertyDefinitionOutParam) {
-    if (this._properties.containsKey(xmlElementName)) {
-      propertyDefinitionOutParam.param = this._properties[xmlElementName];
+  bool TryGetPropertyDefinition(
+    String xmlElementName,
+    OutParam<PropertyDefinition> propertyDefinitionOutParam,
+  ) {
+    if (_properties.containsKey(xmlElementName)) {
+      propertyDefinitionOutParam.param = _properties[xmlElementName];
       return true;
     } else {
       return false;
@@ -345,18 +362,19 @@ abstract class ServiceObjectSchema
   /// Obtains an enumerator for the properties of the schema.
   /// </summary>
   /// <returns>An IEnumerator instance.</returns>
-  Iterator<PropertyDefinition> get iterator => this._visibleProperties.iterator;
-// Iterable<PropertyDefinition> GetEnumerator()
-//        {
-//            return this.visibleProperties.GetEnumerator();
-//        }
+  @override
+  Iterator<PropertyDefinition> get iterator => _visibleProperties.iterator;
+  // Iterable<PropertyDefinition> GetEnumerator()
+  //        {
+  //            return this.visibleProperties.GetEnumerator();
+  //        }
 
   /// <summary>
   /// Obtains an enumerator for the properties of the schema.
   /// </summary>
   /// <returns>An IEnumerator instance.</returns>
-//        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
-//        {
-//            return this.visibleProperties.GetEnumerator();
-//        }
+  //        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
+  //        {
+  //            return this.visibleProperties.GetEnumerator();
+  //        }
 }

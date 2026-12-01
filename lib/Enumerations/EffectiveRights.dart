@@ -60,5 +60,5 @@ enum EffectiveRights {
   /// <summary>
   /// The user can view private items.
   /// </summary>
-  ViewPrivateItems
+  ViewPrivateItems,
 }

@@ -54,14 +54,14 @@ abstract class Attachment extends ComplexProperty {
   int? _size;
   core.DateTime? _lastModifiedTime;
   bool? _isInline;
-  ExchangeService _service;
+  final ExchangeService _service;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Attachment"/> class.
   /// </summary>
   /// <param name="owner">The owner.</param>
   Attachment.withOwner(Item owner) : _service = owner.Service {
-    this._owner = owner;
+    _owner = owner;
   }
 
   /// <summary>
@@ -74,8 +74,8 @@ abstract class Attachment extends ComplexProperty {
   /// Throws exception if this is not a new service object.
   /// </summary>
   void ThrowIfThisIsNotNew() {
-    if (!this.IsNew) {
-      throw new InvalidOperationException("Strings.AttachmentCannotBeUpdated");
+    if (!IsNew) {
+      throw InvalidOperationException("Strings.AttachmentCannotBeUpdated");
     }
   }
 
@@ -91,40 +91,40 @@ abstract class Attachment extends ComplexProperty {
   /// <param name="value">The value.</param>
   @override
   bool CanSetFieldValue<T>(T field, T value) {
-    this.ThrowIfThisIsNotNew();
+    ThrowIfThisIsNotNew();
     return super.CanSetFieldValue<T>(field, value);
   }
 
   /// <summary>
   /// Gets the Id of the attachment.
   /// </summary>
-  String? get Id => this._id;
+  String? get Id => _id;
 
   set Id(String? value) {
-    this._id = value;
+    _id = value;
   }
 
   /// <summary>
   /// Gets or sets the name of the attachment.
   /// </summary>
-  String? get Name => this._name;
+  String? get Name => _name;
 
   set Name(String? value) {
-    if (CanSetFieldValue(this._name, value)) {
-      this._name = value;
-      this.Changed();
+    if (CanSetFieldValue(_name, value)) {
+      _name = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the content type of the attachment.
   /// </summary>
-  String? get ContentType => this._contentType;
+  String? get ContentType => _contentType;
 
   set ContentType(String? value) {
-    if (CanSetFieldValue(this._contentType, value)) {
-      this._contentType = value;
-      this.Changed();
+    if (CanSetFieldValue(_contentType, value)) {
+      _contentType = value;
+      Changed();
     }
   }
 
@@ -132,11 +132,11 @@ abstract class Attachment extends ComplexProperty {
   /// Gets or sets the content Id of the attachment. ContentId can be used as a custom way to identify
   /// an attachment in order to reference it from within the body of the item the attachment belongs to.
   /// </summary>
-  String? get ContentId => this._contentId;
+  String? get ContentId => _contentId;
 
   set ContentId(String? value) {
-    if (CanSetFieldValue(this._contentId, value)) {
-      this._contentId = value;
+    if (CanSetFieldValue(_contentId, value)) {
+      _contentId = value;
       Changed();
     }
   }
@@ -145,12 +145,12 @@ abstract class Attachment extends ComplexProperty {
   /// Gets or sets the content location of the attachment. ContentLocation can be used to associate
   /// an attachment with a Url defining its location on the Web.
   /// </summary>
-  String? get ContentLocation => this._contentLocation;
+  String? get ContentLocation => _contentLocation;
 
   set ContentLocation(String? value) {
-    if (CanSetFieldValue(this._contentLocation, value)) {
-      this._contentLocation = value;
-      this.Changed();
+    if (CanSetFieldValue(_contentLocation, value)) {
+      _contentLocation = value;
+      Changed();
     }
   }
 
@@ -159,17 +159,23 @@ abstract class Attachment extends ComplexProperty {
   /// </summary>
   int? get Size {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "Size");
+      _service,
+      ExchangeVersion.Exchange2010,
+      "Size",
+    );
 
-    return this._size;
+    return _size;
   }
 
   set Size(int? value) {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "Size");
-    if (CanSetFieldValue(this._size, value)) {
-      this._size = value;
-      this.Changed();
+      _service,
+      ExchangeVersion.Exchange2010,
+      "Size",
+    );
+    if (CanSetFieldValue(_size, value)) {
+      _size = value;
+      Changed();
     }
   }
 
@@ -178,18 +184,24 @@ abstract class Attachment extends ComplexProperty {
   /// </summary>
   core.DateTime? get LastModifiedTime {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "LastModifiedTime");
+      _service,
+      ExchangeVersion.Exchange2010,
+      "LastModifiedTime",
+    );
 
-    return this._lastModifiedTime;
+    return _lastModifiedTime;
   }
 
   set DateTime(core.DateTime value) {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "LastModifiedTime");
+      _service,
+      ExchangeVersion.Exchange2010,
+      "LastModifiedTime",
+    );
 
-    if (this.CanSetFieldValue(this._lastModifiedTime, value)) {
-      this._lastModifiedTime = value;
-      this.Changed();
+    if (CanSetFieldValue(_lastModifiedTime, value)) {
+      _lastModifiedTime = value;
+      Changed();
     }
   }
 
@@ -199,35 +211,41 @@ abstract class Attachment extends ComplexProperty {
   /// </summary>
   bool? get IsInline {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "IsInline");
+      _service,
+      ExchangeVersion.Exchange2010,
+      "IsInline",
+    );
 
-    return this._isInline;
+    return _isInline;
   }
 
   set IsInline(bool? value) {
     EwsUtilities.ValidatePropertyVersion(
-        this._service, ExchangeVersion.Exchange2010, "IsInline");
+      _service,
+      ExchangeVersion.Exchange2010,
+      "IsInline",
+    );
 
-    if (CanSetFieldValue(this._isInline, value)) {
-      this._isInline = value;
-      this.Changed();
+    if (CanSetFieldValue(_isInline, value)) {
+      _isInline = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// True if the attachment has not yet been saved, false otherwise.
   /// </summary>
-  bool get IsNew => StringUtils.IsNullOrEmpty(this.Id);
+  bool get IsNew => StringUtils.IsNullOrEmpty(Id);
 
   /// <summary>
   /// Gets the owner of the attachment.
   /// </summary>
-  Item? get Owner => this._owner;
+  Item? get Owner => _owner;
 
   /// <summary>
   /// Gets the related exchange service.
   /// </summary>
-  ExchangeService get Service => this._service;
+  ExchangeService get Service => _service;
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -244,39 +262,42 @@ abstract class Attachment extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.AttachmentId:
-        this._id = reader.ReadAttributeValue(XmlAttributeNames.Id);
+        _id = reader.ReadAttributeValue(XmlAttributeNames.Id);
 
-        if (this.Owner != null) {
-          String? rootItemChangeKey =
-              reader.ReadAttributeValue(XmlAttributeNames.RootItemChangeKey);
+        if (Owner != null) {
+          String? rootItemChangeKey = reader.ReadAttributeValue(
+            XmlAttributeNames.RootItemChangeKey,
+          );
 
           if (!StringUtils.IsNullOrEmpty(rootItemChangeKey)) {
-            this.Owner!.RootItemId!.ChangeKey = rootItemChangeKey;
+            Owner!.RootItemId!.ChangeKey = rootItemChangeKey;
           }
         }
         await reader.ReadEndElementIfNecessary(
-            XmlNamespace.Types, XmlElementNames.AttachmentId);
+          XmlNamespace.Types,
+          XmlElementNames.AttachmentId,
+        );
         return true;
       case XmlElementNames.Name:
-        this._name = await reader.ReadElementValue<String>();
+        _name = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.ContentType:
-        this._contentType = await reader.ReadElementValue<String>();
+        _contentType = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.ContentId:
-        this._contentId = await reader.ReadElementValue<String>();
+        _contentId = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.ContentLocation:
-        this._contentLocation = await reader.ReadElementValue<String>();
+        _contentLocation = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.Size:
-        this._size = await reader.ReadElementValue<int>();
+        _size = await reader.ReadElementValue<int>();
         return true;
       case XmlElementNames.LastModifiedTime:
-        this._lastModifiedTime = await reader.ReadElementValueAsDateTime();
+        _lastModifiedTime = await reader.ReadElementValueAsDateTime();
         return true;
       case XmlElementNames.IsInline:
-        this._isInline = await reader.ReadElementValue<bool>();
+        _isInline = await reader.ReadElementValue<bool>();
         return true;
       default:
         return false;
@@ -290,17 +311,32 @@ abstract class Attachment extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Name, this.Name);
+      XmlNamespace.Types,
+      XmlElementNames.Name,
+      Name,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.ContentType, this.ContentType);
+      XmlNamespace.Types,
+      XmlElementNames.ContentType,
+      ContentType,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.ContentId, this.ContentId);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.ContentLocation, this.ContentLocation);
+      XmlNamespace.Types,
+      XmlElementNames.ContentId,
+      ContentId,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.ContentLocation,
+      ContentLocation,
+    );
     if (writer.Service.RequestedServerVersion.index >
         ExchangeVersion.Exchange2007_SP1.index) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.IsInline, this.IsInline);
+        XmlNamespace.Types,
+        XmlElementNames.IsInline,
+        IsInline,
+      );
     }
   }
 
@@ -309,9 +345,11 @@ abstract class Attachment extends ComplexProperty {
   /// </summary>
   /// <param name="bodyType">Type of the body.</param>
   /// <param name="additionalProperties">The additional properties.</param>
-  Future<void> InternalLoad(BodyType? bodyType,
-      Iterable<PropertyDefinitionBase>? additionalProperties) {
-    return this._service.GetAttachment(this, bodyType, additionalProperties);
+  Future<void> InternalLoad(
+    BodyType? bodyType,
+    Iterable<PropertyDefinitionBase>? additionalProperties,
+  ) {
+    return _service.GetAttachment(this, bodyType, additionalProperties);
   }
 
   /// <summary>
@@ -324,6 +362,6 @@ abstract class Attachment extends ComplexProperty {
   /// Loads the attachment. Calling this method results in a call to EWS.
   /// </summary>
   Future<void> Load() {
-    return this.InternalLoad(null, null);
+    return InternalLoad(null, null);
   }
 }

@@ -35,7 +35,7 @@ class FolderChange extends Change {
   /// <summary>
   /// Initializes a new instance of FolderChange.
   /// </summary>
-  FolderChange() : super() {}
+  FolderChange() : super();
 
   /// <summary>
   /// Creates a FolderId instance.
@@ -43,7 +43,7 @@ class FolderChange extends Change {
   /// <returns>A FolderId.</returns>
   @override
   ServiceId CreateId() {
-    return new complex.FolderId();
+    return complex.FolderId();
   }
 
   /// <summary>
@@ -51,10 +51,10 @@ class FolderChange extends Change {
   /// ChangeType.Delete. In that case, use the FolderId property to retrieve the Id of
   /// the folder that was deleted.
   /// </summary>
-  core.Folder? get Folder => this.ServiceObject as core.Folder?;
+  core.Folder? get Folder => ServiceObject as core.Folder?;
 
   /// <summary>
   /// Gets the Id of the folder the change applies to.
   /// </summary>
-  complex.FolderId? get FolderId => this.Id as complex.FolderId?;
+  complex.FolderId? get FolderId => Id as complex.FolderId?;
 }

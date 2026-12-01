@@ -35,16 +35,19 @@ class ItemWrapper extends AbstractItemIdWrapper {
   /// <summary>
   /// The ItemBase object providing the Id.
   /// </summary>
-  /* private */ Item? item;
+  /* private */
+  Item? item;
 
   /// <summary>
   /// Initializes a new instance of ItemWrapper.
   /// </summary>
   /// <param name="item">The ItemBase object provinding the Id.</param>
   ItemWrapper(Item item) {
-    EwsUtilities.Assert(item != null, "ItemWrapper.ctor", "item is null");
     EwsUtilities.Assert(
-        !item.IsNew, "ItemWrapper.ctor", "item does not have an Id");
+      !item.IsNew,
+      "ItemWrapper.ctor",
+      "item does not have an Id",
+    );
 
     this.item = item;
   }
@@ -55,7 +58,7 @@ class ItemWrapper extends AbstractItemIdWrapper {
   /// <returns>The ItemBase object associated with the wrapper.</returns>
   @override
   Item? GetItem() {
-    return this.item;
+    return item;
   }
 
   /// <summary>
@@ -64,6 +67,6 @@ class ItemWrapper extends AbstractItemIdWrapper {
   /// <param name="writer">The writer to write the Id to.</param>
   @override
   void WriteToXml(EwsServiceXmlWriter writer) {
-    this.item!.Id!.WriteToXmlElemenetName(writer);
+    item!.Id!.WriteToXmlElemenetName(writer);
   }
 }

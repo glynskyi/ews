@@ -34,7 +34,8 @@ class AutodiscoverResponseException extends ServiceRemoteException {
   /// <summary>
   /// Error code when Autodiscover service operation failed remotely.
   /// </summary>
-  /* private */ final AutodiscoverErrorCode? errorCode;
+  /* private */
+  final AutodiscoverErrorCode? errorCode;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverResponseException"/> class.
@@ -42,7 +43,7 @@ class AutodiscoverResponseException extends ServiceRemoteException {
   /// <param name="errorCode">The error code.</param>
   /// <param name="message">The message.</param>
   AutodiscoverResponseException(this.errorCode, String message)
-      : super(message);
+    : super(message);
 
   @override
   String toString() {
@@ -54,28 +55,28 @@ class AutodiscoverResponseException extends ServiceRemoteException {
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected AutodiscoverResponseException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//			this.errorCode = (AutodiscoverErrorCode)info.GetInt32("ErrorCode");
-//		}
+  //		protected AutodiscoverResponseException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //			this.errorCode = (AutodiscoverErrorCode)info.GetInt32("ErrorCode");
+  //		}
 
   /// <summary>Sets the <see cref="T:System.Runtime.Serialization.SerializationInfo" /> object with the parameter name and additional exception information.</summary>
   /// <param name="info">The object that holds the serialized object data. </param>
   /// <param name="context">The contextual information about the source or destination. </param>
   /// <exception cref="T:System.ArgumentNullException">The <paramref name="info" /> object is a null reference (Nothing in Visual Basic). </exception>
-//@override
-// void GetObjectData(SerializationInfo info, StreamingContext context)
-//		{
-//			EwsUtilities.Assert(info != null, "AutodiscoverResponseException.GetObjectData", "info is null");
-//
-//			base.GetObjectData(info, context);
-//
-//			info.AddValue("ErrorCode", (int)this.errorCode);
-//		}
+  //@override
+  // void GetObjectData(SerializationInfo info, StreamingContext context)
+  //		{
+  //			EwsUtilities.Assert(info != null, "AutodiscoverResponseException.GetObjectData", "info is null");
+  //
+  //			base.GetObjectData(info, context);
+  //
+  //			info.AddValue("ErrorCode", (int)this.errorCode);
+  //		}
 
   /// <summary>
   /// Gets the ErrorCode for the exception.
   /// </summary>
-  AutodiscoverErrorCode? get ErrorCode => this.errorCode;
+  AutodiscoverErrorCode? get ErrorCode => errorCode;
 }

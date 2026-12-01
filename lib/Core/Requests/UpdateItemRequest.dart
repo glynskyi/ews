@@ -37,7 +37,6 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/MessageDisposition.dart' as enumerations;
 import 'package:ews/Enumerations/SendInvitationsOrCancellationsMode.dart'
     as enumerations;
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/ServiceVersionException.dart';
@@ -47,7 +46,7 @@ import 'package:ews/Exceptions/ServiceVersionException.dart';
 /// </summary>
 class UpdateItemRequest
     extends MultiResponseServiceRequest<UpdateItemResponse> {
-  List<Item> _items = <Item>[];
+  final List<Item> _items = <Item>[];
 
   FolderId? _savedItemsDestinationFolder;
 
@@ -56,16 +55,14 @@ class UpdateItemRequest
   enumerations.MessageDisposition? _messageDisposition;
 
   enumerations.SendInvitationsOrCancellationsMode?
-      _sendInvitationsOrCancellationsMode;
+  _sendInvitationsOrCancellationsMode;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="UpdateItemRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  UpdateItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  UpdateItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Gets a value indicating whether the TimeZoneContext SOAP header should be emitted.
@@ -73,22 +70,22 @@ class UpdateItemRequest
   /// <value>
   ///     <c>true</c> if the time zone should be emitted; otherwise, <c>false</c>.
   /// </value>
-//@override
-//        bool EmitTimeZoneHeader
-//        {
-//            get
-//            {
-//                for (Item item in this.Items)
-//                {
-//                    if (item.GetIsTimeZoneHeaderRequired(true /* isUpdateOperation */))
-//                    {
-//                        return true;
-//                    }
-//                }
-//
-//                return false;
-//            }
-//        }
+  //@override
+  //        bool EmitTimeZoneHeader
+  //        {
+  //            get
+  //            {
+  //                for (Item item in this.Items)
+  //                {
+  //                    if (item.GetIsTimeZoneHeaderRequired(true /* isUpdateOperation */))
+  //                    {
+  //                        return true;
+  //                    }
+  //                }
+  //
+  //                return false;
+  //            }
+  //        }
 
   /// <summary>
   /// Validates the request.
@@ -96,28 +93,28 @@ class UpdateItemRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParamCollection(this.Items, "Items");
-    for (int i = 0; i < this.Items.length; i++) {
-      if ((this.Items[i] == null) || this.Items[i].IsNew) {
-        throw new ArgumentException("ItemToUpdateCannotBeNullOrNew($i)");
+    EwsUtilities.ValidateParamCollection(Items, "Items");
+    for (int i = 0; i < Items.length; i++) {
+      if (Items[i].IsNew) {
+        throw ArgumentException("ItemToUpdateCannotBeNullOrNew($i)");
       }
     }
 
-    if (this.SavedItemsDestinationFolder != null) {
-      this
-          .SavedItemsDestinationFolder!
-          .ValidateExchangeVersion(this.Service.RequestedServerVersion);
+    if (SavedItemsDestinationFolder != null) {
+      SavedItemsDestinationFolder!.ValidateExchangeVersion(
+        Service.RequestedServerVersion,
+      );
     }
 
     // Validate each item.
-    for (Item item in this.Items) {
+    for (Item item in Items) {
       item.Validate();
     }
 
-    if (this.SuppressReadReceipts &&
-        this.Service.RequestedServerVersion.index <
+    if (SuppressReadReceipts &&
+        Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index) {
-      throw new ServiceVersionException("""string.Format(
+      throw ServiceVersionException("""string.Format(
                         Strings.ParameterIncompatibleWithRequestVersion,
                         "SuppressReadReceipts",
                         ExchangeVersion.Exchange2013)""");
@@ -132,8 +129,10 @@ class UpdateItemRequest
   /// <returns>Response object.</returns>
   @override
   UpdateItemResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new UpdateItemResponse(this.Items[responseIndex]);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return UpdateItemResponse(Items[responseIndex]);
   }
 
   /// <summary>
@@ -169,7 +168,7 @@ class UpdateItemRequest
   /// <returns>Number of items in response.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this._items.length;
+    return _items.length;
   }
 
   /// <summary>
@@ -180,22 +179,27 @@ class UpdateItemRequest
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    if (this.MessageDisposition != null) {
+    if (MessageDisposition != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.MessageDisposition, this.MessageDisposition);
+        XmlAttributeNames.MessageDisposition,
+        MessageDisposition,
+      );
     }
 
-    if (this.SuppressReadReceipts) {
+    if (SuppressReadReceipts) {
       writer.WriteAttributeValue(XmlAttributeNames.SuppressReadReceipts, true);
     }
 
     writer.WriteAttributeValue(
-        XmlAttributeNames.ConflictResolution, this.ConflictResolutionMode);
+      XmlAttributeNames.ConflictResolution,
+      ConflictResolutionMode,
+    );
 
-    if (this.SendInvitationsOrCancellationsMode != null) {
+    if (SendInvitationsOrCancellationsMode != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.SendMeetingInvitationsOrCancellations,
-          this.SendInvitationsOrCancellationsMode);
+        XmlAttributeNames.SendMeetingInvitationsOrCancellations,
+        SendInvitationsOrCancellationsMode,
+      );
     }
   }
 
@@ -205,17 +209,21 @@ class UpdateItemRequest
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.SavedItemsDestinationFolder != null) {
+    if (SavedItemsDestinationFolder != null) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.SavedItemFolderId);
-      this.SavedItemsDestinationFolder!.WriteToXmlElemenetName(writer);
+        XmlNamespace.Messages,
+        XmlElementNames.SavedItemFolderId,
+      );
+      SavedItemsDestinationFolder!.WriteToXmlElemenetName(writer);
       writer.WriteEndElement();
     }
 
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.ItemChanges);
+      XmlNamespace.Messages,
+      XmlElementNames.ItemChanges,
+    );
 
-    for (Item item in this._items) {
+    for (Item item in _items) {
       item.WriteToXmlForUpdate(writer);
     }
 
@@ -236,10 +244,10 @@ class UpdateItemRequest
   /// </summary>
   /// <value>The message disposition.</value>
   enumerations.MessageDisposition? get MessageDisposition =>
-      this._messageDisposition;
+      _messageDisposition;
 
   set MessageDisposition(enumerations.MessageDisposition? value) {
-    this._messageDisposition = value;
+    _messageDisposition = value;
   }
 
   /// <summary>
@@ -247,10 +255,10 @@ class UpdateItemRequest
   /// </summary>
   /// <value>The conflict resolution mode.</value>
   enumerations.ConflictResolutionMode? get ConflictResolutionMode =>
-      this._conflictResolutionMode;
+      _conflictResolutionMode;
 
   set ConflictResolutionMode(enumerations.ConflictResolutionMode? value) {
-    this._conflictResolutionMode = value;
+    _conflictResolutionMode = value;
   }
 
   /// <summary>
@@ -258,12 +266,12 @@ class UpdateItemRequest
   /// </summary>
   /// <value>The send invitations or cancellations mode.</value>
   enumerations.SendInvitationsOrCancellationsMode?
-      get SendInvitationsOrCancellationsMode =>
-          this._sendInvitationsOrCancellationsMode;
+  get SendInvitationsOrCancellationsMode => _sendInvitationsOrCancellationsMode;
 
   set SendInvitationsOrCancellationsMode(
-      enumerations.SendInvitationsOrCancellationsMode? value) {
-    this._sendInvitationsOrCancellationsMode = value;
+    enumerations.SendInvitationsOrCancellationsMode? value,
+  ) {
+    _sendInvitationsOrCancellationsMode = value;
   }
 
   /// <summary>
@@ -276,16 +284,15 @@ class UpdateItemRequest
   /// Gets the items.
   /// </summary>
   /// <value>The items.</value>
-  List<Item> get Items => this._items;
+  List<Item> get Items => _items;
 
   /// <summary>
   /// Gets or sets the saved items destination folder.
   /// </summary>
   /// <value>The saved items destination folder.</value>
-  FolderId? get SavedItemsDestinationFolder =>
-      this._savedItemsDestinationFolder;
+  FolderId? get SavedItemsDestinationFolder => _savedItemsDestinationFolder;
 
   set SavedItemsDestinationFolder(FolderId? value) {
-    this._savedItemsDestinationFolder = value;
+    _savedItemsDestinationFolder = value;
   }
 }

@@ -2,18 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ews/Exceptions/ArgumentException.dart';
-import 'package:xml/src/xml/nodes/attribute.dart';
-import 'package:xml/src/xml/nodes/cdata.dart';
-import 'package:xml/src/xml/nodes/comment.dart';
-import 'package:xml/src/xml/nodes/data.dart';
-import 'package:xml/src/xml/nodes/document.dart';
-import 'package:xml/src/xml/nodes/document_fragment.dart';
-import 'package:xml/src/xml/nodes/element.dart';
-import 'package:xml/src/xml/nodes/node.dart';
-import 'package:xml/src/xml/nodes/processing.dart';
-import 'package:xml/src/xml/nodes/text.dart';
-import 'package:xml/src/xml/enums/attribute_type.dart';
-import 'package:xml/src/xml/utils/name.dart';
+import 'package:xml/xml.dart'
+    show
+        XmlAttribute,
+        XmlAttributeType,
+        XmlCDATA,
+        XmlComment,
+        XmlDocument,
+        XmlDocumentFragment,
+        XmlElement,
+        XmlName,
+        XmlNode,
+        XmlProcessing,
+        XmlText;
 
 const String xml = 'xml';
 const String xmlUri = 'http://www.w3.org/XML/1998/namespace';
@@ -49,8 +50,12 @@ class XmlWriter {
     builder.text(value);
   }
 
-  void WriteAttributeString(
-      {String? prefix, String? localName, String? ns, String? value}) {
+  void WriteAttributeString({
+    String? prefix,
+    String? localName,
+    String? ns,
+    String? value,
+  }) {
     builder.attribute("$prefix:$localName", value, namespace: ns);
   }
 
@@ -93,7 +98,7 @@ class XmlBuilder {
     if (children.isNotEmpty && children.last is XmlText) {
       // Merge consecutive text nodes into one
       final previous = children.removeLast();
-      children.add(XmlText('${previous.text}${text.toString()}'));
+      children.add(XmlText('${(previous as XmlText).value}${text.toString()}'));
     } else {
       children.add(XmlText(text.toString()));
     }
@@ -161,12 +166,14 @@ class XmlBuilder {
   ///              ..element('break');
   ///     });
   ///
-  void startElement(String name,
-      {String? namespace,
-      Map<String?, String?> namespaces = const {},
-      Map<String, String> attributes = const {},
-      bool isSelfClosing = true,
-      Object? nest}) {
+  void startElement(
+    String name, {
+    String? namespace,
+    Map<String?, String?> namespaces = const {},
+    Map<String, String> attributes = const {},
+    bool isSelfClosing = true,
+    Object? nest,
+  }) {
     final element = XmlElementBuilder();
     element.name = _buildName(name, namespace);
     element.isSelfClosing = isSelfClosing;
@@ -183,8 +190,9 @@ class XmlBuilder {
       element.namespaces.forEach((uri, meta) {
         if (!meta.used) {
           final name = meta.name;
-          final attribute = element.attributes
-              .firstWhere((attribute) => attribute.name == name);
+          final attribute = element.attributes.firstWhere(
+            (attribute) => attribute.name == name,
+          );
           element.attributes.remove(attribute);
         }
       });
@@ -205,11 +213,18 @@ class XmlBuilder {
   ///        builder.attribute('lang', 'en');
   ///     });
   ///
-  void attribute(String name, Object? value,
-      {String? namespace, XmlAttributeType? attributeType}) {
+  void attribute(
+    String name,
+    Object? value, {
+    String? namespace,
+    XmlAttributeType? attributeType,
+  }) {
     if (!_stack.last.attributes.any((attr) => attr.name.qualified == name)) {
-      final attribute = XmlAttribute(_buildName(name, namespace),
-          value.toString(), attributeType ?? XmlAttributeType.DOUBLE_QUOTE);
+      final attribute = XmlAttribute(
+        _buildName(name, namespace),
+        value.toString(),
+        attributeType ?? XmlAttributeType.DOUBLE_QUOTE,
+      );
       _stack.last.attributes.add(attribute);
     }
   }
@@ -222,19 +237,23 @@ class XmlBuilder {
       throw ArgumentException('The "$prefix" prefix cannot be bound.');
     }
     if (optimizeNamespaces &&
-        _stack.any((builder) =>
-            builder.namespaces.containsKey(uri) &&
-            builder.namespaces[uri]!.prefix == prefix)) {
+        _stack.any(
+          (builder) =>
+              builder.namespaces.containsKey(uri) &&
+              builder.namespaces[uri]!.prefix == prefix,
+        )) {
       // namespace prefix already correctly specified in an ancestor
       return;
     }
     if (_stack.last.namespaces.values.any((meta) => meta.prefix == prefix)) {
       throw ArgumentException(
-          'The "$prefix" prefix conflicts with existing binding.');
+        'The "$prefix" prefix conflicts with existing binding.',
+      );
     }
     final meta = NamespaceData(prefix, false);
-    _stack.last.attributes
-        .add(XmlAttribute(meta.name, uri!, XmlAttributeType.DOUBLE_QUOTE));
+    _stack.last.attributes.add(
+      XmlAttribute(meta.name, uri!, XmlAttributeType.DOUBLE_QUOTE),
+    );
     _stack.last.namespaces[uri] = meta;
   }
 
@@ -246,18 +265,20 @@ class XmlBuilder {
     if (uri != null && uri.isNotEmpty) {
       final meta = _lookup(uri)!;
       meta.used = true;
-      return XmlName(name, meta.prefix);
+      return XmlName.parts(name, prefix: meta.prefix);
     } else {
-      return XmlName.fromString(name);
+      return XmlName.qualified(name);
     }
   }
 
   // Internal method to lookup an namespace prefix.
   NamespaceData? _lookup(String uri) {
     final builder = _stack.lastWhere(
-        (builder) => builder.namespaces.containsKey(uri),
-        orElse: (() => throw ArgumentException('Undefined namespace: $uri'))
-            as XmlNodeBuilder Function()?);
+      (builder) => builder.namespaces.containsKey(uri),
+      orElse:
+          (() => throw ArgumentException('Undefined namespace: $uri'))
+              as XmlNodeBuilder Function()?,
+    );
     return builder.namespaces[uri];
   }
 
@@ -270,19 +291,24 @@ class XmlBuilder {
     } else if (value is XmlNode) {
       if (value is XmlText) {
         // Text nodes need to be unwrapped for merging.
-        text(value.text);
+        text(value.value);
       } else if (value is XmlAttribute) {
         // Attributes must be copied and added to the attributes list.
         _stack.last.attributes.add(value.copy());
       } else if (value is XmlDocumentFragment) {
         // Document fragments need to be unwrapped.
         value.children.forEach(_insert);
-      } else if (value is XmlElement || value is XmlData) {
+      } else if (value is XmlElement ||
+          value is XmlText ||
+          value is XmlCDATA ||
+          value is XmlComment ||
+          value is XmlProcessing) {
         // All other valid nodes must be copied and added to the children list.
         _stack.last.children.add(value.copy());
       } else {
         throw ArgumentException(
-            'Unable to add element of type ${value.nodeType}');
+          'Unable to add element of type ${value.nodeType}',
+        );
       }
     } else {
       text(value.toString());
@@ -297,8 +323,8 @@ class NamespaceData {
   NamespaceData(this.prefix, [this.used = false]);
 
   XmlName get name => prefix == null || prefix!.isEmpty
-      ? XmlName(xmlns)
-      : XmlName(prefix!, xmlns);
+      ? XmlName.parts(xmlns)
+      : XmlName.parts(prefix!, prefix: xmlns);
 }
 
 abstract class XmlNodeBuilder {
@@ -318,7 +344,8 @@ class XmlDocumentBuilder extends XmlNodeBuilder {
   @override
   List<XmlAttribute> get attributes {
     throw ArgumentException(
-        'Unable to define attributes at the document level.');
+      'Unable to define attributes at the document level.',
+    );
   }
 
   @override

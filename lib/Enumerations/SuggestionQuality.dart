@@ -45,5 +45,5 @@ enum SuggestionQuality {
   /// <summary>
   /// The suggestion is poor.
   /// </summary>
-  Poor
+  Poor,
 }

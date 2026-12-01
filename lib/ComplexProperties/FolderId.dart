@@ -23,7 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'package:ews/ComplexProperties/Mailbox.dart' as complexProperties;
+import 'package:ews/ComplexProperties/Mailbox.dart' as complex_properties;
 import 'package:ews/ComplexProperties/ServiceId.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
@@ -37,31 +37,30 @@ import 'package:ews/misc/Std/EnumToString.dart';
 /// Represents the Id of a folder.
 /// </summary>
 class FolderId extends ServiceId {
-  /* private */ WellKnownFolderName? folderName;
+  /* private */
+  WellKnownFolderName? folderName;
 
   /* private */
-  complexProperties.Mailbox? mailbox;
+  complex_properties.Mailbox? mailbox;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderId"/> class.
   /// </summary>
-  FolderId() : super() {}
+  FolderId() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderId"/> class. Use this constructor
   /// to link this FolderId to an existing folder that you have the unique Id of.
   /// </summary>
   /// <param name="uniqueId">The unique Id used to initialize the FolderId.</param>
-  FolderId.fromUniqueId(String uniqueId) : super.fromUniqueId(uniqueId) {}
+  FolderId.fromUniqueId(super.uniqueId) : super.fromUniqueId();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderId"/> class. Use this constructor
   /// to link this FolderId to a well known folder (e.g. Inbox, Calendar or Contacts).
   /// </summary>
   /// <param name="folderName">The folder name used to initialize the FolderId.</param>
-  FolderId.fromWellKnownFolder(WellKnownFolderName folderName) : super() {
-    this.folderName = folderName;
-  }
+  FolderId.fromWellKnownFolder(WellKnownFolderName this.folderName) : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderId"/> class. Use this constructor
@@ -71,11 +70,9 @@ class FolderId extends ServiceId {
   /// <param name="folderName">The folder name used to initialize the FolderId.</param>
   /// <param name="mailbox">The mailbox used to initialize the FolderId.</param>
   FolderId.fromWellKnownFolderAndMailbox(
-      WellKnownFolderName folderName, complexProperties.Mailbox mailbox)
-      : super() {
-    this.folderName = folderName;
-    this.mailbox = mailbox;
-  }
+    WellKnownFolderName this.folderName,
+    complex_properties.Mailbox this.mailbox,
+  ) : super();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -83,7 +80,7 @@ class FolderId extends ServiceId {
   /// <returns>XML element name.</returns>
   @override
   String GetXmlElementName() {
-    return this.FolderName != null
+    return FolderName != null
         ? XmlElementNames.DistinguishedFolderId
         : XmlElementNames.FolderId;
   }
@@ -94,12 +91,14 @@ class FolderId extends ServiceId {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    if (this.FolderName != null) {
+    if (FolderName != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.Id, EnumToString.parse(this.FolderName)!.toLowerCase());
+        XmlAttributeNames.Id,
+        EnumToString.parse(FolderName)!.toLowerCase(),
+      );
 
-      if (this.Mailbox != null) {
-        this.Mailbox!.WriteToXml(writer, XmlElementNames.Mailbox);
+      if (Mailbox != null) {
+        Mailbox!.WriteToXml(writer, XmlElementNames.Mailbox);
       }
     } else {
       super.WriteAttributesToXml(writer);
@@ -113,40 +112,40 @@ class FolderId extends ServiceId {
   void ValidateExchangeVersion(ExchangeVersion version) {
     // The FolderName property is a WellKnownFolderName, an enumeration type. If the property
     // is set, make sure that the value is valid for the request version.
-    if (this.FolderName != null) {
-      EwsUtilities.ValidateEnumVersionValue(this.FolderName, version);
+    if (FolderName != null) {
+      EwsUtilities.ValidateEnumVersionValue(FolderName, version);
     }
   }
 
   /// <summary>
   /// Gets the name of the folder associated with the folder Id. Name and Id are mutually exclusive; if one is set, the other is null.
   /// </summary>
-  WellKnownFolderName? get FolderName => this.folderName;
+  WellKnownFolderName? get FolderName => folderName;
 
   /// <summary>
   /// Gets the mailbox of the folder. Mailbox is only set when FolderName is set.
   /// </summary>
-  complexProperties.Mailbox? get Mailbox => this.mailbox;
+  complex_properties.Mailbox? get Mailbox => mailbox;
 
   /// <summary>
   ///  Defines an implicit conversion between String and FolderId.
   /// </summary>
   /// <param name="uniqueId">The unique Id to convert to FolderId.</param>
   /// <returns>A FolderId initialized with the specified unique Id.</returns>
-// static implicit operator FolderId(String uniqueId)
-//        {
-//            return new FolderId(uniqueId);
-//        }
+  // static implicit operator FolderId(String uniqueId)
+  //        {
+  //            return new FolderId(uniqueId);
+  //        }
 
   /// <summary>
   /// Defines an implicit conversion between WellKnownFolderName and FolderId.
   /// </summary>
   /// <param name="folderName">The folder name to convert to FolderId.</param>
   /// <returns>A FolderId initialized with the specified folder name.</returns>
-// static implicit operator FolderId(WellKnownFolderName folderName)
-//        {
-//            return new FolderId(folderName);
-//        }
+  // static implicit operator FolderId(WellKnownFolderName folderName)
+  //        {
+  //            return new FolderId(folderName);
+  //        }
 
   /// <summary>
   /// True if this instance is valid, false otherthise.
@@ -154,8 +153,8 @@ class FolderId extends ServiceId {
   /// <value><c>true</c> if this instance is valid; otherwise, <c>false</c>.</value>
   @override
   bool get IsValid {
-    if (this.FolderName != null) {
-      return (this.Mailbox == null) || this.Mailbox!.IsValid;
+    if (FolderName != null) {
+      return (Mailbox == null) || Mailbox!.IsValid;
     } else {
       return super.IsValid;
     }
@@ -178,10 +177,10 @@ class FolderId extends ServiceId {
 
       if (other == null) {
         return false;
-      } else if (this.FolderName != null) {
-        if (other.FolderName != null && this.FolderName == other.FolderName) {
-          if (this.Mailbox != null) {
-            return this.Mailbox == other.Mailbox;
+      } else if (FolderName != null) {
+        if (other.FolderName != null && FolderName == other.FolderName) {
+          if (Mailbox != null) {
+            return Mailbox == other.Mailbox;
           } else if (other.Mailbox == null) {
             return true;
           }
@@ -205,11 +204,11 @@ class FolderId extends ServiceId {
   int get hashCode {
     int hashCode;
 
-    if (this.FolderName != null) {
-      hashCode = this.FolderName.hashCode;
+    if (FolderName != null) {
+      hashCode = FolderName.hashCode;
 
-      if ((this.Mailbox != null) && this.Mailbox!.IsValid) {
-        hashCode = hashCode ^ this.Mailbox.hashCode;
+      if ((Mailbox != null) && Mailbox!.IsValid) {
+        hashCode = hashCode ^ Mailbox.hashCode;
       }
     } else {
       hashCode = super.hashCode;
@@ -226,12 +225,12 @@ class FolderId extends ServiceId {
   /// </returns>
   @override
   String toString() {
-    if (this.IsValid) {
-      if (this.FolderName != null) {
-        if ((this.Mailbox != null) && mailbox!.IsValid) {
+    if (IsValid) {
+      if (FolderName != null) {
+        if ((Mailbox != null) && mailbox!.IsValid) {
           return "$FolderName ($Mailbox)";
         } else {
-          return this.FolderName.toString();
+          return FolderName.toString();
         }
       } else {
         return super.toString();

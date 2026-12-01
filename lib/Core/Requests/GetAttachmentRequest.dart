@@ -34,7 +34,6 @@ import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/BodyType.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
@@ -44,11 +43,11 @@ import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 /// </summary>
 class GetAttachmentRequest
     extends MultiResponseServiceRequest<GetAttachmentResponse> {
-  List<Attachment> _attachments = <Attachment>[];
+  final List<Attachment> _attachments = <Attachment>[];
 
-  List<String> _attachmentIds = <String>[];
+  final List<String> _attachmentIds = <String>[];
 
-  List<PropertyDefinitionBase> _additionalProperties =
+  final List<PropertyDefinitionBase> _additionalProperties =
       <PropertyDefinitionBase>[];
 
   enumerations.BodyType? _bodyType;
@@ -58,9 +57,7 @@ class GetAttachmentRequest
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetAttachmentRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  GetAttachmentRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -68,21 +65,22 @@ class GetAttachmentRequest
   @override
   void Validate() {
     super.Validate();
-    if (this.Attachments.length > 0) {
-      EwsUtilities.ValidateParamCollection(this.Attachments, "Attachments");
+    if (Attachments.isNotEmpty) {
+      EwsUtilities.ValidateParamCollection(Attachments, "Attachments");
     }
 
-    if (this.AttachmentIds.length > 0) {
-      EwsUtilities.ValidateParamCollection(this.AttachmentIds, "AttachmentIds");
+    if (AttachmentIds.isNotEmpty) {
+      EwsUtilities.ValidateParamCollection(AttachmentIds, "AttachmentIds");
     }
 
-    if (this.AttachmentIds.length == 0 && this.Attachments.length == 0) {
-      throw new ArgumentException(
-          "CollectionIsEmpty, Attachments/AttachmentIds");
+    if (AttachmentIds.isEmpty && Attachments.isEmpty) {
+      throw ArgumentException("CollectionIsEmpty, Attachments/AttachmentIds");
     }
-    for (int i = 0; i < this.AdditionalProperties.length; i++) {
+    for (int i = 0; i < AdditionalProperties.length; i++) {
       EwsUtilities.ValidateParam(
-          this.AdditionalProperties[i], "AdditionalProperties[$i]");
+        AdditionalProperties[i],
+        "AdditionalProperties[$i]",
+      );
     }
   }
 
@@ -94,9 +92,12 @@ class GetAttachmentRequest
   /// <returns>Service response.</returns>
   @override
   GetAttachmentResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new GetAttachmentResponse(
-        this.Attachments.length > 0 ? this.Attachments[responseIndex] : null);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return GetAttachmentResponse(
+      Attachments.isNotEmpty ? Attachments[responseIndex] : null,
+    );
   }
 
   /// <summary>
@@ -105,7 +106,7 @@ class GetAttachmentRequest
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.Attachments.length + this.AttachmentIds.length;
+    return Attachments.length + AttachmentIds.length;
   }
 
   /// <summary>
@@ -141,32 +142,41 @@ class GetAttachmentRequest
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.BodyType != null || this.AdditionalProperties.length > 0) {
+    if (BodyType != null || AdditionalProperties.isNotEmpty) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.AttachmentShape);
+        XmlNamespace.Messages,
+        XmlElementNames.AttachmentShape,
+      );
 
-      if (this.BodyType != null) {
+      if (BodyType != null) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Types, XmlElementNames.BodyType, this.BodyType);
+          XmlNamespace.Types,
+          XmlElementNames.BodyType,
+          BodyType,
+        );
       }
 
-      if (this.AdditionalProperties.length > 0) {
+      if (AdditionalProperties.isNotEmpty) {
         PropertySet.WriteAdditionalPropertiesToXml(
-            writer, this.AdditionalProperties);
+          writer,
+          AdditionalProperties,
+        );
       }
 
       writer.WriteEndElement(); // AttachmentShape
     }
 
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.AttachmentIds);
+      XmlNamespace.Messages,
+      XmlElementNames.AttachmentIds,
+    );
 
-    for (Attachment attachment in this.Attachments) {
-      this._WriteAttachmentIdXml(writer, attachment.Id);
+    for (Attachment attachment in Attachments) {
+      _WriteAttachmentIdXml(writer, attachment.Id);
     }
 
-    for (String attachmentId in this.AttachmentIds) {
-      this._WriteAttachmentIdXml(writer, attachmentId);
+    for (String attachmentId in AttachmentIds) {
+      _WriteAttachmentIdXml(writer, attachmentId);
     }
 
     writer.WriteEndElement();
@@ -186,28 +196,28 @@ class GetAttachmentRequest
   /// Gets the attachments.
   /// </summary>
   /// <value>The attachments.</value>
-  List<Attachment> get Attachments => this._attachments;
+  List<Attachment> get Attachments => _attachments;
 
   /// <summary>
   /// Gets the attachment ids.
   /// </summary>
   /// <value>The attachment ids.</value>
-  List<String> get AttachmentIds => this._attachmentIds;
+  List<String> get AttachmentIds => _attachmentIds;
 
   /// <summary>
   /// Gets the additional properties.
   /// </summary>
   /// <value>The additional properties.</value>
   List<PropertyDefinitionBase> get AdditionalProperties =>
-      this._additionalProperties;
+      _additionalProperties;
 
   /// <summary>
   /// Gets or sets the type of the body.
   /// </summary>
   /// <value>The type of the body.</value>
-  enumerations.BodyType? get BodyType => this._bodyType;
+  enumerations.BodyType? get BodyType => _bodyType;
 
-  set BodyType(enumerations.BodyType? value) => this._bodyType = value;
+  set BodyType(enumerations.BodyType? value) => _bodyType = value;
 
   /// <summary>
   /// Gets a value indicating whether the TimeZoneContext SOAP header should be emitted.
@@ -215,16 +225,16 @@ class GetAttachmentRequest
   /// <value>
   ///     <c>true</c> if the time zone should be emitted; otherwise, <c>false</c>.
   /// </value>
-//@override
-//        bool EmitTimeZoneHeader
-//        {
-//            get
-//            {
-//                // we currently do not emit "AttachmentResponseShapeType.IncludeMimeContent"
-//                //
-//                return this.additionalProperties.Contains(ItemSchema.MimeContent);
-//            }
-//        }
+  //@override
+  //        bool EmitTimeZoneHeader
+  //        {
+  //            get
+  //            {
+  //                // we currently do not emit "AttachmentResponseShapeType.IncludeMimeContent"
+  //                //
+  //                return this.additionalProperties.Contains(ItemSchema.MimeContent);
+  //            }
+  //        }
 
   /// <summary>
   /// Writes attachment id elements.

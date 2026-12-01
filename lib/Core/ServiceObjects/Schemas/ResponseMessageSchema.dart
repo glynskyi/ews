@@ -33,7 +33,7 @@ import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 /// </summary>
 class ResponseMessageSchema extends ServiceObjectSchema {
   // This must be declared after the property definitions
-  static ResponseMessageSchema Instance = new ResponseMessageSchema();
+  static ResponseMessageSchema Instance = ResponseMessageSchema();
 
   /// <summary>
   /// Registers properties.
@@ -45,14 +45,14 @@ class ResponseMessageSchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ItemSchema.Subject);
-    this.RegisterProperty(ItemSchema.Body);
-    this.RegisterProperty(EmailMessageSchema.ToRecipients);
-    this.RegisterProperty(EmailMessageSchema.CcRecipients);
-    this.RegisterProperty(EmailMessageSchema.BccRecipients);
-    this.RegisterProperty(EmailMessageSchema.IsReadReceiptRequested);
-    this.RegisterProperty(EmailMessageSchema.IsDeliveryReceiptRequested);
-    this.RegisterProperty(ResponseObjectSchema.ReferenceItemId);
-    this.RegisterProperty(ResponseObjectSchema.BodyPrefix);
+    RegisterProperty(ItemSchema.Subject);
+    RegisterProperty(ItemSchema.Body);
+    RegisterProperty(EmailMessageSchema.ToRecipients);
+    RegisterProperty(EmailMessageSchema.CcRecipients);
+    RegisterProperty(EmailMessageSchema.BccRecipients);
+    RegisterProperty(EmailMessageSchema.IsReadReceiptRequested);
+    RegisterProperty(EmailMessageSchema.IsDeliveryReceiptRequested);
+    RegisterProperty(ResponseObjectSchema.ReferenceItemId);
+    RegisterProperty(ResponseObjectSchema.BodyPrefix);
   }
 }

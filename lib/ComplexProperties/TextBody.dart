@@ -33,22 +33,22 @@ class TextBody extends MessageBody {
   /// <summary>
   /// Initializes a new instance of the <see cref="TextBody"/> class.
   /// </summary>
-  TextBody() {}
+  TextBody();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TextBody"/> class.
   /// </summary>
   /// <param name="text">The text of the message body.</param>
   TextBody.withText(String text)
-      : super.withText(text, enumerations.BodyType.Text) {}
+    : super.withText(text, enumerations.BodyType.Text);
 
   /// <summary>
   /// Defines an implicit conversation between a String and TextBody.
   /// </summary>
   /// <param name="textBody">The String to convert to TextBody, assumed to be HTML.</param>
   /// <returns>A TextBody initialized with the specified string.</returns>
-// static implicit operator TextBody(String textBody)
-//        {
-//            return new TextBody(textBody);
-//        }
+  // static implicit operator TextBody(String textBody)
+  //        {
+  //            return new TextBody(textBody);
+  //        }
 }

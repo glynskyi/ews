@@ -28,14 +28,14 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
-import 'package:ews/Core/ServiceObjects/Folders/Folder.dart' as ServiceObjects;
+import 'package:ews/Core/ServiceObjects/Folders/Folder.dart' as service_objects;
 import 'package:ews/Core/XmlElementNames.dart';
 
 /// <summary>
 /// Represents the response to an individual folder retrieval operation.
 /// </summary>
 class GetFolderResponse extends ServiceResponse {
-  ServiceObjects.Folder? _folder;
+  service_objects.Folder? _folder;
 
   PropertySet? _propertySet;
 
@@ -44,13 +44,16 @@ class GetFolderResponse extends ServiceResponse {
   /// </summary>
   /// <param name="folder">The folders.</param>
   /// <param name="propertySet">The property set from the request.</param>
-  GetFolderResponse(ServiceObjects.Folder? folder, PropertySet? propertySet)
-      : super() {
-    this._folder = folder;
-    this._propertySet = propertySet;
+  GetFolderResponse(service_objects.Folder? folder, PropertySet? propertySet)
+    : super() {
+    _folder = folder;
+    _propertySet = propertySet;
 
-    EwsUtilities.Assert(this._propertySet != null, "GetFolderResponse.ctor",
-        "PropertySet should not be null");
+    EwsUtilities.Assert(
+      _propertySet != null,
+      "GetFolderResponse.ctor",
+      "PropertySet should not be null",
+    );
   }
 
   /// <summary>
@@ -61,17 +64,20 @@ class GetFolderResponse extends ServiceResponse {
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await super.ReadElementsFromXml(reader);
 
-    List<ServiceObjects.Folder> folders =
-        await reader.ReadServiceObjectsCollectionFromXml<ServiceObjects.Folder>(
-            XmlElementNames.Folders,
-            this._GetObjectInstance,
-            true,
-            /* clearPropertyBag */
-            this._propertySet,
-            /* requestedPropertySet */
-            false); /* summaryPropertiesOnly */
+    List<service_objects.Folder> folders =
+        await reader.ReadServiceObjectsCollectionFromXml<
+          service_objects.Folder
+        >(
+          XmlElementNames.Folders,
+          _GetObjectInstance,
+          true,
+          /* clearPropertyBag */
+          _propertySet,
+          /* requestedPropertySet */
+          false,
+        ); /* summaryPropertiesOnly */
 
-    this._folder = folders[0];
+    _folder = folders[0];
   }
 
   /// <summary>
@@ -80,18 +86,21 @@ class GetFolderResponse extends ServiceResponse {
   /// <param name="service">The service.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>folders.</returns>
-  ServiceObjects.Folder _GetObjectInstance(
-      ExchangeService? service, String xmlElementName) {
-    if (this.Folder != null) {
-      return this.Folder!;
+  service_objects.Folder _GetObjectInstance(
+    ExchangeService? service,
+    String xmlElementName,
+  ) {
+    if (Folder != null) {
+      return Folder!;
     } else {
       return EwsUtilities.CreateEwsObjectFromXmlElementName<
-          ServiceObjects.Folder>(service, xmlElementName);
+        service_objects.Folder
+      >(service, xmlElementName);
     }
   }
 
   /// <summary>
   /// Gets the folder that was retrieved.
   /// </summary>
-  ServiceObjects.Folder? get Folder => this._folder;
+  service_objects.Folder? get Folder => _folder;
 }

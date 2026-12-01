@@ -28,7 +28,6 @@ import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/Exceptions/ArgumentNullException.dart';
 import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/StringUtils.dart';
 
@@ -54,12 +53,12 @@ class AttributedString extends ComplexProperty {
   /// <summary>
   /// Default constructor
   /// </summary>
-  AttributedString() : super() {}
+  AttributedString() : super();
 
   /// <summary>
   /// Constructor
   /// </summary>
-  AttributedString.withValue(String value) : super() {}
+  AttributedString.withValue(String value) : super();
 
   /// <summary>
   /// Constructor
@@ -67,20 +66,17 @@ class AttributedString extends ComplexProperty {
   /// <param name="value">String value</param>
   /// <param name="attributions">A list of attributions</param>
   AttributedString.withValueAndAttibutions(
-      String value, List<String> attributions)
-      : super() {
+    String value,
+    List<String> attributions,
+  ) : super() {
     EwsUtilities.ValidateParam(value, "value");
-    this.Value = value;
-
-    if (attributions == null) {
-      throw new ArgumentNullException("$attributions");
-    }
+    Value = value;
 
     for (String s in attributions) {
       EwsUtilities.ValidateParam(s, "attributions");
     }
 
-    this.Attributions = attributions;
+    Attributions = attributions;
   }
 
   /// <summary>
@@ -88,10 +84,10 @@ class AttributedString extends ComplexProperty {
   /// </summary>
   /// <param name="value">String value of the attributed String being created</param>
   /// <returns>An attributed String initialized with the specified value</returns>
-// static implicit operator AttributedString(String value)
-//        {
-//            return new AttributedString(value);
-//        }
+  // static implicit operator AttributedString(String value)
+  //        {
+  //            return new AttributedString(value);
+  //        }
 
   /// <summary>
   /// Tries to read an attributed String blob represented in XML.
@@ -102,10 +98,10 @@ class AttributedString extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Value:
-        this.Value = await reader.ReadElementValue<String>();
+        Value = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.Attributions:
-        return await this.LoadAttributionsFromXml(reader);
+        return await LoadAttributionsFromXml(reader);
       default:
         return false;
     }
@@ -119,7 +115,7 @@ class AttributedString extends ComplexProperty {
   Future<bool> LoadAttributionsFromXml(EwsServiceXmlReader reader) async {
     if (!reader.IsEmptyElement) {
       String localName = reader.LocalName;
-      this._attributionList = <String?>[];
+      _attributionList = <String?>[];
 
       do {
         await reader.Read();
@@ -127,12 +123,14 @@ class AttributedString extends ComplexProperty {
             reader.LocalName == XmlElementNames.Attribution) {
           String? s = await reader.ReadElementValue<String>();
           if (!StringUtils.IsNullOrEmpty(s)) {
-            this._attributionList.add(s);
+            _attributionList.add(s);
           }
         }
-      } while (
-          !reader.IsEndElementWithNamespace(XmlNamespace.Types, localName));
-      this.Attributions = this._attributionList.toList();
+      } while (!reader.IsEndElementWithNamespace(
+        XmlNamespace.Types,
+        localName,
+      ));
+      Attributions = _attributionList.toList();
     }
 
     return true;

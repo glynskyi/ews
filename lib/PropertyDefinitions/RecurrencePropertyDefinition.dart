@@ -35,8 +35,6 @@ import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Core/XmlElementNames.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceXmlDeserializationException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
@@ -53,9 +51,12 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  RecurrencePropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  RecurrencePropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Loads from XML.
@@ -64,21 +65,27 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Recurrence);
+      XmlNamespace.Types,
+      XmlElementNames.Recurrence,
+    );
 
-    Recurrence? recurrence = null;
+    Recurrence? recurrence;
 
     await reader.Read(
-        nodeType: XmlNodeType.Element); // This is the pattern element
+      nodeType: XmlNodeType.Element,
+    ); // This is the pattern element
 
     recurrence = GetRecurrenceFromString(reader.LocalName);
 
     await recurrence.LoadFromXml(reader, reader.LocalName);
 
     await reader.Read(
-        nodeType: XmlNodeType.Element); // This is the range element
+      nodeType: XmlNodeType.Element,
+    ); // This is the range element
 
     RecurrenceRange range = GetRecurrenceRange(reader.LocalName);
 
@@ -86,7 +93,9 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
     range.SetupRecurrence(recurrence);
 
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Types, XmlElementNames.Recurrence);
+      XmlNamespace.Types,
+      XmlElementNames.Recurrence,
+    );
 
     propertyBag[this] = recurrence;
   }
@@ -102,17 +111,18 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
 
     switch (recurrenceRangeString) {
       case XmlElementNames.NoEndRecurrence:
-        range = new NoEndRecurrenceRange();
+        range = NoEndRecurrenceRange();
         break;
       case XmlElementNames.EndDateRecurrence:
-        range = new EndDateRecurrenceRange();
+        range = EndDateRecurrenceRange();
         break;
       case XmlElementNames.NumberedRecurrence:
-        range = new NumberedRecurrenceRange();
+        range = NumberedRecurrenceRange();
         break;
       default:
-        throw new ServiceXmlDeserializationException(
-            "InvalidRecurrenceRange($recurrenceRangeString)");
+        throw ServiceXmlDeserializationException(
+          "InvalidRecurrenceRange($recurrenceRangeString)",
+        );
     }
     return range;
   }
@@ -125,44 +135,44 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
   /* private */
   Recurrence GetRecurrenceFromString(String recurranceString) {
     throw UnimplementedError("GetRecurrenceFromString");
-//            Recurrence recurrence = null;
-//
-//            switch (recurranceString)
-//            {
-//                case XmlElementNames.RelativeYearlyRecurrence:
-//                    recurrence = new Recurrence.RelativeYearlyPattern();
-//                    break;
-//                case XmlElementNames.AbsoluteYearlyRecurrence:
-//                    recurrence = new Recurrence.YearlyPattern();
-//                    break;
-//                case XmlElementNames.RelativeMonthlyRecurrence:
-//                    recurrence = new Recurrence.RelativeMonthlyPattern();
-//                    break;
-//                case XmlElementNames.AbsoluteMonthlyRecurrence:
-//                    recurrence = new Recurrence.MonthlyPattern();
-//                    break;
-//                case XmlElementNames.DailyRecurrence:
-//                    recurrence = new Recurrence.DailyPattern();
-//                    break;
-//                case XmlElementNames.DailyRegeneration:
-//                    recurrence = new Recurrence.DailyRegenerationPattern();
-//                    break;
-//                case XmlElementNames.WeeklyRecurrence:
-//                    recurrence = new Recurrence.WeeklyPattern();
-//                    break;
-//                case XmlElementNames.WeeklyRegeneration:
-//                    recurrence = new Recurrence.WeeklyRegenerationPattern();
-//                    break;
-//                case XmlElementNames.MonthlyRegeneration:
-//                    recurrence = new Recurrence.MonthlyRegenerationPattern();
-//                    break;
-//                case XmlElementNames.YearlyRegeneration:
-//                    recurrence = new Recurrence.YearlyRegenerationPattern();
-//                    break;
-//                default:
-//                    throw new ServiceXmlDeserializationException(string.Format(Strings.InvalidRecurrencePattern, recurranceString));
-//            }
-//            return recurrence;
+    //            Recurrence recurrence = null;
+    //
+    //            switch (recurranceString)
+    //            {
+    //                case XmlElementNames.RelativeYearlyRecurrence:
+    //                    recurrence = new Recurrence.RelativeYearlyPattern();
+    //                    break;
+    //                case XmlElementNames.AbsoluteYearlyRecurrence:
+    //                    recurrence = new Recurrence.YearlyPattern();
+    //                    break;
+    //                case XmlElementNames.RelativeMonthlyRecurrence:
+    //                    recurrence = new Recurrence.RelativeMonthlyPattern();
+    //                    break;
+    //                case XmlElementNames.AbsoluteMonthlyRecurrence:
+    //                    recurrence = new Recurrence.MonthlyPattern();
+    //                    break;
+    //                case XmlElementNames.DailyRecurrence:
+    //                    recurrence = new Recurrence.DailyPattern();
+    //                    break;
+    //                case XmlElementNames.DailyRegeneration:
+    //                    recurrence = new Recurrence.DailyRegenerationPattern();
+    //                    break;
+    //                case XmlElementNames.WeeklyRecurrence:
+    //                    recurrence = new Recurrence.WeeklyPattern();
+    //                    break;
+    //                case XmlElementNames.WeeklyRegeneration:
+    //                    recurrence = new Recurrence.WeeklyRegenerationPattern();
+    //                    break;
+    //                case XmlElementNames.MonthlyRegeneration:
+    //                    recurrence = new Recurrence.MonthlyRegenerationPattern();
+    //                    break;
+    //                case XmlElementNames.YearlyRegeneration:
+    //                    recurrence = new Recurrence.YearlyRegenerationPattern();
+    //                    break;
+    //                default:
+    //                    throw new ServiceXmlDeserializationException(string.Format(Strings.InvalidRecurrencePattern, recurranceString));
+    //            }
+    //            return recurrence;
   }
 
   /// <summary>
@@ -172,8 +182,11 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     Recurrence? value = propertyBag[this] as Recurrence?;
 
     if (value != null) {

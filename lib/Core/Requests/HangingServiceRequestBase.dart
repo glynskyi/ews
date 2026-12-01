@@ -28,7 +28,6 @@ import 'dart:core';
 
 import 'package:ews/Core/EwsServiceMultiResponseXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/ServiceRequestBase.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
@@ -54,7 +53,7 @@ enum HangingRequestDisconnectReason {
   Timeout,
 
   /// <summary>An exception occurred on the connection</summary>
-  Exception
+  Exception,
 }
 
 /// <summary>
@@ -69,9 +68,11 @@ class HangingRequestDisconnectEventArgs // : EventArgs
   /// <param name="reason">The reason.</param>
   /// <param name="exception">The exception.</param>
   HangingRequestDisconnectEventArgs.withException(
-      HangingRequestDisconnectReason reason, Object? exception) {
-    this.Reason = reason;
-    this.Exception = exception;
+    HangingRequestDisconnectReason reason,
+    Object? exception,
+  ) {
+    Reason = reason;
+    Exception = exception;
   }
 
   /// <summary>
@@ -89,15 +90,17 @@ class HangingRequestDisconnectEventArgs // : EventArgs
 /// Callback delegate to handle asynchronous responses.
 /// </summary>
 /// <param name="response">Response received from the server</param>
-typedef Future<void> HandleResponseObject(Object response);
+typedef HandleResponseObject = Future<void> Function(Object response);
 
 /// <summary>
 /// Delegate method to handle a hanging request disconnection.
 /// </summary>
 /// <param name="sender">The object invoking the delegate.</param>
 /// <param name="args">Event data.</param>
-typedef Future<void> HangingRequestDisconnectHandler(
-    Object sender, HangingRequestDisconnectEventArgs args);
+typedef HangingRequestDisconnectHandler = Future<void> Function(
+  Object sender,
+  HangingRequestDisconnectEventArgs args,
+);
 
 /// <summary>
 /// Represents an abstract, hanging service request.
@@ -134,13 +137,13 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// <summary>
   /// lock object
   /// </summary>
-  final _lockObject = new Lock();
+  final _lockObject = Lock();
 
   /// <summary>
   /// Occurs when the hanging request is disconnected.
   /// </summary>
   // todo : restore events
-//        event HangingRequestDisconnectHandler OnDisconnect;
+  //        event HangingRequestDisconnectHandler OnDisconnect;
   List<HangingRequestDisconnectHandler> OnDisconnect = [];
 
   /// <summary>
@@ -149,11 +152,13 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// <param name="service">The service.</param>
   /// <param name="handler">Callback delegate to handle response objects</param>
   /// <param name="heartbeatFrequency">Frequency at which we expect heartbeats, in milliseconds.</param>
-  HangingServiceRequestBase(ExchangeService service,
-      HandleResponseObject handler, int heartbeatFrequency)
-      : super(service) {
-    this._responseHandler = handler;
-    this.heartbeatFrequencyMilliseconds = heartbeatFrequency;
+  HangingServiceRequestBase(
+    super.service,
+    HandleResponseObject handler,
+    int heartbeatFrequency,
+  ) {
+    _responseHandler = handler;
+    heartbeatFrequencyMilliseconds = heartbeatFrequency;
   }
 
   /// <summary>
@@ -162,10 +167,10 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   Future<void> InternalExecute() {
     return _lockObject.synchronized(() async {
       final requestOut = OutParam<IEwsHttpWebRequest>();
-      this._response = await this.ValidateAndEmitRequest(requestOut);
-      this._request = requestOut.param;
+      _response = await ValidateAndEmitRequest(requestOut);
+      _request = requestOut.param;
 
-      this._InternalOnConnect();
+      _InternalOnConnect();
     });
     // lock (this.lockObject)
     // {
@@ -182,48 +187,55 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
     // throw NotImplementedException("_ParseResponses");
     try {
       String traceId = Uuid().v4();
-      HangingTraceStream? tracingStream = null;
-      MemoryStream? responseCopy = null;
+      HangingTraceStream? tracingStream;
+      MemoryStream? responseCopy;
 
       try {
         bool traceEwsResponse = false;
         // = this.Service.IsTraceEnabledFor(TraceFlags.EwsResponse);
-        Stream<List<int>> responseStream = this._response.GetResponseStream();
+        Stream<List<int>> responseStream = _response.GetResponseStream();
         try {
           responseStream.timeout(
-              Duration(milliseconds: 2 * this.heartbeatFrequencyMilliseconds));
-          tracingStream = new HangingTraceStream(responseStream, this.Service);
+            Duration(milliseconds: 2 * heartbeatFrequencyMilliseconds),
+          );
+          tracingStream = HangingTraceStream(responseStream, Service);
 
           // EwsServiceMultiResponseXmlReader.Create causes a read.
           if (traceEwsResponse) {
-            responseCopy = new MemoryStream();
+            responseCopy = MemoryStream();
             tracingStream.SetResponseCopy(responseCopy);
           }
 
           EwsServiceMultiResponseXmlReader ewsXmlReader =
               await EwsServiceMultiResponseXmlReader.Create(
-                  tracingStream, this.Service);
+                tracingStream,
+                Service,
+              );
 
-          while (this.IsConnected) {
-            Object? responseObject = null;
+          while (IsConnected) {
+            Object? responseObject;
             if (traceEwsResponse) {
               try {
-                responseObject = this.ReadResponseWithHeaders(
-                    ewsXmlReader, this._response.Headers);
+                responseObject = ReadResponseWithHeaders(
+                  ewsXmlReader,
+                  _response.Headers,
+                );
               } finally {
-                this.Service.TraceXml(TraceFlags.EwsResponse, responseCopy!);
+                Service.TraceXml(TraceFlags.EwsResponse, responseCopy!);
               }
 
               // reset the stream collector.
               await responseCopy.close();
-              responseCopy = new MemoryStream();
+              responseCopy = MemoryStream();
               tracingStream.SetResponseCopy(responseCopy);
             } else {
-              responseObject = await this.ReadResponseWithHeaders(
-                  ewsXmlReader, this._response.Headers);
+              responseObject = await ReadResponseWithHeaders(
+                ewsXmlReader,
+                _response.Headers,
+              );
             }
 
-            await this._responseHandler(responseObject);
+            await _responseHandler(responseObject);
           }
         } finally {
           // todo restore
@@ -231,8 +243,7 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
         }
       } on TimeoutException catch (ex) {
         // The connection timed out.
-        await this
-            .DisconnectWithReason(HangingRequestDisconnectReason.Timeout, ex);
+        await DisconnectWithReason(HangingRequestDisconnectReason.Timeout, ex);
         return;
         // } on IOException catch (ex) {
         //   // Stream is closed, so disconnect.
@@ -271,9 +282,11 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
           responseCopy = null;
         }
       }
-    } on ServiceLocalException catch (exception, stacktrace) {
-      await this.DisconnectWithReason(
-          HangingRequestDisconnectReason.Exception, exception);
+    } on ServiceLocalException catch (exception) {
+      await DisconnectWithReason(
+        HangingRequestDisconnectReason.Exception,
+        exception,
+      );
     }
   }
 
@@ -287,11 +300,13 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// Disconnects the request.
   /// </summary>
   Future<void> Disconnect() async {
-    await this._lockObject.synchronized(() async {
-      this._request?.Abort();
-      this._response.Close();
-      await this.DisconnectWithReason(
-          HangingRequestDisconnectReason.UserInitiated, null);
+    await _lockObject.synchronized(() async {
+      _request?.Abort();
+      _response.Close();
+      await DisconnectWithReason(
+        HangingRequestDisconnectReason.UserInitiated,
+        null,
+      );
     });
   }
 
@@ -301,10 +316,12 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// <param name="reason">The reason.</param>
   /// <param name="exception">The exception.</param>
   Future<void> DisconnectWithReason(
-      HangingRequestDisconnectReason reason, Exception? exception) async {
-    if (this.IsConnected) {
-      this._response.Close();
-      await this._InternalOnDisconnect(reason, exception);
+    HangingRequestDisconnectReason reason,
+    Exception? exception,
+  ) async {
+    if (IsConnected) {
+      _response.Close();
+      await _InternalOnDisconnect(reason, exception);
     }
   }
 
@@ -312,14 +329,16 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// Perform any bookkeeping needed when we connect
   /// </summary>
   void _InternalOnConnect() {
-    if (!this.IsConnected) {
-      this.IsConnected = true;
+    if (!IsConnected) {
+      IsConnected = true;
 
       // Trace Http headers
-      this.Service.ProcessHttpResponseHeaders(
-          TraceFlags.EwsResponseHttpHeaders, this._response);
+      Service.ProcessHttpResponseHeaders(
+        TraceFlags.EwsResponseHttpHeaders,
+        _response,
+      );
 
-      this._ParseResponses();
+      _ParseResponses();
       // ThreadPool.QueueUserWorkItem(new WaitCallback(this.ParseResponses));
     }
   }
@@ -330,15 +349,17 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// <param name="reason"></param>
   /// <param name="exception"></param>
   Future<void> _InternalOnDisconnect(
-      HangingRequestDisconnectReason reason, Exception? exception) async {
-    if (this.IsConnected) {
-      this.IsConnected = false;
+    HangingRequestDisconnectReason reason,
+    Exception? exception,
+  ) async {
+    if (IsConnected) {
+      IsConnected = false;
 
-      for (final delegate in this.OnDisconnect) {
+      for (final delegate in OnDisconnect) {
         await delegate(
-            this,
-            new HangingRequestDisconnectEventArgs.withException(
-                reason, exception));
+          this,
+          HangingRequestDisconnectEventArgs.withException(reason, exception),
+        );
       }
     }
   }

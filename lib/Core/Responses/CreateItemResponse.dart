@@ -32,7 +32,8 @@ import 'package:ews/Enumerations/ServiceResult.dart';
 /// Represents the response to an individual item creation operation.
 /// </summary>
 class CreateItemResponse extends CreateItemResponseBase {
-  /* private */ Item? item;
+  /* private */
+  Item? item;
 
   /// <summary>
   /// Gets Item instance.
@@ -42,24 +43,22 @@ class CreateItemResponse extends CreateItemResponseBase {
   /// <returns>Item.</returns>
   @override
   Item GetObjectInstance(ExchangeService? service, String xmlElementName) {
-    return this.item!;
+    return item!;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CreateItemResponse"/> class.
   /// </summary>
   /// <param name="item">The item.</param>
-  CreateItemResponse(Item item) : super() {
-    this.item = item;
-  }
+  CreateItemResponse(Item this.item) : super();
 
   /// <summary>
   /// Clears the change log of the created folder if the creation succeeded.
   /// </summary>
   @override
   void Loaded() {
-    if (this.Result == ServiceResult.Success) {
-      this.item!.ClearChangeLog();
+    if (Result == ServiceResult.Success) {
+      item!.ClearChangeLog();
     }
   }
 }

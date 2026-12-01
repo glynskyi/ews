@@ -35,7 +35,7 @@ class GetUserSettingsResponseCollection
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverResponseCollection&lt;TResponse&gt;"/> class.
   /// </summary>
-  GetUserSettingsResponseCollection() {}
+  GetUserSettingsResponseCollection();
 
   /// <summary>
   /// Create a response instance.
@@ -43,7 +43,7 @@ class GetUserSettingsResponseCollection
   /// <returns>GetUserSettingsResponse.</returns>
   @override
   GetUserSettingsResponse CreateResponseInstance() {
-    return new GetUserSettingsResponse();
+    return GetUserSettingsResponse();
   }
 
   /// <summary>

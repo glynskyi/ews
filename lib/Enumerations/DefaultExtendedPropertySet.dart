@@ -70,5 +70,5 @@ enum DefaultExtendedPropertySet {
   /// <summary>
   /// The Task extended property set.
   /// </summary>
-  Task
+  Task,
 }

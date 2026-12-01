@@ -40,15 +40,15 @@ import 'package:ews/PropertyDefinitions/ICreateComplexPropertyDelegate.dart';
 /// <typeparam name="TComplexProperty">The type of the complex property.</typeparam>
 class ContainedPropertyDefinition<TComplexProperty extends ComplexProperty>
     extends ComplexPropertyDefinition<TComplexProperty> {
-  /* private */ String? containedXmlElementName;
+  /* private */
+  String? containedXmlElementName;
 
   ContainedPropertyDefinition.withFlags(
-      String xmlElementName,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate)
-      : super.withFlags(
-            xmlElementName, flags, version, propertyCreationDelegate) {
+    super.xmlElementName,
+    super.flags,
+    super.version,
+    super.propertyCreationDelegate,
+  ) : super.withFlags() {
     throw NotImplementedException("ContainedPropertyDefinition.withFlags");
   }
 
@@ -62,16 +62,19 @@ class ContainedPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="version">The version.</param>
   /// <param name="propertyCreationDelegate">Delegate used to create instances of ComplexProperty.</param>
   ContainedPropertyDefinition.withUriAndFlags(
-      String xmlElementName,
-      String uri,
-      String containedXmlElementName,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate)
-      : super.withUriAndFlags(
-            xmlElementName, uri, flags, version, propertyCreationDelegate) {
-    this.containedXmlElementName = containedXmlElementName;
-  }
+    String xmlElementName,
+    String uri,
+    String this.containedXmlElementName,
+    List<PropertyDefinitionFlags> flags,
+    ExchangeVersion version,
+    ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate,
+  ) : super.withUriAndFlags(
+        xmlElementName,
+        uri,
+        flags,
+        version,
+        propertyCreationDelegate,
+      );
 
   /// <summary>
   /// Load from XML.
@@ -80,14 +83,20 @@ class ContainedPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> InternalLoadFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, this.containedXmlElementName);
+      XmlNamespace.Types,
+      containedXmlElementName,
+    );
 
     await super.InternalLoadFromXml(reader, propertyBag);
 
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Types, this.containedXmlElementName);
+      XmlNamespace.Types,
+      containedXmlElementName,
+    );
   }
 
   /// <summary>
@@ -97,14 +106,17 @@ class ContainedPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     ComplexProperty? complexProperty = propertyBag[this] as ComplexProperty?;
 
     if (complexProperty != null) {
-      writer.WriteStartElement(XmlNamespace.Types, this.XmlElementName);
+      writer.WriteStartElement(XmlNamespace.Types, XmlElementName);
 
-      complexProperty.WriteToXml(writer, this.containedXmlElementName);
+      complexProperty.WriteToXml(writer, containedXmlElementName);
 
       writer.WriteEndElement(); // this.XmlElementName
     }

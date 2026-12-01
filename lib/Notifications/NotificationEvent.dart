@@ -35,7 +35,8 @@ abstract class NotificationEvent {
   /// <summary>
   /// Type of this event.
   /// </summary>
-  /* private */ enumerations.EventType? eventType;
+  /* private */
+  enumerations.EventType? eventType;
 
   /// <summary>
   /// Date and time when the event occurred.
@@ -62,10 +63,7 @@ abstract class NotificationEvent {
   /// </summary>
   /// <param name="eventType">Type of the event.</param>
   /// <param name="timestamp">The event timestamp.</param>
-  NotificationEvent(enumerations.EventType? eventType, DateTime? timestamp) {
-    this.eventType = eventType;
-    this.timestamp = timestamp;
-  }
+  NotificationEvent(this.eventType, this.timestamp);
 
   /// <summary>
   /// Load from XML.
@@ -79,8 +77,10 @@ abstract class NotificationEvent {
   /// <param name="reader">The reader from which to read the notification event.</param>
   /// <param name="xmlElementName">The start XML element name of this notification event.</param>
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String xmlElementName) async {
-    await this.InternalLoadFromXml(reader);
+    EwsServiceXmlReader reader,
+    String xmlElementName,
+  ) async {
+    await InternalLoadFromXml(reader);
 
     await reader.ReadEndElementIfNecessary(XmlNamespace.Types, xmlElementName);
   }
@@ -88,26 +88,26 @@ abstract class NotificationEvent {
   /// <summary>
   /// Gets the type of this event.
   /// </summary>
-  enumerations.EventType? get EventType => this.eventType;
+  enumerations.EventType? get EventType => eventType;
 
   /// <summary>
   /// Gets the date and time when the event occurred.
   /// </summary>
-  DateTime? get TimeStamp => this.timestamp;
+  DateTime? get TimeStamp => timestamp;
 
   /// <summary>
   /// Gets the Id of the parent folder of the item or folder this event applie to.
   /// </summary>
-  FolderId? get ParentFolderId => this.parentFolderId;
+  FolderId? get ParentFolderId => parentFolderId;
 
-  set ParentFolderId(FolderId? value) => this.parentFolderId = value;
+  set ParentFolderId(FolderId? value) => parentFolderId = value;
 
   /// <summary>
   /// Gets the Id of the old parent folder of the item or folder this event applies to.
   /// OldParentFolderId is only meaningful when EventType is equal to either EventType.Moved or
   /// EventType.Copied. For all other event types, OldParentFolderId is null.
   /// </summary>
-  FolderId? get OldParentFolderId => this.oldParentFolderId;
+  FolderId? get OldParentFolderId => oldParentFolderId;
 
-  set OldParentFolderId(FolderId? value) => this.oldParentFolderId = value;
+  set OldParentFolderId(FolderId? value) => oldParentFolderId = value;
 }

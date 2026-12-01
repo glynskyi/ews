@@ -46,9 +46,9 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
   /// Initializes a new instance of the <see cref="GetUserSettingsResponse"/> class.
   /// </summary>
   GetUserSettingsResponse() : super() {
-    this.SmtpAddress = "";
-    this.Settings = new Map<UserSettingName?, Object?>();
-    this.UserSettingErrors = <UserSettingError>[];
+    SmtpAddress = "";
+    Settings = <UserSettingName?, Object?>{};
+    UserSettingErrors = <UserSettingError>[];
   }
 
   /// <summary>
@@ -59,9 +59,11 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
   /// <param name="value">The setting value.</param>
   /// <returns>True if setting was available.</returns>
   bool TryGetSettingValue<T>(
-      UserSettingName setting, OutParam<T>? valueOutParam) {
-    if (this.Settings.containsKey(setting)) {
-      valueOutParam!.param = this.Settings[setting] as T?;
+    UserSettingName setting,
+    OutParam<T>? valueOutParam,
+  ) {
+    if (Settings.containsKey(setting)) {
+      valueOutParam!.param = Settings[setting] as T?;
       return true;
     } else {
       valueOutParam = null;
@@ -102,13 +104,13 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.RedirectTarget:
-            this.RedirectTarget = await reader.ReadElementValue<String>();
+            RedirectTarget = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.UserSettingErrors:
-            await this._LoadUserSettingErrorsFromXml(reader);
+            await _LoadUserSettingErrorsFromXml(reader);
             break;
           case XmlElementNames.UserSettings:
-            await this.LoadUserSettingsFromXml(reader);
+            await LoadUserSettingsFromXml(reader);
             break;
           default:
             await super.LoadFromXml(reader, endElementName);
@@ -116,7 +118,9 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, endElementName));
+      XmlNamespace.Autodiscover,
+      endElementName,
+    ));
   }
 
   /// <summary>
@@ -131,7 +135,9 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
         if ((reader.NodeType == XmlNodeType.Element) &&
             (reader.LocalName == XmlElementNames.UserSetting)) {
           String? settingClass = reader.ReadAttributeValueWithNamespace(
-              XmlNamespace.XmlSchemaInstance, XmlAttributeNames.Type);
+            XmlNamespace.XmlSchemaInstance,
+            XmlAttributeNames.Type,
+          );
 
           switch (settingClass) {
             case XmlElementNames.StringSetting:
@@ -139,19 +145,22 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
             case XmlElementNames.AlternateMailboxCollectionSetting:
             case XmlElementNames.ProtocolConnectionCollectionSetting:
             case XmlElementNames.DocumentSharingLocationCollectionSetting:
-              await this._ReadSettingFromXml(reader);
+              await _ReadSettingFromXml(reader);
               break;
 
             default:
               EwsUtilities.Assert(
-                  false,
-                  "GetUserSettingsResponse.LoadUserSettingsFromXml",
-                  "Invalid setting class '$settingClass' returned");
+                false,
+                "GetUserSettingsResponse.LoadUserSettingsFromXml",
+                "Invalid setting class '$settingClass' returned",
+              );
               break;
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.UserSettings));
+        XmlNamespace.Autodiscover,
+        XmlElementNames.UserSettings,
+      ));
     }
   }
 
@@ -160,8 +169,8 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
   /// </summary>
   /// <param name="reader">The reader.</param>
   Future<void> _ReadSettingFromXml(EwsXmlReader reader) async {
-    String? name = null;
-    Object? value = null;
+    String? name;
+    Object? value;
 
     do {
       await reader.Read();
@@ -189,13 +198,16 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.UserSetting));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.UserSetting,
+    ));
 
     // EWS Managed API is broken with AutoDSvc endpoint in RedirectUrl scenario
     try {
-      UserSettingName? userSettingName =
-          EwsUtilities.Parse<UserSettingName>(name);
-      this.Settings[userSettingName] = value;
+      UserSettingName? userSettingName = EwsUtilities.Parse<UserSettingName>(
+        name,
+      );
+      Settings[userSettingName] = value;
     } catch (ArgumentException) {
       // ignore unexpected UserSettingName in the response (due to the server-side bugs).
       // it'd be better if this is hooked into ITraceListener, but that is unavailable here.
@@ -203,8 +215,11 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
       // in case "name" is null, EwsUtilities.Parse throws ArgumentNullException
       // (which derives from ArgumentException).
       //
-      EwsUtilities.Assert(false, "GetUserSettingsResponse.ReadSettingFromXml",
-          "Unexpected or empty name element in user setting");
+      EwsUtilities.Assert(
+        false,
+        "GetUserSettingsResponse.ReadSettingFromXml",
+        "Unexpected or empty name element in user setting",
+      );
     }
   }
 
@@ -219,12 +234,14 @@ class GetUserSettingsResponse extends AutodiscoverResponse {
 
         if ((reader.NodeType == XmlNodeType.Element) &&
             (reader.LocalName == XmlElementNames.UserSettingError)) {
-          UserSettingError error = new UserSettingError();
+          UserSettingError error = UserSettingError();
           await error.LoadFromXml(reader);
-          this.UserSettingErrors.add(error);
+          UserSettingErrors.add(error);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.UserSettingErrors));
+        XmlNamespace.Autodiscover,
+        XmlElementNames.UserSettingErrors,
+      ));
     }
   }
 }

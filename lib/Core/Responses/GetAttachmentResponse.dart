@@ -37,15 +37,14 @@ import 'package:ews/misc/StringUtils.dart';
 /// Represents the response to an individual attachment retrieval request.
 /// </summary>
 class GetAttachmentResponse extends ServiceResponse {
-  /* private */ complex.Attachment? attachment;
+  /* private */
+  complex.Attachment? attachment;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GetAttachmentResponse"/> class.
   /// </summary>
   /// <param name="attachment">The attachment.</param>
-  GetAttachmentResponse(complex.Attachment? attachment) : super() {
-    this.attachment = attachment;
-  }
+  GetAttachmentResponse(this.attachment) : super();
 
   /// <summary>
   /// Reads response elements from XML.
@@ -56,33 +55,39 @@ class GetAttachmentResponse extends ServiceResponse {
     await super.ReadElementsFromXml(reader);
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Attachments);
+      XmlNamespace.Messages,
+      XmlElementNames.Attachments,
+    );
     if (!reader.IsEmptyElement) {
       await reader.Read(nodeType: XmlNodeType.Element);
 
-      if (this.attachment == null) {
+      if (attachment == null) {
         if (StringUtils.EqualsIgnoreCase(
-            reader.LocalName, XmlElementNames.FileAttachment)) {
-          this.attachment =
-              new FileAttachment.withExchangeService(reader.Service);
+          reader.LocalName,
+          XmlElementNames.FileAttachment,
+        )) {
+          attachment = FileAttachment.withExchangeService(reader.Service);
         } else if (StringUtils.EqualsIgnoreCase(
-            reader.LocalName, XmlElementNames.ItemAttachment)) {
-          this.attachment =
-              new ItemAttachment.withExchangeService(reader.Service);
+          reader.LocalName,
+          XmlElementNames.ItemAttachment,
+        )) {
+          attachment = ItemAttachment.withExchangeService(reader.Service);
         }
       }
 
-      if (this.attachment != null) {
-        await this.attachment!.LoadFromXml(reader, reader.LocalName);
+      if (attachment != null) {
+        await attachment!.LoadFromXml(reader, reader.LocalName);
       }
 
       await reader.ReadEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.Attachments);
+        XmlNamespace.Messages,
+        XmlElementNames.Attachments,
+      );
     }
   }
 
   /// <summary>
   /// Gets the attachment that was retrieved.
   /// </summary>
-  complex.Attachment? get Attachment => this.attachment;
+  complex.Attachment? get Attachment => attachment;
 }

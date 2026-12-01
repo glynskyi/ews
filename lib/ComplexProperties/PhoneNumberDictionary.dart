@@ -48,7 +48,7 @@ class PhoneNumberDictionary
   /// <returns>New instance.</returns>
   @override
   PhoneNumberEntry CreateEntryInstance() {
-    return new PhoneNumberEntry();
+    return PhoneNumberEntry();
   }
 
   /// <summary>
@@ -57,20 +57,20 @@ class PhoneNumberDictionary
   /// <param name="key">The key of the phone number to get or set.</param>
   /// <returns>The phone number at the specified key.</returns>
   String? operator [](PhoneNumberKey key) {
-    return this.Entries[key]!.PhoneNumber;
+    return Entries[key]!.PhoneNumber;
   }
 
   operator []=(PhoneNumberKey key, String? value) {
     if (value == null) {
-      this.InternalRemove(key);
+      InternalRemove(key);
     } else {
-      if (this.Entries.containsKey(key)) {
-        PhoneNumberEntry entry = this.Entries[key]!;
+      if (Entries.containsKey(key)) {
+        PhoneNumberEntry entry = Entries[key]!;
         entry.PhoneNumber = value;
-        this.Changed();
+        Changed();
       } else {
-        PhoneNumberEntry entry = new PhoneNumberEntry.withKey(key, value);
-        this.InternalAdd(entry);
+        PhoneNumberEntry entry = PhoneNumberEntry.withKey(key, value);
+        InternalAdd(entry);
       }
     }
   }
@@ -87,9 +87,9 @@ class PhoneNumberDictionary
   /// true if the Dictionary contains a phone number associated with the specified key; otherwise, false.
   /// </returns>
   bool TryGetValue(PhoneNumberKey key, OutParam<String> phoneNumberOutParam) {
-    PhoneNumberEntry? entry = null;
+    PhoneNumberEntry? entry;
 
-    if (this.Entries.containsKey(key)) {
+    if (Entries.containsKey(key)) {
       phoneNumberOutParam.param = entry!.PhoneNumber;
       return true;
     } else {

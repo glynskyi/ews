@@ -25,7 +25,6 @@
 
 import 'dart:collection';
 
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Enumerations/ServiceResult.dart';
 
@@ -37,46 +36,43 @@ import 'package:ews/Enumerations/ServiceResult.dart';
 class ServiceResponseCollection<TResponse extends ServiceResponse>
     with IterableMixin<TResponse>
     implements Iterable<TResponse> {
-  List<TResponse> _responses = <TResponse>[];
+  final List<TResponse> _responses = <TResponse>[];
 
   ServiceResult? _overallResult = ServiceResult.Success;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ServiceResponseCollection&lt;TResponse&gt;"/> class.
   /// </summary>
-  ServiceResponseCollection() {}
+  ServiceResponseCollection();
 
   /// <summary>
   /// Adds specified response.
   /// </summary>
   /// <param name="response">The response.</param>
   void Add(TResponse response) {
-    EwsUtilities.Assert(
-        response != null, "EwsResponseList.Add", "response is null");
-
-    if (response.Result!.index > this._overallResult!.index) {
-      this._overallResult = response.Result;
+    if (response.Result!.index > _overallResult!.index) {
+      _overallResult = response.Result;
     }
 
-    this._responses.add(response);
+    _responses.add(response);
   }
 
   /// <summary>
   /// Gets the total number of responses in the list.
   /// </summary>
-  int get Count => this._responses.length;
+  int get Count => _responses.length;
 
   /// <summary>
   /// Gets the response at the specified index.
   /// </summary>
   /// <param name="index">The zero-based index of the response to get.</param>
   /// <returns>The response at the specified index.</returns>
-  operator [](int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.value(index, "index", "Strings.IndexIsOutOfRange");
+  TResponse operator [](int index) {
+    if (index < 0 || index >= Count) {
+      throw RangeError.value(index, "index", "Strings.IndexIsOutOfRange");
     }
 
-    return this._responses[index];
+    return _responses[index];
   }
 
   /// <summary>
@@ -86,12 +82,12 @@ class ServiceResponseCollection<TResponse extends ServiceResponse>
   /// property set to Success, OverallResult returns Warning. If at least one response has a its Result set to
   /// Error, OverallResult returns Error.
   /// </summary>
-  ServiceResult? get OverallResult => this._overallResult;
+  ServiceResult? get OverallResult => _overallResult;
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<TResponse> get iterator => this._responses.iterator;
+  Iterator<TResponse> get iterator => _responses.iterator;
 }

@@ -33,7 +33,6 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/Search/Filters/SearchFilter.PropertyBasedFilter.dart';
 
 /// <summary>
@@ -41,12 +40,13 @@ import 'package:ews/Search/Filters/SearchFilter.PropertyBasedFilter.dart';
 /// conditions such as "(OrdinalField and 0x0010) != 0x0010"
 /// </summary>
 class ExcludesBitmask extends PropertyBasedFilter {
-  /* private */ int? bitmask;
+  /* private */
+  int? bitmask;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExcludesBitmask"/> class.
   /// </summary>
-  ExcludesBitmask() : super() {}
+  ExcludesBitmask() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExcludesBitmask"/> class.
@@ -54,10 +54,9 @@ class ExcludesBitmask extends PropertyBasedFilter {
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="bitmask">The bitmask to compare with.</param>
   ExcludesBitmask.withPropertyAndBitmask(
-      PropertyDefinitionBase propertyDefinition, int bitmask)
-      : super.withProperty(propertyDefinition) {
-    this.bitmask = bitmask;
-  }
+    super.propertyDefinition,
+    int this.bitmask,
+  ) : super.withProperty();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -80,9 +79,10 @@ class ExcludesBitmask extends PropertyBasedFilter {
     if (!result) {
       if (reader.LocalName == XmlElementNames.Bitmask) {
         // EWS always returns the Bitmask value in hexadecimal
-        this.bitmask = int.parse(
-            reader.ReadAttributeValue(XmlAttributeNames.Value),
-            radix: 16);
+        bitmask = int.parse(
+          reader.ReadAttributeValue(XmlAttributeNames.Value),
+          radix: 16,
+        );
       }
     }
 
@@ -98,15 +98,15 @@ class ExcludesBitmask extends PropertyBasedFilter {
     super.WriteElementsToXml(writer);
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Bitmask);
-    writer.WriteAttributeValue(XmlAttributeNames.Value, this.Bitmask);
+    writer.WriteAttributeValue(XmlAttributeNames.Value, Bitmask);
     writer.WriteEndElement(); // Bitmask
   }
 
   /// <summary>
   /// Gets or sets the bitmask to compare the property with.
   /// </summary>
-  int? get Bitmask => this.bitmask;
+  int? get Bitmask => bitmask;
 
-  set Bitmask(int? value) => this.bitmask = value;
+  set Bitmask(int? value) => bitmask = value;
 }
 //    }

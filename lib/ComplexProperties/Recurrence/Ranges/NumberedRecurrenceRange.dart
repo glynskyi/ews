@@ -31,12 +31,13 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 
 class NumberedRecurrenceRange extends RecurrenceRange {
-  /* private */ int? numberOfOccurrences;
+  /* private */
+  int? numberOfOccurrences;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="NumberedRecurrenceRange"/> class.
   /// </summary>
-  NumberedRecurrenceRange() : super() {}
+  NumberedRecurrenceRange() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="NumberedRecurrenceRange"/> class.
@@ -44,10 +45,9 @@ class NumberedRecurrenceRange extends RecurrenceRange {
   /// <param name="startDate">The start date.</param>
   /// <param name="numberOfOccurrences">The number of occurrences.</param>
   NumberedRecurrenceRange.withStartDate(
-      DateTime? startDate, int numberOfOccurrences)
-      : super.withStartDate(startDate) {
-    this.numberOfOccurrences = numberOfOccurrences;
-  }
+    super.startDate,
+    int this.numberOfOccurrences,
+  ) : super.withStartDate();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -64,7 +64,7 @@ class NumberedRecurrenceRange extends RecurrenceRange {
   void SetupRecurrence(Recurrence recurrence) {
     super.SetupRecurrence(recurrence);
 
-    recurrence.NumberOfOccurrences = this.NumberOfOccurrences!;
+    recurrence.NumberOfOccurrences = NumberOfOccurrences!;
   }
 
   /// <summary>
@@ -75,9 +75,12 @@ class NumberedRecurrenceRange extends RecurrenceRange {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    if (this.NumberOfOccurrences != null) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.NumberOfOccurrences, this.NumberOfOccurrences);
+    if (NumberOfOccurrences != null) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.NumberOfOccurrences,
+        NumberOfOccurrences,
+      );
     }
   }
 
@@ -93,7 +96,7 @@ class NumberedRecurrenceRange extends RecurrenceRange {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.NumberOfOccurrences:
-          this.numberOfOccurrences = await reader.ReadElementValue<int>();
+          numberOfOccurrences = await reader.ReadElementValue<int>();
           return true;
         default:
           return false;
@@ -105,12 +108,12 @@ class NumberedRecurrenceRange extends RecurrenceRange {
   /// Gets or sets the number of occurrences.
   /// </summary>
   /// <value>The number of occurrences.</value>
-  int? get NumberOfOccurrences => this.numberOfOccurrences;
+  int? get NumberOfOccurrences => numberOfOccurrences;
 
   set NumberOfOccurrences(int? value) {
-    if (this.CanSetFieldValue(this.numberOfOccurrences, value)) {
-      this.numberOfOccurrences = value;
-      this.Changed();
+    if (CanSetFieldValue(numberOfOccurrences, value)) {
+      numberOfOccurrences = value;
+      Changed();
     }
   }
 }

@@ -55,5 +55,5 @@ enum TaskMode {
   /// <summary>
   /// The task is self delegated
   /// </summary>
-  SelfDelegated
+  SelfDelegated,
 }

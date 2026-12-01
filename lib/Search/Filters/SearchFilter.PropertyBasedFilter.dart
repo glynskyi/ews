@@ -39,30 +39,31 @@ import 'package:ews/misc/OutParam.dart';
 /// Represents a search filter where an item or folder property is involved.
 /// </summary>
 abstract class PropertyBasedFilter extends SearchFilter {
-  /* private */ PropertyDefinitionBase? propertyDefinition;
+  /* private */
+  PropertyDefinitionBase? propertyDefinition;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="PropertyBasedFilter"/> class.
   /// </summary>
-  PropertyBasedFilter() : super() {}
+  PropertyBasedFilter() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="PropertyBasedFilter"/> class.
   /// </summary>
   /// <param name="propertyDefinition">The property definition.</param>
-  PropertyBasedFilter.withProperty(PropertyDefinitionBase propertyDefinition)
-      : super() {
-    this.propertyDefinition = propertyDefinition;
-  }
+  PropertyBasedFilter.withProperty(
+    PropertyDefinitionBase this.propertyDefinition,
+  ) : super();
 
   /// <summary>
   /// Validate instance.
   /// </summary>
   @override
   void InternalValidate() {
-    if (this.propertyDefinition == null) {
-      throw new ServiceValidationException(
-          "Strings.PropertyDefinitionPropertyMustBeSet");
+    if (propertyDefinition == null) {
+      throw ServiceValidationException(
+        "Strings.PropertyDefinitionPropertyMustBeSet",
+      );
     }
   }
 
@@ -74,8 +75,8 @@ abstract class PropertyBasedFilter extends SearchFilter {
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     OutParam<PropertyDefinitionBase> outParam =
-        new OutParam<PropertyDefinitionBase>();
-    outParam.param = this.propertyDefinition;
+        OutParam<PropertyDefinitionBase>();
+    outParam.param = propertyDefinition;
 
     return PropertyDefinitionBase.TryLoadFromXml(reader, outParam);
   }
@@ -86,17 +87,17 @@ abstract class PropertyBasedFilter extends SearchFilter {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.PropertyDefinition!.WriteToXml(writer);
+    PropertyDefinition!.WriteToXml(writer);
   }
 
   /// <summary>
   /// Gets or sets the definition of the property that is involved in the search filter. Property definitions are
   /// available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)
   /// </summary>
-  PropertyDefinitionBase? get PropertyDefinition => this.propertyDefinition;
+  PropertyDefinitionBase? get PropertyDefinition => propertyDefinition;
 
   set PropertyDefinition(PropertyDefinitionBase? value) {
-    this.propertyDefinition = value;
+    propertyDefinition = value;
   }
 }
 //    }

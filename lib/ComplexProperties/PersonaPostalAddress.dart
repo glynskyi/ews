@@ -74,35 +74,35 @@ class PersonaPostalAddress extends ComplexProperty {
   /// <param name="altitude">The location altitude.</param>
   /// <param name="altitudeAccuracy">The location altitude Accuracy.</param>
   PersonaPostalAddress.withDetails(
-      String street,
-      String city,
-      String state,
-      String country,
-      String postalCode,
-      String postOfficeBox,
-      LocationSource locationSource,
-      String locationUri,
-      String formattedAddress,
-      double latitude,
-      double longitude,
-      double accuracy,
-      double altitude,
-      double altitudeAccuracy)
-      : super() {
-    this._street = street;
-    this._city = city;
-    this._state = state;
-    this._country = country;
-    this._postalCode = postalCode;
-    this._postOfficeBox = postOfficeBox;
-    this._latitude = latitude;
-    this._longitude = longitude;
-    this._source = locationSource;
-    this._uri = locationUri;
-    this._formattedAddress = formattedAddress;
-    this._accuracy = accuracy;
-    this._altitude = altitude;
-    this._altitudeAccuracy = altitudeAccuracy;
+    String street,
+    String city,
+    String state,
+    String country,
+    String postalCode,
+    String postOfficeBox,
+    LocationSource locationSource,
+    String locationUri,
+    String formattedAddress,
+    double latitude,
+    double longitude,
+    double accuracy,
+    double altitude,
+    double altitudeAccuracy,
+  ) : super() {
+    _street = street;
+    _city = city;
+    _state = state;
+    _country = country;
+    _postalCode = postalCode;
+    _postOfficeBox = postOfficeBox;
+    _latitude = latitude;
+    _longitude = longitude;
+    _source = locationSource;
+    _uri = locationUri;
+    _formattedAddress = formattedAddress;
+    _accuracy = accuracy;
+    _altitude = altitude;
+    _altitudeAccuracy = altitudeAccuracy;
   }
 
   /// <summary>
@@ -114,49 +114,49 @@ class PersonaPostalAddress extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Street:
-        this._street = await reader.ReadValue<String>();
+        _street = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.City:
-        this._city = await reader.ReadValue<String>();
+        _city = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.State:
-        this._state = await reader.ReadValue<String>();
+        _state = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.Country:
-        this._country = await reader.ReadValue<String>();
+        _country = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.PostalCode:
-        this._postalCode = await reader.ReadValue<String>();
+        _postalCode = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.PostOfficeBox:
-        this._postOfficeBox = await reader.ReadValue<String>();
+        _postOfficeBox = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.PostalAddressType:
-        this._type = await reader.ReadValue<String>();
+        _type = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.Latitude:
-        this._latitude = await reader.ReadValue<double>();
+        _latitude = await reader.ReadValue<double>();
         return true;
       case XmlElementNames.Longitude:
-        this._longitude = await reader.ReadValue<double>();
+        _longitude = await reader.ReadValue<double>();
         return true;
       case XmlElementNames.Accuracy:
-        this._accuracy = await reader.ReadValue<double>();
+        _accuracy = await reader.ReadValue<double>();
         return true;
       case XmlElementNames.Altitude:
-        this._altitude = await reader.ReadValue<double>();
+        _altitude = await reader.ReadValue<double>();
         return true;
       case XmlElementNames.AltitudeAccuracy:
-        this._altitudeAccuracy = await reader.ReadValue<double>();
+        _altitudeAccuracy = await reader.ReadValue<double>();
         return true;
       case XmlElementNames.FormattedAddress:
-        this._formattedAddress = await reader.ReadValue<String>();
+        _formattedAddress = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.LocationUri:
-        this._uri = await reader.ReadValue<String>();
+        _uri = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.LocationSource:
-        this._source = await reader.ReadValue<LocationSource>();
+        _source = await reader.ReadValue<LocationSource>();
         return true;
       default:
         return false;
@@ -172,189 +172,191 @@ class PersonaPostalAddress extends ComplexProperty {
       await reader.Read();
 
       if (reader.NodeType == XmlNodeType.Element) {
-        await this.TryReadElementFromXml(reader);
+        await TryReadElementFromXml(reader);
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.PersonaPostalAddress));
+      XmlNamespace.Types,
+      XmlElementNames.PersonaPostalAddress,
+    ));
   }
 
   /// <summary>
   /// Gets or sets the street.
   /// </summary>
-  String? get Street => this._street;
+  String? get Street => _street;
 
   set Street(String? value) {
-    if (this.CanSetFieldValue(this._street, value)) {
-      this._street = value;
-      this.Changed();
+    if (CanSetFieldValue(_street, value)) {
+      _street = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the City.
   /// </summary>
-  String? get City => this._city;
+  String? get City => _city;
 
   set City(String? value) {
-    if (this.CanSetFieldValue(this._city, value)) {
-      this._city = value;
-      this.Changed();
+    if (CanSetFieldValue(_city, value)) {
+      _city = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the state.
   /// </summary>
-  String? get State => this._state;
+  String? get State => _state;
 
   set State(String? value) {
-    if (this.CanSetFieldValue(this._state, value)) {
-      this._state = value;
-      this.Changed();
+    if (CanSetFieldValue(_state, value)) {
+      _state = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the Country.
   /// </summary>
-  String? get Country => this._country;
+  String? get Country => _country;
 
   set Country(String? value) {
-    if (this.CanSetFieldValue(this._country, value)) {
-      this._country = value;
-      this.Changed();
+    if (CanSetFieldValue(_country, value)) {
+      _country = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the postalCode.
   /// </summary>
-  String? get PostalCode => this._postalCode;
+  String? get PostalCode => _postalCode;
 
   set PostalCode(String? value) {
-    if (this.CanSetFieldValue(this._postalCode, value)) {
-      this._postalCode = value;
-      this.Changed();
+    if (CanSetFieldValue(_postalCode, value)) {
+      _postalCode = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the postOfficeBox.
   /// </summary>
-  String? get PostOfficeBox => this._postOfficeBox;
+  String? get PostOfficeBox => _postOfficeBox;
 
   set PostOfficeBox(String? value) {
-    if (this.CanSetFieldValue(this._postOfficeBox, value)) {
-      this._postOfficeBox = value;
-      this.Changed();
+    if (CanSetFieldValue(_postOfficeBox, value)) {
+      _postOfficeBox = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the type.
   /// </summary>
-  String? get Type => this._type;
+  String? get Type => _type;
 
   set Type(String? value) {
-    if (this.CanSetFieldValue(this._type, value)) {
-      this._type = value;
-      this.Changed();
+    if (CanSetFieldValue(_type, value)) {
+      _type = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the location source type.
   /// </summary>
-  LocationSource? get Source => this._source;
+  LocationSource? get Source => _source;
 
   set Source(LocationSource? value) {
-    if (this.CanSetFieldValue(this._source, value)) {
-      this._source = value;
-      this.Changed();
+    if (CanSetFieldValue(_source, value)) {
+      _source = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the location Uri.
   /// </summary>
-  String? get Uri => this._uri;
+  String? get Uri => _uri;
 
   set Uri(String? value) {
-    if (this.CanSetFieldValue(this._uri, value)) {
-      this._uri = value;
-      this.Changed();
+    if (CanSetFieldValue(_uri, value)) {
+      _uri = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a value indicating location latitude.
   /// </summary>
-  double? get Latitude => this._latitude;
+  double? get Latitude => _latitude;
 
   set Latitude(double? value) {
-    if (this.CanSetFieldValue(this._latitude, value)) {
-      this._latitude = value;
-      this.Changed();
+    if (CanSetFieldValue(_latitude, value)) {
+      _latitude = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a value indicating location longitude.
   /// </summary>
-  double? get Longitude => this._longitude;
+  double? get Longitude => _longitude;
 
   set Longitude(double? value) {
-    if (this.CanSetFieldValue(this._longitude, value)) {
-      this._longitude = value;
-      this.Changed();
+    if (CanSetFieldValue(_longitude, value)) {
+      _longitude = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the location accuracy.
   /// </summary>
-  double? get Accuracy => this._accuracy;
+  double? get Accuracy => _accuracy;
 
   set Accuracy(double? value) {
-    if (this.CanSetFieldValue(this._accuracy, value)) {
-      this._accuracy = value;
-      this.Changed();
+    if (CanSetFieldValue(_accuracy, value)) {
+      _accuracy = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the location altitude.
   /// </summary>
-  double? get Altitude => this._altitude;
+  double? get Altitude => _altitude;
 
   set Altitude(double? value) {
-    if (this.CanSetFieldValue(this._altitude, value)) {
-      this._altitude = value;
-      this.Changed();
+    if (CanSetFieldValue(_altitude, value)) {
+      _altitude = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the location altitude accuracy.
   /// </summary>
-  double? get AltitudeAccuracy => this._altitudeAccuracy;
+  double? get AltitudeAccuracy => _altitudeAccuracy;
 
   set AltitudeAccuracy(double? value) {
-    if (this.CanSetFieldValue(this._altitudeAccuracy, value)) {
-      this._altitudeAccuracy = value;
-      this.Changed();
+    if (CanSetFieldValue(_altitudeAccuracy, value)) {
+      _altitudeAccuracy = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the street address.
   /// </summary>
-  String? get FormattedAddress => this._formattedAddress;
+  String? get FormattedAddress => _formattedAddress;
 
   set FormattedAddress(String? value) {
-    if (this.CanSetFieldValue(this._formattedAddress, value)) {
-      this._formattedAddress = value;
-      this.Changed();
+    if (CanSetFieldValue(_formattedAddress, value)) {
+      _formattedAddress = value;
+      Changed();
     }
   }
 
@@ -365,35 +367,80 @@ class PersonaPostalAddress extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Street, this._street);
+      XmlNamespace.Types,
+      XmlElementNames.Street,
+      _street,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.City, this._city);
+      XmlNamespace.Types,
+      XmlElementNames.City,
+      _city,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.State, this._state);
+      XmlNamespace.Types,
+      XmlElementNames.State,
+      _state,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Country, this._country);
+      XmlNamespace.Types,
+      XmlElementNames.Country,
+      _country,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.PostalCode, this._postalCode);
+      XmlNamespace.Types,
+      XmlElementNames.PostalCode,
+      _postalCode,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.PostOfficeBox, this._postOfficeBox);
+      XmlNamespace.Types,
+      XmlElementNames.PostOfficeBox,
+      _postOfficeBox,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.PostalAddressType, this._type);
+      XmlNamespace.Types,
+      XmlElementNames.PostalAddressType,
+      _type,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Latitude, this._latitude);
+      XmlNamespace.Types,
+      XmlElementNames.Latitude,
+      _latitude,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Longitude, this._longitude);
+      XmlNamespace.Types,
+      XmlElementNames.Longitude,
+      _longitude,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Accuracy, this._accuracy);
+      XmlNamespace.Types,
+      XmlElementNames.Accuracy,
+      _accuracy,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Altitude, this._altitude);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.AltitudeAccuracy, this._altitudeAccuracy);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.FormattedAddress, this._formattedAddress);
+      XmlNamespace.Types,
+      XmlElementNames.Altitude,
+      _altitude,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.LocationUri, this._uri);
+      XmlNamespace.Types,
+      XmlElementNames.AltitudeAccuracy,
+      _altitudeAccuracy,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.LocationSource, this._source);
+      XmlNamespace.Types,
+      XmlElementNames.FormattedAddress,
+      _formattedAddress,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.LocationUri,
+      _uri,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.LocationSource,
+      _source,
+    );
   }
 
   /// <summary>
@@ -402,9 +449,11 @@ class PersonaPostalAddress extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   void WriteToXmlElementName(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Types, XmlElementNames.PersonaPostalAddress);
+      XmlNamespace.Types,
+      XmlElementNames.PersonaPostalAddress,
+    );
 
-    this.WriteElementsToXml(writer);
+    WriteElementsToXml(writer);
 
     writer.WriteEndElement(); // xmlElementName
   }

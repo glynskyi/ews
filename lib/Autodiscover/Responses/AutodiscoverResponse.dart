@@ -39,8 +39,8 @@ abstract class AutodiscoverResponse {
   /// Initializes a new instance of the <see cref="AutodiscoverResponse"/> class.
   /// </summary>
   AutodiscoverResponse() {
-    this._errorCode = AutodiscoverErrorCode.NoError;
-    this._errorMessage = "Strings.NoError";
+    _errorCode = AutodiscoverErrorCode.NoError;
+    _errorMessage = "Strings.NoError";
   }
 
   /// <summary>
@@ -51,10 +51,10 @@ abstract class AutodiscoverResponse {
   Future<void> LoadFromXml(EwsXmlReader reader, String endElementName) async {
     switch (reader.LocalName) {
       case XmlElementNames.ErrorCode:
-        this.ErrorCode = await reader.ReadElementValue<AutodiscoverErrorCode>();
+        ErrorCode = await reader.ReadElementValue<AutodiscoverErrorCode>();
         break;
       case XmlElementNames.ErrorMessage:
-        this.ErrorMessage = await reader.ReadElementValue<String>();
+        ErrorMessage = await reader.ReadElementValue<String>();
         break;
       default:
         break;
@@ -64,23 +64,23 @@ abstract class AutodiscoverResponse {
   /// <summary>
   /// Gets the error code that was returned by the service.
   /// </summary>
-  AutodiscoverErrorCode? get ErrorCode => this._errorCode;
+  AutodiscoverErrorCode? get ErrorCode => _errorCode;
 
-  set ErrorCode(AutodiscoverErrorCode? value) => this._errorCode = value;
+  set ErrorCode(AutodiscoverErrorCode? value) => _errorCode = value;
 
   /// <summary>
   /// Gets the error message that was returned by the service.
   /// </summary>
   /// <value>The error message.</value>
-  String? get ErrorMessage => this._errorMessage;
+  String? get ErrorMessage => _errorMessage;
 
-  set ErrorMessage(String? value) => this._errorMessage = value;
+  set ErrorMessage(String? value) => _errorMessage = value;
 
   /// <summary>
   /// Gets or sets the redirection URL.
   /// </summary>
   /// <value>The redirection URL.</value>
-  Uri? get RedirectionUrl => this._redirectionUrl;
+  Uri? get RedirectionUrl => _redirectionUrl;
 
-  set RedirectionUrl(Uri? value) => this._redirectionUrl = value;
+  set RedirectionUrl(Uri? value) => _redirectionUrl = value;
 }

@@ -33,7 +33,7 @@ import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/ArgumentNullException.dart';
 import 'package:ews/misc/Uuid.dart';
 
-typedef R Func<T, R>(T arg);
+typedef Func<T, R> = R Function(T arg);
 
 /// <summary>
 /// Represents an entry in the MapiTypeConverter map.
@@ -44,25 +44,25 @@ class MapiTypeConverterMapEntry {
   /// </summary>
   /* private */
   static LazyMember<Map<core.Type, Object?>> defaultValueMap =
-      new LazyMember<Map<core.Type, Object?>>(() {
-    Map<core.Type, Object?> map = new Map<core.Type, Object?>();
+      LazyMember<Map<core.Type, Object?>>(() {
+        Map<core.Type, Object?> map = <core.Type, Object?>{};
 
-    map[bool] = false;
-//                map.Add(typeof(Uint8List), null);
-    map[Uint8List] = null;
-    map[int] = 0;
-    map[double] = 0.0;
-    map[DateTime] = DateTime.fromMicrosecondsSinceEpoch(0);
-//                map.Add(typeof(Int32), (Int32)0);
-//                map.Add(typeof(Int64), (Int64)0);
-//                map[double], (float)0.0);
-//                map.Add(typeof(double), (double)0.0);
-//                map.Add(typeof(DateTime), DateTime.MinValue);
-    map[Uuid] = null;
-    map[String] = null;
+        map[bool] = false;
+        //                map.Add(typeof(Uint8List), null);
+        map[Uint8List] = null;
+        map[int] = 0;
+        map[double] = 0.0;
+        map[DateTime] = DateTime.fromMicrosecondsSinceEpoch(0);
+        //                map.Add(typeof(Int32), (Int32)0);
+        //                map.Add(typeof(Int64), (Int64)0);
+        //                map[double], (float)0.0);
+        //                map.Add(typeof(double), (double)0.0);
+        //                map.Add(typeof(DateTime), DateTime.MinValue);
+        map[Uuid] = null;
+        map[String] = null;
 
-    return map;
-  });
+        return map;
+      });
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MapiTypeConverterMapEntry"/> class.
@@ -81,51 +81,50 @@ class MapiTypeConverterMapEntry {
       "No default value entry for type ${type.toString()}",
     );
 
-    this.Type = type;
-//            this.ConvertToString = (o) => (string)Convert.ChangeType(o, typeof(string), CultureInfo.InvariantCulture);
-//            this.Parse = (s) => Convert.ChangeType(s, type, CultureInfo.InvariantCulture);
+    Type = type;
+    //            this.ConvertToString = (o) => (string)Convert.ChangeType(o, typeof(string), CultureInfo.InvariantCulture);
+    //            this.Parse = (s) => Convert.ChangeType(s, type, CultureInfo.InvariantCulture);
   }
 
-  /**
-   * Change value to a value of compatible type.
-   * <p/>
-   * The type of a simple value should match exactly or be convertible to the
-   * appropriate type. An array value has to be a single dimension (rank),
-   * contain at least one value and contain elements that exactly match the
-   * expected type. (We could relax this last requirement so that, for
-   * example, you could pass an array of Int32 that could be converted to an
-   * array of Double but that seems like overkill).
-   *
-   * @param value The value.
-   * @return New value.
-   * @throws Exception the exception
-   */
+  /// Change value to a value of compatible type.
+  /// <p/>
+  /// The type of a simple value should match exactly or be convertible to the
+  /// appropriate type. An array value has to be a single dimension (rank),
+  /// contain at least one value and contain elements that exactly match the
+  /// expected type. (We could relax this last requirement so that, for
+  /// example, you could pass an array of Int32 that could be converted to an
+  /// array of Double but that seems like overkill).
+  ///
+  /// @param value The value.
+  /// @return New value.
+  /// @throws Exception the exception
   Object? ChangeType(Object? value) {
-    if (this.IsArray) {
-      this.ValidateValueAsArray(value);
+    if (IsArray) {
+      ValidateValueAsArray(value);
       return value;
-    } else if (value.runtimeType == this.Type) {
+    } else if (value.runtimeType == Type) {
       return value;
     } else {
       try {
-        if (this.Type is int) {
-          Object? o = null;
+        if (Type is int) {
+          Object? o;
           o = int.parse(value.toString());
           return o;
-        } else if (this.Type == DateTime) {
-//                DateFormat df = new SimpleDateFormat(
-//                "yyyy-MM-dd'T'HH:mm:ss'Z'");
-//                return df.parse(value + "");
+        } else if (Type == DateTime) {
+          //                DateFormat df = new SimpleDateFormat(
+          //                "yyyy-MM-dd'T'HH:mm:ss'Z'");
+          //                return df.parse(value + "");
           return DateTime.parse(value.toString());
-        } else if (this.Type == bool) {
+        } else if (Type == bool) {
           return value.toString().toLowerCase() == "true";
-        } else if (this.Type == String) {
+        } else if (Type == String) {
           return value.toString();
         }
         return null;
       } on Exception {
         throw ArgumentException(
-            "The value '$value' of type ${value?.runtimeType} can't be converted to a value of type ${this.Type}.");
+          "The value '$value' of type ${value?.runtimeType} can't be converted to a value of type $Type.",
+        );
       }
     }
   }
@@ -142,35 +141,35 @@ class MapiTypeConverterMapEntry {
   /// for example, you could pass an array of Int32 that could be converted to an array of Double
   /// but that seems like overkill).
   /// </remarks>
-//        Object ChangeType(Object value)
-//        {
-//            if (this.IsArray)
-//            {
-//                this.ValidateValueAsArray(value);
-//                return value;
-//            }
-//            else if (value.runtimeType == this.Type)
-//            {
-//                return value;
-//            }
-//            else
-//            {
-//                try
-//                {
-//                    return Convert.ChangeType(value, this.Type, CultureInfo.InvariantCulture);
-//                }
-//                catch (InvalidCastException ex)
-//                {
-//                    throw new ArgumentException(
-//                        string.Format(
-//                            Strings.ValueOfTypeCannotBeConverted,
-//                            value,
-//                            value.GetType(),
-//                            this.Type),
-//                        ex);
-//                }
-//            }
-//        }
+  //        Object ChangeType(Object value)
+  //        {
+  //            if (this.IsArray)
+  //            {
+  //                this.ValidateValueAsArray(value);
+  //                return value;
+  //            }
+  //            else if (value.runtimeType == this.Type)
+  //            {
+  //                return value;
+  //            }
+  //            else
+  //            {
+  //                try
+  //                {
+  //                    return Convert.ChangeType(value, this.Type, CultureInfo.InvariantCulture);
+  //                }
+  //                catch (InvalidCastException ex)
+  //                {
+  //                    throw new ArgumentException(
+  //                        string.Format(
+  //                            Strings.ValueOfTypeCannotBeConverted,
+  //                            value,
+  //                            value.GetType(),
+  //                            this.Type),
+  //                        ex);
+  //                }
+  //            }
+  //        }
 
   /// <summary>
   /// Converts a String to value consistent with type.
@@ -178,37 +177,37 @@ class MapiTypeConverterMapEntry {
   /// <param name="stringValue">String to convert to a value.</param>
   /// <returns>Value.</returns>
   Object? ConvertToValue(String? stringValue) {
-//            try
-//            {
-    return this.Parse(stringValue);
-//            }
-//            catch (FormatException ex)
-//            {
-//                throw new ServiceXmlDeserializationException(
-//                    string.Format(
-//                        Strings.ValueCannotBeConverted,
-//                        stringValue,
-//                        this.Type),
-//                    ex);
-//            }
-//            catch (InvalidCastException ex)
-//            {
-//                throw new ServiceXmlDeserializationException(
-//                    string.Format(
-//                        Strings.ValueCannotBeConverted,
-//                        stringValue,
-//                        this.Type),
-//                    ex);
-//            }
-//            catch (OverflowException ex)
-//            {
-//                throw new ServiceXmlDeserializationException(
-//                    string.Format(
-//                        Strings.ValueCannotBeConverted,
-//                        stringValue,
-//                        this.Type),
-//                    ex);
-//            }
+    //            try
+    //            {
+    return Parse(stringValue);
+    //            }
+    //            catch (FormatException ex)
+    //            {
+    //                throw new ServiceXmlDeserializationException(
+    //                    string.Format(
+    //                        Strings.ValueCannotBeConverted,
+    //                        stringValue,
+    //                        this.Type),
+    //                    ex);
+    //            }
+    //            catch (InvalidCastException ex)
+    //            {
+    //                throw new ServiceXmlDeserializationException(
+    //                    string.Format(
+    //                        Strings.ValueCannotBeConverted,
+    //                        stringValue,
+    //                        this.Type),
+    //                    ex);
+    //            }
+    //            catch (OverflowException ex)
+    //            {
+    //                throw new ServiceXmlDeserializationException(
+    //                    string.Format(
+    //                        Strings.ValueCannotBeConverted,
+    //                        stringValue,
+    //                        this.Type),
+    //                    ex);
+    //            }
   }
 
   /// <summary>
@@ -217,10 +216,10 @@ class MapiTypeConverterMapEntry {
   /// <param name="stringValue">String to convert to a value.</param>
   /// <returns>Value.</returns>
   /// <remarks>For array types, this method is called for each array element.</remarks>
-//        object ConvertToValueOrDefault(String stringValue)
-//        {
-//            return StringUtils.IsNullOrEmpty(stringValue) ? this.DefaultValue : this.ConvertToValue(stringValue);
-//        }
+  //        object ConvertToValueOrDefault(String stringValue)
+  //        {
+  //            return StringUtils.IsNullOrEmpty(stringValue) ? this.DefaultValue : this.ConvertToValue(stringValue);
+  //        }
 
   /// <summary>
   /// Validates array value.
@@ -228,48 +227,49 @@ class MapiTypeConverterMapEntry {
   /// <param name="value">The value.</param>
   void ValidateValueAsArray(Object? value) {
     if (value == null) {
-      throw new ArgumentNullException("value");
+      throw ArgumentNullException("value");
     }
 
     if (value is List) {
       if (value.isEmpty) {
         ArgumentException("The Array value must have at least one element.");
       }
-      if (value.first.runtimeType != this.Type) {
-        throw new ArgumentException(
-            "Type ${value.runtimeType} can't be used as an array of type ${this.Type}.");
+      if (value.first.runtimeType != Type) {
+        throw ArgumentException(
+          "Type ${value.runtimeType} can't be used as an array of type $Type.",
+        );
       }
     }
   }
 
-//        /* private */ void ValidateValueAsArray(object value)
-//        {
-//            Array array = value as Array;
-//            if (array == null)
-//            {
-//                throw new ArgumentException(
-//                    string.Format(
-//                        Strings.IncompatibleTypeForArray,
-//                        value.GetType(),
-//                        this.Type));
-//            }
-//            else if (array.Rank != 1)
-//            {
-//                throw new ArgumentException(Strings.ArrayMustHaveSingleDimension);
-//            }
-//            else if (array.Length == 0)
-//            {
-//                throw new ArgumentException(Strings.ArrayMustHaveAtLeastOneElement);
-//            }
-//            else if (array.GetType().GetElementType() != this.Type)
-//            {
-//                throw new ArgumentException(
-//                    string.Format(
-//                        Strings.IncompatibleTypeForArray,
-//                        value.GetType(),
-//                        this.Type));
-//            }
-//        }
+  //        /* private */ void ValidateValueAsArray(object value)
+  //        {
+  //            Array array = value as Array;
+  //            if (array == null)
+  //            {
+  //                throw new ArgumentException(
+  //                    string.Format(
+  //                        Strings.IncompatibleTypeForArray,
+  //                        value.GetType(),
+  //                        this.Type));
+  //            }
+  //            else if (array.Rank != 1)
+  //            {
+  //                throw new ArgumentException(Strings.ArrayMustHaveSingleDimension);
+  //            }
+  //            else if (array.Length == 0)
+  //            {
+  //                throw new ArgumentException(Strings.ArrayMustHaveAtLeastOneElement);
+  //            }
+  //            else if (array.GetType().GetElementType() != this.Type)
+  //            {
+  //                throw new ArgumentException(
+  //                    string.Format(
+  //                        Strings.IncompatibleTypeForArray,
+  //                        value.GetType(),
+  //                        this.Type));
+  //            }
+  //        }
 
   /// <summary>
   /// Gets or sets the String parser.
@@ -277,10 +277,10 @@ class MapiTypeConverterMapEntry {
   /// <remarks>For array types, this method is called for each array element.</remarks>
   late Func<String?, Object?> Parse;
 
-//        Func<string, object> Parse
-//        {
-//            get; set;
-//        }
+  //        Func<string, object> Parse
+  //        {
+  //            get; set;
+  //        }
 
   /// <summary>
   /// Gets or sets the String to object converter.
@@ -288,10 +288,10 @@ class MapiTypeConverterMapEntry {
   /// <remarks>For array types, this method is called for each array element.</remarks>
   late Func<Object, String> ConvertToString;
 
-//        Func<object, string> ConvertToString
-//        {
-//            get; set;
-//        }
+  //        Func<object, string> ConvertToString
+  //        {
+  //            get; set;
+  //        }
 
   /// <summary>
   /// Gets or sets the type.
@@ -308,5 +308,5 @@ class MapiTypeConverterMapEntry {
   /// <summary>
   /// Gets the default value for the type.
   /// </summary>
-  Object? get DefaultValue => defaultValueMap.Member![this.Type!];
+  Object? get DefaultValue => defaultValueMap.Member![Type!];
 }

@@ -16,14 +16,19 @@ void main() {
     final message = EmailMessage(service);
     message.Subject = messageSubject;
     message.Attachments.AddFileAttachmentWithContent(
-        "attachment.html", utf8.encode(attachmentContent) as Uint8List);
+      "attachment.html",
+      utf8.encode(attachmentContent),
+    );
     await message.Save();
 
     final testMessage = await EmailMessage.Bind(
-        service,
-        message.Id,
-        PropertySet.fromPropertyDefinitions(
-            [ItemSchema.Subject, ItemSchema.Attachments]));
+      service,
+      message.Id,
+      PropertySet.fromPropertyDefinitions([
+        ItemSchema.Subject,
+        ItemSchema.Attachments,
+      ]),
+    );
     expect(testMessage.Subject, messageSubject);
     expect(testMessage.Attachments.Count, 1);
 
@@ -42,14 +47,19 @@ void main() {
     final message = EmailMessage(service);
     message.Subject = messageSubject;
     message.Attachments.AddFileAttachmentWithContent(
-        "attachment.html", Uint8List(0));
+      "attachment.html",
+      Uint8List(0),
+    );
     await message.Save();
 
     final testMessage = await EmailMessage.Bind(
-        service,
-        message.Id,
-        PropertySet.fromPropertyDefinitions(
-            [ItemSchema.Subject, ItemSchema.Attachments]));
+      service,
+      message.Id,
+      PropertySet.fromPropertyDefinitions([
+        ItemSchema.Subject,
+        ItemSchema.Attachments,
+      ]),
+    );
     expect(testMessage.Subject, messageSubject);
     expect(testMessage.Attachments.Count, 1);
 

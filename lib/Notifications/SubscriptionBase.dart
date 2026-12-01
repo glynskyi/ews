@@ -33,7 +33,7 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// Represents the base class for event subscriptions.
 /// </summary>
 abstract class SubscriptionBase {
-  ExchangeService _service;
+  final ExchangeService _service;
 
   String? _id;
 
@@ -51,7 +51,7 @@ abstract class SubscriptionBase {
   /// <param name="service">The service.</param>
   /// <param name="id">The id.</param>
   SubscriptionBase.withId(this._service, String id) {
-    this._id = id;
+    _id = id;
   }
 
   /// <summary>
@@ -61,11 +61,14 @@ abstract class SubscriptionBase {
   /// <param name="id">The id.</param>
   /// <param name="watermark">The watermark.</param>
   SubscriptionBase.withIdAndWatermark(
-      this._service, String id, String watermark) {
+    this._service,
+    String id,
+    String watermark,
+  ) {
     EwsUtilities.ValidateParam(id, "id");
 
-    this._id = id;
-    this._watermark = watermark;
+    _id = id;
+    _watermark = watermark;
   }
 
   /// <summary>
@@ -73,12 +76,16 @@ abstract class SubscriptionBase {
   /// </summary>
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
-    this._id = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.SubscriptionId);
+    _id = await reader.ReadElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.SubscriptionId,
+    );
 
-    if (this.UsesWatermark) {
-      this._watermark = await reader.ReadElementValueWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.Watermark);
+    if (UsesWatermark) {
+      _watermark = await reader.ReadElementValueWithNamespace(
+        XmlNamespace.Messages,
+        XmlElementNames.Watermark,
+      );
     }
   }
 
@@ -86,21 +93,21 @@ abstract class SubscriptionBase {
   /// Gets the session.
   /// </summary>
   /// <value>The session.</value>
-  ExchangeService get Service => this._service;
+  ExchangeService get Service => _service;
 
   /// <summary>
   /// Gets the Id of the subscription.
   /// </summary>
-  String? get Id => this._id;
+  String? get Id => _id;
 
-  set Id(String? value) => this._id = value;
+  set Id(String? value) => _id = value;
 
   /// <summary>
   /// Gets the latest watermark of the subscription. Watermark is always null for streaming subscriptions.
   /// </summary>
-  String? get Watermark => this._watermark;
+  String? get Watermark => _watermark;
 
-  set Watermark(String? value) => this._watermark = value;
+  set Watermark(String? value) => _watermark = value;
 
   /// <summary>
   /// Gets whether or not this subscription uses watermarks.

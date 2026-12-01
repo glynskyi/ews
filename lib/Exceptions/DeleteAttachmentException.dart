@@ -38,12 +38,12 @@ class DeleteAttachmentException
   /// </summary>
   /// <param name="serviceResponses">The list of responses to be associated with this exception.</param>
   /// <param name="message">The message that describes the error.</param>
-//        DeleteAttachmentException(
-//            ServiceResponseCollection<DeleteAttachmentResponse> serviceResponses,
-//            String message)
-//            : super(serviceResponses, message)
-//        {
-//        }
+  //        DeleteAttachmentException(
+  //            ServiceResponseCollection<DeleteAttachmentResponse> serviceResponses,
+  //            String message)
+  //            : super(serviceResponses, message)
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of DeleteAttachmentException.
@@ -52,10 +52,10 @@ class DeleteAttachmentException
   /// <param name="message">The message that describes the error.</param>
   /// <param name="innerException">The exception that is the cause of the current exception.</param>
   DeleteAttachmentException(
-      ServiceResponseCollection<DeleteAttachmentResponse> serviceResponses,
-      String message,
-      [Exception? innerException])
-      : super(serviceResponses, message, innerException);
+    ServiceResponseCollection<DeleteAttachmentResponse> super.serviceResponses,
+    super.message, [
+    super.innerException,
+  ]);
 
   @override
   String toString() {
@@ -67,8 +67,8 @@ class DeleteAttachmentException
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		/* private */ DeleteAttachmentException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//		}
+  //		/* private */ DeleteAttachmentException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //		}
 }

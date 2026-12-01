@@ -46,9 +46,12 @@ class StartTimeZonePropertyDefinition extends TimeZonePropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  StartTimeZonePropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super(xmlElementName, uri, flags, version) {}
+  StartTimeZonePropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  );
 
   /// <summary>
   /// Registers associated properties.
@@ -56,7 +59,8 @@ class StartTimeZonePropertyDefinition extends TimeZonePropertyDefinition {
   /// <param name="properties">The list in which to add the associated properties.</param>
   @override
   void RegisterAssociatedInternalProperties(
-      List<PropertyDefinition> properties) {
+    List<PropertyDefinition> properties,
+  ) {
     super.RegisterAssociatedInternalProperties(properties);
 
     properties.add(AppointmentSchema.MeetingTimeZone);
@@ -69,8 +73,11 @@ class StartTimeZonePropertyDefinition extends TimeZonePropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     Object? value = propertyBag[this];
 
     if (value != null) {
@@ -78,8 +85,9 @@ class StartTimeZonePropertyDefinition extends TimeZonePropertyDefinition {
           ExchangeVersion.Exchange2007_SP1) {
         ExchangeService? service = writer.Service as ExchangeService?;
         if (service != null && service.Exchange2007CompatibilityMode == false) {
-          MeetingTimeZone meetingTimeZone =
-              new MeetingTimeZone.fromTimeZone(value as TimeZone);
+          MeetingTimeZone meetingTimeZone = MeetingTimeZone.fromTimeZone(
+            value as TimeZone,
+          );
           meetingTimeZone.WriteToXml(writer, XmlElementNames.MeetingTimeZone);
         }
       } else {

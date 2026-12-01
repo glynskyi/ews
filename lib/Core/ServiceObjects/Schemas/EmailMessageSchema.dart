@@ -71,258 +71,278 @@ class EmailMessageSchema extends ItemSchema {
   /// Defines the ToRecipients property.
   /// </summary>
   static PropertyDefinition ToRecipients =
-      new ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
-          XmlElementNames.ToRecipients,
-          _EmailMessageSchemaFieldUris.ToRecipients,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddressCollection();
-  });
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.ToRecipients,
+        _EmailMessageSchemaFieldUris.ToRecipients,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the BccRecipients property.
   /// </summary>
   static PropertyDefinition BccRecipients =
-      new ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
-          XmlElementNames.BccRecipients,
-          _EmailMessageSchemaFieldUris.BccRecipients,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddressCollection();
-  });
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.BccRecipients,
+        _EmailMessageSchemaFieldUris.BccRecipients,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the CcRecipients property.
   /// </summary>
   static PropertyDefinition CcRecipients =
-      new ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
-          XmlElementNames.CcRecipients,
-          _EmailMessageSchemaFieldUris.CcRecipients,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddressCollection();
-  });
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.CcRecipients,
+        _EmailMessageSchemaFieldUris.CcRecipients,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the ConversationIndex property.
   /// </summary>
-  static PropertyDefinition ConversationIndex = new ByteArrayPropertyDefinition(
-      XmlElementNames.ConversationIndex,
-      _EmailMessageSchemaFieldUris.ConversationIndex,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition ConversationIndex = ByteArrayPropertyDefinition(
+    XmlElementNames.ConversationIndex,
+    _EmailMessageSchemaFieldUris.ConversationIndex,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ConversationTopic property.
   /// </summary>
-  static PropertyDefinition ConversationTopic = new StringPropertyDefinition(
-      XmlElementNames.ConversationTopic,
-      _EmailMessageSchemaFieldUris.ConversationTopic,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition ConversationTopic = StringPropertyDefinition(
+    XmlElementNames.ConversationTopic,
+    _EmailMessageSchemaFieldUris.ConversationTopic,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the From property.
   /// </summary>
   static PropertyDefinition From =
-      new ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
-          XmlElementNames.From,
-          _EmailMessageSchemaFieldUris.From,
-          XmlElementNames.Mailbox,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddress();
-  });
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.From,
+        _EmailMessageSchemaFieldUris.From,
+        XmlElementNames.Mailbox,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the IsDeliveryReceiptRequested property.
   /// </summary>
   static PropertyDefinition IsDeliveryReceiptRequested =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsDeliveryReceiptRequested,
-          _EmailMessageSchemaFieldUris.IsDeliveryReceiptRequested,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsDeliveryReceiptRequested,
+        _EmailMessageSchemaFieldUris.IsDeliveryReceiptRequested,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsRead property.
   /// </summary>
-  static PropertyDefinition IsRead = new BoolPropertyDefinition.withUriAndFlags(
-      XmlElementNames.IsRead,
-      _EmailMessageSchemaFieldUris.IsRead,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition IsRead = BoolPropertyDefinition.withUriAndFlags(
+    XmlElementNames.IsRead,
+    _EmailMessageSchemaFieldUris.IsRead,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the IsReadReceiptRequested property.
   /// </summary>
   static PropertyDefinition IsReadReceiptRequested =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsReadReceiptRequested,
-          _EmailMessageSchemaFieldUris.IsReadReceiptRequested,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsReadReceiptRequested,
+        _EmailMessageSchemaFieldUris.IsReadReceiptRequested,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsResponseRequested property.
   /// </summary>
   static PropertyDefinition IsResponseRequested =
-      new BoolPropertyDefinition.withFlagsAndNullable(
-          XmlElementNames.IsResponseRequested,
-          _EmailMessageSchemaFieldUris.IsResponseRequested,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      BoolPropertyDefinition.withFlagsAndNullable(
+        XmlElementNames.IsResponseRequested,
+        _EmailMessageSchemaFieldUris.IsResponseRequested,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the InternetMessageId property.
   /// </summary>
-  static PropertyDefinition InternetMessageId = new StringPropertyDefinition(
-      XmlElementNames.InternetMessageId,
-      _EmailMessageSchemaFieldUris.InternetMessageId,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition InternetMessageId = StringPropertyDefinition(
+    XmlElementNames.InternetMessageId,
+    _EmailMessageSchemaFieldUris.InternetMessageId,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the References property.
   /// </summary>
-  static PropertyDefinition References = new StringPropertyDefinition(
-      XmlElementNames.References,
-      _EmailMessageSchemaFieldUris.References,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition References = StringPropertyDefinition(
+    XmlElementNames.References,
+    _EmailMessageSchemaFieldUris.References,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ReplyTo property.
   /// </summary>
   static PropertyDefinition ReplyTo =
-      new ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
-          XmlElementNames.ReplyTo,
-          _EmailMessageSchemaFieldUris.ReplyTo,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddressCollection();
-  });
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.ReplyTo,
+        _EmailMessageSchemaFieldUris.ReplyTo,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the Sender property.
   /// </summary>
   static PropertyDefinition Sender =
-      new ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
-          XmlElementNames.Sender,
-          _EmailMessageSchemaFieldUris.Sender,
-          XmlElementNames.Mailbox,
-          [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddress();
-  });
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.Sender,
+        _EmailMessageSchemaFieldUris.Sender,
+        XmlElementNames.Mailbox,
+        [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the ReceivedBy property.
   /// </summary>
-// static PropertyDefinition ReceivedBy =
-//            new ContainedPropertyDefinition<EmailAddress>(
-//                XmlElementNames.ReceivedBy,
-//                EmailMessageSchemaFieldUris.ReceivedBy,
-//                XmlElementNames.Mailbox,
-//                PropertyDefinitionFlags.CanFind,
-//                ExchangeVersion.Exchange2007_SP1,
-//                () { return new EmailAddress(); });
+  // static PropertyDefinition ReceivedBy =
+  //            new ContainedPropertyDefinition<EmailAddress>(
+  //                XmlElementNames.ReceivedBy,
+  //                EmailMessageSchemaFieldUris.ReceivedBy,
+  //                XmlElementNames.Mailbox,
+  //                PropertyDefinitionFlags.CanFind,
+  //                ExchangeVersion.Exchange2007_SP1,
+  //                () { return new EmailAddress(); });
 
   /// <summary>
   /// Defines the ReceivedRepresenting property.
   /// </summary>
-// static PropertyDefinition ReceivedRepresenting =
-//            new ContainedPropertyDefinition<EmailAddress>(
-//                XmlElementNames.ReceivedRepresenting,
-//                EmailMessageSchemaFieldUris.ReceivedRepresenting,
-//                XmlElementNames.Mailbox,
-//                PropertyDefinitionFlags.CanFind,
-//                ExchangeVersion.Exchange2007_SP1,
-//                () { return new EmailAddress(); });
+  // static PropertyDefinition ReceivedRepresenting =
+  //            new ContainedPropertyDefinition<EmailAddress>(
+  //                XmlElementNames.ReceivedRepresenting,
+  //                EmailMessageSchemaFieldUris.ReceivedRepresenting,
+  //                XmlElementNames.Mailbox,
+  //                PropertyDefinitionFlags.CanFind,
+  //                ExchangeVersion.Exchange2007_SP1,
+  //                () { return new EmailAddress(); });
 
   /// <summary>
   /// Defines the ApprovalRequestData property.
   /// </summary>
-// static PropertyDefinition ApprovalRequestData =
-//            new ComplexPropertyDefinition<ApprovalRequestData>.withUri(
-//                XmlElementNames.ApprovalRequestData,
-//                EmailMessageSchemaFieldUris.ApprovalRequestData,
-//                ExchangeVersion.Exchange2013,
-//                () { return new ApprovalRequestData(); });
+  // static PropertyDefinition ApprovalRequestData =
+  //            new ComplexPropertyDefinition<ApprovalRequestData>.withUri(
+  //                XmlElementNames.ApprovalRequestData,
+  //                EmailMessageSchemaFieldUris.ApprovalRequestData,
+  //                ExchangeVersion.Exchange2013,
+  //                () { return new ApprovalRequestData(); });
 
   /// <summary>
   /// Defines the VotingInformation property.
   /// </summary>
-// static PropertyDefinition VotingInformation =
-//            new ComplexPropertyDefinition<VotingInformation>.withUri(
-//                XmlElementNames.VotingInformation,
-//                EmailMessageSchemaFieldUris.VotingInformation,
-//                ExchangeVersion.Exchange2013,
-//                () { return new VotingInformation(); });
+  // static PropertyDefinition VotingInformation =
+  //            new ComplexPropertyDefinition<VotingInformation>.withUri(
+  //                XmlElementNames.VotingInformation,
+  //                EmailMessageSchemaFieldUris.VotingInformation,
+  //                ExchangeVersion.Exchange2013,
+  //                () { return new VotingInformation(); });
 
   /// <summary>
   /// Defines the Likers property
   /// </summary>
-// static PropertyDefinition Likers =
-//            new ComplexPropertyDefinition<EmailAddressCollection>.withUri(
-//                XmlElementNames.Likers,
-//                EmailMessageSchemaFieldUris.Likers,
-//                PropertyDefinitionFlags.AutoInstantiateOnRead,
-//                ExchangeVersion.Exchange2015,
-//                () { return new EmailAddressCollection(); });
+  // static PropertyDefinition Likers =
+  //            new ComplexPropertyDefinition<EmailAddressCollection>.withUri(
+  //                XmlElementNames.Likers,
+  //                EmailMessageSchemaFieldUris.Likers,
+  //                PropertyDefinitionFlags.AutoInstantiateOnRead,
+  //                ExchangeVersion.Exchange2015,
+  //                () { return new EmailAddressCollection(); });
 
   // This must be after the declaration of property definitions
-  static EmailMessageSchema Instance = new EmailMessageSchema();
+  static EmailMessageSchema Instance = EmailMessageSchema();
 
   /// <summary>
   /// Registers properties.
@@ -334,29 +354,29 @@ class EmailMessageSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(Sender);
-    this.RegisterProperty(ToRecipients);
-    this.RegisterProperty(CcRecipients);
-    this.RegisterProperty(BccRecipients);
-    this.RegisterProperty(IsReadReceiptRequested);
-    this.RegisterProperty(IsDeliveryReceiptRequested);
-    this.RegisterProperty(ConversationIndex);
-    this.RegisterProperty(ConversationTopic);
-//            this.RegisterProperty(From);
-    this.RegisterProperty(InternetMessageId);
-    this.RegisterProperty(IsRead);
-    this.RegisterProperty(IsResponseRequested);
-    this.RegisterProperty(References);
-    this.RegisterProperty(ReplyTo);
-//            this.RegisterProperty(ReceivedBy);
-//            this.RegisterProperty(ReceivedRepresenting);
-//            this.RegisterProperty(ApprovalRequestData);
-//            this.RegisterProperty(VotingInformation);
-//            this.RegisterProperty(Likers);
+    RegisterProperty(Sender);
+    RegisterProperty(ToRecipients);
+    RegisterProperty(CcRecipients);
+    RegisterProperty(BccRecipients);
+    RegisterProperty(IsReadReceiptRequested);
+    RegisterProperty(IsDeliveryReceiptRequested);
+    RegisterProperty(ConversationIndex);
+    RegisterProperty(ConversationTopic);
+    //            this.RegisterProperty(From);
+    RegisterProperty(InternetMessageId);
+    RegisterProperty(IsRead);
+    RegisterProperty(IsResponseRequested);
+    RegisterProperty(References);
+    RegisterProperty(ReplyTo);
+    //            this.RegisterProperty(ReceivedBy);
+    //            this.RegisterProperty(ReceivedRepresenting);
+    //            this.RegisterProperty(ApprovalRequestData);
+    //            this.RegisterProperty(VotingInformation);
+    //            this.RegisterProperty(Likers);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EmailMessageSchema"/> class.
   /// </summary>
-  EmailMessageSchema() : super() {}
+  EmailMessageSchema() : super();
 }

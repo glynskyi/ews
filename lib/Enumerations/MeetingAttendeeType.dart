@@ -50,5 +50,5 @@ enum MeetingAttendeeType {
   /// <summary>
   /// The attendee is a resource.
   /// </summary>
-  Resource
+  Resource,
 }

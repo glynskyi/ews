@@ -31,7 +31,6 @@ import 'package:ews/Enumerations/ComparisonMode.dart' as enumerations;
 import 'package:ews/Enumerations/ContainmentMode.dart' as enumerations;
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
-import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/Search/Filters/SearchFilter.PropertyBasedFilter.dart';
 import 'package:ews/misc/StringUtils.dart';
 
@@ -69,10 +68,9 @@ class ContainsSubString extends PropertyBasedFilter {
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="value">The value to compare with.</param>
   ContainsSubString.withPropertyAndValue(
-      PropertyDefinitionBase propertyDefinition, String value)
-      : super.withProperty(propertyDefinition) {
-    this.value = value;
-  }
+    super.propertyDefinition,
+    String this.value,
+  ) : super.withProperty();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ContainsSubstring"/> class.
@@ -82,15 +80,11 @@ class ContainsSubString extends PropertyBasedFilter {
   /// <param name="containmentMode">The containment mode.</param>
   /// <param name="comparisonMode">The comparison mode.</param>
   ContainsSubString.withPropertyAndValueAndModes(
-      PropertyDefinitionBase propertyDefinition,
-      String value,
-      enumerations.ContainmentMode containmentMode,
-      enumerations.ComparisonMode comparisonMode)
-      : super.withProperty(propertyDefinition) {
-    this.value = value;
-    this.containmentMode = containmentMode;
-    this.comparisonMode = comparisonMode;
-  }
+    super.propertyDefinition,
+    String this.value,
+    enumerations.ContainmentMode this.containmentMode,
+    enumerations.ComparisonMode this.comparisonMode,
+  ) : super.withProperty();
 
   /// <summary>
   /// Validate instance.
@@ -99,8 +93,8 @@ class ContainsSubString extends PropertyBasedFilter {
   void InternalValidate() {
     super.InternalValidate();
 
-    if (StringUtils.IsNullOrEmpty(this.value)) {
-      throw new ServiceValidationException("Strings.ValuePropertyMustBeSet");
+    if (StringUtils.IsNullOrEmpty(value)) {
+      throw ServiceValidationException("Strings.ValuePropertyMustBeSet");
     }
   }
 
@@ -124,7 +118,7 @@ class ContainsSubString extends PropertyBasedFilter {
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.Constant) {
-        this.value = reader.ReadAttributeValue(XmlAttributeNames.Value);
+        value = reader.ReadAttributeValue(XmlAttributeNames.Value);
 
         result = true;
       }
@@ -141,18 +135,18 @@ class ContainsSubString extends PropertyBasedFilter {
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
     super.ReadAttributesFromXml(reader);
 
-    this.containmentMode =
-        reader.ReadAttributeValue<enumerations.ContainmentMode>(
-            XmlAttributeNames.ContainmentMode);
+    containmentMode = reader.ReadAttributeValue<enumerations.ContainmentMode>(
+      XmlAttributeNames.ContainmentMode,
+    );
 
     try {
-      this.comparisonMode =
-          reader.ReadAttributeValue<enumerations.ComparisonMode>(
-              XmlAttributeNames.ContainmentComparison);
+      comparisonMode = reader.ReadAttributeValue<enumerations.ComparisonMode>(
+        XmlAttributeNames.ContainmentComparison,
+      );
     } catch (ArgumentException) {
       // This will happen if we receive a value that is defined in the EWS schema but that is not defined
       // in the API (see the comments in ComparisonMode.cs). We map that value to IgnoreCaseAndNonSpacingCharacters.
-      this.comparisonMode =
+      comparisonMode =
           enumerations.ComparisonMode.IgnoreCaseAndNonSpacingCharacters;
     }
   }
@@ -166,9 +160,13 @@ class ContainsSubString extends PropertyBasedFilter {
     super.WriteAttributesToXml(writer);
 
     writer.WriteAttributeValue(
-        XmlAttributeNames.ContainmentMode, this.ContainmentMode);
+      XmlAttributeNames.ContainmentMode,
+      ContainmentMode,
+    );
     writer.WriteAttributeValue(
-        XmlAttributeNames.ContainmentComparison, this.ComparisonMode);
+      XmlAttributeNames.ContainmentComparison,
+      ComparisonMode,
+    );
   }
 
   /// <summary>
@@ -180,32 +178,32 @@ class ContainsSubString extends PropertyBasedFilter {
     super.WriteElementsToXml(writer);
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Constant);
-    writer.WriteAttributeValue(XmlAttributeNames.Value, this.Value);
+    writer.WriteAttributeValue(XmlAttributeNames.Value, Value);
     writer.WriteEndElement(); // Constant
   }
 
   /// <summary>
   /// Gets or sets the containment mode.
   /// </summary>
-  enumerations.ContainmentMode? get ContainmentMode => this.containmentMode;
+  enumerations.ContainmentMode? get ContainmentMode => containmentMode;
 
   set ContainmentMode(enumerations.ContainmentMode? value) {
-    this.containmentMode = value;
+    containmentMode = value;
   }
 
   /// <summary>
   /// Gets or sets the comparison mode.
   /// </summary>
-  enumerations.ComparisonMode? get ComparisonMode => this.comparisonMode;
+  enumerations.ComparisonMode? get ComparisonMode => comparisonMode;
 
   set ComparisonMode(enumerations.ComparisonMode? value) {
-    this.comparisonMode = value;
+    comparisonMode = value;
   }
 
   /// <summary>
   /// Gets or sets the value to compare the specified property with.
   /// </summary>
-  String? get Value => this.value;
+  String? get Value => value;
 
   set Value(String? value) {
     this.value = value;

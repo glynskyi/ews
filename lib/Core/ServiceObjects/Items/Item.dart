@@ -38,7 +38,6 @@ import 'package:ews/ComplexProperties/MimeContent.dart' as complex;
 import 'package:ews/ComplexProperties/StringList.dart';
 import 'package:ews/ComplexProperties/TextBody.dart' as complex;
 import 'package:ews/ComplexProperties/UniqueBody.dart' as complex;
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';
@@ -77,18 +76,15 @@ class Item extends ServiceObject {
   /// Initializes an unsaved local instance of <see cref="Item"/>. To bind to an existing item, use Item.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the item will be bound.</param>
-  Item(ExchangeService service) : super(service);
+  Item(super.service);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Item"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
   Item.withAttachment(ItemAttachment parentAttachment)
-      : super(parentAttachment.Service) {
-    EwsUtilities.Assert(
-        parentAttachment != null, "Item.ctor", "parentAttachment is null");
-
-    this._parentAttachment = parentAttachment;
+    : super(parentAttachment.Service) {
+    _parentAttachment = parentAttachment;
   }
 
   /// <summary>
@@ -100,7 +96,10 @@ class Item extends ServiceObject {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>An Item instance representing the item corresponding to the specified Id.</returns>
   static Future<Item> BindWithPropertySet(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<Item>(id, propertySet);
   }
 
@@ -113,7 +112,10 @@ class Item extends ServiceObject {
   /// <returns>An Item instance representing the item corresponding to the specified Id.</returns>
   static Future<Item> Bind(ExchangeService service, ItemId id) {
     return Item.BindWithPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -143,9 +145,10 @@ class Item extends ServiceObject {
   /// Throws exception if this is attachment.
   /// </summary>
   void ThrowIfThisIsAttachment() {
-    if (this.IsAttachment) {
-      throw new InvalidOperationException(
-          "Strings.OperationDoesNotSupportAttachments");
+    if (IsAttachment) {
+      throw InvalidOperationException(
+        "Strings.OperationDoesNotSupportAttachments",
+      );
     }
   }
 
@@ -164,11 +167,14 @@ class Item extends ServiceObject {
   /// <param name="propertySet">The properties to load.</param>
   @override
   Future<void> InternalLoad(PropertySet propertySet) {
-    this.ThrowIfThisIsNew();
-    this.ThrowIfThisIsAttachment();
+    ThrowIfThisIsNew();
+    ThrowIfThisIsAttachment();
 
-    return this.Service.InternalLoadPropertiesForItems(
-        [this], propertySet, ServiceErrorHandling.ThrowOnError);
+    return Service.InternalLoadPropertiesForItems(
+      [this],
+      propertySet,
+      ServiceErrorHandling.ThrowOnError,
+    );
   }
 
   /// <summary>
@@ -178,26 +184,29 @@ class Item extends ServiceObject {
   /// <param name="sendCancellationsMode">Indicates whether meeting cancellation messages should be sent.</param>
   /// <param name="affectedTaskOccurrences">Indicate which occurrence of a recurring task should be deleted.</param>
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
+  @override
   Future<void> InternalDelete(
-      DeleteMode deleteMode,
-      SendCancellationsMode? sendCancellationsMode,
-      AffectedTaskOccurrence? affectedTaskOccurrences,
-      [bool suppressReadReceipts = false]) {
-    this.ThrowIfThisIsNew();
-    this.ThrowIfThisIsAttachment();
+    DeleteMode deleteMode,
+    SendCancellationsMode? sendCancellationsMode,
+    AffectedTaskOccurrence? affectedTaskOccurrences, [
+    bool suppressReadReceipts = false,
+  ]) {
+    ThrowIfThisIsNew();
+    ThrowIfThisIsAttachment();
 
     // If sendCancellationsMode is null, use the default value that's appropriate for item type.
-    if (sendCancellationsMode == null) {
-      sendCancellationsMode = this.DefaultSendCancellationsMode;
-    }
+    sendCancellationsMode ??= DefaultSendCancellationsMode;
 
     // If affectedTaskOccurrences is null, use the default value that's appropriate for item type.
-    if (affectedTaskOccurrences == null) {
-      affectedTaskOccurrences = this.DefaultAffectedTaskOccurrences;
-    }
+    affectedTaskOccurrences ??= DefaultAffectedTaskOccurrences;
 
-    return this.Service.DeleteItem(this.Id, deleteMode, sendCancellationsMode,
-        affectedTaskOccurrences, suppressReadReceipts);
+    return Service.DeleteItem(
+      Id,
+      deleteMode,
+      sendCancellationsMode,
+      affectedTaskOccurrences,
+      suppressReadReceipts,
+    );
   }
 
   /// <summary>
@@ -207,22 +216,22 @@ class Item extends ServiceObject {
   /// <param name="messageDisposition">The message disposition.</param>
   /// <param name="sendInvitationsMode">The send invitations mode.</param>
   Future<void> InternalCreate(
-      FolderId? parentFolderId,
-      MessageDisposition? messageDisposition,
-      SendInvitationsMode? sendInvitationsMode) async {
-    this.ThrowIfThisIsNotNew();
-    this.ThrowIfThisIsAttachment();
+    FolderId? parentFolderId,
+    MessageDisposition? messageDisposition,
+    SendInvitationsMode? sendInvitationsMode,
+  ) async {
+    ThrowIfThisIsNotNew();
+    ThrowIfThisIsAttachment();
 
-    if (this.IsNew || this.IsDirty) {
-      await this.Service.CreateItem(
-          this,
-          parentFolderId,
-          messageDisposition,
-          sendInvitationsMode != null
-              ? sendInvitationsMode
-              : this.DefaultSendInvitationsMode);
+    if (IsNew || IsDirty) {
+      await Service.CreateItem(
+        this,
+        parentFolderId,
+        messageDisposition,
+        sendInvitationsMode ?? DefaultSendInvitationsMode,
+      );
 
-      await this.Attachments.Save();
+      await Attachments.Save();
     }
   }
 
@@ -234,14 +243,14 @@ class Item extends ServiceObject {
   /// <param name="messageDisposition">The message disposition.</param>
   /// <param name="sendInvitationsOrCancellationsMode">The send invitations or cancellations mode.</param>
   /// <returns>Updated item.</returns>
-//        Item InternalUpdate(
-//            FolderId parentFolderId,
-//            ConflictResolutionMode conflictResolutionMode,
-//            MessageDisposition? messageDisposition,
-//            SendInvitationsOrCancellationsMode? sendInvitationsOrCancellationsMode)
-//        {
-//            return this.InternalUpdate(parentFolderId, conflictResolutionMode, messageDisposition, sendInvitationsOrCancellationsMode, false);
-//        }
+  //        Item InternalUpdate(
+  //            FolderId parentFolderId,
+  //            ConflictResolutionMode conflictResolutionMode,
+  //            MessageDisposition? messageDisposition,
+  //            SendInvitationsOrCancellationsMode? sendInvitationsOrCancellationsMode)
+  //        {
+  //            return this.InternalUpdate(parentFolderId, conflictResolutionMode, messageDisposition, sendInvitationsOrCancellationsMode, false);
+  //        }
 
   /// <summary>
   /// Update item.
@@ -253,32 +262,34 @@ class Item extends ServiceObject {
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
   /// <returns>Updated item.</returns>
   Future<Item?> InternalUpdate(
-      FolderId? parentFolderId,
-      ConflictResolutionMode conflictResolutionMode,
-      MessageDisposition messageDisposition,
-      SendInvitationsOrCancellationsMode? sendInvitationsOrCancellationsMode,
-      [bool suppressReadReceipts = false]) async {
-    this.ThrowIfThisIsNew();
-    this.ThrowIfThisIsAttachment();
+    FolderId? parentFolderId,
+    ConflictResolutionMode conflictResolutionMode,
+    MessageDisposition messageDisposition,
+    SendInvitationsOrCancellationsMode? sendInvitationsOrCancellationsMode, [
+    bool suppressReadReceipts = false,
+  ]) async {
+    ThrowIfThisIsNew();
+    ThrowIfThisIsAttachment();
 
-    Item? returnedItem = null;
+    Item? returnedItem;
 
-    if (this.IsDirty && this.PropertyBag.GetIsUpdateCallNecessary()) {
-      returnedItem = await this.Service.UpdateItem(
-          this,
-          parentFolderId,
-          conflictResolutionMode,
-          messageDisposition,
-          sendInvitationsOrCancellationsMode ??
-              this.DefaultSendInvitationsOrCancellationsMode,
-          suppressReadReceipts);
+    if (IsDirty && PropertyBag.GetIsUpdateCallNecessary()) {
+      returnedItem = await Service.UpdateItem(
+        this,
+        parentFolderId,
+        conflictResolutionMode,
+        messageDisposition,
+        sendInvitationsOrCancellationsMode ??
+            DefaultSendInvitationsOrCancellationsMode,
+        suppressReadReceipts,
+      );
     }
 
     // Regardless of whether item is dirty or not, if it has unprocessed
     // attachment changes, validate them and process now.
-    if (this.HasUnprocessedAttachmentChanges()) {
-      this.Attachments.Validate();
-      await this.Attachments.Save();
+    if (HasUnprocessedAttachmentChanges()) {
+      Attachments.Validate();
+      await Attachments.Save();
     }
 
     return returnedItem;
@@ -288,22 +299,22 @@ class Item extends ServiceObject {
   /// Gets a value indicating whether this instance has unprocessed attachment collection changes.
   /// </summary>
   bool HasUnprocessedAttachmentChanges() {
-    return this.Attachments.HasUnprocessedChanges();
+    return Attachments.HasUnprocessedChanges();
   }
 
   /// <summary>
   /// Gets the parent attachment of this item.
   /// </summary>
-  ItemAttachment? get ParentAttachment => this._parentAttachment;
+  ItemAttachment? get ParentAttachment => _parentAttachment;
 
   /// <summary>
   /// Gets Id of the root item for this item.
   /// </summary>
   ItemId? get RootItemId {
-    if (this.IsAttachment && this.ParentAttachment!.Owner != null) {
-      return this.ParentAttachment!.Owner!.RootItemId;
+    if (IsAttachment && ParentAttachment!.Owner != null) {
+      return ParentAttachment!.Owner!.RootItemId;
     } else {
-      return this.Id;
+      return Id;
     }
   }
 
@@ -312,9 +323,11 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="deleteMode">The deletion mode.</param>
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
-  Future<void> Delete(DeleteMode deleteMode,
-      [bool suppressReadReceipts = false]) {
-    return this.InternalDelete(deleteMode, null, null, suppressReadReceipts);
+  Future<void> Delete(
+    DeleteMode deleteMode, [
+    bool suppressReadReceipts = false,
+  ]) {
+    return InternalDelete(deleteMode, null, null, suppressReadReceipts);
   }
 
   /// <summary>
@@ -323,10 +336,9 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="parentFolderId">The Id of the folder in which to save this item.</param>
   Future<void> SaveWithFolderId(FolderId? parentFolderId) {
-//            EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
+    //            EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
 
-    return this
-        .InternalCreate(parentFolderId, MessageDisposition.SaveOnly, null);
+    return InternalCreate(parentFolderId, MessageDisposition.SaveOnly, null);
   }
 
   /// <summary>
@@ -335,11 +347,13 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="parentFolderName">The name of the folder in which to save this item.</param>
   Future<void> SaveWithWellKnownFolderName(
-      WellKnownFolderName parentFolderName) {
-    return this.InternalCreate(
-        new FolderId.fromWellKnownFolder(parentFolderName),
-        MessageDisposition.SaveOnly,
-        null);
+    WellKnownFolderName parentFolderName,
+  ) {
+    return InternalCreate(
+      FolderId.fromWellKnownFolder(parentFolderName),
+      MessageDisposition.SaveOnly,
+      null,
+    );
   }
 
   /// <summary>
@@ -347,7 +361,7 @@ class Item extends ServiceObject {
   /// Calling this method results in at least one call to EWS. Mutliple calls to EWS might be made if attachments have been added.
   /// </summary>
   Future<void> Save() {
-    return this.InternalCreate(null, MessageDisposition.SaveOnly, null);
+    return InternalCreate(null, MessageDisposition.SaveOnly, null);
   }
 
   /// <summary>
@@ -356,10 +370,17 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="conflictResolutionMode">The conflict resolution mode.</param>
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
-  Future<Item?> Update(ConflictResolutionMode conflictResolutionMode,
-      [bool suppressReadReceipts = false]) {
-    return this.InternalUpdate(null /* parentFolder */, conflictResolutionMode,
-        MessageDisposition.SaveOnly, null, suppressReadReceipts);
+  Future<Item?> Update(
+    ConflictResolutionMode conflictResolutionMode, [
+    bool suppressReadReceipts = false,
+  ]) {
+    return InternalUpdate(
+      null /* parentFolder */,
+      conflictResolutionMode,
+      MessageDisposition.SaveOnly,
+      null,
+      suppressReadReceipts,
+    );
   }
 
   /// <summary>
@@ -371,15 +392,15 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to create a copy of this item.</param>
   /// <returns>The copy of this item.</returns>
-// Item Copy(FolderId destinationFolderId)
-//        {
-//            this.ThrowIfThisIsNew();
-//            this.ThrowIfThisIsAttachment();
-//
-//            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-//
-//            return this.Service.CopyItem(this.Id, destinationFolderId);
-//        }
+  // Item Copy(FolderId destinationFolderId)
+  //        {
+  //            this.ThrowIfThisIsNew();
+  //            this.ThrowIfThisIsAttachment();
+  //
+  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+  //
+  //            return this.Service.CopyItem(this.Id, destinationFolderId);
+  //        }
 
   /// <summary>
   /// Creates a copy of this item in the specified folder. Calling this method results in a call to EWS.
@@ -390,10 +411,10 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to create a copy of this item.</param>
   /// <returns>The copy of this item.</returns>
-// Item Copy(WellKnownFolderName destinationFolderName)
-//        {
-//            return this.Copy(new FolderId(destinationFolderName));
-//        }
+  // Item Copy(WellKnownFolderName destinationFolderName)
+  //        {
+  //            return this.Copy(new FolderId(destinationFolderName));
+  //        }
 
   /// <summary>
   /// Moves this item to a the specified folder. Calling this method results in a call to EWS.
@@ -404,15 +425,15 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder to which to move this item.</param>
   /// <returns>The moved copy of this item.</returns>
-// Item Move(FolderId destinationFolderId)
-//        {
-//            this.ThrowIfThisIsNew();
-//            this.ThrowIfThisIsAttachment();
-//
-////            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-//
-//            return this.Service.MoveItem(this.Id, destinationFolderId);
-//        }
+  // Item Move(FolderId destinationFolderId)
+  //        {
+  //            this.ThrowIfThisIsNew();
+  //            this.ThrowIfThisIsAttachment();
+  //
+  ////            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+  //
+  //            return this.Service.MoveItem(this.Id, destinationFolderId);
+  //        }
 
   /// <summary>
   /// Moves this item to a the specified folder. Calling this method results in a call to EWS.
@@ -423,10 +444,10 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder to which to move this item.</param>
   /// <returns>The moved copy of this item.</returns>
-// Item Move(WellKnownFolderName destinationFolderName)
-//        {
-//            return this.Move(new FolderId(destinationFolderName));
-//        }
+  // Item Move(WellKnownFolderName destinationFolderName)
+  //        {
+  //            return this.Move(new FolderId(destinationFolderName));
+  //        }
 
   /// <summary>
   /// Sets the extended property.
@@ -434,10 +455,10 @@ class Item extends ServiceObject {
   /// <param name="extendedPropertyDefinition">The extended property definition.</param>
   /// <param name="value">The value.</param>
   void SetExtendedProperty(
-      ExtendedPropertyDefinition extendedPropertyDefinition, Object value) {
-    this
-        .ExtendedProperties
-        .SetExtendedProperty(extendedPropertyDefinition, value);
+    ExtendedPropertyDefinition extendedPropertyDefinition,
+    Object value,
+  ) {
+    ExtendedProperties.SetExtendedProperty(extendedPropertyDefinition, value);
   }
 
   /// <summary>
@@ -446,10 +467,11 @@ class Item extends ServiceObject {
   /// <param name="extendedPropertyDefinition">The extended property definition.</param>
   /// <returns>True if property was removed.</returns>
   bool RemoveExtendedProperty(
-      ExtendedPropertyDefinition extendedPropertyDefinition) {
-    return this
-        .ExtendedProperties
-        .RemoveExtendedProperty(extendedPropertyDefinition);
+    ExtendedPropertyDefinition extendedPropertyDefinition,
+  ) {
+    return ExtendedProperties.RemoveExtendedProperty(
+      extendedPropertyDefinition,
+    );
   }
 
   /// <summary>
@@ -458,7 +480,7 @@ class Item extends ServiceObject {
   /// <returns>Extended properties collection.</returns>
   @override
   ExtendedPropertyCollection? GetExtendedProperties() {
-    return this.ExtendedProperties;
+    return ExtendedProperties;
   }
 
   /// <summary>
@@ -468,16 +490,16 @@ class Item extends ServiceObject {
   void Validate() {
     super.Validate();
 
-    this.Attachments.Validate();
+    Attachments.Validate();
 
     // Flag parameter is only valid for Exchange2013 or higher
     //
-    OutParam<Flag> flagOutParam = new OutParam<Flag>();
-    if (this.TryGetPropertyGeneric<Flag>(ItemSchema.Flag, flagOutParam) &&
+    OutParam<Flag> flagOutParam = OutParam<Flag>();
+    if (TryGetPropertyGeneric<Flag>(ItemSchema.Flag, flagOutParam) &&
         flagOutParam.param != null) {
-      if (this.Service.RequestedServerVersion.index <
+      if (Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.ParameterIncompatibleWithRequestVersion,
                             "Flag",
                             ExchangeVersion.Exchange2013)""");
@@ -501,13 +523,14 @@ class Item extends ServiceObject {
     // if the attachment used to require the Timezone header, CreateItem request should do so too.
     //
     if (!isUpdateOperation &&
-        (this.Service.RequestedServerVersion.index >=
+        (Service.RequestedServerVersion.index >=
             ExchangeVersion.Exchange2010_SP2.index)) {
       for (ItemAttachment itemAttachment
-          in this.Attachments.OfType<ItemAttachment>()) {
+          in Attachments.OfType<ItemAttachment>()) {
         if ((itemAttachment.Item != null) &&
-            itemAttachment.Item!
-                .GetIsTimeZoneHeaderRequired(false /* isUpdateOperation */)) {
+            itemAttachment.Item!.GetIsTimeZoneHeaderRequired(
+              false /* isUpdateOperation */,
+            )) {
           return true;
         }
       }
@@ -519,7 +542,7 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets a value indicating whether the item is an attachment.
   /// </summary>
-  bool get IsAttachment => this._parentAttachment != null;
+  bool get IsAttachment => _parentAttachment != null;
 
   /// <summary>
   /// Gets a value indicating whether this object is a real store item, or if it's a local object
@@ -529,8 +552,8 @@ class Item extends ServiceObject {
   bool get IsNew {
     // Item attachments don't have an Id, need to check whether the
     // parentAttachment is new or not.
-    if (this.IsAttachment) {
-      return this.ParentAttachment!.IsNew;
+    if (IsAttachment) {
+      return ParentAttachment!.IsNew;
     } else {
       return super.IsNew;
     }
@@ -539,357 +562,352 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets the Id of this item.
   /// </summary>
-  ItemId? get Id => this.PropertyBag[this.GetIdPropertyDefinition()] as ItemId?;
+  ItemId? get Id => PropertyBag[GetIdPropertyDefinition()] as ItemId?;
 
   /// <summary>
   /// Get or sets the MIME content of this item.
   /// </summary>
   complex.MimeContent? get MimeContent =>
-      this.PropertyBag[ItemSchema.MimeContent] as complex.MimeContent?;
+      PropertyBag[ItemSchema.MimeContent] as complex.MimeContent?;
 
   set MimeContent(complex.MimeContent? value) {
-    this.PropertyBag[ItemSchema.MimeContent] = value;
+    PropertyBag[ItemSchema.MimeContent] = value;
   }
 
   /// <summary>
   /// Get or sets the MimeContentUTF8 of this item.
   /// </summary>
-// MimeContentUTF8 MimeContentUTF8
-//        {
-//            get { return (MimeContentUTF8)this.PropertyBag[ItemSchema.MimeContentUTF8]; }
-//            set { this.PropertyBag[ItemSchema.MimeContentUTF8] = value; }
-//        }
+  // MimeContentUTF8 MimeContentUTF8
+  //        {
+  //            get { return (MimeContentUTF8)this.PropertyBag[ItemSchema.MimeContentUTF8]; }
+  //            set { this.PropertyBag[ItemSchema.MimeContentUTF8] = value; }
+  //        }
 
   /// <summary>
   /// Gets the Id of the parent folder of this item.
   /// </summary>
   FolderId? get ParentFolderId =>
-      this.PropertyBag[ItemSchema.ParentFolderId] as FolderId?;
+      PropertyBag[ItemSchema.ParentFolderId] as FolderId?;
 
   /// <summary>
   /// Gets or sets the sensitivity of this item.
   /// </summary>
   enumerations.Sensitivity? get Sensitivity =>
-      this.PropertyBag[ItemSchema.Sensitivity] as enumerations.Sensitivity?;
+      PropertyBag[ItemSchema.Sensitivity] as enumerations.Sensitivity?;
 
   set Sensitivity(enumerations.Sensitivity? value) {
-    this.PropertyBag[ItemSchema.Sensitivity] = value;
+    PropertyBag[ItemSchema.Sensitivity] = value;
   }
 
   /// <summary>
   /// Gets a list of the attachments to this item.
   /// </summary>
   AttachmentCollection get Attachments =>
-      this.PropertyBag[ItemSchema.Attachments] as AttachmentCollection;
+      PropertyBag[ItemSchema.Attachments] as AttachmentCollection;
 
   /// <summary>
   /// Gets the time when this item was received.
   /// </summary>
   DateTime? get DateTimeReceived =>
-      this.PropertyBag[ItemSchema.DateTimeReceived] as DateTime?;
+      PropertyBag[ItemSchema.DateTimeReceived] as DateTime?;
 
   /// <summary>
   /// Gets the size of this item.
   /// </summary>
-  int? get Size => this.PropertyBag[ItemSchema.Size] as int?;
+  int? get Size => PropertyBag[ItemSchema.Size] as int?;
 
   /// <summary>
   /// Gets or sets the list of categories associated with this item.
   /// </summary>
-  StringList get Categories =>
-      this.PropertyBag[ItemSchema.Categories] as StringList;
+  StringList get Categories => PropertyBag[ItemSchema.Categories] as StringList;
 
-  set Categories(StringList? value) =>
-      this.PropertyBag[ItemSchema.Culture] = value;
+  set Categories(StringList? value) => PropertyBag[ItemSchema.Culture] = value;
 
   /// <summary>
   /// Gets or sets the culture associated with this item.
   /// </summary>
-// String Culture
-//        {
-//            get { return (string)this.PropertyBag[ItemSchema.Culture]; }
-//            set {  }
-//        }
+  // String Culture
+  //        {
+  //            get { return (string)this.PropertyBag[ItemSchema.Culture]; }
+  //            set {  }
+  //        }
 
   /// <summary>
   /// Gets or sets the importance of this item.
   /// </summary>
 
   complex.Importance? get Importance =>
-      this.PropertyBag[ItemSchema.Importance] as complex.Importance?;
+      PropertyBag[ItemSchema.Importance] as complex.Importance?;
 
   set Importance(complex.Importance? value) =>
-      this.PropertyBag[ItemSchema.Importance] = value;
+      PropertyBag[ItemSchema.Importance] = value;
 
   /// <summary>
   /// Gets or sets the In-Reply-To reference of this item.
   /// </summary>
-// String InReplyTo
-//        {
-//            get { return (string)this.PropertyBag[ItemSchema.InReplyTo]; }
-//            set { this.PropertyBag[ItemSchema.InReplyTo] = value; }
-//        }
+  // String InReplyTo
+  //        {
+  //            get { return (string)this.PropertyBag[ItemSchema.InReplyTo]; }
+  //            set { this.PropertyBag[ItemSchema.InReplyTo] = value; }
+  //        }
 
   /// <summary>
   /// Gets a value indicating whether the message has been submitted to be sent.
   /// </summary>
-  bool? get IsSubmitted => this.PropertyBag[ItemSchema.IsSubmitted] as bool?;
+  bool? get IsSubmitted => PropertyBag[ItemSchema.IsSubmitted] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether this is an associated item.
   /// </summary>
-  bool? get IsAssociated => this.PropertyBag[ItemSchema.IsAssociated] as bool?;
+  bool? get IsAssociated => PropertyBag[ItemSchema.IsAssociated] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the item is is a draft. An item is a draft when it has not yet been sent.
   /// </summary>
-  bool? get IsDraft => this.PropertyBag[ItemSchema.IsDraft] as bool?;
+  bool? get IsDraft => PropertyBag[ItemSchema.IsDraft] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the item has been sent by the current authenticated user.
   /// </summary>
-  bool? get IsFromMe => this.PropertyBag[ItemSchema.IsFromMe] as bool?;
+  bool? get IsFromMe => PropertyBag[ItemSchema.IsFromMe] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the item is a resend of another item.
   /// </summary>
-  bool? get IsResend => this.PropertyBag[ItemSchema.IsResend] as bool?;
+  bool? get IsResend => PropertyBag[ItemSchema.IsResend] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether the item has been modified since it was created.
   /// </summary>
-  bool? get IsUnmodified => this.PropertyBag[ItemSchema.IsUnmodified] as bool?;
+  bool? get IsUnmodified => PropertyBag[ItemSchema.IsUnmodified] as bool?;
 
   /// <summary>
   /// Gets a list of Internet headers for this item.
   /// </summary>
-// InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
+  // InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
 
   /// <summary>
   /// Gets the date and time this item was sent.
   /// </summary>
   DateTime? get DateTimeSent =>
-      this.PropertyBag[ItemSchema.DateTimeSent] as DateTime?;
+      PropertyBag[ItemSchema.DateTimeSent] as DateTime?;
 
   /// <summary>
   /// Gets the date and time this item was created.
   /// </summary>
   DateTime? get DateTimeCreated =>
-      this.PropertyBag[ItemSchema.DateTimeCreated] as DateTime?;
+      PropertyBag[ItemSchema.DateTimeCreated] as DateTime?;
 
   /// <summary>
   /// Gets a value indicating which response actions are allowed on this item. Examples of response actions are Reply and Forward.
   /// </summary>
-// ResponseActions get AllowedResponseActions => this.PropertyBag[ItemSchema.AllowedResponseActions];
+  // ResponseActions get AllowedResponseActions => this.PropertyBag[ItemSchema.AllowedResponseActions];
 
   /// <summary>
   /// Gets or sets the date and time when the reminder is due for this item.
   /// </summary>
   DateTime? get ReminderDueBy =>
-      this.PropertyBag[ItemSchema.ReminderDueBy] as DateTime?;
+      PropertyBag[ItemSchema.ReminderDueBy] as DateTime?;
 
   set ReminderDueBy(DateTime? value) =>
-      this.PropertyBag[ItemSchema.ReminderDueBy] = value;
+      PropertyBag[ItemSchema.ReminderDueBy] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether a reminder is set for this item.
   /// </summary>
-  bool? get IsReminderSet =>
-      this.PropertyBag[ItemSchema.IsReminderSet] as bool?;
+  bool? get IsReminderSet => PropertyBag[ItemSchema.IsReminderSet] as bool?;
 
   set IsReminderSet(bool? value) =>
-      this.PropertyBag[ItemSchema.IsReminderSet] = value;
+      PropertyBag[ItemSchema.IsReminderSet] = value;
 
   /// <summary>
   /// Gets or sets the number of minutes before the start of this item when the reminder should be triggered.
   /// </summary>
-// int ReminderMinutesBeforeStart
-//        {
-//            get { return (int)this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart]; }
-//            set { this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart] = value; }
-//        }
+  // int ReminderMinutesBeforeStart
+  //        {
+  //            get { return (int)this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart]; }
+  //            set { this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart] = value; }
+  //        }
 
   /// <summary>
   /// Gets a text summarizing the Cc receipients of this item.
   /// </summary>
-// String get DisplayCc => this.PropertyBag[ItemSchema.DisplayCc];
+  // String get DisplayCc => this.PropertyBag[ItemSchema.DisplayCc];
 
   /// <summary>
   /// Gets a text summarizing the To recipients of this item.
   /// </summary>
-// String get DisplayTo => this.PropertyBag[ItemSchema.DisplayTo];
+  // String get DisplayTo => this.PropertyBag[ItemSchema.DisplayTo];
 
   /// <summary>
   /// Gets a value indicating whether the item has attachments.
   /// </summary>
-  bool? get HasAttachments =>
-      this.PropertyBag[ItemSchema.HasAttachments] as bool?;
+  bool? get HasAttachments => PropertyBag[ItemSchema.HasAttachments] as bool?;
 
   /// <summary>
   /// Gets or sets the body of this item.
   /// </summary>
-  MessageBody? get Body => this.PropertyBag[ItemSchema.Body] as MessageBody?;
+  MessageBody? get Body => PropertyBag[ItemSchema.Body] as MessageBody?;
 
-  set Body(MessageBody? value) => this.PropertyBag[ItemSchema.Body] = value;
+  set Body(MessageBody? value) => PropertyBag[ItemSchema.Body] = value;
 
   /// <summary>
   /// Gets or sets the custom class name of this item.
   /// </summary>
-  String? get ItemClass => this.PropertyBag[ItemSchema.ItemClass] as String?;
+  String? get ItemClass => PropertyBag[ItemSchema.ItemClass] as String?;
 
-  set ItemClass(String? value) =>
-      this.PropertyBag[ItemSchema.ItemClass] = value;
+  set ItemClass(String? value) => PropertyBag[ItemSchema.ItemClass] = value;
 
-  String? get ICalUid => this.PropertyBag[AppointmentSchema.ICalUid] as String?;
+  String? get ICalUid => PropertyBag[AppointmentSchema.ICalUid] as String?;
 
   /// <summary>
   /// Gets or sets the subject of this item.
   /// </summary>
-  String? get Subject => this.PropertyBag[ItemSchema.Subject] as String?;
+  String? get Subject => PropertyBag[ItemSchema.Subject] as String?;
 
-  set Subject(String? value) => this.SetSubject(value);
+  set Subject(String? value) => SetSubject(value);
 
   /// <summary>
 
   /// </summary>
   String? get WebClientReadFormQueryString =>
-      this.PropertyBag[ItemSchema.WebClientReadFormQueryString] as String?;
+      PropertyBag[ItemSchema.WebClientReadFormQueryString] as String?;
 
   /// <summary>
 
   /// </summary>
   String? get WebClientEditFormQueryString =>
-      this.PropertyBag[ItemSchema.WebClientEditFormQueryString] as String?;
+      PropertyBag[ItemSchema.WebClientEditFormQueryString] as String?;
 
   /// <summary>
   /// Gets a list of extended properties defined on this item.
   /// </summary>
   ExtendedPropertyCollection get ExtendedProperties =>
-      this.PropertyBag[ServiceObjectSchema.ExtendedProperties]
+      PropertyBag[ServiceObjectSchema.ExtendedProperties]
           as ExtendedPropertyCollection;
 
   /// <summary>
   /// Gets a value indicating the effective rights the current authenticated user has on this item.
   /// </summary>
   Set<enumerations.EffectiveRights>? get EffectiveRights =>
-      this.PropertyBag[ItemSchema.EffectiveRights]
+      PropertyBag[ItemSchema.EffectiveRights]
           as Set<enumerations.EffectiveRights>?;
 
   /// <summary>
   /// Gets the name of the user who last modified this item.
   /// </summary>
   String? get LastModifiedName =>
-      this.PropertyBag[ItemSchema.LastModifiedName] as String?;
+      PropertyBag[ItemSchema.LastModifiedName] as String?;
 
   /// <summary>
   /// Gets the date and time this item was last modified.
   /// </summary>
   DateTime? get LastModifiedTime =>
-      this.PropertyBag[ItemSchema.LastModifiedTime] as DateTime?;
+      PropertyBag[ItemSchema.LastModifiedTime] as DateTime?;
 
   /// <summary>
   /// Gets the Id of the conversation this item is part of.
   /// </summary>
-// ConversationId get ConversationId => this.PropertyBag[ItemSchema.ConversationId];
+  // ConversationId get ConversationId => this.PropertyBag[ItemSchema.ConversationId];
 
   /// <summary>
   /// Gets the body part that is unique to the conversation this item is part of.
   /// </summary>
   complex.UniqueBody? get UniqueBody =>
-      this.PropertyBag[ItemSchema.UniqueBody] as complex.UniqueBody?;
+      PropertyBag[ItemSchema.UniqueBody] as complex.UniqueBody?;
 
   /// <summary>
   /// Gets the store entry id.
   /// </summary>
   Uint8List? get StoreEntryId =>
-      this.PropertyBag[ItemSchema.StoreEntryId] as Uint8List?;
+      PropertyBag[ItemSchema.StoreEntryId] as Uint8List?;
 
   /// <summary>
   /// Gets the item instance key.
   /// </summary>
   Uint8List? get InstanceKey =>
-      this.PropertyBag[ItemSchema.InstanceKey] as Uint8List?;
+      PropertyBag[ItemSchema.InstanceKey] as Uint8List?;
 
   /// <summary>
   /// Get or set the Flag value for this item.
   /// </summary>
-// Flag Flag
-//        {
-//            get { return (Flag)this.PropertyBag[ItemSchema.Flag]; }
-//            set { this.PropertyBag[ItemSchema.Flag] = value; }
-//        }
+  // Flag Flag
+  //        {
+  //            get { return (Flag)this.PropertyBag[ItemSchema.Flag]; }
+  //            set { this.PropertyBag[ItemSchema.Flag] = value; }
+  //        }
 
   /// <summary>
   /// Gets the normalized body of the item.
   /// </summary>
-// NormalizedBody get NormalizedBody => this.PropertyBag[ItemSchema.NormalizedBody];
+  // NormalizedBody get NormalizedBody => this.PropertyBag[ItemSchema.NormalizedBody];
 
   /// <summary>
   /// Gets the EntityExtractionResult of the item.
   /// </summary>
-// EntityExtractionResult get EntityExtractionResult => this.PropertyBag[ItemSchema.EntityExtractionResult];
+  // EntityExtractionResult get EntityExtractionResult => this.PropertyBag[ItemSchema.EntityExtractionResult];
 
   /// <summary>
   /// Gets or sets the policy tag.
   /// </summary>
-// PolicyTag PolicyTag
-//        {
-//            get { return (PolicyTag)this.PropertyBag[ItemSchema.PolicyTag]; }
-//            set { this.PropertyBag[ItemSchema.PolicyTag] = value; }
-//        }
+  // PolicyTag PolicyTag
+  //        {
+  //            get { return (PolicyTag)this.PropertyBag[ItemSchema.PolicyTag]; }
+  //            set { this.PropertyBag[ItemSchema.PolicyTag] = value; }
+  //        }
 
   /// <summary>
   /// Gets or sets the archive tag.
   /// </summary>
-// ArchiveTag ArchiveTag
-//        {
-//            get { return (ArchiveTag)this.PropertyBag[ItemSchema.ArchiveTag]; }
-//            set { this.PropertyBag[ItemSchema.ArchiveTag] = value; }
-//        }
+  // ArchiveTag ArchiveTag
+  //        {
+  //            get { return (ArchiveTag)this.PropertyBag[ItemSchema.ArchiveTag]; }
+  //            set { this.PropertyBag[ItemSchema.ArchiveTag] = value; }
+  //        }
 
   /// <summary>
   /// Gets the retention date.
   /// </summary>
-// DateTime get RetentionDate => this.PropertyBag[ItemSchema.RetentionDate];
+  // DateTime get RetentionDate => this.PropertyBag[ItemSchema.RetentionDate];
 
   /// <summary>
   /// Gets the item Preview.
   /// </summary>
-  String? get Preview => this.PropertyBag[ItemSchema.Preview] as String?;
+  String? get Preview => PropertyBag[ItemSchema.Preview] as String?;
 
   /// <summary>
   /// Gets the text body of the item.
   /// </summary>
   complex.TextBody? get TextBody =>
-      this.PropertyBag[ItemSchema.TextBody] as complex.TextBody?;
+      PropertyBag[ItemSchema.TextBody] as complex.TextBody?;
 
   /// <summary>
   /// Gets the icon index.
   /// </summary>
-// IconIndex get IconIndex = >this.PropertyBag[ItemSchema.IconIndex];
+  // IconIndex get IconIndex = >this.PropertyBag[ItemSchema.IconIndex];
 
   /// <summary>
   /// Gets or sets the list of hashtags associated with this item.
   /// </summary>
-// StringList Hashtags
-//        {
-//            get { return (StringList)this.PropertyBag[ItemSchema.Hashtags]; }
-//            set { this.PropertyBag[ItemSchema.Hashtags] = value; }
-//        }
+  // StringList Hashtags
+  //        {
+  //            get { return (StringList)this.PropertyBag[ItemSchema.Hashtags]; }
+  //            set { this.PropertyBag[ItemSchema.Hashtags] = value; }
+  //        }
 
   /// <summary>
   /// Gets the Mentions associated with the message.
   /// </summary>
-// EmailAddressCollection Mentions
-//        {
-//            get { return (EmailAddressCollection)this.PropertyBag[ItemSchema.Mentions]; }
-//            set { this.PropertyBag[ItemSchema.Mentions] = value; }
-//        }
+  // EmailAddressCollection Mentions
+  //        {
+  //            get { return (EmailAddressCollection)this.PropertyBag[ItemSchema.Mentions]; }
+  //            set { this.PropertyBag[ItemSchema.Mentions] = value; }
+  //        }
 
   /// <summary>
   /// Gets a value indicating whether the item mentions me.
   /// </summary>
-// bool get MentionedMe =>this.PropertyBag[ItemSchema.MentionedMe];
+  // bool get MentionedMe =>this.PropertyBag[ItemSchema.MentionedMe];
 
   /// <summary>
   /// Gets the default setting for how to treat affected task occurrences on Delete.
@@ -914,13 +932,13 @@ class Item extends ServiceObject {
   /// Subclasses will override this for different default behavior.
   /// </summary>
   SendInvitationsOrCancellationsMode?
-      get DefaultSendInvitationsOrCancellationsMode => null;
+  get DefaultSendInvitationsOrCancellationsMode => null;
 
   /// <summary>
   /// Sets the subject.
   /// </summary>
   /// <param name="subject">The subject.</param>
   void SetSubject(String? subject) {
-    this.PropertyBag[ItemSchema.Subject] = subject;
+    PropertyBag[ItemSchema.Subject] = subject;
   }
 }

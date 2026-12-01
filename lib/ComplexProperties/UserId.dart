@@ -65,56 +65,56 @@ class UserId extends ComplexProperty {
   /// </summary>
   /// <returns><c>true</c> if this instance is valid; otherwise, <c>false</c>.</returns>
   bool IsValid() {
-    return this.StandardUser != null ||
-        !StringUtils.IsNullOrEmpty(this.PrimarySmtpAddress) ||
-        !StringUtils.IsNullOrEmpty(this.SID);
+    return StandardUser != null ||
+        !StringUtils.IsNullOrEmpty(PrimarySmtpAddress) ||
+        !StringUtils.IsNullOrEmpty(SID);
   }
 
   /// <summary>
   /// Gets or sets the SID of the user.
   /// </summary>
-  String? get SID => this._sID;
+  String? get SID => _sID;
 
   set SID(String? value) {
-    if (this.CanSetFieldValue(this._sID, value)) {
-      this._sID = value;
-      this.Changed();
+    if (CanSetFieldValue(_sID, value)) {
+      _sID = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the primary SMTP address or the user.
   /// </summary>
-  String? get PrimarySmtpAddress => this._primarySmtpAddress;
+  String? get PrimarySmtpAddress => _primarySmtpAddress;
 
   set PrimarySmtpAddress(String? value) {
-    if (this.CanSetFieldValue(this._primarySmtpAddress, value)) {
-      this._primarySmtpAddress = value;
-      this.Changed();
+    if (CanSetFieldValue(_primarySmtpAddress, value)) {
+      _primarySmtpAddress = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the display name of the user.
   /// </summary>
-  String? get DisplayName => this._displayName;
+  String? get DisplayName => _displayName;
 
   set DisplayName(String? value) {
-    if (this.CanSetFieldValue(this._displayName, value)) {
-      this._displayName = value;
-      this.Changed();
+    if (CanSetFieldValue(_displayName, value)) {
+      _displayName = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a value indicating which standard user the user represents.
   /// </summary>
-  enumerations.StandardUser? get StandardUser => this._standardUser;
+  enumerations.StandardUser? get StandardUser => _standardUser;
 
   set StandardUser(enumerations.StandardUser? value) {
-    if (this.CanSetFieldValue(this._standardUser, value)) {
-      this._standardUser = value;
-      this.Changed();
+    if (CanSetFieldValue(_standardUser, value)) {
+      _standardUser = value;
+      Changed();
     }
   }
 
@@ -123,20 +123,20 @@ class UserId extends ComplexProperty {
   /// </summary>
   /// <param name="primarySmtpAddress">The String representing a primary SMTP address.</param>
   /// <returns>A UserId initialized with the specified primary SMTP address.</returns>
-// static implicit operator UserId(String primarySmtpAddress)
-//        {
-//            return new UserId(primarySmtpAddress);
-//        }
+  // static implicit operator UserId(String primarySmtpAddress)
+  //        {
+  //            return new UserId(primarySmtpAddress);
+  //        }
 
   /// <summary>
   /// Implements an implicit conversion between StandardUser and UserId.
   /// </summary>
   /// <param name="standardUser">The standard user used to initialize the user Id.</param>
   /// <returns>A UserId initialized with the specified standard user value.</returns>
-// static implicit operator UserId(StandardUser standardUser)
-//        {
-//            return new UserId(standardUser);
-//        }
+  // static implicit operator UserId(StandardUser standardUser)
+  //        {
+  //            return new UserId(standardUser);
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -147,17 +147,16 @@ class UserId extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.SID:
-        this._sID = await reader.ReadValue();
+        _sID = await reader.ReadValue();
         return true;
       case XmlElementNames.PrimarySmtpAddress:
-        this._primarySmtpAddress = await reader.ReadValue();
+        _primarySmtpAddress = await reader.ReadValue();
         return true;
       case XmlElementNames.DisplayName:
-        this._displayName = await reader.ReadValue();
+        _displayName = await reader.ReadValue();
         return true;
       case XmlElementNames.DistinguishedUser:
-        this._standardUser =
-            await reader.ReadValue<enumerations.StandardUser>();
+        _standardUser = await reader.ReadValue<enumerations.StandardUser>();
         return true;
       default:
         return false;
@@ -171,15 +170,27 @@ class UserId extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.SID, this.SID);
-
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.PrimarySmtpAddress, this.PrimarySmtpAddress);
+      XmlNamespace.Types,
+      XmlElementNames.SID,
+      SID,
+    );
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.DisplayName, this.DisplayName);
+      XmlNamespace.Types,
+      XmlElementNames.PrimarySmtpAddress,
+      PrimarySmtpAddress,
+    );
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.DistinguishedUser, this.StandardUser);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.DisplayName,
+      DisplayName,
+    );
+
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.DistinguishedUser,
+      StandardUser,
+    );
   }
 }

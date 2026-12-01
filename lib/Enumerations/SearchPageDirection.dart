@@ -35,5 +35,5 @@ enum SearchPageDirection {
   /// <summary>
   /// Navigate to previous page.
   /// </summary>
-  Previous
+  Previous,
 }

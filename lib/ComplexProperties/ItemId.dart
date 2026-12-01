@@ -40,10 +40,10 @@ class ItemId extends ServiceId {
   /// </summary>
   /// <param name="uniqueId">The unique Id to convert to ItemId.</param>
   /// <returns>An ItemId initialized with the specified unique Id.</returns>
-// static implicit operator ItemId(String uniqueId)
-//        {
-//            return new ItemId(uniqueId);
-//        }
+  // static implicit operator ItemId(String uniqueId)
+  //        {
+  //            return new ItemId(uniqueId);
+  //        }
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -58,5 +58,5 @@ class ItemId extends ServiceId {
   /// Initializes a new instance of ItemId.
   /// </summary>
   /// <param name="uniqueId">The unique Id used to initialize the ItemId.</param>
-  ItemId.withUniqueId(String uniqueId) : super.fromUniqueId(uniqueId);
+  ItemId.withUniqueId(super.uniqueId) : super.fromUniqueId();
 }

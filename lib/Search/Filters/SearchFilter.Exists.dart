@@ -29,7 +29,6 @@
 // abstract partial class SearchFilter
 //    {
 import 'package:ews/Core/XmlElementNames.dart';
-import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/Search/Filters/SearchFilter.PropertyBasedFilter.dart';
 
 /// <summary>
@@ -40,14 +39,13 @@ class Exists extends PropertyBasedFilter {
   /// <summary>
   /// Initializes a new instance of the <see cref="Exists"/> class.
   /// </summary>
-  Exists() : super() {}
+  Exists() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Exists"/> class.
   /// </summary>
   /// <param name="propertyDefinition">The definition of the property to check the existence of. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
-  Exists.withProperty(PropertyDefinitionBase propertyDefinition)
-      : super.withProperty(propertyDefinition) {}
+  Exists.withProperty(super.propertyDefinition) : super.withProperty();
 
   /// <summary>
   /// Gets the name of the XML element.

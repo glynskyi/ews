@@ -42,7 +42,7 @@ class UnsubscribeRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   UnsubscribeRequest(ExchangeService service)
-      : super(service, ServiceErrorHandling.ThrowOnError) {}
+    : super(service, ServiceErrorHandling.ThrowOnError);
 
   /// <summary>
   /// Creates service response.
@@ -52,8 +52,10 @@ class UnsubscribeRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ServiceResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ServiceResponse();
   }
 
   /// <summary>
@@ -98,8 +100,7 @@ class UnsubscribeRequest extends MultiResponseServiceRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateNonBlankStringParam(
-        this.SubscriptionId, "SubscriptionId");
+    EwsUtilities.ValidateNonBlankStringParam(SubscriptionId, "SubscriptionId");
   }
 
   /// <summary>
@@ -108,8 +109,11 @@ class UnsubscribeRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteElementValueWithNamespace(XmlNamespace.Messages,
-        XmlElementNames.SubscriptionId, this.SubscriptionId);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.SubscriptionId,
+      SubscriptionId,
+    );
   }
 
   /// <summary>

@@ -25,7 +25,6 @@
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingCancellation.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/CalendarResponseMessageBase.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/CancelMeetingMessageSchema.dart';
@@ -42,14 +41,16 @@ class CancelMeetingMessage
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {
     return ServiceObjectDefinitionAttribute(
-        XmlElementNames.CancelCalendarItem, false);
+      XmlElementNames.CancelCalendarItem,
+      false,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CancelMeetingMessage"/> class.
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
-  CancelMeetingMessage(Item referenceItem) : super(referenceItem) {}
+  CancelMeetingMessage(super.referenceItem);
 
   /// <summary>
   /// Gets the minimum required server version.
@@ -73,8 +74,8 @@ class CancelMeetingMessage
   /// Gets or sets the body of the response.
   /// </summary>
   MessageBody? get Body =>
-      this.PropertyBag[CancelMeetingMessageSchema.Body] as MessageBody?;
+      PropertyBag[CancelMeetingMessageSchema.Body] as MessageBody?;
 
   set Body(MessageBody? value) =>
-      this.PropertyBag[CancelMeetingMessageSchema.Body] = value;
+      PropertyBag[CancelMeetingMessageSchema.Body] = value;
 }

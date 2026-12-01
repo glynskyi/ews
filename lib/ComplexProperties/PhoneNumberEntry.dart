@@ -38,16 +38,15 @@ class PhoneNumberEntry extends DictionaryEntryProperty<PhoneNumberKey> {
   /// <summary>
   /// Initializes a new instance of the <see cref="PhoneNumberEntry"/> class.
   /// </summary>
-  PhoneNumberEntry() : super() {}
+  PhoneNumberEntry() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="PhoneNumberEntry"/> class.
   /// </summary>
   /// <param name="key">The key.</param>
   /// <param name="phoneNumber">The phone number.</param>
-  PhoneNumberEntry.withKey(PhoneNumberKey key, String phoneNumber)
-      : super.withKey(key) {
-    this._phoneNumber = phoneNumber;
+  PhoneNumberEntry.withKey(super.key, String phoneNumber) : super.withKey() {
+    _phoneNumber = phoneNumber;
   }
 
   /// <summary>
@@ -56,7 +55,7 @@ class PhoneNumberEntry extends DictionaryEntryProperty<PhoneNumberKey> {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this._phoneNumber = await reader.ReadValue();
+    _phoneNumber = await reader.ReadValue();
   }
 
   /// <summary>
@@ -65,18 +64,18 @@ class PhoneNumberEntry extends DictionaryEntryProperty<PhoneNumberKey> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteValue(this.PhoneNumber, XmlElementNames.PhoneNumber);
+    writer.WriteValue(PhoneNumber, XmlElementNames.PhoneNumber);
   }
 
   /// <summary>
   /// Gets or sets the phone number of the entry.
   /// </summary>
-  String? get PhoneNumber => this._phoneNumber;
+  String? get PhoneNumber => _phoneNumber;
 
   set PhoneNumber(String? value) {
-    if (this.CanSetFieldValue(this._phoneNumber, value)) {
-      this._phoneNumber = value;
-      this.Changed();
+    if (CanSetFieldValue(_phoneNumber, value)) {
+      _phoneNumber = value;
+      Changed();
     }
   }
 }

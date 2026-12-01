@@ -26,7 +26,6 @@
 import 'package:ews/ComplexProperties/FolderId.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/ResponseObject.dart';
 import 'package:ews/Enumerations/MessageDisposition.dart';
 import 'package:ews/Enumerations/WellKnownFolderName.dart';
@@ -42,7 +41,7 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// Initializes a new instance of the <see cref="CalendarResponseMessageBase&lt;TMessage&gt;"/> class.
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
-  CalendarResponseMessageBase(Item referenceItem) : super(referenceItem);
+  CalendarResponseMessageBase(super.referenceItem);
 
   /// <summary>
   /// Saves the response in the specified folder. Calling this method results in a call to EWS.
@@ -52,12 +51,12 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-//      Future<CalendarActionResults> SaveWithFolderId(FolderId destinationFolderId) async
-//        {
-//            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-//
-//            return new CalendarActionResults(await this.InternalCreate(destinationFolderId, MessageDisposition.SaveOnly));
-//        }
+  //      Future<CalendarActionResults> SaveWithFolderId(FolderId destinationFolderId) async
+  //        {
+  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+  //
+  //            return new CalendarActionResults(await this.InternalCreate(destinationFolderId, MessageDisposition.SaveOnly));
+  //        }
 
   /// <summary>
   /// Saves the response in the specified folder. Calling this method results in a call to EWS.
@@ -67,10 +66,10 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-//        Future<CalendarActionResults> SaveWithWellKnownFolder(WellKnownFolderName destinationFolderName) async
-//        {
-//            return new CalendarActionResults(await this.InternalCreate(new FolderId(destinationFolderName), MessageDisposition.SaveOnly));
-//        }
+  //        Future<CalendarActionResults> SaveWithWellKnownFolder(WellKnownFolderName destinationFolderName) async
+  //        {
+  //            return new CalendarActionResults(await this.InternalCreate(new FolderId(destinationFolderName), MessageDisposition.SaveOnly));
+  //        }
 
   /// <summary>
   /// Saves the response in the Drafts folder. Calling this method results in a call to EWS.
@@ -79,10 +78,10 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-// Future<CalendarActionResults> Save() async
-//        {
-//            return new CalendarActionResults(await this.InternalCreate(null, MessageDisposition.SaveOnly));
-//        }
+  // Future<CalendarActionResults> Save() async
+  //        {
+  //            return new CalendarActionResults(await this.InternalCreate(null, MessageDisposition.SaveOnly));
+  //        }
 
   /// <summary>
   /// Sends this response without saving a copy. Calling this method results in a call to EWS.
@@ -91,9 +90,11 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> Send() async {
-    return new CalendarActionResults(
-        await this.InternalCreate(null, MessageDisposition.SendOnly));
+    return CalendarActionResults(
+      await InternalCreate(null, MessageDisposition.SendOnly),
+    );
   }
 
   /// <summary>
@@ -104,12 +105,18 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> SendAndSaveCopyWithFolderId(
-      FolderId destinationFolderId) async {
+    FolderId destinationFolderId,
+  ) async {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    return new CalendarActionResults(await this.InternalCreate(
-        destinationFolderId, MessageDisposition.SendAndSaveCopy));
+    return CalendarActionResults(
+      await InternalCreate(
+        destinationFolderId,
+        MessageDisposition.SendAndSaveCopy,
+      ),
+    );
   }
 
   /// <summary>
@@ -120,11 +127,16 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> SendAndSaveCopyWithWellKnownFolder(
-      WellKnownFolderName destinationFolderName) async {
-    return new CalendarActionResults(await this.InternalCreate(
-        new FolderId.fromWellKnownFolder(destinationFolderName),
-        MessageDisposition.SendAndSaveCopy));
+    WellKnownFolderName destinationFolderName,
+  ) async {
+    return CalendarActionResults(
+      await InternalCreate(
+        FolderId.fromWellKnownFolder(destinationFolderName),
+        MessageDisposition.SendAndSaveCopy,
+      ),
+    );
   }
 
   /// <summary>
@@ -134,8 +146,10 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> SendAndSaveCopy() async {
-    return new CalendarActionResults(
-        await this.InternalCreate(null, MessageDisposition.SendAndSaveCopy));
+    return CalendarActionResults(
+      await InternalCreate(null, MessageDisposition.SendAndSaveCopy),
+    );
   }
 }

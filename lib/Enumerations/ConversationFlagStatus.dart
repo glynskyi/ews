@@ -40,5 +40,5 @@ enum ConversationFlagStatus {
   /// <summary>
   /// Complete.
   /// </summary>
-  Complete
+  Complete,
 }

@@ -57,8 +57,8 @@ abstract class RecurrenceRange extends ComplexProperty {
   /// </summary>
   @override
   void Changed() {
-    if (this.Recurrence != null) {
-      this.Recurrence!.Changed();
+    if (Recurrence != null) {
+      Recurrence!.Changed();
     }
   }
 
@@ -67,7 +67,7 @@ abstract class RecurrenceRange extends ComplexProperty {
   /// </summary>
   /// <param name="recurrence">The recurrence.</param>
   void SetupRecurrence(complex.Recurrence recurrence) {
-    recurrence.StartDate = this.StartDate as TZDateTime?;
+    recurrence.StartDate = StartDate as TZDateTime?;
   }
 
   /// <summary>
@@ -77,9 +77,10 @@ abstract class RecurrenceRange extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types,
-        XmlElementNames.StartDate,
-        EwsUtilities.DateTimeToXSDate(this.StartDate!));
+      XmlNamespace.Types,
+      XmlElementNames.StartDate,
+      EwsUtilities.DateTimeToXSDate(StartDate!),
+    );
   }
 
   /// <summary>
@@ -93,7 +94,7 @@ abstract class RecurrenceRange extends ComplexProperty {
       case XmlElementNames.StartDate:
         DateTime? startDate = await reader.ReadElementValueAsUnspecifiedDate();
         if (startDate != null) {
-          this._startDate = startDate;
+          _startDate = startDate;
           return true;
         }
 
@@ -114,19 +115,19 @@ abstract class RecurrenceRange extends ComplexProperty {
   /// Gets or sets the recurrence.
   /// </summary>
   /// <value>The recurrence.</value>
-  complex.Recurrence? get Recurrence => this._recurrence;
+  complex.Recurrence? get Recurrence => _recurrence;
 
-  set Recurrence(complex.Recurrence? value) => this._recurrence = value;
+  set Recurrence(complex.Recurrence? value) => _recurrence = value;
 
   /// <summary>
   /// Gets or sets the start date.
   /// </summary>
   /// <value>The start date.</value>
-  DateTime? get StartDate => this._startDate;
+  DateTime? get StartDate => _startDate;
 
   set StartDate(DateTime? value) {
-    if (this.CanSetFieldValue(this._startDate, value)) {
-      this._startDate = value;
+    if (CanSetFieldValue(_startDate, value)) {
+      _startDate = value;
       Changed();
     }
   }

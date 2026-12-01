@@ -32,7 +32,6 @@ import 'package:ews/Core/Responses/CreateAttachmentResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 
 /// <summary>
@@ -42,16 +41,14 @@ class CreateAttachmentRequest
     extends MultiResponseServiceRequest<CreateAttachmentResponse> {
   String? _parentItemId;
 
-  List<Attachment?> _attachments = <Attachment?>[];
+  final List<Attachment?> _attachments = <Attachment?>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CreateAttachmentRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateAttachmentRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  CreateAttachmentRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request..
@@ -59,7 +56,7 @@ class CreateAttachmentRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.ParentItemId, "ParentItemId");
+    EwsUtilities.ValidateParam(ParentItemId, "ParentItemId");
   }
 
   /// <summary>
@@ -70,8 +67,10 @@ class CreateAttachmentRequest
   /// <returns>Service response.</returns>
   @override
   CreateAttachmentResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new CreateAttachmentResponse(this.Attachments[responseIndex]);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return CreateAttachmentResponse(Attachments[responseIndex]);
   }
 
   /// <summary>
@@ -80,7 +79,7 @@ class CreateAttachmentRequest
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.Attachments.length;
+    return Attachments.length;
   }
 
   /// <summary>
@@ -117,13 +116,17 @@ class CreateAttachmentRequest
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.ParentItemId);
-    writer.WriteAttributeValue(XmlAttributeNames.Id, this.ParentItemId);
+      XmlNamespace.Messages,
+      XmlElementNames.ParentItemId,
+    );
+    writer.WriteAttributeValue(XmlAttributeNames.Id, ParentItemId);
     writer.WriteEndElement();
 
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.Attachments);
-    for (Attachment? attachment in this.Attachments) {
+      XmlNamespace.Messages,
+      XmlElementNames.Attachments,
+    );
+    for (Attachment? attachment in Attachments) {
       attachment!.WriteToXml(writer, attachment.GetXmlElementName());
     }
     writer.WriteEndElement();
@@ -141,36 +144,36 @@ class CreateAttachmentRequest
   /// <summary>
   /// Gets a value indicating whether the TimeZoneContext SOAP header should be emitted.
   /// </summary>
-//@override
-//        bool EmitTimeZoneHeader
-//        {
-//            get
-//            {
-//                for (ItemAttachment itemAttachment in this.attachments.OfType<ItemAttachment>())
-//                {
-//                    if ((itemAttachment.Item != null) && itemAttachment.Item.GetIsTimeZoneHeaderRequired(false /* isUpdateOperation */))
-//                    {
-//                        return true;
-//                    }
-//                }
-//
-//                return false;
-//            }
-//        }
+  //@override
+  //        bool EmitTimeZoneHeader
+  //        {
+  //            get
+  //            {
+  //                for (ItemAttachment itemAttachment in this.attachments.OfType<ItemAttachment>())
+  //                {
+  //                    if ((itemAttachment.Item != null) && itemAttachment.Item.GetIsTimeZoneHeaderRequired(false /* isUpdateOperation */))
+  //                    {
+  //                        return true;
+  //                    }
+  //                }
+  //
+  //                return false;
+  //            }
+  //        }
 
   /// <summary>
   /// Gets the attachments.
   /// </summary>
   /// <value>The attachments.</value>
-  List<Attachment?> get Attachments => this._attachments;
+  List<Attachment?> get Attachments => _attachments;
 
   /// <summary>
   /// Gets or sets the parent item id.
   /// </summary>
   /// <value>The parent item id.</value>
-  String? get ParentItemId => this._parentItemId;
+  String? get ParentItemId => _parentItemId;
 
   set ParentItemId(String? value) {
-    this._parentItemId = value;
+    _parentItemId = value;
   }
 }

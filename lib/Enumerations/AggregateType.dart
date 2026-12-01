@@ -35,5 +35,5 @@ enum AggregateType {
   /// <summary>
   /// The minimum value is calculated.
   /// </summary>
-  Maximum
+  Maximum,
 }

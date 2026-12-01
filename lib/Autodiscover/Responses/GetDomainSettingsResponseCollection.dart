@@ -35,7 +35,7 @@ class GetDomainSettingsResponseCollection
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverResponseCollection&lt;TResponse&gt;"/> class.
   /// </summary>
-  GetDomainSettingsResponseCollection() {}
+  GetDomainSettingsResponseCollection();
 
   /// <summary>
   /// Create a response instance.
@@ -43,7 +43,7 @@ class GetDomainSettingsResponseCollection
   /// <returns>GetDomainSettingsResponse.</returns>
   @override
   GetDomainSettingsResponse CreateResponseInstance() {
-    return new GetDomainSettingsResponse();
+    return GetDomainSettingsResponse();
   }
 
   /// <summary>

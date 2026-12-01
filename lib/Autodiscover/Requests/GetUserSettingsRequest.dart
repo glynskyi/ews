@@ -49,7 +49,7 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// </summary>
   /* private */
   static const String GetUserSettingsActionUri =
-      EwsUtilities.AutodiscoverSoapNamespace + "/Autodiscover/GetUserSettings";
+      "${EwsUtilities.AutodiscoverSoapNamespace}/Autodiscover/GetUserSettings";
 
   /// <summary>
   /// Expect this request to return the partner token.
@@ -62,10 +62,10 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// </summary>
   /// <param name="service">Autodiscover service associated with this request.</param>
   /// <param name="url">URL of Autodiscover service.</param>
-//        GetUserSettingsRequest(AutodiscoverService service, Uri url)
-//            : this(service, url, false)
-//        {
-//        }
+  //        GetUserSettingsRequest(AutodiscoverService service, Uri url)
+  //            : this(service, url, false)
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GetUserSettingsRequest"/> class.
@@ -73,13 +73,15 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// <param name="service">Autodiscover service associated with this request.</param>
   /// <param name="url">URL of Autodiscover service.</param>
   /// <param name="expectPartnerToken"></param>
-  GetUserSettingsRequest(AutodiscoverService service, Uri? url,
-      [bool expectPartnerToken = false])
-      : this.expectPartnerToken = expectPartnerToken,
-        super(service, url) {
+  GetUserSettingsRequest(
+    AutodiscoverService service,
+    Uri? url, [
+    bool expectPartnerToken = false,
+  ]) : expectPartnerToken = expectPartnerToken,
+       super(service, url) {
     // make an explicit https check.
     if (expectPartnerToken && url!.scheme.toLowerCase() != "https") {
-      throw new ServiceValidationException("Strings.HttpsIsRequired");
+      throw ServiceValidationException("Strings.HttpsIsRequired");
     }
   }
 
@@ -90,23 +92,26 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   void Validate() {
     super.Validate();
 
-    EwsUtilities.ValidateParam(this.SmtpAddresses, "smtpAddresses");
-    EwsUtilities.ValidateParam(this.Settings, "settings");
+    EwsUtilities.ValidateParam(SmtpAddresses, "smtpAddresses");
+    EwsUtilities.ValidateParam(Settings, "settings");
 
-    if (this.Settings!.length == 0) {
-      throw new ServiceValidationException(
-          "Strings.InvalidAutodiscoverSettingsCount");
+    if (Settings!.isEmpty) {
+      throw ServiceValidationException(
+        "Strings.InvalidAutodiscoverSettingsCount",
+      );
     }
 
-    if (this.SmtpAddresses!.length == 0) {
-      throw new ServiceValidationException(
-          "Strings.InvalidAutodiscoverSmtpAddressesCount");
+    if (SmtpAddresses!.isEmpty) {
+      throw ServiceValidationException(
+        "Strings.InvalidAutodiscoverSmtpAddressesCount",
+      );
     }
 
-    for (String smtpAddress in this.SmtpAddresses!) {
+    for (String smtpAddress in SmtpAddresses!) {
       if (StringUtils.IsNullOrEmpty(smtpAddress)) {
-        throw new ServiceValidationException(
-            "Strings.InvalidAutodiscoverSmtpAddress");
+        throw ServiceValidationException(
+          "Strings.InvalidAutodiscoverSmtpAddress",
+        );
       }
     }
   }
@@ -117,9 +122,9 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// <returns></returns>
   Future<GetUserSettingsResponseCollection> Execute() async {
     GetUserSettingsResponseCollection responses =
-        (await this.InternalExecute()) as GetUserSettingsResponseCollection;
+        (await InternalExecute()) as GetUserSettingsResponseCollection;
     if (responses.ErrorCode == AutodiscoverErrorCode.NoError) {
-      this.PostProcessResponses(responses);
+      PostProcessResponses(responses);
     }
     return responses;
   }
@@ -132,7 +137,7 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   void PostProcessResponses(GetUserSettingsResponseCollection responses) {
     // Note:The response collection may not include all of the requested users if the request has been throttled.
     for (int index = 0; index < responses.Count; index++) {
-      responses[index].SmtpAddress = this.SmtpAddresses![index];
+      responses[index].SmtpAddress = SmtpAddresses![index];
     }
   }
 
@@ -169,7 +174,7 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// <returns>AutodiscoverResponse</returns>
   @override
   AutodiscoverResponse CreateServiceResponse() {
-    return new GetUserSettingsResponseCollection();
+    return GetUserSettingsResponseCollection();
   }
 
   /// <summary>
@@ -179,9 +184,10 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.AutodiscoverSoapNamespacePrefix,
-        EwsUtilities.AutodiscoverSoapNamespace);
+      "xmlns",
+      EwsUtilities.AutodiscoverSoapNamespacePrefix,
+      EwsUtilities.AutodiscoverSoapNamespace,
+    );
   }
 
   /// <summary>
@@ -190,11 +196,12 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /// <param name="writer"></param>
   @override
   void WriteExtraCustomSoapHeadersToXml(EwsServiceXmlWriter writer) {
-    if (this.expectPartnerToken) {
+    if (expectPartnerToken) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Autodiscover,
-          XmlElementNames.BinarySecret,
-          base64.encode(ExchangeServiceBase.SessionKey!));
+        XmlNamespace.Autodiscover,
+        XmlElementNames.BinarySecret,
+        base64.encode(ExchangeServiceBase.SessionKey!),
+      );
     }
   }
 
@@ -205,26 +212,36 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, XmlElementNames.Request);
+      XmlNamespace.Autodiscover,
+      XmlElementNames.Request,
+    );
 
     writer.WriteStartElement(XmlNamespace.Autodiscover, XmlElementNames.Users);
 
-    for (String smtpAddress in this.SmtpAddresses!) {
+    for (String smtpAddress in SmtpAddresses!) {
       writer.WriteStartElement(XmlNamespace.Autodiscover, XmlElementNames.User);
 
       if (!StringUtils.IsNullOrEmpty(smtpAddress)) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Autodiscover, XmlElementNames.Mailbox, smtpAddress);
+          XmlNamespace.Autodiscover,
+          XmlElementNames.Mailbox,
+          smtpAddress,
+        );
       }
       writer.WriteEndElement(); // User
     }
     writer.WriteEndElement(); // Users
 
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, XmlElementNames.RequestedSettings);
-    for (UserSettingName setting in this.Settings!) {
+      XmlNamespace.Autodiscover,
+      XmlElementNames.RequestedSettings,
+    );
+    for (UserSettingName setting in Settings!) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.Setting, setting);
+        XmlNamespace.Autodiscover,
+        XmlElementNames.Setting,
+        setting,
+      );
     }
 
     writer.WriteEndElement(); // RequestedSettings
@@ -240,15 +257,19 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   Future<void> ReadSoapHeader(EwsXmlReader reader) async {
     await super.ReadSoapHeader(reader);
 
-    if (this.expectPartnerToken) {
+    if (expectPartnerToken) {
       if (reader.IsStartElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.PartnerToken)) {
-        this.PartnerToken = reader.ReadInnerXml();
+        XmlNamespace.Autodiscover,
+        XmlElementNames.PartnerToken,
+      )) {
+        PartnerToken = reader.ReadInnerXml();
       }
 
       if (reader.IsStartElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.PartnerTokenReference)) {
-        this.PartnerTokenReference = reader.ReadInnerXml();
+        XmlNamespace.Autodiscover,
+        XmlElementNames.PartnerTokenReference,
+      )) {
+        PartnerTokenReference = reader.ReadInnerXml();
       }
     }
   }

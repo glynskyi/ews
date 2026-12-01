@@ -27,7 +27,6 @@ import 'package:ews/ComplexProperties/Attachment.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart' as items;
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -50,29 +49,29 @@ class ItemAttachment extends Attachment {
   /// Initializes a new instance of the <see cref="ItemAttachment"/> class.
   /// </summary>
   /// <param name="owner">The owner of the attachment.</param>
-  ItemAttachment.withOwner(items.Item owner) : super.withOwner(owner);
+  ItemAttachment.withOwner(super.owner) : super.withOwner();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ItemAttachment"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
-  ItemAttachment.withExchangeService(ExchangeService service)
-      : super.withExchangeService(service);
+  ItemAttachment.withExchangeService(super.service)
+    : super.withExchangeService();
 
   /// <summary>
   /// Gets the item associated with the attachment.
   /// </summary>
-  items.Item? get Item => this._item;
+  items.Item? get Item => _item;
 
-  set(items.Item value) {
-    this.ThrowIfThisIsNotNew();
+  void set(items.Item value) {
+    ThrowIfThisIsNotNew();
 
-    if (this._item != null) {
-      this._item!.onChange.remove(this.ItemChanged);
+    if (_item != null) {
+      _item!.onChange.remove(ItemChanged);
     }
-    this._item = value;
-    if (this._item != null) {
-      this._item!.onChange.add(this.ItemChanged);
+    _item = value;
+    if (_item != null) {
+      _item!.onChange.add(ItemChanged);
     }
   }
 
@@ -82,8 +81,8 @@ class ItemAttachment extends Attachment {
   /// <param name="serviceObject">The service object that triggered the OnChange event.</param>
   /* private */
   void ItemChanged(ServiceObject serviceObject) {
-    if (this.Owner != null) {
-      this.Owner!.PropertyBag.Changed();
+    if (Owner != null) {
+      Owner!.PropertyBag.Changed();
     }
   }
 
@@ -106,11 +105,10 @@ class ItemAttachment extends Attachment {
     bool result = await super.TryReadElementFromXml(reader);
 
     if (!result) {
-      this._item =
-          EwsUtilities.CreateItemFromXmlElementName(this, reader.LocalName);
+      _item = EwsUtilities.CreateItemFromXmlElementName(this, reader.LocalName);
 
-      if (this._item != null) {
-        await this._item!.LoadFromXml(reader, true /* clearPropertyBag */);
+      if (_item != null) {
+        await _item!.LoadFromXml(reader, true /* clearPropertyBag */);
       }
     }
 
@@ -128,15 +126,16 @@ class ItemAttachment extends Attachment {
     await super.TryReadElementFromXml(reader);
 
     await reader.Read();
-    Type? itemClass =
-        EwsUtilities.GetItemTypeFromXmlElementName(reader.LocalName);
+    Type? itemClass = EwsUtilities.GetItemTypeFromXmlElementName(
+      reader.LocalName,
+    );
 
     if (itemClass != null) {
-      if (this._item == null || this._item.runtimeType != itemClass) {
-        throw new ServiceLocalException("Strings.AttachmentItemTypeMismatch");
+      if (_item == null || _item.runtimeType != itemClass) {
+        throw ServiceLocalException("Strings.AttachmentItemTypeMismatch");
       }
 
-      await this._item!.LoadFromXml(reader, false /* clearPropertyBag */);
+      await _item!.LoadFromXml(reader, false /* clearPropertyBag */);
       return true;
     }
 
@@ -151,7 +150,7 @@ class ItemAttachment extends Attachment {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    this.Item!.WriteToXml(writer);
+    Item!.WriteToXml(writer);
   }
 
   /// <summary>
@@ -160,13 +159,14 @@ class ItemAttachment extends Attachment {
   /// <param name="attachmentIndex">Index of this attachment.</param>
   @override
   void ValidateWithIndex(int attachmentIndex) {
-    if (StringUtils.IsNullOrEmpty(this.Name)) {
-      throw new ServiceValidationException(
-          "ItemAttachmentMustBeNamed($attachmentIndex)");
+    if (StringUtils.IsNullOrEmpty(Name)) {
+      throw ServiceValidationException(
+        "ItemAttachmentMustBeNamed($attachmentIndex)",
+      );
     }
 
     // Recurse through any items attached to item attachment.
-    this.Item!.Attachments.Validate();
+    Item!.Attachments.Validate();
   }
 
   /// <summary>
@@ -174,19 +174,19 @@ class ItemAttachment extends Attachment {
   /// </summary>
   /// <param name="additionalProperties">The optional additional properties to load.</param>
   void LoadWithProperties(List<PropertyDefinitionBase> additionalProperties) {
-    this.InternalLoad(null /* bodyType */, additionalProperties);
+    InternalLoad(null /* bodyType */, additionalProperties);
   }
 
-//        /// <summary>
-//        /// Loads this attachment.
-//        /// </summary>
-//        /// <param name="additionalProperties">The optional additional properties to load.</param>
-// void Load(Iterable<PropertyDefinitionBase> additionalProperties)
-//        {
-//            this.InternalLoad(
-//                null /* bodyType */,
-//                additionalProperties);
-//        }
+  //        /// <summary>
+  //        /// Loads this attachment.
+  //        /// </summary>
+  //        /// <param name="additionalProperties">The optional additional properties to load.</param>
+  // void Load(Iterable<PropertyDefinitionBase> additionalProperties)
+  //        {
+  //            this.InternalLoad(
+  //                null /* bodyType */,
+  //                additionalProperties);
+  //        }
 
   /// <summary>
   /// Loads this attachment.
@@ -194,19 +194,21 @@ class ItemAttachment extends Attachment {
   /// <param name="bodyType">The body type to load.</param>
   /// <param name="additionalProperties">The optional additional properties to load.</param>
   void LoadWithBodyTypeAndProperties(
-      BodyType bodyType, List<PropertyDefinitionBase> additionalProperties) {
-    this.InternalLoad(bodyType, additionalProperties);
+    BodyType bodyType,
+    List<PropertyDefinitionBase> additionalProperties,
+  ) {
+    InternalLoad(bodyType, additionalProperties);
   }
 
-//        /// <summary>
-//        /// Loads this attachment.
-//        /// </summary>
-//        /// <param name="bodyType">The body type to load.</param>
-//        /// <param name="additionalProperties">The optional additional properties to load.</param>
-// void Load(BodyType bodyType, Iterable<PropertyDefinitionBase> additionalProperties)
-//        {
-//            this.InternalLoad(
-//                bodyType,
-//                additionalProperties);
-//        }
+  //        /// <summary>
+  //        /// Loads this attachment.
+  //        /// </summary>
+  //        /// <param name="bodyType">The body type to load.</param>
+  //        /// <param name="additionalProperties">The optional additional properties to load.</param>
+  // void Load(BodyType bodyType, Iterable<PropertyDefinitionBase> additionalProperties)
+  //        {
+  //            this.InternalLoad(
+  //                bodyType,
+  //                additionalProperties);
+  //        }
 }

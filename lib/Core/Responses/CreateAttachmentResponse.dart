@@ -35,15 +35,19 @@ import 'package:ews/Xml/XmlNodeType.dart';
 /// Represents the response to an individual attachment creation operation.
 /// </summary>
 class CreateAttachmentResponse extends ServiceResponse {
-  /* private */ complex.Attachment? attachment;
+  /* private */
+  complex.Attachment? attachment;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CreateAttachmentResponse"/> class.
   /// </summary>
   /// <param name="attachment">The attachment.</param>
   CreateAttachmentResponse(complex.Attachment? attachment) : super() {
-    EwsUtilities.Assert(attachment != null, "CreateAttachmentResponse.ctor",
-        "attachment is null");
+    EwsUtilities.Assert(
+      attachment != null,
+      "CreateAttachmentResponse.ctor",
+      "attachment is null",
+    );
 
     this.attachment = attachment;
   }
@@ -57,17 +61,21 @@ class CreateAttachmentResponse extends ServiceResponse {
     await super.ReadElementsFromXml(reader);
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Attachments);
+      XmlNamespace.Messages,
+      XmlElementNames.Attachments,
+    );
 
     await reader.Read(nodeType: XmlNodeType.Element);
-    await this.attachment!.LoadFromXml(reader, reader.LocalName);
+    await attachment!.LoadFromXml(reader, reader.LocalName);
 
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Attachments);
+      XmlNamespace.Messages,
+      XmlElementNames.Attachments,
+    );
   }
 
   /// <summary>
   /// Gets the attachment that was created.
   /// </summary>
-  complex.Attachment? get Attachment => this.attachment;
+  complex.Attachment? get Attachment => attachment;
 }

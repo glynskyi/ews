@@ -26,8 +26,6 @@
 import 'dart:core';
 import 'dart:core' as core;
 
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/TypedPropertyDefinition.dart';
 
 /// <summary>
@@ -41,9 +39,12 @@ class StringPropertyDefinition extends TypedPropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  StringPropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  StringPropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Parses the specified value.

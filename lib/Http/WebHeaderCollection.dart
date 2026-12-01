@@ -1,5 +1,5 @@
 class WebHeaderCollection {
-  final _headers = Map<String, String?>();
+  final _headers = <String, String?>{};
 
   List<String> get AllKeys => _headers.keys.toList();
 

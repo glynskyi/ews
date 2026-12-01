@@ -25,8 +25,9 @@ import 'package:ews/Exceptions/ArgumentException.dart';
 
 /// The Class TimeSpan.
 class TimeSpan
-    implements Comparable<TimeSpan> //{, java.io.Serializable, Cloneable {
-{
+    implements
+        Comparable<TimeSpan> //{, java.io.Serializable, Cloneable {
+        {
   /// Constant serialized ID used for compatibility.
   static final int serialVersionUID = 1;
 
@@ -55,22 +56,20 @@ class TimeSpan
   /// static final TimeSpan MIN_VALUE = new TimeSpan(Long.MIN_VALUE);
 
   /// Represents the TimeSpan with a value of zero.
-  static final TimeSpan ZERO = new TimeSpan(0);
+  static final TimeSpan ZERO = TimeSpan(0);
 
   /// Creates a new instance of TimeSpan based on the number of milliseconds
   /// entered.
   ///
   /// @param time the number of milliseconds for this TimeSpan.
-  TimeSpan(int time) {
-    this.time = time;
-  }
+  TimeSpan(this.time);
 
   /// Creates a new TimeSpan object based on the unit and value entered.
   ///
   /// @param units the type of unit to use to create a TimeSpan instance.
   /// @param value the number of units to use to create a TimeSpan instance.
   TimeSpan.fromUnitAndValue(int units, int value) {
-    this.time = TimeSpan.toMilliseconds(units, value);
+    time = TimeSpan.toMilliseconds(units, value);
   }
 
   /*
@@ -86,10 +85,10 @@ class TimeSpan
    * @return a TimeSpan object representing the difference bewteen the two
    * Date objects.
    */
-//  static TimeSpan subtract(DateTime date1,
-//      DateTime date2) {
-//    return new TimeSpan(date1.getTime() - date2.getTime());
-//  }
+  //  static TimeSpan subtract(DateTime date1,
+  //      DateTime date2) {
+  //    return new TimeSpan(date1.getTime() - date2.getTime());
+  //  }
 
   /// Compares this object with the specified object for order. Returns a
   /// negative integer, zero, or a positive integer as this object is less
@@ -99,12 +98,13 @@ class TimeSpan
   /// @param o the Object to be compared.
   /// @return a negative integer, zero, or a positive integer as this object is
   /// less than, equal to, or greater than the specified object.
+  @override
   int compareTo(TimeSpan o) {
     TimeSpan compare = o;
-    if (this.time == compare.time) {
+    if (time == compare.time) {
       return 0;
     }
-    if (this.time > compare.time) {
+    if (time > compare.time) {
       return 1;
     }
     return -1;
@@ -119,7 +119,7 @@ class TimeSpan
   bool equals(Object obj) {
     if (obj is TimeSpan) {
       TimeSpan compare = obj;
-      if (this.time == compare.time) {
+      if (time == compare.time) {
         return true;
       }
     }
@@ -137,9 +137,9 @@ class TimeSpan
    * @see java.util.Hashtable
    */
   // todo : restore hashCode
-//  int hashCode() {
-//    return Long.valueOf(this.time).hashCode();
-//  }
+  //  int hashCode() {
+  //    return Long.valueOf(this.time).hashCode();
+  //  }
 
   /// Returns a string representation of the object in the format.
   /// "[-]d.hh:mm:ss.ff" where "-" is an optional sign for negative TimeSpan
@@ -147,9 +147,10 @@ class TimeSpan
   /// is seconds, and "ff" is milliseconds
   ///
   /// @return a string containing the number of milliseconds.
+  @override
   String toString() {
-    StringBuffer sb = new StringBuffer();
-    int millis = this.time;
+    StringBuffer sb = StringBuffer();
+    int millis = time;
     if (millis < 0) {
       sb.write("-");
       millis = -millis;
@@ -180,26 +181,26 @@ class TimeSpan
     return sb.toString();
   }
 
-//  /**
-//   * Returns a clone of this TimeSpan.
-//   *
-//   * @return a clone of this TimeSpan.
-//   */
-//  Object clone() {
-//    try {
-//      return super.clone();
-//    } catch (CloneNotSupportedException e) {
-//      LOG.error(e);
-//      throw new InternalError();
-//    }
-//  }
+  //  /**
+  //   * Returns a clone of this TimeSpan.
+  //   *
+  //   * @return a clone of this TimeSpan.
+  //   */
+  //  Object clone() {
+  //    try {
+  //      return super.clone();
+  //    } catch (CloneNotSupportedException e) {
+  //      LOG.error(e);
+  //      throw new InternalError();
+  //    }
+  //  }
 
   /// Indicates whether the value of the TimeSpan is positive.
   ///
   /// @return if the value of the TimeSpan is greater than
   /// zero.  otherwise.
   bool isPositive() {
-    return this.compareTo(TimeSpan.ZERO) > 0 ? true : false;
+    return compareTo(TimeSpan.ZERO) > 0 ? true : false;
   }
 
   /// Indicates whether the value of the TimeSpan is negative.
@@ -207,7 +208,7 @@ class TimeSpan
   /// @return if the value of the TimeSpan is less than zero.
   /// otherwise.
   bool isNegative() {
-    return this.compareTo(TimeSpan.ZERO) < 0 ? true : false;
+    return compareTo(TimeSpan.ZERO) < 0 ? true : false;
   }
 
   /// Indicates whether the value of the TimeSpan is zero.
@@ -215,14 +216,14 @@ class TimeSpan
   /// @return if the value of the TimeSpan is equal to zero.
   /// otherwise.
   bool isZero() {
-    return this.equals(TimeSpan.ZERO);
+    return equals(TimeSpan.ZERO);
   }
 
   /// Gets the number of milliseconds.
   ///
   /// @return the number of milliseconds.
   int get Milliseconds {
-    return (((this.time % TimeSpan.HOURS) % TimeSpan.MINUTES) %
+    return (((time % TimeSpan.HOURS) % TimeSpan.MINUTES) %
             TimeSpan.MILLISECONDS) ~/
         TimeSpan.MILLISECONDS;
   }
@@ -231,67 +232,63 @@ class TimeSpan
   ///
   /// @return the number of milliseconds.
   int getTotalMilliseconds() {
-    return this.time;
+    return time;
   }
 
   /// Gets the number of seconds (truncated).
   ///
   /// @return the number of seconds.
   int get Seconds {
-    return ((this.time % TimeSpan.HOURS) % TimeSpan.MINUTES) ~/
-        TimeSpan.SECONDS;
+    return ((time % TimeSpan.HOURS) % TimeSpan.MINUTES) ~/ TimeSpan.SECONDS;
   }
 
   /// Gets the number of seconds including fractional seconds.
   ///
   /// @return the number of seconds.
   double get TotalSeconds {
-    return this.time / 1000.0;
+    return time / 1000.0;
   }
 
   /// Gets the number of minutes (truncated).
   ///
   /// @return the number of minutes.
   int get Minutes {
-    return (this.time % TimeSpan.HOURS) ~/
-        TimeSpan.MINUTES; // (this.time/1000)/60;
+    return (time % TimeSpan.HOURS) ~/ TimeSpan.MINUTES; // (this.time/1000)/60;
   }
 
   /// Gets the number of minutes including fractional minutes.
   ///
   /// @return the number of minutes.
   double getTotalMinutes() {
-    return (this.time / 1000.0) / 60.0;
+    return (time / 1000.0) / 60.0;
   }
 
   /// Gets the number of hours (truncated).
   ///
   /// @return the number of hours.
   int get Hours {
-    return ((this.time / 1000) / 60) ~/ 60;
+    return ((time / 1000) / 60) ~/ 60;
   }
 
   /// Gets the number of hours including fractional hours.
   ///
   /// @return the number of hours.
   double getTotalHours() {
-    return ((this.time / 1000.0) / 60.0) / 60.0;
+    return ((time / 1000.0) / 60.0) / 60.0;
   }
 
   /// Gets the number of days (truncated).
   ///
   /// @return the number of days.
   int get Days {
-    return (((this.time / 1000) / 60) / 60) ~/ 24;
+    return (((time / 1000) / 60) / 60) ~/ 24;
   }
 
-  /**
-   * Gets the number of days including fractional days.
-   *
-   * @return the number of days.
-   */
+  /// Gets the number of days including fractional days.
+  ///
+  /// @return the number of days.
   double getTotalDays() {
-    return (((this.time / 1000.0) / 60.0) / 60.0) / 24.0;
+    return (((time / 1000.0) / 60.0) / 60.0) / 24.0;
   }
 
   /**
@@ -299,9 +296,9 @@ class TimeSpan
    *
    * @param timespan the TimeSpan to add to this TimeSpan.
    */
-//  void add(TimeSpan timespan) {
-//    add(TimeSpan.MILLISECONDS, timespan.time);
-//  }
+  //  void add(TimeSpan timespan) {
+  //    add(TimeSpan.MILLISECONDS, timespan.time);
+  //  }
 
   /**
    * Adds a number of units to this TimeSpan.
@@ -309,9 +306,9 @@ class TimeSpan
    * @param units the type of unit to add to this TimeSpan.
    * @param value the number of units to add to this TimeSpan.
    */
-//  void add(int units, int value) {
-//    this.time += TimeSpan.toMilliseconds(units, value);
-//  }
+  //  void add(int units, int value) {
+  //    this.time += TimeSpan.toMilliseconds(units, value);
+  //  }
 
   /// Compares two TimeSpan objects.
   ///
@@ -334,7 +331,7 @@ class TimeSpan
   ///
   /// @return a TimeSpan whose value is the absolute value of this TimeSpan.
   TimeSpan duration() {
-    return new TimeSpan(_abs(this.time));
+    return TimeSpan(_abs(time));
   }
 
   int _abs(int value) => value < 0 ? -value : value;
@@ -343,7 +340,7 @@ class TimeSpan
   ///
   /// @return a TimeSpan whose value is the negated value of this TimeSpan.
   TimeSpan negate() {
-    return new TimeSpan(-this.time);
+    return TimeSpan(-time);
   }
 
   /**
@@ -351,9 +348,9 @@ class TimeSpan
    *
    * @param timespan the TimeSpan to subtract from this TimeSpan.
    */
-//  void subtract(TimeSpan timespan) {
-//    subtract(TimeSpan.MILLISECONDS, timespan.time);
-//  }
+  //  void subtract(TimeSpan timespan) {
+  //    subtract(TimeSpan.MILLISECONDS, timespan.time);
+  //  }
 
   /**
    * Subtracts a number of units from this TimeSpan.
@@ -361,9 +358,9 @@ class TimeSpan
    * @param units the type of unit to subtract from this TimeSpan.
    * @param value the number of units to subtract from this TimeSpan.
    */
-//  void subtract(int units, int value) {
-//    add(units, -value);
-//  }
+  //  void subtract(int units, int value) {
+  //    add(units, -value);
+  //  }
 
   /// To milliseconds.
   ///
@@ -381,7 +378,7 @@ class TimeSpan
         millis = value * units;
         break;
       default:
-        throw new ArgumentException("Unrecognized units: $units");
+        throw ArgumentException("Unrecognized units: $units");
     }
     return millis;
   }
@@ -410,7 +407,7 @@ class TimeSpan
         millsec = int.parse(st1[2]);
         break;
       default:
-        throw new FormatException("Bad Format");
+        throw FormatException("Bad Format");
     }
     List<String> st = data.split(":");
     switch (st.length) {
@@ -418,24 +415,27 @@ class TimeSpan
         totMillSec = int.parse(str) * 24 * 60 * 60 * 1000;
         break;
       case 2:
-        totMillSec = (int.parse(st[0]) * 60 * 60 * 1000) +
+        totMillSec =
+            (int.parse(st[0]) * 60 * 60 * 1000) +
             (int.parse(st[1]) * 60 * 1000);
         break;
       case 3:
-        totMillSec = (int.parse(st[0]) * 60 * 60 * 1000) +
+        totMillSec =
+            (int.parse(st[0]) * 60 * 60 * 1000) +
             (int.parse(st[1]) * 60 * 1000) +
             (int.parse(st[2]) * 1000);
         break;
       case 4:
-        totMillSec = (int.parse(st[0]) * 24 * 60 * 60 * 1000) +
+        totMillSec =
+            (int.parse(st[0]) * 24 * 60 * 60 * 1000) +
             (int.parse(st[1]) * 60 * 60 * 1000) +
             (int.parse(st[2]) * 60 * 1000) +
             (int.parse(st[3]) * 1000);
         break;
       default:
-        throw new FormatException("Bad Format/Overflow");
+        throw FormatException("Bad Format/Overflow");
     }
     totMillSec += (days * 24 * 60 * 60 * 1000) + millsec;
-    return new TimeSpan(totMillSec);
+    return TimeSpan(totMillSec);
   }
 }

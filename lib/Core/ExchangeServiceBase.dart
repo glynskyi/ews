@@ -59,14 +59,14 @@ import 'EwsUtilities.dart';
 /// </summary>
 abstract class ExchangeServiceBase {
   /* private */
-//  static Lock lockObj = new Lock();
+  //  static Lock lockObj = new Lock();
 
   var _requestedServerVersion = ExchangeVersion.Exchange2013_SP1;
 
   /// <summary>
   /// Special HTTP status code that indicates that the account is locked.
   /// </summary>
-//        const HttpStatusCode AccountIsLocked = (HttpStatusCode)456;
+  //        const HttpStatusCode AccountIsLocked = (HttpStatusCode)456;
 
   /// <summary>
   /// The binary secret.
@@ -76,13 +76,13 @@ abstract class ExchangeServiceBase {
   /// <summary>
   /// Default UserAgent
   /// </summary>
-  static String _defaultUserAgent =
-      "ExchangeServicesClient/" + EwsUtilities.BuildVersion;
+  static final String _defaultUserAgent =
+      "ExchangeServicesClient/${EwsUtilities.BuildVersion}";
 
   /// <summary>
   /// Occurs when the http response headers of a server call is captured.
   /// </summary>
-// event ResponseHeadersCapturedHandler OnResponseHeadersCaptured;
+  // event ResponseHeadersCapturedHandler OnResponseHeadersCaptured;
   List<ResponseHeadersCapturedHandler> OnResponseHeadersCaptured = [];
 
   ExchangeCredentials? _credentials;
@@ -91,32 +91,37 @@ abstract class ExchangeServiceBase {
   bool _traceEnabled = false;
   bool _sendClientLatencies = true;
   List<enumerations.TraceFlags> _traceFlags = enumerations.TraceFlags.values;
-  ITraceListener _traceListener = new EwsTraceListener();
+  ITraceListener _traceListener = EwsTraceListener();
   bool _preAuthenticate = false;
   String _userAgent = _defaultUserAgent;
   bool _acceptGzipEncoding = true;
   bool _keepAlive = true;
   String? _connectionGroupName;
   String? _clientRequestId;
-  bool _returnClientRequestId = false;
-  http.CookieContainer _cookieContainer = new http.CookieContainer();
+  final bool _returnClientRequestId = false;
+  http.CookieContainer _cookieContainer = http.CookieContainer();
   datetime.TimeZone? _timeZone;
   TimeZoneDefinition? _timeZoneDefinition;
   ExchangeServerInfo? _serverInfo;
   IWebProxy? _webProxy;
-  Map<String, String> _httpHeaders = new Map<String, String>();
-  Map<String, String?> _httpResponseHeaders = new Map<String, String?>();
+  Map<String, String> _httpHeaders = <String, String>{};
+  final Map<String, String?> _httpResponseHeaders = <String, String?>{};
   IEwsHttpWebRequestFactory _ewsHttpWebRequestFactory =
-      new EwsHttpWebRequestFactory();
+      EwsHttpWebRequestFactory();
 
   /// <summary>
   /// Calls the custom SOAP header serialization event handlers, if defined.
   /// </summary>
   /// <param name="writer">The XmlWriter to which to write the custom SOAP headers.</param>
   void DoOnSerializeCustomSoapHeaders(XmlWriter? writer) {
-    EwsUtilities.Assert(writer != null,
-        "ExchangeService.DoOnSerializeCustomSoapHeaders", "writer is null");
-    this.OnSerializeCustomSoapHeaders.forEach((delegate) => delegate(writer));
+    EwsUtilities.Assert(
+      writer != null,
+      "ExchangeService.DoOnSerializeCustomSoapHeaders",
+      "writer is null",
+    );
+    for (var delegate in OnSerializeCustomSoapHeaders) {
+      delegate(writer);
+    }
   }
 
   /// <summary>
@@ -128,54 +133,55 @@ abstract class ExchangeServiceBase {
   /// <param name="allowAutoRedirect">If true, redirection responses will be automatically followed.</param>
   /// <returns>A initialized instance of HttpWebRequest.</returns>
   Future<IEwsHttpWebRequest> PrepareHttpWebRequestForUrl(
-      Uri url, bool acceptGzipEncoding, bool allowAutoRedirect) async {
+    Uri url,
+    bool acceptGzipEncoding,
+    bool allowAutoRedirect,
+  ) async {
     // Verify that the protocol is something that we can handle
     // todo("add service local exception")
     if ((url.scheme != "http") && (url.scheme != "https")) {
-      throw new ServiceLocalException("UnsupportedWebProtocol(${url.scheme})");
+      throw ServiceLocalException("UnsupportedWebProtocol(${url.scheme})");
     }
 
-    IEwsHttpWebRequest request = this
-        .HttpWebRequestFactory
-        .CreateRequestWithExchangeServiceAndUrl(this, url);
+    IEwsHttpWebRequest request =
+        HttpWebRequestFactory.CreateRequestWithExchangeServiceAndUrl(this, url);
 
-    request.PreAuthenticate = this.PreAuthenticate;
-    request.Timeout = this.Timeout;
-    this.SetContentType(request);
+    request.PreAuthenticate = PreAuthenticate;
+    request.Timeout = Timeout;
+    SetContentType(request);
     request.Method = "POST";
-    request.UserAgent = this.UserAgent;
+    request.UserAgent = UserAgent;
     request.AllowAutoRedirect = allowAutoRedirect;
-    request.CookieContainer = this.CookieContainer;
-    request.KeepAlive = this._keepAlive;
-    request.ConnectionGroupName = this._connectionGroupName;
+    request.CookieContainer = CookieContainer;
+    request.KeepAlive = _keepAlive;
+    request.ConnectionGroupName = _connectionGroupName;
 
     if (acceptGzipEncoding) {
       request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip,deflate");
     }
 
-    if (!StringUtils.IsNullOrEmpty(this._clientRequestId)) {
-      request.Headers.Add("client-request-id", this._clientRequestId);
-      if (this._returnClientRequestId) {
+    if (!StringUtils.IsNullOrEmpty(_clientRequestId)) {
+      request.Headers.Add("client-request-id", _clientRequestId);
+      if (_returnClientRequestId) {
         request.Headers.Add("return-client-request-id", "true");
       }
     }
 
-    if (this._webProxy != null) {
-      request.Proxy = this._webProxy;
+    if (_webProxy != null) {
+      request.Proxy = _webProxy;
     }
 
-    if (this.HttpHeaders.length > 0) {
-      this
-          .HttpHeaders
-          .entries
-          .forEach((kv) => request.Headers[kv.key] = kv.value);
+    if (HttpHeaders.isNotEmpty) {
+      for (var kv in HttpHeaders.entries) {
+        request.Headers[kv.key] = kv.value;
+      }
     }
 
-    request.UseDefaultCredentials = this.UseDefaultCredentials;
+    request.UseDefaultCredentials = UseDefaultCredentials;
     if (!request.UseDefaultCredentials!) {
-      ExchangeCredentials? serviceCredentials = this.Credentials;
+      ExchangeCredentials? serviceCredentials = Credentials;
       if (serviceCredentials == null) {
-        throw new ServiceLocalException("Strings.CredentialsRequired");
+        throw ServiceLocalException("Strings.CredentialsRequired");
       }
 
       // Make sure that credentials have been authenticated if required
@@ -185,7 +191,7 @@ abstract class ExchangeServiceBase {
       serviceCredentials.PrepareWebRequest(request);
     }
 
-    this._httpResponseHeaders.clear();
+    _httpResponseHeaders.clear();
 
     return request;
   }
@@ -208,37 +214,38 @@ abstract class ExchangeServiceBase {
   /// a SOAP fault is currently service specific.
   /// </remarks>
   void InternalProcessHttpErrorResponse(
-      IEwsHttpWebResponse httpWebResponse,
-      WebException webException,
-      enumerations.TraceFlags responseHeadersTraceFlag,
-      enumerations.TraceFlags responseTraceFlag) {
-//            EwsUtilities.Assert(
-//                httpWebResponse.StatusCode != HttpStatusCode.InternalServerError,
-//                "ExchangeServiceBase.InternalProcessHttpErrorResponse",
-//                "InternalProcessHttpErrorResponse does not handle 500 ISE errors, the caller is supposed to handle this.");
+    IEwsHttpWebResponse httpWebResponse,
+    WebException webException,
+    enumerations.TraceFlags responseHeadersTraceFlag,
+    enumerations.TraceFlags responseTraceFlag,
+  ) {
+    //            EwsUtilities.Assert(
+    //                httpWebResponse.StatusCode != HttpStatusCode.InternalServerError,
+    //                "ExchangeServiceBase.InternalProcessHttpErrorResponse",
+    //                "InternalProcessHttpErrorResponse does not handle 500 ISE errors, the caller is supposed to handle this.");
 
-    this.ProcessHttpResponseHeaders(responseHeadersTraceFlag, httpWebResponse);
+    ProcessHttpResponseHeaders(responseHeadersTraceFlag, httpWebResponse);
 
     // Deal with new HTTP error code indicating that account is locked.
     // The "unlock" URL is returned as the status description in the response.
     // todo("implement account lock check")
-//            if (httpWebResponse.StatusCode == ExchangeServiceBase.AccountIsLocked)
-//            {
-//                String location = httpWebResponse.StatusDescription;
-//
-//                Uri accountUnlockUrl = null;
-//                if (Uri.IsWellFormedUriString(location, UriKind.Absolute))
-//                {
-//                    accountUnlockUrl = new Uri(location);
-//                }
-//
-//                this.TraceMessage(responseTraceFlag, string.Format("Account is locked. Unlock URL is {0}", accountUnlockUrl));
-//
-//                throw new AccountIsLockedException(
-//                    string.Format(Strings.AccountIsLocked, accountUnlockUrl),
-//                    accountUnlockUrl,
-//                    webException);
-//            }
+    //            if (httpWebResponse.StatusCode == ExchangeServiceBase.AccountIsLocked)
+    //            {
+    //                String location = httpWebResponse.StatusDescription;
+    //
+    //                Uri accountUnlockUrl = null;
+    //                if (Uri.IsWellFormedUriString(location, UriKind.Absolute))
+    //                {
+    //                    accountUnlockUrl = new Uri(location);
+    //                }
+    //
+    //                this.TraceMessage(responseTraceFlag, string.Format("Account is locked. Unlock URL is {0}", accountUnlockUrl));
+    //
+    //                throw new AccountIsLockedException(
+    //                    string.Format(Strings.AccountIsLocked, accountUnlockUrl),
+    //                    accountUnlockUrl,
+    //                    webException);
+    //            }
   }
 
   /// <summary>
@@ -247,7 +254,9 @@ abstract class ExchangeServiceBase {
   /// <param name="httpWebResponse">The HTTP web response.</param>
   /// <param name="webException">The web exception.</param>
   void ProcessHttpErrorResponse(
-      IEwsHttpWebResponse httpWebResponse, WebException webException);
+    IEwsHttpWebResponse httpWebResponse,
+    WebException webException,
+  );
 
   /// <summary>
   /// Determines whether tracing is enabled for specified trace flag(s).
@@ -256,7 +265,7 @@ abstract class ExchangeServiceBase {
   /// <returns>True if tracing is enabled for specified trace flag(s).
   /// </returns>
   bool IsTraceEnabledFor(enumerations.TraceFlags traceFlag) {
-    return this.TraceEnabled && this.TraceFlags.contains(traceFlag);
+    return TraceEnabled && TraceFlags.contains(traceFlag);
   }
 
   /// <summary>
@@ -265,10 +274,10 @@ abstract class ExchangeServiceBase {
   /// <param name="traceType">Kind of trace entry.</param>
   /// <param name="logEntry">The entry to log.</param>
   void TraceMessage(enumerations.TraceFlags traceType, String logEntry) {
-    if (this.IsTraceEnabledFor(traceType)) {
+    if (IsTraceEnabledFor(traceType)) {
       String traceTypeStr = traceType.toString();
       String logMessage = EwsUtilities.FormatLogMessage(traceTypeStr, logEntry);
-      this.TraceListener.Trace(traceTypeStr, logMessage);
+      TraceListener.Trace(traceTypeStr, logMessage);
     }
   }
 
@@ -278,11 +287,13 @@ abstract class ExchangeServiceBase {
   /// <param name="traceType">Kind of trace entry.</param>
   /// <param name="stream">The stream containing XML.</param>
   void TraceXml(enumerations.TraceFlags traceType, MemoryStream stream) {
-    if (this.IsTraceEnabledFor(traceType)) {
+    if (IsTraceEnabledFor(traceType)) {
       String traceTypeStr = traceType.toString();
-      String logMessage =
-          EwsUtilities.FormatLogMessageWithXmlContent(traceTypeStr, stream);
-      this.TraceListener.Trace(traceTypeStr, logMessage);
+      String logMessage = EwsUtilities.FormatLogMessageWithXmlContent(
+        traceTypeStr,
+        stream,
+      );
+      TraceListener.Trace(traceTypeStr, logMessage);
     }
   }
 
@@ -292,13 +303,17 @@ abstract class ExchangeServiceBase {
   /// <param name="traceType">Kind of trace entry.</param>
   /// <param name="request">The request.</param>
   void TraceHttpRequestHeaders(
-      enumerations.TraceFlags traceType, IEwsHttpWebRequest request) {
-    if (this.IsTraceEnabledFor(traceType)) {
+    enumerations.TraceFlags traceType,
+    IEwsHttpWebRequest request,
+  ) {
+    if (IsTraceEnabledFor(traceType)) {
       String traceTypeStr = traceType.toString();
       String headersAsString = EwsUtilities.FormatHttpRequestHeaders(request);
-      String logMessage =
-          EwsUtilities.FormatLogMessage(traceTypeStr, headersAsString);
-      this.TraceListener.Trace(traceTypeStr, logMessage);
+      String logMessage = EwsUtilities.FormatLogMessage(
+        traceTypeStr,
+        headersAsString,
+      );
+      TraceListener.Trace(traceTypeStr, logMessage);
     }
   }
 
@@ -308,10 +323,12 @@ abstract class ExchangeServiceBase {
   /// <param name="traceType">Kind of trace entry.</param>
   /// <param name="response">The response.</param>
   void ProcessHttpResponseHeaders(
-      enumerations.TraceFlags traceType, IEwsHttpWebResponse response) {
-    this._TraceHttpResponseHeaders(traceType, response);
+    enumerations.TraceFlags traceType,
+    IEwsHttpWebResponse response,
+  ) {
+    _TraceHttpResponseHeaders(traceType, response);
 
-    this._SaveHttpResponseHeaders(response.Headers);
+    _SaveHttpResponseHeaders(response.Headers);
   }
 
   /// <summary>
@@ -320,13 +337,17 @@ abstract class ExchangeServiceBase {
   /// <param name="traceType">Kind of trace entry.</param>
   /// <param name="response">The response.</param>
   void _TraceHttpResponseHeaders(
-      enumerations.TraceFlags traceType, IEwsHttpWebResponse response) {
-    if (this.IsTraceEnabledFor(traceType)) {
+    enumerations.TraceFlags traceType,
+    IEwsHttpWebResponse response,
+  ) {
+    if (IsTraceEnabledFor(traceType)) {
       String traceTypeStr = traceType.toString();
       String headersAsString = EwsUtilities.FormatHttpResponseHeaders(response);
-      String logMessage =
-          EwsUtilities.FormatLogMessage(traceTypeStr, headersAsString);
-      this.TraceListener.Trace(traceTypeStr, logMessage);
+      String logMessage = EwsUtilities.FormatLogMessage(
+        traceTypeStr,
+        headersAsString,
+      );
+      TraceListener.Trace(traceTypeStr, logMessage);
     }
   }
 
@@ -335,20 +356,21 @@ abstract class ExchangeServiceBase {
   /// </summary>
   /// <param name="headers">The response headers</param>
   void _SaveHttpResponseHeaders(WebHeaderCollection headers) {
-    this._httpResponseHeaders.clear();
+    _httpResponseHeaders.clear();
 
     for (String key in headers.AllKeys) {
-      OutParam<String> existingValue = new OutParam();
+      OutParam<String> existingValue = OutParam();
 
-      if (this._httpResponseHeaders.containsKey(key)) {
-        this._httpResponseHeaders[key] =
-            existingValue.param! + "," + headers[key]!;
+      if (_httpResponseHeaders.containsKey(key)) {
+        _httpResponseHeaders[key] = "${existingValue.param!},${headers[key]!}";
       } else {
-        this._httpResponseHeaders[key] = headers[key];
+        _httpResponseHeaders[key] = headers[key];
       }
     }
 
-    this.OnResponseHeadersCaptured.forEach((delegate) => delegate(headers));
+    for (var delegate in OnResponseHeadersCaptured) {
+      delegate(headers);
+    }
   }
 
   /// <summary>
@@ -357,48 +379,48 @@ abstract class ExchangeServiceBase {
   /// <param name="value">The value.</param>
   /// <returns>DateTime</returns>
   DateTime? ConvertUniversalDateTimeStringToLocalDateTime(String? value) {
-//          throw NotImplementedException("ConvertUniversalDateTimeStringToLocalDateTime($value)")
+    //          throw NotImplementedException("ConvertUniversalDateTimeStringToLocalDateTime($value)")
     if (StringUtils.IsNullOrEmpty(value)) {
       return null;
     } else {
       return DateTime.parse(value!);
     }
-//            if (StringUtils.IsNullOrEmpty(value))
-//            {
-//                return null;
-//            }
-//            else
-//            {
-//                // Assume an unbiased date/time is in UTC. Convert to UTC otherwise.
-//                DateTime dateTime = DateTime.Parse(
-//                    value,
-//                    CultureInfo.InvariantCulture,
-//                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
-//
-//                if (this.TimeZone == TimeZoneInfo.Utc)
-//                {
-//                    // This returns a DateTime with Kind.Utc
-//                    return dateTime;
-//                }
-//                else
-//                {
-//                    DateTime localTime = EwsUtilities.ConvertTime(
-//                        dateTime,
-//                        TimeZoneInfo.Utc,
-//                        this.TimeZone);
-//
-//                    if (EwsUtilities.IsLocalTimeZone(this.TimeZone))
-//                    {
-//                        // This returns a DateTime with Kind.Local
-//                        return new DateTime(localTime.Ticks, DateTimeKind.Local);
-//                    }
-//                    else
-//                    {
-//                        // This returns a DateTime with Kind.Unspecified
-//                        return localTime;
-//                    }
-//                }
-//            }
+    //            if (StringUtils.IsNullOrEmpty(value))
+    //            {
+    //                return null;
+    //            }
+    //            else
+    //            {
+    //                // Assume an unbiased date/time is in UTC. Convert to UTC otherwise.
+    //                DateTime dateTime = DateTime.Parse(
+    //                    value,
+    //                    CultureInfo.InvariantCulture,
+    //                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+    //
+    //                if (this.TimeZone == TimeZoneInfo.Utc)
+    //                {
+    //                    // This returns a DateTime with Kind.Utc
+    //                    return dateTime;
+    //                }
+    //                else
+    //                {
+    //                    DateTime localTime = EwsUtilities.ConvertTime(
+    //                        dateTime,
+    //                        TimeZoneInfo.Utc,
+    //                        this.TimeZone);
+    //
+    //                    if (EwsUtilities.IsLocalTimeZone(this.TimeZone))
+    //                    {
+    //                        // This returns a DateTime with Kind.Local
+    //                        return new DateTime(localTime.Ticks, DateTimeKind.Local);
+    //                    }
+    //                    else
+    //                    {
+    //                        // This returns a DateTime with Kind.Unspecified
+    //                        return localTime;
+    //                    }
+    //                }
+    //            }
   }
 
   /// <summary>
@@ -415,17 +437,17 @@ abstract class ExchangeServiceBase {
     } else {
       return DateTime.parse(value!);
     }
-//            if (StringUtils.IsNullOrEmpty(value))
-//            {
-//                return null;
-//            }
-//            else
-//            {
-//                DateTimeOffset dateTimeOffset = DateTimeOffset.Parse(value, CultureInfo.InvariantCulture);
-//
-//                // Return only the date part with the kind==Unspecified.
-//                return dateTimeOffset.Date;
-//            }
+    //            if (StringUtils.IsNullOrEmpty(value))
+    //            {
+    //                return null;
+    //            }
+    //            else
+    //            {
+    //                DateTimeOffset dateTimeOffset = DateTimeOffset.Parse(value, CultureInfo.InvariantCulture);
+    //
+    //                // Return only the date part with the kind==Unspecified.
+    //                return dateTimeOffset.Date;
+    //            }
   }
 
   /// <summary>
@@ -439,70 +461,71 @@ abstract class ExchangeServiceBase {
     final formatted = dateFormat.format(value);
     if (!value.isUtc) {
       print(
-          "!! .. unsafe ConvertDateTimeToUniversalDateTimeString($value) => $formatted");
+        "!! .. unsafe ConvertDateTimeToUniversalDateTimeString($value) => $formatted",
+      );
     }
     return formatted;
-//            DateTime dateTime;
-//
-//            switch (value.Kind)
-//            {
-//                case DateTimeKind.Unspecified:
-//                    dateTime = EwsUtilities.ConvertTime(
-//                        value,
-//                        this.TimeZone,
-//                        TimeZoneInfo.Utc);
-//
-//                    break;
-//                case DateTimeKind.Local:
-//                    dateTime = EwsUtilities.ConvertTime(
-//                        value,
-//                        TimeZoneInfo.Local,
-//                        TimeZoneInfo.Utc);
-//
-//                    break;
-//                default:
-//                    // The date is already in UTC, no need to convert it.
-//                    dateTime = value;
-//
-//                    break;
-//            }
-//            return dateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+    //            DateTime dateTime;
+    //
+    //            switch (value.Kind)
+    //            {
+    //                case DateTimeKind.Unspecified:
+    //                    dateTime = EwsUtilities.ConvertTime(
+    //                        value,
+    //                        this.TimeZone,
+    //                        TimeZoneInfo.Utc);
+    //
+    //                    break;
+    //                case DateTimeKind.Local:
+    //                    dateTime = EwsUtilities.ConvertTime(
+    //                        value,
+    //                        TimeZoneInfo.Local,
+    //                        TimeZoneInfo.Utc);
+    //
+    //                    break;
+    //                default:
+    //                    // The date is already in UTC, no need to convert it.
+    //                    dateTime = value;
+    //
+    //                    break;
+    //            }
+    //            return dateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
   }
 
   /// <summary>
   /// Register the custom auth module to support non-ascii upn authentication if the server supports that
   /// </summary>
-//        void RegisterCustomBasicAuthModule()
-//        {
-//            if (this.RequestedServerVersion.index >= ExchangeVersion.Exchange2013_SP1.index)
-//            {
-//                BasicAuthModuleForUTF8.InstantiateIfNeeded();
-//            }
-//        }
+  //        void RegisterCustomBasicAuthModule()
+  //        {
+  //            if (this.RequestedServerVersion.index >= ExchangeVersion.Exchange2013_SP1.index)
+  //            {
+  //                BasicAuthModuleForUTF8.InstantiateIfNeeded();
+  //            }
+  //        }
 
   /// <summary>
   /// Sets the user agent to a custom value
   /// </summary>
   /// <param name="userAgent">User agent String to set on the service</param>
   void SetCustomUserAgent(String userAgent) {
-    this._userAgent = userAgent;
+    _userAgent = userAgent;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeServiceBase"/> class.
   /// </summary>
-//        ExchangeServiceBase()
-//            : this.withTimeZone(TimeZoneInfo.Local);
+  //        ExchangeServiceBase()
+  //            : this.withTimeZone(TimeZoneInfo.Local);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeServiceBase"/> class.
   /// </summary>
   /// <param name="timeZone">The time zone to which the service is scoped.</param>
-//        ExchangeServiceBase.withTimeZone(TimeZoneInfo timeZone)
-//        {
-//            this.timeZone = timeZone;
-//            this.UseDefaultCredentials = true;
-//        }
+  //        ExchangeServiceBase.withTimeZone(TimeZoneInfo timeZone)
+  //        {
+  //            this.timeZone = timeZone;
+  //            this.UseDefaultCredentials = true;
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeServiceBase"/> class.
@@ -511,7 +534,7 @@ abstract class ExchangeServiceBase {
   ExchangeServiceBase.withVersion(ExchangeVersion requestedServerVersion)
   //: this(requestedServerVersion, TimeZoneInfo.Local)
   {
-    this._requestedServerVersion = requestedServerVersion;
+    _requestedServerVersion = requestedServerVersion;
   }
 
   /// <summary>
@@ -519,11 +542,11 @@ abstract class ExchangeServiceBase {
   /// </summary>
   /// <param name="requestedServerVersion">The requested server version.</param>
   /// <param name="timeZone">The time zone to which the service is scoped.</param>
-//        ExchangeServiceBase(ExchangeVersion requestedServerVersion, TimeZoneInfo timeZone)
-//            : this(timeZone)
-//        {
-//            this.requestedServerVersion = requestedServerVersion;
-//        }
+  //        ExchangeServiceBase(ExchangeVersion requestedServerVersion, TimeZoneInfo timeZone)
+  //            : this(timeZone)
+  //        {
+  //            this.requestedServerVersion = requestedServerVersion;
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeServiceBase"/> class.
@@ -531,35 +554,37 @@ abstract class ExchangeServiceBase {
   /// <param name="service">The other service.</param>
   /// <param name="requestedServerVersion">The requested server version.</param>
   ExchangeServiceBase.withExchangeServiceAndExchangeVersion(
-      ExchangeServiceBase service, ExchangeVersion requestedServerVersion)
+    ExchangeServiceBase service,
+    ExchangeVersion requestedServerVersion,
+  )
   //: this(requestedServerVersion, TimeZoneInfo.Local)
   {
-    this._requestedServerVersion = requestedServerVersion;
-    this._useDefaultCredentials = service._useDefaultCredentials;
-    this._credentials = service._credentials;
-    this._traceEnabled = service._traceEnabled;
-    this._traceListener = service._traceListener;
-    this._traceFlags = service._traceFlags;
-    this._timeout = service._timeout;
-    this._preAuthenticate = service._preAuthenticate;
-    this._userAgent = service._userAgent;
-    this._acceptGzipEncoding = service._acceptGzipEncoding;
-    this._keepAlive = service._keepAlive;
-    this._connectionGroupName = service._connectionGroupName;
-    this._timeZone = service._timeZone;
-    this._httpHeaders = service._httpHeaders;
-    this._ewsHttpWebRequestFactory = service._ewsHttpWebRequestFactory;
-    this._webProxy = service._webProxy;
+    _requestedServerVersion = requestedServerVersion;
+    _useDefaultCredentials = service._useDefaultCredentials;
+    _credentials = service._credentials;
+    _traceEnabled = service._traceEnabled;
+    _traceListener = service._traceListener;
+    _traceFlags = service._traceFlags;
+    _timeout = service._timeout;
+    _preAuthenticate = service._preAuthenticate;
+    _userAgent = service._userAgent;
+    _acceptGzipEncoding = service._acceptGzipEncoding;
+    _keepAlive = service._keepAlive;
+    _connectionGroupName = service._connectionGroupName;
+    _timeZone = service._timeZone;
+    _httpHeaders = service._httpHeaders;
+    _ewsHttpWebRequestFactory = service._ewsHttpWebRequestFactory;
+    _webProxy = service._webProxy;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeServiceBase"/> class from existing one.
   /// </summary>
   /// <param name="service">The other service.</param>
-//        ExchangeServiceBase(ExchangeServiceBase service)
-//            : this(service, service.RequestedServerVersion)
-//        {
-//        }
+  //        ExchangeServiceBase(ExchangeServiceBase service)
+  //            : this(service, service.RequestedServerVersion)
+  //        {
+  //        }
 
   /// <summary>
   /// Validates this instance.
@@ -570,83 +595,79 @@ abstract class ExchangeServiceBase {
   /// Gets or sets the cookie container.
   /// </summary>
   /// <value>The cookie container.</value>
-  http.CookieContainer get CookieContainer => this._cookieContainer;
+  http.CookieContainer get CookieContainer => _cookieContainer;
 
   set CookieContainer(http.CookieContainer value) {
-    this._cookieContainer = value;
+    _cookieContainer = value;
   }
 
   /// <summary>
   /// Gets the time zone this service is scoped to.
   /// </summary>
-  datetime.TimeZone? get TimeZone => this._timeZone;
+  datetime.TimeZone? get TimeZone => _timeZone;
 
   /// <summary>
   /// Gets a time zone definition generated from the time zone info to which this service is scoped.
   /// </summary>
-//        TimeZoneDefinition get TimeZoneDefinition =>
-//            {
-//                if (this.timeZoneDefinition == null)
-//                {
-//                    this.timeZoneDefinition = new TimeZoneDefinition(this.TimeZone);
-//                }
-//
-//                return this.timeZoneDefinition;
-//            }
+  //        TimeZoneDefinition get TimeZoneDefinition =>
+  //            {
+  //                if (this.timeZoneDefinition == null)
+  //                {
+  //                    this.timeZoneDefinition = new TimeZoneDefinition(this.TimeZone);
+  //                }
+  //
+  //                return this.timeZoneDefinition;
+  //            }
 
   /// <summary>
   /// Gets or sets a value indicating whether client latency info is push to server.
   /// </summary>
-  bool get SendClientLatencies => this._sendClientLatencies;
+  bool get SendClientLatencies => _sendClientLatencies;
 
   set SendClientLatencies(bool value) {
-    this._sendClientLatencies = value;
+    _sendClientLatencies = value;
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether tracing is enabled.
   /// </summary>
-  bool get TraceEnabled => this._traceEnabled;
+  bool get TraceEnabled => _traceEnabled;
 
   set TraceEnabled(bool value) {
-    this._traceEnabled = value;
-    if (this._traceEnabled && (this._traceListener == null)) {
-      this._traceListener = new EwsTraceListener();
-    }
+    _traceEnabled = value;
   }
 
   /// <summary>
   /// Gets or sets the trace flags.
   /// </summary>
   /// <value>The trace flags.</value>
-  List<enumerations.TraceFlags> get TraceFlags => this._traceFlags;
+  List<enumerations.TraceFlags> get TraceFlags => _traceFlags;
 
   set TraceFlags(List<enumerations.TraceFlags> value) {
-    this._traceFlags = value;
+    _traceFlags = value;
   }
 
   /// <summary>
   /// Gets or sets the trace listener.
   /// </summary>
   /// <value>The trace listener.</value>
-  ITraceListener get TraceListener => this._traceListener;
+  ITraceListener get TraceListener => _traceListener;
 
   set TraceListener(ITraceListener value) {
-    this._traceListener = value;
-    this._traceEnabled = value != null;
+    _traceListener = value;
+    _traceEnabled = true;
   }
 
   /// <summary>
   /// Gets or sets the credentials used to authenticate with the Exchange Web Services. Setting the Credentials property
   /// automatically sets the UseDefaultCredentials to false.
   /// </summary>
-  ExchangeCredentials? get Credentials => this._credentials;
+  ExchangeCredentials? get Credentials => _credentials;
 
   set Credentials(ExchangeCredentials? value) {
-    this._credentials = value;
-    this._useDefaultCredentials = false;
-    this._cookieContainer = new http
-        .CookieContainer(); // Changing credentials resets the Cookie container
+    _credentials = value;
+    _useDefaultCredentials = false;
+    _cookieContainer = http.CookieContainer(); // Changing credentials resets the Cookie container
   }
 
   /// <summary>
@@ -654,15 +675,14 @@ abstract class ExchangeServiceBase {
   /// authenticate with the Exchange Web Services. Setting UseDefaultCredentials to true automatically sets the Credentials
   /// property to null.
   /// </summary>
-  bool get UseDefaultCredentials => this._useDefaultCredentials;
+  bool get UseDefaultCredentials => _useDefaultCredentials;
 
   set UseDefaultCredentials(bool value) {
-    this._useDefaultCredentials = value;
+    _useDefaultCredentials = value;
 
     if (value) {
-      this._credentials = null;
-      this._cookieContainer = new http
-          .CookieContainer(); // Changing credentials resets the Cookie container
+      _credentials = null;
+      _cookieContainer = http.CookieContainer(); // Changing credentials resets the Cookie container
     }
   }
 
@@ -670,23 +690,23 @@ abstract class ExchangeServiceBase {
   /// Gets or sets the timeout used when sending HTTP requests and when receiving HTTP responses, in milliseconds.
   /// Defaults to 100000.
   /// </summary>
-  int get Timeout => this._timeout;
+  int get Timeout => _timeout;
 
   set Timeout(int value) {
     if (value < 1) {
-      throw new ArgumentException("Strings.TimeoutMustBeGreaterThanZero");
+      throw ArgumentException("Strings.TimeoutMustBeGreaterThanZero");
     }
 
-    this._timeout = value;
+    _timeout = value;
   }
 
   /// <summary>
   /// Gets or sets a value that indicates whether HTTP pre-authentication should be performed.
   /// </summary>
-  bool get PreAuthenticate => this._preAuthenticate;
+  bool get PreAuthenticate => _preAuthenticate;
 
   set PreAuthenticate(bool value) {
-    this._preAuthenticate = value;
+    _preAuthenticate = value;
   }
 
   /// <summary>
@@ -696,94 +716,94 @@ abstract class ExchangeServiceBase {
   /// This value will tell the server that the client is able to handle GZip compression encoding. The server
   /// will only send Gzip compressed content if it has been configured to do so.
   /// </remarks>
-  bool get AcceptGzipEncoding => this._acceptGzipEncoding;
+  bool get AcceptGzipEncoding => _acceptGzipEncoding;
 
   set AcceptGzipEncoding(bool value) {
-    this._acceptGzipEncoding = value;
+    _acceptGzipEncoding = value;
   }
 
   /// <summary>
   /// Gets the requested server version.
   /// </summary>
   /// <value>The requested server version.</value>
-  ExchangeVersion get RequestedServerVersion => this._requestedServerVersion;
+  ExchangeVersion get RequestedServerVersion => _requestedServerVersion;
 
   /// <summary>
   /// Gets or sets the user agent.
   /// </summary>
   /// <value>The user agent.</value>
-  String get UserAgent => this._userAgent;
+  String get UserAgent => _userAgent;
 
   set UserAgent(String value) {
-    this._userAgent = value;
+    _userAgent = value;
   }
 
   /// <summary>
   /// Gets information associated with the server that processed the last request.
   /// Will be null if no requests have been processed.
   /// </summary>
-  ExchangeServerInfo? get ServerInfo => this._serverInfo;
+  ExchangeServerInfo? get ServerInfo => _serverInfo;
 
   set ServerInfo(ExchangeServerInfo? value) {
-    this._serverInfo = value;
+    _serverInfo = value;
   }
 
   /// <summary>
   /// Gets or sets the web proxy that should be used when sending requests to EWS.
   /// Set this property to null to use the default web proxy.
   /// </summary>
-  IWebProxy? get WebProxy => this._webProxy;
+  IWebProxy? get WebProxy => _webProxy;
 
   set WebProxt(IWebProxy value) {
-    this._webProxy = value;
+    _webProxy = value;
   }
 
   /// <summary>
   /// Gets or sets if the request to the internet resource should contain a Connection HTTP header with the value Keep-alive
   /// </summary>
-  bool get KeepAlive => this._keepAlive;
+  bool get KeepAlive => _keepAlive;
 
   set KeepAlive(bool value) {
-    this._keepAlive = value;
+    _keepAlive = value;
   }
 
   /// <summary>
   /// Gets or sets the name of the connection group for the request.
   /// </summary>
-  String? get ConnectionGroupName => this._connectionGroupName;
+  String? get ConnectionGroupName => _connectionGroupName;
 
   set ConnectionGroupName(String? value) {
-    this._connectionGroupName = value;
+    _connectionGroupName = value;
   }
 
   /// <summary>
   /// Gets or sets the request id for the request.
   /// </summary>
-  String? get ClientRequestId => this._clientRequestId;
+  String? get ClientRequestId => _clientRequestId;
 
   set ClientRequestId(String? value) {
-    this._clientRequestId = value;
+    _clientRequestId = value;
   }
 
   /// <summary>
   /// Gets or sets a flag to indicate whether the client requires the server side to return the  request id.
   /// </summary>
 
-// bool ReturnClientRequestId
-//        {
-//            get { return this.returnClientRequestId; }
-//            set { this.returnClientRequestId = value; }
-//        }
+  // bool ReturnClientRequestId
+  //        {
+  //            get { return this.returnClientRequestId; }
+  //            set { this.returnClientRequestId = value; }
+  //        }
 
   /// <summary>
   /// Gets a collection of HTTP headers that will be sent with each request to EWS.
   /// </summary>
-  Map<String, String> get HttpHeaders => this._httpHeaders;
+  Map<String, String> get HttpHeaders => _httpHeaders;
 
   /// <summary>
   /// Gets a collection of HTTP headers from the last response.
   /// </summary>
-  Map<String, String?> get HttpResponseHeaders => this._httpResponseHeaders;
+  Map<String, String?> get HttpResponseHeaders => _httpResponseHeaders;
 
   /// <summary>
   /// Gets the session key.
@@ -794,8 +814,9 @@ abstract class ExchangeServiceBase {
       Random randomNumberGenerator = Random();
       ExchangeServiceBase._binarySecret = Uint8List(256 ~/ 8);
       for (int i = 0; i < ExchangeServiceBase._binarySecret!.length; i++) {
-        ExchangeServiceBase._binarySecret![i] =
-            randomNumberGenerator.nextInt(256);
+        ExchangeServiceBase._binarySecret![i] = randomNumberGenerator.nextInt(
+          256,
+        );
       }
     }
     return ExchangeServiceBase._binarySecret;
@@ -805,12 +826,10 @@ abstract class ExchangeServiceBase {
   /// Gets or sets the HTTP web request factory.
   /// </summary>
   IEwsHttpWebRequestFactory get HttpWebRequestFactory =>
-      this._ewsHttpWebRequestFactory;
+      _ewsHttpWebRequestFactory;
 
   set HttpWebRequestFactory(IEwsHttpWebRequestFactory value) {
-    // If new value is null, reset to default factory.
-    this._ewsHttpWebRequestFactory =
-        (value == null) ? new EwsHttpWebRequestFactory() : value;
+    _ewsHttpWebRequestFactory = value;
   }
 
   /// <summary>
@@ -823,5 +842,5 @@ abstract class ExchangeServiceBase {
   /// </summary>
   List<CustomXmlSerializationDelegate> OnSerializeCustomSoapHeaders = [];
 
-// event CustomXmlSerializationDelegate OnSerializeCustomSoapHeaders;
+  // event CustomXmlSerializationDelegate OnSerializeCustomSoapHeaders;
 }

@@ -40,5 +40,5 @@ enum DateTimePrecision {
   /// <summary>
   /// Milliseconds
   /// </summary>
-  Milliseconds
+  Milliseconds,
 }

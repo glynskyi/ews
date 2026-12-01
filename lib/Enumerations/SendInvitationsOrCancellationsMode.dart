@@ -50,5 +50,5 @@ enum SendInvitationsOrCancellationsMode {
   /// <summary>
   /// Meeting invitations/cancellations are sent only to attendees that have been added or modified and a copy is saved in the organizer's Sent Items folder.
   /// </summary>
-  SendToChangedAndSaveCopy
+  SendToChangedAndSaveCopy,
 }

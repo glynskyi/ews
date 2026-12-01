@@ -1,17 +1,18 @@
-import 'package:ews/Interfaces/ITraceListener.dart';
 import 'package:ews/ews.dart';
 import 'package:test/test.dart';
 
 import '_shared.dart';
 
-main() {
+void main() {
   test('tests enabled trace', () async {
     final traceListener = MemoryTraceListener();
     final exchangeService = prepareExchangeService(primaryUserCredential)
       ..TraceEnabled = true
       ..TraceListener = traceListener;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString(), isNotEmpty);
   });
 
@@ -21,7 +22,9 @@ main() {
       ..TraceListener = traceListener
       ..TraceEnabled = false;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString(), isEmpty);
   });
 
@@ -31,7 +34,9 @@ main() {
       ..TraceFlags = [TraceFlags.EwsRequestHttpHeaders]
       ..TraceListener = traceListener;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString().toLowerCase(), contains("accept-encoding"));
   });
 
@@ -41,7 +46,9 @@ main() {
       ..TraceFlags = [TraceFlags.EwsResponseHttpHeaders]
       ..TraceListener = traceListener;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString().toLowerCase(), contains("request-id"));
   });
 
@@ -51,7 +58,9 @@ main() {
       ..TraceFlags = [TraceFlags.EwsRequest]
       ..TraceListener = traceListener;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString(), contains("DistinguishedFolderId"));
   });
 
@@ -61,7 +70,9 @@ main() {
       ..TraceFlags = [TraceFlags.EwsResponse]
       ..TraceListener = traceListener;
     await Folder.BindWithWellKnownFolder(
-        exchangeService, WellKnownFolderName.Notes);
+      exchangeService,
+      WellKnownFolderName.Notes,
+    );
     expect(traceListener.toString(), contains("GetFolderResponseMessage"));
   });
 }

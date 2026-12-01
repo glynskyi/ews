@@ -139,5 +139,5 @@ enum PhoneNumberKey {
   /// <summary>
   /// Msn number.
   /// </summary>
-  Msn
+  Msn,
 }

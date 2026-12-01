@@ -41,11 +41,13 @@ class CreateResponseObjectResponse extends CreateItemResponseBase {
   @override
   Item GetObjectInstance(ExchangeService? service, String xmlElementName) {
     return EwsUtilities.CreateEwsObjectFromXmlElementName<Item>(
-        service, xmlElementName);
+      service,
+      xmlElementName,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CreateResponseObjectResponse"/> class.
   /// </summary>
-  CreateResponseObjectResponse() : super() {}
+  CreateResponseObjectResponse() : super();
 }

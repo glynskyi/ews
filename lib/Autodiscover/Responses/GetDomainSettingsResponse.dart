@@ -49,33 +49,32 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
   /// Initializes a new instance of the <see cref="GetDomainSettingsResponse"/> class.
   /// </summary>
   GetDomainSettingsResponse() : super() {
-    this._domain = "";
-    this._settings = new Map<DomainSettingName?, Object?>();
-    this._domainSettingErrors = <DomainSettingError>[];
+    _domain = "";
+    _settings = <DomainSettingName?, Object?>{};
+    _domainSettingErrors = <DomainSettingError>[];
   }
 
   /// <summary>
   /// Gets the domain this response applies to.
   /// </summary>
-  String? get Domain => this._domain;
+  String? get Domain => _domain;
 
-  set Domain(String? value) => this._domain = value;
+  set Domain(String? value) => _domain = value;
 
   /// <summary>
   /// Gets the redirectionTarget (URL or email address)
   /// </summary>
-  String? get RedirectTarget => this._redirectTarget;
+  String? get RedirectTarget => _redirectTarget;
 
   /// <summary>
   /// Gets the requested settings for the domain.
   /// </summary>
-  Map<DomainSettingName?, Object?>? get Settings => this._settings;
+  Map<DomainSettingName?, Object?>? get Settings => _settings;
 
   /// <summary>
   /// Gets error information for settings that could not be returned.
   /// </summary>
-  List<DomainSettingError>? get DomainSettingErrors =>
-      this._domainSettingErrors;
+  List<DomainSettingError>? get DomainSettingErrors => _domainSettingErrors;
 
   /// <summary>
   /// Loads response from XML.
@@ -90,13 +89,13 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.RedirectTarget:
-            this._redirectTarget = await reader.ReadElementValue<String>();
+            _redirectTarget = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.DomainSettingErrors:
-            await this.LoadDomainSettingErrorsFromXml(reader);
+            await LoadDomainSettingErrorsFromXml(reader);
             break;
           case XmlElementNames.DomainSettings:
-            await this.LoadDomainSettingsFromXml(reader);
+            await LoadDomainSettingsFromXml(reader);
             break;
           default:
             await super.LoadFromXml(reader, endElementName);
@@ -104,7 +103,9 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, endElementName));
+      XmlNamespace.Autodiscover,
+      endElementName,
+    ));
   }
 
   /// <summary>
@@ -119,23 +120,28 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
         if ((reader.NodeType == XmlNodeType.Element) &&
             (reader.LocalName == XmlElementNames.DomainSetting)) {
           String? settingClass = reader.ReadAttributeValueWithNamespace(
-              XmlNamespace.XmlSchemaInstance, XmlAttributeNames.Type);
+            XmlNamespace.XmlSchemaInstance,
+            XmlAttributeNames.Type,
+          );
 
           switch (settingClass) {
             case XmlElementNames.DomainStringSetting:
-              await this.ReadSettingFromXml(reader);
+              await ReadSettingFromXml(reader);
               break;
 
             default:
               EwsUtilities.Assert(
-                  false,
-                  "GetDomainSettingsResponse.LoadDomainSettingsFromXml",
-                  "Invalid setting class '$settingClass' returned");
+                false,
+                "GetDomainSettingsResponse.LoadDomainSettingsFromXml",
+                "Invalid setting class '$settingClass' returned",
+              );
               break;
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.DomainSettings));
+        XmlNamespace.Autodiscover,
+        XmlElementNames.DomainSettings,
+      ));
     }
   }
 
@@ -145,8 +151,8 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
   /// <param name="reader">The reader.</param>
   /* private */
   Future<void> ReadSettingFromXml(EwsXmlReader reader) async {
-    DomainSettingName? name = null;
-    Object? value = null;
+    DomainSettingName? name;
+    Object? value;
 
     do {
       await reader.Read();
@@ -162,14 +168,17 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.DomainSetting));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.DomainSetting,
+    ));
 
     EwsUtilities.Assert(
-        name != null,
-        "GetDomainSettingsResponse.ReadSettingFromXml",
-        "Missing name element in domain setting");
+      name != null,
+      "GetDomainSettingsResponse.ReadSettingFromXml",
+      "Missing name element in domain setting",
+    );
 
-    this._settings![name] = value;
+    _settings![name] = value;
   }
 
   /// <summary>
@@ -184,12 +193,14 @@ class GetDomainSettingsResponse extends AutodiscoverResponse {
 
         if ((reader.NodeType == XmlNodeType.Element) &&
             (reader.LocalName == XmlElementNames.DomainSettingError)) {
-          DomainSettingError error = new DomainSettingError();
+          DomainSettingError error = DomainSettingError();
           await error.LoadFromXml(reader);
           _domainSettingErrors!.add(error);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.DomainSettingErrors));
+        XmlNamespace.Autodiscover,
+        XmlElementNames.DomainSettingErrors,
+      ));
     }
   }
 }

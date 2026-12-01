@@ -26,7 +26,6 @@
 import 'dart:collection';
 
 import 'package:ews/Core/EwsServiceXmlReader.dart';
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -41,17 +40,14 @@ class NameResolutionCollection
     implements Iterable<NameResolution> {
   ExchangeService? _service;
   bool? _includesAllResolutions;
-  List<NameResolution> _items = <NameResolution>[];
+  final List<NameResolution> _items = <NameResolution>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="NameResolutionCollection"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   NameResolutionCollection(ExchangeService service) {
-    EwsUtilities.Assert(
-        service != null, "NameResolutionSet.ctor", "service is null.");
-
-    this._service = service;
+    _service = service;
   }
 
   /// <summary>
@@ -60,42 +56,48 @@ class NameResolutionCollection
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.ResolutionSet);
+      XmlNamespace.Messages,
+      XmlElementNames.ResolutionSet,
+    );
 
-    int totalItemsInView =
-        reader.ReadAttributeValue<int>(XmlAttributeNames.TotalItemsInView)!;
-    this._includesAllResolutions = reader.ReadAttributeValue<bool>(
-        XmlAttributeNames.IncludesLastItemInRange);
+    int totalItemsInView = reader.ReadAttributeValue<int>(
+      XmlAttributeNames.TotalItemsInView,
+    )!;
+    _includesAllResolutions = reader.ReadAttributeValue<bool>(
+      XmlAttributeNames.IncludesLastItemInRange,
+    );
 
     for (int i = 0; i < totalItemsInView; i++) {
-      NameResolution nameResolution = new NameResolution(this);
+      NameResolution nameResolution = NameResolution(this);
 
       await nameResolution.LoadFromXml(reader);
 
-      this._items.add(nameResolution);
+      _items.add(nameResolution);
     }
 
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.ResolutionSet);
+      XmlNamespace.Messages,
+      XmlElementNames.ResolutionSet,
+    );
   }
 
   /// <summary>
   /// Gets the session.
   /// </summary>
   /// <value>The session.</value>
-  ExchangeService? get Session => this._service;
+  ExchangeService? get Session => _service;
 
   /// <summary>
   /// Gets the total number of elements in the list.
   /// </summary>
-  int get Count => this._items.length;
+  int get Count => _items.length;
 
   /// <summary>
   /// Gets a value indicating whether more suggested resolutions are available. ResolveName only returns
   /// a maximum of 100 name resolutions. When IncludesAllResolutions is false, there were more than 100
   /// matching names on the server. To narrow the search, provide a more precise name to ResolveName.
   /// </summary>
-  bool? get IncludesAllResolutions => this._includesAllResolutions;
+  bool? get IncludesAllResolutions => _includesAllResolutions;
 
   /// <summary>
   /// Gets the name resolution at the specified index.
@@ -103,11 +105,11 @@ class NameResolutionCollection
   /// <param name="index">The index of the name resolution to get.</param>
   /// <returns>The name resolution at the speicfied index.</returns>
   NameResolution operator [](int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.value(index, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.value(index, "index", "Strings.IndexIsOutOfRange");
     }
 
-    return this._items[index];
+    return _items[index];
   }
 
   /// <summary>
@@ -115,5 +117,5 @@ class NameResolutionCollection
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<NameResolution> get iterator => this._items.iterator;
+  Iterator<NameResolution> get iterator => _items.iterator;
 }

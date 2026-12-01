@@ -45,5 +45,5 @@ enum Sensitivity {
   /// <summary>
   /// The item is confidential.
   /// </summary>
-  Confidential
+  Confidential,
 }

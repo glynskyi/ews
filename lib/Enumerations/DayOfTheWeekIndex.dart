@@ -50,5 +50,5 @@ enum DayOfTheWeekIndex {
   /// <summary>
   /// The last specific day of the week in the month. For example, the last Tuesday of the month.
   /// </summary>
-  Last
+  Last,
 }

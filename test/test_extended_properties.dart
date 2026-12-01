@@ -1,4 +1,3 @@
-import 'package:ews/Enumerations/TaskStatus.dart';
 import 'package:ews/ews.dart';
 import 'package:ews/misc/OutParam.dart';
 import 'package:test/test.dart';
@@ -7,31 +6,31 @@ import '_shared.dart';
 
 ExtendedPropertyDefinition AssigneeName =
     ExtendedPropertyDefinition.withDefaultPropertySetAndName(
-  DefaultExtendedPropertySet.Common,
-  "item:meetings:assigneeName",
-  MapiPropertyType.String,
-);
+      DefaultExtendedPropertySet.Common,
+      "item:meetings:assigneeName",
+      MapiPropertyType.String,
+    );
 
 ExtendedPropertyDefinition IsAssigned =
     ExtendedPropertyDefinition.withDefaultPropertySetAndName(
-  DefaultExtendedPropertySet.Common,
-  "item:meetings:isAssigned",
-  MapiPropertyType.Boolean,
-);
+      DefaultExtendedPropertySet.Common,
+      "item:meetings:isAssigned",
+      MapiPropertyType.Boolean,
+    );
 
 ExtendedPropertyDefinition AssigneeAge =
     ExtendedPropertyDefinition.withDefaultPropertySetAndName(
-  DefaultExtendedPropertySet.Common,
-  "item:meetings:AssigneeAge",
-  MapiPropertyType.Integer,
-);
+      DefaultExtendedPropertySet.Common,
+      "item:meetings:AssigneeAge",
+      MapiPropertyType.Integer,
+    );
 
 ExtendedPropertyDefinition CustomDateTime =
     ExtendedPropertyDefinition.withDefaultPropertySetAndName(
-  DefaultExtendedPropertySet.Common,
-  "item:meetings:CustomDateTime",
-  MapiPropertyType.Long,
-);
+      DefaultExtendedPropertySet.Common,
+      "item:meetings:CustomDateTime",
+      MapiPropertyType.Long,
+    );
 
 void main() {
   test('creates task with extended properties', () async {
@@ -46,10 +45,14 @@ void main() {
     await sourceTask.Save();
 
     final task = await Task.BindWithPropertySet(
-        service,
-        sourceTask.Id,
-        PropertySet.fromPropertyDefinitions(
-            [AssigneeName, IsAssigned, AssigneeAge]));
+      service,
+      sourceTask.Id,
+      PropertySet.fromPropertyDefinitions([
+        AssigneeName,
+        IsAssigned,
+        AssigneeAge,
+      ]),
+    );
 
     final assigneeName = OutParam<String>();
     final isAssigned = OutParam<bool>();
@@ -84,13 +87,16 @@ void main() {
   test('create task with custom date', () async {
     final service = prepareExchangeService(primaryUserCredential);
     var customDateTime = DateTime.now().toUtc();
-    customDateTime = customDateTime
-        .subtract(Duration(microseconds: customDateTime.microsecond));
+    customDateTime = customDateTime.subtract(
+      Duration(microseconds: customDateTime.microsecond),
+    );
     Task task = Task(service);
     task.Subject = "New Task #0";
     task.Status = TaskStatus.NotStarted;
     task.SetExtendedProperty(
-        CustomDateTime, customDateTime.millisecondsSinceEpoch);
+      CustomDateTime,
+      customDateTime.millisecondsSinceEpoch,
+    );
     await task.Save();
 
     final propertySet = PropertySet.fromPropertyDefinitions([CustomDateTime]);

@@ -50,7 +50,7 @@ abstract class RelationalFilter extends PropertyBasedFilter {
   /// <summary>
   /// Initializes a new instance of the <see cref="RelationalFilter"/> class.
   /// </summary>
-  RelationalFilter() : super() {}
+  RelationalFilter() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="RelationalFilter"/> class.
@@ -58,10 +58,10 @@ abstract class RelationalFilter extends PropertyBasedFilter {
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="otherPropertyDefinition">The definition of the property to compare with. Property definitions are available as static members from schema classes (for example, EmailMessageSchema, AppointmentSchema, etc.)</param>
   RelationalFilter.withPropertyAndProperty(
-      PropertyDefinitionBase propertyDefinition,
-      PropertyDefinitionBase otherPropertyDefinition)
-      : super.withProperty(propertyDefinition) {
-    this._otherPropertyDefinition = otherPropertyDefinition;
+    super.propertyDefinition,
+    PropertyDefinitionBase otherPropertyDefinition,
+  ) : super.withProperty() {
+    _otherPropertyDefinition = otherPropertyDefinition;
   }
 
   /// <summary>
@@ -69,10 +69,9 @@ abstract class RelationalFilter extends PropertyBasedFilter {
   /// </summary>
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="value">The value to compare with.</param>
-  RelationalFilter.withPropertyAndValue(
-      PropertyDefinitionBase propertyDefinition, Object value)
-      : super.withProperty(propertyDefinition) {
-    this._value = value;
+  RelationalFilter.withPropertyAndValue(super.propertyDefinition, Object value)
+    : super.withProperty() {
+    _value = value;
   }
 
   /// <summary>
@@ -82,20 +81,21 @@ abstract class RelationalFilter extends PropertyBasedFilter {
   void InternalValidate() {
     super.InternalValidate();
 
-    if (this._otherPropertyDefinition == null && this._value == null) {
-      throw new ServiceValidationException(
-          "Strings.EqualityComparisonFilterIsInvalid");
+    if (_otherPropertyDefinition == null && _value == null) {
+      throw ServiceValidationException(
+        "Strings.EqualityComparisonFilterIsInvalid",
+      );
     } else if (_value != null) {
       // All common value types (String, Int32, DateTime, ...) implement IConvertible.
       // Value types that don't implement IConvertible must implement ISearchStringProvider
       // in order to be used in a search filter.
       // todo fix IConvertible validation
       print(".. not implemented IConvertible");
-//             if (!((value is IConvertible) ||
-//                 (value is ISearchStringProvider))) {
-//                 throw new ServiceValidationException(
-//                     "string.Format(Strings.SearchFilterComparisonValueTypeIsNotSupported, value.GetType().Name)");
-//             }
+      //             if (!((value is IConvertible) ||
+      //                 (value is ISearchStringProvider))) {
+      //                 throw new ServiceValidationException(
+      //                     "string.Format(Strings.SearchFilterComparisonValueTypeIsNotSupported, value.GetType().Name)");
+      //             }
     }
   }
 
@@ -114,17 +114,21 @@ abstract class RelationalFilter extends PropertyBasedFilter {
         reader.EnsureCurrentNodeIsStartElement();
 
         if (reader.IsStartElementWithNamespace(
-            XmlNamespace.Types, XmlElementNames.Constant)) {
-          this._value = reader.ReadAttributeValue(XmlAttributeNames.Value);
+          XmlNamespace.Types,
+          XmlElementNames.Constant,
+        )) {
+          _value = reader.ReadAttributeValue(XmlAttributeNames.Value);
 
           result = true;
         } else {
           OutParam<PropertyDefinitionBase> outParam =
-              new OutParam<PropertyDefinitionBase>();
-          outParam.param = this._otherPropertyDefinition;
+              OutParam<PropertyDefinitionBase>();
+          outParam.param = _otherPropertyDefinition;
 
-          result =
-              await PropertyDefinitionBase.TryLoadFromXml(reader, outParam);
+          result = await PropertyDefinitionBase.TryLoadFromXml(
+            reader,
+            outParam,
+          );
         }
       }
     }
@@ -141,15 +145,20 @@ abstract class RelationalFilter extends PropertyBasedFilter {
     super.WriteElementsToXml(writer);
 
     writer.WriteStartElement(
-        XmlNamespace.Types, XmlElementNames.FieldURIOrConstant);
+      XmlNamespace.Types,
+      XmlElementNames.FieldURIOrConstant,
+    );
 
-    if (this.Value != null) {
+    if (Value != null) {
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Constant);
-      writer.WriteAttributeValue(XmlAttributeNames.Value, this.Value,
-          true /* alwaysWriteEmptyString */);
+      writer.WriteAttributeValue(
+        XmlAttributeNames.Value,
+        Value,
+        true /* alwaysWriteEmptyString */,
+      );
       writer.WriteEndElement(); // Constant
     } else {
-      this.OtherPropertyDefinition!.WriteToXml(writer);
+      OtherPropertyDefinition!.WriteToXml(writer);
     }
 
     writer.WriteEndElement(); // FieldURIOrConstant
@@ -161,22 +170,22 @@ abstract class RelationalFilter extends PropertyBasedFilter {
   /// The OtherPropertyDefinition and Value properties are mutually exclusive; setting one resets the other to null.
   /// </summary>
   PropertyDefinitionBase? get OtherPropertyDefinition =>
-      this._otherPropertyDefinition;
+      _otherPropertyDefinition;
 
   set OtherPropertyDefinition(PropertyDefinitionBase? value) {
-    this._otherPropertyDefinition = OtherPropertyDefinition;
-    this._value = null;
+    _otherPropertyDefinition = OtherPropertyDefinition;
+    _value = null;
   }
 
   /// <summary>
   /// Gets or sets the value to compare with. The Value and OtherPropertyDefinition properties
   /// are mutually exclusive; setting one resets the other to null.
   /// </summary>
-  Object? get Value => this._value;
+  Object? get Value => _value;
 
   set Value(Object? value) {
-    this._value = value;
-    this._otherPropertyDefinition = null;
+    _value = value;
+    _otherPropertyDefinition = null;
   }
 }
 //    }

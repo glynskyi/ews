@@ -55,7 +55,7 @@ import '../EwsUtilities.dart';
 /// Represents the base class for all item and folder types.
 /// </summary>
 abstract class ServiceObject {
-  final _lockObject = new Lock();
+  final _lockObject = Lock();
   late ExchangeService _service;
   late core.PropertyBag _propertyBag;
   String? _xmlElementName;
@@ -64,7 +64,7 @@ abstract class ServiceObject {
   /// Triggers dispatch of the change event.
   /// </summary>
   void Changed() {
-    for (IServiceObjectChangedDelegate change in this.onChange) {
+    for (IServiceObjectChangedDelegate change in onChange) {
       change(this);
     }
   }
@@ -73,8 +73,8 @@ abstract class ServiceObject {
   /// Throws exception if this is a new service object.
   /// </summary>
   void ThrowIfThisIsNew() {
-    if (this.IsNew) {
-      throw new InvalidOperationException("Strings.ServiceObjectDoesNotHaveId");
+    if (IsNew) {
+      throw InvalidOperationException("Strings.ServiceObjectDoesNotHaveId");
     }
   }
 
@@ -82,8 +82,8 @@ abstract class ServiceObject {
   /// Throws exception if this is not a new service object.
   /// </summary>
   void ThrowIfThisIsNotNew() {
-    if (!this.IsNew) {
-      throw new InvalidOperationException("Strings.ServiceObjectAlreadyHasId");
+    if (!IsNew) {
+      throw InvalidOperationException("Strings.ServiceObjectAlreadyHasId");
     }
   }
 
@@ -113,30 +113,31 @@ abstract class ServiceObject {
   /// </summary>
   /// <returns>The XML element name associated with this type.</returns>
   String? GetXmlElementName() {
-    if (StringUtils.IsNullOrEmpty(this._xmlElementName)) {
-      this._xmlElementName = this.GetXmlElementNameOverride();
+    if (StringUtils.IsNullOrEmpty(_xmlElementName)) {
+      _xmlElementName = GetXmlElementNameOverride();
 
-      if (StringUtils.IsNullOrEmpty(this._xmlElementName)) {
-        this._lockObject.synchronized(() {
-//                        for (Attribute attribute in this.GetType().GetCustomAttributes(false))
-//                        {
+      if (StringUtils.IsNullOrEmpty(_xmlElementName)) {
+        _lockObject.synchronized(() {
+          //                        for (Attribute attribute in this.GetType().GetCustomAttributes(false))
+          //                        {
           ServiceObjectDefinitionAttribute? definitionAttribute =
               getServiceObjectDefinitionAttribute(); // attribute as ServiceObjectDefinitionAttribute;
 
           if (definitionAttribute != null) {
-            this._xmlElementName = definitionAttribute.XmlElementName;
+            _xmlElementName = definitionAttribute.XmlElementName;
           }
-//                        }
+          //                        }
         });
       }
     }
 
     EwsUtilities.Assert(
-        !StringUtils.IsNullOrEmpty(this._xmlElementName),
-        "EwsObject.GetXmlElementName",
-        "The class ${this.runtimeType} does not have an associated XML element name.");
+      !StringUtils.IsNullOrEmpty(_xmlElementName),
+      "EwsObject.GetXmlElementName",
+      "The class $runtimeType does not have an associated XML element name.",
+    );
 
-    return this._xmlElementName;
+    return _xmlElementName;
   }
 
   /// <summary>
@@ -186,7 +187,7 @@ abstract class ServiceObject {
   /// <summary>
   /// The property bag holding property values for this object.
   /// </summary>
-  core.PropertyBag get PropertyBag => this._propertyBag;
+  core.PropertyBag get PropertyBag => _propertyBag;
 
   /// <summary>
   /// constructor.
@@ -195,16 +196,18 @@ abstract class ServiceObject {
   ServiceObject(ExchangeService service) {
     EwsUtilities.ValidateParam(service, "service");
     EwsUtilities.ValidateServiceObjectVersion(
-        this, service.RequestedServerVersion);
+      this,
+      service.RequestedServerVersion,
+    );
 
-    this._service = service;
-    this._propertyBag = new core.PropertyBag(this);
+    _service = service;
+    _propertyBag = core.PropertyBag(this);
   }
 
   /// <summary>
   /// Gets the schema associated with this type of object.
   /// </summary>
-  ServiceObjectSchema get Schema => this.GetSchema();
+  ServiceObjectSchema get Schema => GetSchema();
 
   /// <summary>
   /// method to return the schema associated with this type of object.
@@ -224,19 +227,22 @@ abstract class ServiceObject {
   /// <param name="reader">The reader.</param>
   /// <param name="clearPropertyBag">if set to <c>true</c> [clear property bag].</param>
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, bool clearPropertyBag) async {
-    await this.PropertyBag.LoadFromXml(
-        reader,
-        clearPropertyBag,
-        null, //* propertySet *//*
-        false); //* summaryPropertiesOnly *//*
+    EwsServiceXmlReader reader,
+    bool clearPropertyBag,
+  ) async {
+    await PropertyBag.LoadFromXml(
+      reader,
+      clearPropertyBag,
+      null, //* propertySet *//*
+      false,
+    ); //* summaryPropertiesOnly *//*
   }
 
   /// <summary>
   /// Validates this instance.
   /// </summary>
   void Validate() {
-    this.PropertyBag.Validate();
+    PropertyBag.Validate();
   }
 
   /// <summary>
@@ -247,19 +253,24 @@ abstract class ServiceObject {
   /// <param name="requestedPropertySet">The property set.</param>
   /// <param name="summaryPropertiesOnly">if set to <c>true</c> [summary props only].</param>
   Future<void> LoadFromXmlWithPropertySet(
-      EwsServiceXmlReader reader,
-      bool clearPropertyBag,
-      PropertySet? requestedPropertySet,
-      bool summaryPropertiesOnly) async {
-    await this.PropertyBag.LoadFromXml(
-        reader, clearPropertyBag, requestedPropertySet, summaryPropertiesOnly);
+    EwsServiceXmlReader reader,
+    bool clearPropertyBag,
+    PropertySet? requestedPropertySet,
+    bool summaryPropertiesOnly,
+  ) async {
+    await PropertyBag.LoadFromXml(
+      reader,
+      clearPropertyBag,
+      requestedPropertySet,
+      summaryPropertiesOnly,
+    );
   }
 
   /// <summary>
   /// Clears the object's change log.
   /// </summary>
   void ClearChangeLog() {
-    this.PropertyBag.ClearChangeLog();
+    PropertyBag.ClearChangeLog();
   }
 
   /// <summary>
@@ -267,7 +278,7 @@ abstract class ServiceObject {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXml(EwsServiceXmlWriter writer) {
-    this.PropertyBag.WriteToXml(writer);
+    PropertyBag.WriteToXml(writer);
   }
 
   /// <summary>
@@ -275,7 +286,7 @@ abstract class ServiceObject {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlForUpdate(EwsServiceXmlWriter writer) {
-    this.PropertyBag.WriteToXmlForUpdate(writer);
+    PropertyBag.WriteToXmlForUpdate(writer);
   }
 
   /// <summary>
@@ -291,23 +302,24 @@ abstract class ServiceObject {
   /// <param name="sendCancellationsMode">Indicates whether meeting cancellation messages should be sent.</param>
   /// <param name="affectedTaskOccurrences">Indicate which occurrence of a recurring task should be deleted.</param>
   Future<void> InternalDelete(
-      DeleteMode deleteMode,
-      SendCancellationsMode sendCancellationsMode,
-      AffectedTaskOccurrence affectedTaskOccurrences);
+    DeleteMode deleteMode,
+    SendCancellationsMode sendCancellationsMode,
+    AffectedTaskOccurrence affectedTaskOccurrences,
+  );
 
   /// <summary>
   /// Loads the specified set of properties. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="propertySet">The properties to load.</param>
   Future<void> LoadWithPropertySet(PropertySet propertySet) {
-    return this.InternalLoad(propertySet);
+    return InternalLoad(propertySet);
   }
 
   /// <summary>
   /// Loads the first class properties. Calling this method results in a call to EWS.
   /// </summary>
   Future<void> Load() {
-    return this.InternalLoad(PropertySet.FirstClassProperties);
+    return InternalLoad(PropertySet.FirstClassProperties);
   }
 
   /// <summary>
@@ -320,21 +332,21 @@ abstract class ServiceObject {
     Object? propertyValue;
 
     if (propertyDefinition is PropertyDefinition) {
-      return this.PropertyBag[propertyDefinition];
+      return PropertyBag[propertyDefinition];
     } else {
       if (propertyDefinition is ExtendedPropertyDefinition) {
         OutParam<Object> propertyValueOutParam = OutParam();
-        if (this.TryGetExtendedProperty(
-            propertyDefinition, propertyValueOutParam)) {
+        if (TryGetExtendedProperty(propertyDefinition, propertyValueOutParam)) {
           return propertyValue;
         } else {
-          throw new ServiceObjectPropertyException(
-              /*Strings.MustLoadOrAssignPropertyBeforeAccess,*/
-              propertyDefinition);
+          throw ServiceObjectPropertyException(
+            /*Strings.MustLoadOrAssignPropertyBeforeAccess,*/
+            propertyDefinition,
+          );
         }
       } else {
         // Other subclasses of PropertyDefinitionBase are not supported.
-        throw new NotSupportedException("""string.Format(
+        throw NotSupportedException("""string.Format(
                         Strings.OperationNotSupportedForPropertyDefinitionType,
                         propertyDefinition.GetType().Name)""");
       }
@@ -348,14 +360,17 @@ abstract class ServiceObject {
   /// <param name="propertyValue">The property value.</param>
   /// <typeparam name="T">Type of expected property value.</typeparam>
   /// <returns>True if property retrieved, false otherwise.</returns>
-  bool TryGetExtendedProperty<T>(ExtendedPropertyDefinition propertyDefinition,
-      OutParam<T> propertyValueOutParam) {
-    ExtendedPropertyCollection? propertyCollection =
-        this.GetExtendedProperties();
+  bool TryGetExtendedProperty<T>(
+    ExtendedPropertyDefinition propertyDefinition,
+    OutParam<T> propertyValueOutParam,
+  ) {
+    ExtendedPropertyCollection? propertyCollection = GetExtendedProperties();
 
     if ((propertyCollection != null) &&
         propertyCollection.TryGetValue<T>(
-            propertyDefinition, propertyValueOutParam)) {
+          propertyDefinition,
+          propertyValueOutParam,
+        )) {
       return true;
     } else {
       propertyValueOutParam.param = null;
@@ -369,10 +384,14 @@ abstract class ServiceObject {
   /// <param name="propertyDefinition">The property definition.</param>
   /// <param name="propertyValue">The property value.</param>
   /// <returns>True if property retrieved, false otherwise.</returns>
-  bool TryGetProperty(PropertyDefinitionBase propertyDefinition,
-      OutParam<Object> propertyValueOutParam) {
-    return this.TryGetPropertyGeneric<Object>(
-        propertyDefinition, propertyValueOutParam);
+  bool TryGetProperty(
+    PropertyDefinitionBase propertyDefinition,
+    OutParam<Object> propertyValueOutParam,
+  ) {
+    return TryGetPropertyGeneric<Object>(
+      propertyDefinition,
+      propertyValueOutParam,
+    );
   }
 
   /// <summary>
@@ -382,26 +401,15 @@ abstract class ServiceObject {
   /// <param name="propertyValue">The property value.</param>
   /// <typeparam name="T">Type of expected property value.</typeparam>
   /// <returns>True if property retrieved, false otherwise.</returns>
-  bool TryGetPropertyGeneric<T>(PropertyDefinitionBase propertyDefinition,
-      OutParam<T> propertyValueOutParam) {
+  bool TryGetPropertyGeneric<T>(
+    PropertyDefinitionBase propertyDefinition,
+    OutParam<T> propertyValueOutParam,
+  ) {
     PropertyDefinition propDef = propertyDefinition as PropertyDefinition;
-    if (propDef != null) {
-      return this
-          .PropertyBag
-          .TryGetPropertyTypeGeneric<T>(propDef, propertyValueOutParam);
-    } else {
-      ExtendedPropertyDefinition extPropDef =
-          propertyDefinition as ExtendedPropertyDefinition;
-      if (extPropDef != null) {
-        return this
-            .TryGetExtendedProperty<T>(extPropDef, propertyValueOutParam);
-      } else {
-        // Other subclasses of PropertyDefinitionBase are not supported.
-        throw new NotSupportedException("""string.Format(
-                        Strings.OperationNotSupportedForPropertyDefinitionType,
-                        propertyDefinition.GetType().Name)""");
-      }
-    }
+    return PropertyBag.TryGetPropertyTypeGeneric<T>(
+      propDef,
+      propertyValueOutParam,
+    );
   }
 
   /// <summary>
@@ -410,12 +418,12 @@ abstract class ServiceObject {
   /// <returns>Collection of property definitions.</returns>
   List<PropertyDefinitionBase?> GetLoadedPropertyDefinitions() {
     List<PropertyDefinitionBase?> propDefs = <PropertyDefinitionBase?>[];
-    for (PropertyDefinition propDef in this.PropertyBag.Properties.keys) {
+    for (PropertyDefinition propDef in PropertyBag.Properties.keys) {
       propDefs.add(propDef);
     }
 
-    if (this.GetExtendedProperties() != null) {
-      for (ExtendedProperty extProp in this.GetExtendedProperties()!) {
+    if (GetExtendedProperties() != null) {
+      for (ExtendedProperty extProp in GetExtendedProperties()!) {
         propDefs.add(extProp.PropertyDefinition);
       }
     }
@@ -426,9 +434,9 @@ abstract class ServiceObject {
   /// <summary>
   /// Gets the ExchangeService the object is bound to.
   /// </summary>
-  ExchangeService get Service => this._service;
+  ExchangeService get Service => _service;
 
-  set Service(ExchangeService value) => this._service = value;
+  set Service(ExchangeService value) => _service = value;
 
   /// <summary>
   /// The property definition for the Id of this object.
@@ -443,12 +451,12 @@ abstract class ServiceObject {
   /// </summary>
   /// <returns>A ServiceId instance.</returns>
   ServiceId? GetId() {
-    PropertyDefinition? idPropertyDefinition = this.GetIdPropertyDefinition();
+    PropertyDefinition? idPropertyDefinition = GetIdPropertyDefinition();
 
-    OutParam<Object> serviceIdOutParam = new OutParam();
+    OutParam<Object> serviceIdOutParam = OutParam();
 
     if (idPropertyDefinition != null) {
-      this.PropertyBag.TryGetValue(idPropertyDefinition, serviceIdOutParam);
+      PropertyBag.TryGetValue(idPropertyDefinition, serviceIdOutParam);
     }
 
     return serviceIdOutParam.param as ServiceId?;
@@ -459,7 +467,7 @@ abstract class ServiceObject {
   /// that has yet to be saved.
   /// </summary>
   bool get IsNew {
-    ServiceId? id = this.GetId();
+    ServiceId? id = GetId();
 
     return id == null ? true : !id.IsValid;
   }
@@ -468,7 +476,7 @@ abstract class ServiceObject {
   /// Gets a value indicating whether the object has been modified and should be saved.
   /// </summary>
   bool get IsDirty {
-    return this.PropertyBag.IsDirty;
+    return PropertyBag.IsDirty;
   }
 
   /// <summary>
@@ -484,5 +492,5 @@ abstract class ServiceObject {
   /// </summary>
   List<IServiceObjectChangedDelegate> onChange =
       <IServiceObjectChangedDelegate>[];
-//        event ServiceObjectChangedDelegate OnChange;
+  //        event ServiceObjectChangedDelegate OnChange;
 }

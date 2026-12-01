@@ -40,7 +40,7 @@ class ProtocolConnectionCollection {
   /// Initializes a new instance of the <see cref="ProtocolConnectionCollection"/> class.
   /// </summary>
   ProtocolConnectionCollection() {
-    this._connections = <ProtocolConnection>[];
+    _connections = <ProtocolConnection>[];
   }
 
   /// <summary>
@@ -48,9 +48,10 @@ class ProtocolConnectionCollection {
   /// </summary>
   /// <param name="reader">EwsServiceXmlReader</param>
   static Future<ProtocolConnectionCollection> LoadFromXml(
-      EwsXmlReader reader) async {
-    ProtocolConnectionCollection value = new ProtocolConnectionCollection();
-    ProtocolConnection? connection = null;
+    EwsXmlReader reader,
+  ) async {
+    ProtocolConnectionCollection value = ProtocolConnectionCollection();
+    ProtocolConnection? connection;
 
     do {
       await reader.Read();
@@ -58,13 +59,13 @@ class ProtocolConnectionCollection {
       if (reader.NodeType == XmlNodeType.Element) {
         if (reader.LocalName == XmlElementNames.ProtocolConnection) {
           connection = await ProtocolConnection.LoadFromXml(reader);
-          if (connection != null) {
-            value.Connections!.add(connection);
-          }
+          value.Connections!.add(connection);
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.ProtocolConnections));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.ProtocolConnections,
+    ));
 
     return value;
   }
@@ -72,7 +73,7 @@ class ProtocolConnectionCollection {
   /// <summary>
   /// Gets the Connections.
   /// </summary>
-  List<ProtocolConnection>? get Connections => this._connections;
+  List<ProtocolConnection>? get Connections => _connections;
 
-  set Connections(List<ProtocolConnection>? value) => this._connections = value;
+  set Connections(List<ProtocolConnection>? value) => _connections = value;
 }

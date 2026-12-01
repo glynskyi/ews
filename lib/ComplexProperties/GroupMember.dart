@@ -41,7 +41,8 @@ class GroupMember extends ComplexProperty {
   /// <summary>
   /// AddressInformation field.
   /// </summary>
-  /* private */ EmailAddress? addressInformation;
+  /* private */
+  EmailAddress? addressInformation;
 
   /// <summary>
   /// Status field.
@@ -60,18 +61,18 @@ class GroupMember extends ComplexProperty {
   /// </summary>
   GroupMember() : super() {
     // Key is assigned by server
-    this.key = null;
+    key = null;
 
     // Member status is calculated by server
-    this.status = MemberStatus.Unrecognized;
+    status = MemberStatus.Unrecognized;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="smtpAddress">The SMTP address of the member.</param>
-// GroupMember.withSmtpAddress(String smtpAddress)
-//            : this.AddressInformation = new EmailAddress.withEmailAddress(smtpAddress), this();
+  // GroupMember.withSmtpAddress(String smtpAddress)
+  //            : this.AddressInformation = new EmailAddress.withEmailAddress(smtpAddress), this();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
@@ -79,33 +80,33 @@ class GroupMember extends ComplexProperty {
   /// <param name="address">The address of the member.</param>
   /// <param name="routingType">The routing type of the address.</param>
   /// <param name="mailboxType">The mailbox type of the member.</param>
-// GroupMember.withSmtpAddressAndRoutingTypeAndMailboxType(String address, String routingType, MailboxType mailboxType)
-//            : this()
-//        {
-//            switch (mailboxType)
-//            {
-//                case MailboxType.PublicGroup:
-//                case MailboxType.PublicFolder:
-//                case MailboxType.Mailbox:
-//                case MailboxType.Contact:
-//                case MailboxType.OneOff:
-//                    this.AddressInformation = new EmailAddress(null, address, routingType, mailboxType);
-//                    break;
-//
-//                default:
-//                    throw new ServiceLocalException("Strings.InvalidMailboxType");
-//            }
-//        }
+  // GroupMember.withSmtpAddressAndRoutingTypeAndMailboxType(String address, String routingType, MailboxType mailboxType)
+  //            : this()
+  //        {
+  //            switch (mailboxType)
+  //            {
+  //                case MailboxType.PublicGroup:
+  //                case MailboxType.PublicFolder:
+  //                case MailboxType.Mailbox:
+  //                case MailboxType.Contact:
+  //                case MailboxType.OneOff:
+  //                    this.AddressInformation = new EmailAddress(null, address, routingType, mailboxType);
+  //                    break;
+  //
+  //                default:
+  //                    throw new ServiceLocalException("Strings.InvalidMailboxType");
+  //            }
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="smtpAddress">The SMTP address of the member.</param>
   /// <param name="mailboxType">The mailbox type of the member.</param>
-// GroupMember.withSmtpAddressAndMailboxType(String smtpAddress, MailboxType mailboxType)
-//            : this(smtpAddress, EmailAddress.SmtpRoutingType, mailboxType)
-//        {
-//        }
+  // GroupMember.withSmtpAddressAndMailboxType(String smtpAddress, MailboxType mailboxType)
+  //            : this(smtpAddress, EmailAddress.SmtpRoutingType, mailboxType)
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
@@ -113,119 +114,117 @@ class GroupMember extends ComplexProperty {
   /// <param name="name">The name of the one-off member.</param>
   /// <param name="address">The address of the one-off member.</param>
   /// <param name="routingType">The routing type of the address.</param>
-// GroupMember(String name, String address, String routingType)
-//            : this()
-//        {
-//            this.AddressInformation = new EmailAddress(name, address, routingType, MailboxType.OneOff);
-//        }
+  // GroupMember(String name, String address, String routingType)
+  //            : this()
+  //        {
+  //            this.AddressInformation = new EmailAddress(name, address, routingType, MailboxType.OneOff);
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="name">The name of the one-off member.</param>
   /// <param name="smtpAddress">The SMTP address of the one-off member.</param>
-// GroupMember(String name, String smtpAddress)
-//            : this(name, smtpAddress, EmailAddress.SmtpRoutingType)
-//        {
-//        }
+  // GroupMember(String name, String smtpAddress)
+  //            : this(name, smtpAddress, EmailAddress.SmtpRoutingType)
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="contactGroupId">The Id of the contact group to link the member to.</param>
-// GroupMember(ItemId contactGroupId)
-//            : this()
-//        {
-//            this.AddressInformation = new EmailAddress(
-//                null,
-//                null,
-//                null,
-//                MailboxType.ContactGroup,
-//                contactGroupId);
-//        }
+  // GroupMember(ItemId contactGroupId)
+  //            : this()
+  //        {
+  //            this.AddressInformation = new EmailAddress(
+  //                null,
+  //                null,
+  //                null,
+  //                MailboxType.ContactGroup,
+  //                contactGroupId);
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="contactId">The Id of the contact member.</param>
   /// <param name="addressToLink">The Id of the contact to link the member to.</param>
-// GroupMember(ItemId contactId, String addressToLink)
-//            : this()
-//        {
-//            this.AddressInformation = new EmailAddress(
-//                null,
-//                addressToLink,
-//                null,
-//                MailboxType.Contact,
-//                contactId);
-//        }
+  // GroupMember(ItemId contactId, String addressToLink)
+  //            : this()
+  //        {
+  //            this.AddressInformation = new EmailAddress(
+  //                null,
+  //                addressToLink,
+  //                null,
+  //                MailboxType.Contact,
+  //                contactId);
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class.
   /// </summary>
   /// <param name="addressInformation">The e-mail address of the member.</param>
-// GroupMember.withEmailAddress(EmailAddress addressInformation)
-//            : this()
-//        {
-//            this.AddressInformation = new EmailAddress.withEmailAddress(addressInformation);
-//        }
+  // GroupMember.withEmailAddress(EmailAddress addressInformation)
+  //            : this()
+  //        {
+  //            this.AddressInformation = new EmailAddress.withEmailAddress(addressInformation);
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class from another GroupMember instance.
   /// </summary>
   /// <param name="member">GroupMember class instance to copy.</param>
-//        GroupMember.withGroupMember(GroupMember member)
-//            : this()
-//        {
-//            EwsUtilities.ValidateParam(member, "member");
-//            this.AddressInformation = new EmailAddress.withEmailAddress(member.AddressInformation);
-//        }
+  //        GroupMember.withGroupMember(GroupMember member)
+  //            : this()
+  //        {
+  //            EwsUtilities.ValidateParam(member, "member");
+  //            this.AddressInformation = new EmailAddress.withEmailAddress(member.AddressInformation);
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupMember"/> class from a Contact instance indexed by the specified key.
   /// </summary>
   /// <param name="contact">The contact to link to.</param>
   /// <param name="emailAddressKey">The contact's e-mail address to link to.</param>
-// GroupMember.withContactAndEmailAddressKey(Contact contact, EmailAddressKey emailAddressKey)
-//            : this()
-//        {
-//            EwsUtilities.ValidateParam(contact, "contact");
-//
-//            EmailAddress emailAddress = contact.EmailAddresses[emailAddressKey];
-//
-//            this.AddressInformation = new EmailAddress.withEmailAddress(emailAddress);
-//
-//            this.addressInformation.Id = contact.Id;
-//        }
+  // GroupMember.withContactAndEmailAddressKey(Contact contact, EmailAddressKey emailAddressKey)
+  //            : this()
+  //        {
+  //            EwsUtilities.ValidateParam(contact, "contact");
+  //
+  //            EmailAddress emailAddress = contact.EmailAddresses[emailAddressKey];
+  //
+  //            this.AddressInformation = new EmailAddress.withEmailAddress(emailAddress);
+  //
+  //            this.addressInformation.Id = contact.Id;
+  //        }
 
   /// <summary>
   /// Gets the key of the member.
   /// </summary>
-  String? get Key => this.key;
+  String? get Key => key;
 
   /// <summary>
   /// Gets the address information of the member.
   /// </summary>
-  EmailAddress? get AddressInformation => this.addressInformation;
+  EmailAddress? get AddressInformation => addressInformation;
 
   set AddressInformation(EmailAddress? value) {
-    if (this.addressInformation != null) {
-      this
-          .addressInformation!
-          .removeChangeEvent(this.AddressInformationChanged);
+    if (addressInformation != null) {
+      addressInformation!.removeChangeEvent(AddressInformationChanged);
     }
 
-    this.addressInformation = value;
+    addressInformation = value;
 
-    if (this.addressInformation != null) {
-      this.addressInformation!.addOnChangeEvent(this.AddressInformationChanged);
+    if (addressInformation != null) {
+      addressInformation!.addOnChangeEvent(AddressInformationChanged);
     }
   }
 
   /// <summary>
   /// Gets the status of the member.
   /// </summary>
-  MemberStatus? get Status => this.status;
+  MemberStatus? get Status => status;
 
   /// <summary>
   /// Reads the member Key attribute from XML.
@@ -233,7 +232,7 @@ class GroupMember extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.key = reader.ReadAttributeValue<String>(XmlAttributeNames.Key);
+    key = reader.ReadAttributeValue<String>(XmlAttributeNames.Key);
   }
 
   /// <summary>
@@ -245,13 +244,14 @@ class GroupMember extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Status:
-        this.status = EwsUtilities.Parse<MemberStatus>(
-            await reader.ReadElementValue<String>());
+        status = EwsUtilities.Parse<MemberStatus>(
+          await reader.ReadElementValue<String>(),
+        );
         return true;
 
       case XmlElementNames.Mailbox:
-        this.AddressInformation = new EmailAddress();
-        await this.AddressInformation!.LoadFromXml(reader, reader.LocalName);
+        AddressInformation = EmailAddress();
+        await AddressInformation!.LoadFromXml(reader, reader.LocalName);
         return true;
 
       default:
@@ -266,7 +266,7 @@ class GroupMember extends ComplexProperty {
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     // if this.key is null or empty, writer skips the attribute
-    writer.WriteAttributeValue(XmlAttributeNames.Key, this.key);
+    writer.WriteAttributeValue(XmlAttributeNames.Key, key);
   }
 
   /// <summary>
@@ -277,8 +277,11 @@ class GroupMember extends ComplexProperty {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     // No need to write member Status back to server
     // Write only AddressInformation container element
-    this.AddressInformation!.WriteToXmlWithNamespace(
-        writer, XmlNamespace.Types, XmlElementNames.Mailbox);
+    AddressInformation!.WriteToXmlWithNamespace(
+      writer,
+      XmlNamespace.Types,
+      XmlElementNames.Mailbox,
+    );
   }
 
   /// <summary>
@@ -287,6 +290,6 @@ class GroupMember extends ComplexProperty {
   /// <param name="complexProperty">Changed property.</param>
   /* private */
   void AddressInformationChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 }

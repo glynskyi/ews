@@ -80,419 +80,450 @@ class PersonaSchema extends ItemSchema {
   /// Defines the PersonaId property.
   /// </summary>
   static PropertyDefinition PersonaId =
-      new ComplexPropertyDefinition<ItemId>.withUriAndFlags(
-          XmlElementNames.PersonaId,
-          _PersonaSchemaFieldUris.PersonaId,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new ItemId();
-  });
+      ComplexPropertyDefinition<ItemId>.withUriAndFlags(
+        XmlElementNames.PersonaId,
+        _PersonaSchemaFieldUris.PersonaId,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return ItemId();
+        },
+      );
 
   /// <summary>
   /// Defines the PersonaType property.
   /// </summary>
-  static PropertyDefinition PersonaType = new StringPropertyDefinition(
-      XmlElementNames.PersonaType,
-      _PersonaSchemaFieldUris.PersonaType,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition PersonaType = StringPropertyDefinition(
+    XmlElementNames.PersonaType,
+    _PersonaSchemaFieldUris.PersonaType,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the CreationTime property.
   /// </summary>
   static PropertyDefinition CreationTime =
-      new DateTimePropertyDefinition.withUriAndFlags(
-          XmlElementNames.CreationTime,
-          _PersonaSchemaFieldUris.CreationTime,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1);
+      DateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.CreationTime,
+        _PersonaSchemaFieldUris.CreationTime,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+      );
 
   /// <summary>
   /// Defines the DisplayNameFirstLastHeader property.
   /// </summary>
   static PropertyDefinition DisplayNameFirstLastHeader =
-      new StringPropertyDefinition(
-          XmlElementNames.DisplayNameFirstLastHeader,
-          _PersonaSchemaFieldUris.DisplayNameFirstLastHeader,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1);
+      StringPropertyDefinition(
+        XmlElementNames.DisplayNameFirstLastHeader,
+        _PersonaSchemaFieldUris.DisplayNameFirstLastHeader,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+      );
 
   /// <summary>
   /// Defines the DisplayNameLastFirstHeader property.
   /// </summary>
   static PropertyDefinition DisplayNameLastFirstHeader =
-      new StringPropertyDefinition(
-          XmlElementNames.DisplayNameLastFirstHeader,
-          _PersonaSchemaFieldUris.DisplayNameLastFirstHeader,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1);
+      StringPropertyDefinition(
+        XmlElementNames.DisplayNameLastFirstHeader,
+        _PersonaSchemaFieldUris.DisplayNameLastFirstHeader,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+      );
 
   /// <summary>
   /// Defines the DisplayName property.
   /// </summary>
-  static PropertyDefinition DisplayName = new StringPropertyDefinition(
-      XmlElementNames.DisplayName,
-      _PersonaSchemaFieldUris.DisplayName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition DisplayName = StringPropertyDefinition(
+    XmlElementNames.DisplayName,
+    _PersonaSchemaFieldUris.DisplayName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the DisplayNameFirstLast property.
   /// </summary>
-  static PropertyDefinition DisplayNameFirstLast = new StringPropertyDefinition(
-      XmlElementNames.DisplayNameFirstLast,
-      _PersonaSchemaFieldUris.DisplayNameFirstLast,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition DisplayNameFirstLast = StringPropertyDefinition(
+    XmlElementNames.DisplayNameFirstLast,
+    _PersonaSchemaFieldUris.DisplayNameFirstLast,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the DisplayNameLastFirst property.
   /// </summary>
-  static PropertyDefinition DisplayNameLastFirst = new StringPropertyDefinition(
-      XmlElementNames.DisplayNameLastFirst,
-      _PersonaSchemaFieldUris.DisplayNameLastFirst,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition DisplayNameLastFirst = StringPropertyDefinition(
+    XmlElementNames.DisplayNameLastFirst,
+    _PersonaSchemaFieldUris.DisplayNameLastFirst,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the FileAs property.
   /// </summary>
-  static PropertyDefinition FileAs = new StringPropertyDefinition(
-      XmlElementNames.FileAs,
-      _PersonaSchemaFieldUris.FileAs,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition FileAs = StringPropertyDefinition(
+    XmlElementNames.FileAs,
+    _PersonaSchemaFieldUris.FileAs,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the Generation property.
   /// </summary>
-  static PropertyDefinition Generation = new StringPropertyDefinition(
-      XmlElementNames.Generation,
-      _PersonaSchemaFieldUris.Generation,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition Generation = StringPropertyDefinition(
+    XmlElementNames.Generation,
+    _PersonaSchemaFieldUris.Generation,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the DisplayNamePrefix property.
   /// </summary>
-  static PropertyDefinition DisplayNamePrefix = new StringPropertyDefinition(
-      XmlElementNames.DisplayNamePrefix,
-      _PersonaSchemaFieldUris.DisplayNamePrefix,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition DisplayNamePrefix = StringPropertyDefinition(
+    XmlElementNames.DisplayNamePrefix,
+    _PersonaSchemaFieldUris.DisplayNamePrefix,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the GivenName property.
   /// </summary>
-  static PropertyDefinition GivenName = new StringPropertyDefinition(
-      XmlElementNames.GivenName,
-      _PersonaSchemaFieldUris.GivenName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition GivenName = StringPropertyDefinition(
+    XmlElementNames.GivenName,
+    _PersonaSchemaFieldUris.GivenName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the Surname property.
   /// </summary>
-  static PropertyDefinition Surname = new StringPropertyDefinition(
-      XmlElementNames.Surname,
-      _PersonaSchemaFieldUris.Surname,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition Surname = StringPropertyDefinition(
+    XmlElementNames.Surname,
+    _PersonaSchemaFieldUris.Surname,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the Title property.
   /// </summary>
-  static PropertyDefinition Title = new StringPropertyDefinition(
-      XmlElementNames.Title,
-      _PersonaSchemaFieldUris.Title,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition Title = StringPropertyDefinition(
+    XmlElementNames.Title,
+    _PersonaSchemaFieldUris.Title,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the CompanyName property.
   /// </summary>
-  static PropertyDefinition CompanyName = new StringPropertyDefinition(
-      XmlElementNames.CompanyName,
-      _PersonaSchemaFieldUris.CompanyName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition CompanyName = StringPropertyDefinition(
+    XmlElementNames.CompanyName,
+    _PersonaSchemaFieldUris.CompanyName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the EmailAddress property.
   /// </summary>
-//  static PropertyDefinition EmailAddress =
-//      new ComplexPropertyDefinition<PersonaEmailAddress>.withUriAndFlags(
-//          XmlElementNames.EmailAddress,
-//          _PersonaSchemaFieldUris.EmailAddress,
-//          [
-//            PropertyDefinitionFlags.AutoInstantiateOnRead,
-//            PropertyDefinitionFlags.CanSet,
-//            PropertyDefinitionFlags.CanUpdate,
-//            PropertyDefinitionFlags.CanDelete,
-//            PropertyDefinitionFlags.CanFind
-//          ],
-//          ExchangeVersion.Exchange2013_SP1, () {
-//    return new PersonaEmailAddress();
-//  });
+  //  static PropertyDefinition EmailAddress =
+  //      new ComplexPropertyDefinition<PersonaEmailAddress>.withUriAndFlags(
+  //          XmlElementNames.EmailAddress,
+  //          _PersonaSchemaFieldUris.EmailAddress,
+  //          [
+  //            PropertyDefinitionFlags.AutoInstantiateOnRead,
+  //            PropertyDefinitionFlags.CanSet,
+  //            PropertyDefinitionFlags.CanUpdate,
+  //            PropertyDefinitionFlags.CanDelete,
+  //            PropertyDefinitionFlags.CanFind
+  //          ],
+  //          ExchangeVersion.Exchange2013_SP1, () {
+  //    return new PersonaEmailAddress();
+  //  });
 
   /// <summary>
   /// Defines the EmailAddresses property.
   /// </summary>
-//  static PropertyDefinition EmailAddresses =
-//      new ComplexPropertyDefinition<PersonaEmailAddressCollection>(
-//          XmlElementNames.EmailAddresses,
-//          _PersonaSchemaFieldUris.EmailAddresses,
-//          [
-//            PropertyDefinitionFlags.AutoInstantiateOnRead,
-//            PropertyDefinitionFlags.CanSet,
-//            PropertyDefinitionFlags.CanUpdate,
-//            PropertyDefinitionFlags.CanDelete,
-//            PropertyDefinitionFlags.CanFind
-//          ],
-//          ExchangeVersion.Exchange2013_SP1, () {
-//    return new PersonaEmailAddressCollection();
-//  });
+  //  static PropertyDefinition EmailAddresses =
+  //      new ComplexPropertyDefinition<PersonaEmailAddressCollection>(
+  //          XmlElementNames.EmailAddresses,
+  //          _PersonaSchemaFieldUris.EmailAddresses,
+  //          [
+  //            PropertyDefinitionFlags.AutoInstantiateOnRead,
+  //            PropertyDefinitionFlags.CanSet,
+  //            PropertyDefinitionFlags.CanUpdate,
+  //            PropertyDefinitionFlags.CanDelete,
+  //            PropertyDefinitionFlags.CanFind
+  //          ],
+  //          ExchangeVersion.Exchange2013_SP1, () {
+  //    return new PersonaEmailAddressCollection();
+  //  });
 
   /// <summary>
   /// Defines the ImAddress property.
   /// </summary>
-  static PropertyDefinition ImAddress = new StringPropertyDefinition(
-      XmlElementNames.ImAddress,
-      _PersonaSchemaFieldUris.ImAddress,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition ImAddress = StringPropertyDefinition(
+    XmlElementNames.ImAddress,
+    _PersonaSchemaFieldUris.ImAddress,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the HomeCity property.
   /// </summary>
-  static PropertyDefinition HomeCity = new StringPropertyDefinition(
-      XmlElementNames.HomeCity,
-      _PersonaSchemaFieldUris.HomeCity,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition HomeCity = StringPropertyDefinition(
+    XmlElementNames.HomeCity,
+    _PersonaSchemaFieldUris.HomeCity,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the WorkCity property.
   /// </summary>
-  static PropertyDefinition WorkCity = new StringPropertyDefinition(
-      XmlElementNames.WorkCity,
-      _PersonaSchemaFieldUris.WorkCity,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition WorkCity = StringPropertyDefinition(
+    XmlElementNames.WorkCity,
+    _PersonaSchemaFieldUris.WorkCity,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the Alias property.
   /// </summary>
-  static PropertyDefinition Alias = new StringPropertyDefinition(
-      XmlElementNames.Alias,
-      _PersonaSchemaFieldUris.Alias,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2013_SP1);
+  static PropertyDefinition Alias = StringPropertyDefinition(
+    XmlElementNames.Alias,
+    _PersonaSchemaFieldUris.Alias,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2013_SP1,
+  );
 
   /// <summary>
   /// Defines the RelevanceScore property.
   /// </summary>
   static PropertyDefinition RelevanceScore =
-      new IntPropertyDefinition.withFlagsAndNullable(
-          XmlElementNames.RelevanceScore,
-          _PersonaSchemaFieldUris.RelevanceScore,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1,
-          true);
+      IntPropertyDefinition.withFlagsAndNullable(
+        XmlElementNames.RelevanceScore,
+        _PersonaSchemaFieldUris.RelevanceScore,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        true,
+      );
 
   /// <summary>
   /// Defines the Attributions property
   /// </summary>
   static PropertyDefinition Attributions =
-      new ComplexPropertyDefinition<AttributionCollection>.withUriAndFlags(
-          XmlElementNames.Attributions,
-          _PersonaSchemaFieldUris.Attributions,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new AttributionCollection();
-  });
+      ComplexPropertyDefinition<AttributionCollection>.withUriAndFlags(
+        XmlElementNames.Attributions,
+        _PersonaSchemaFieldUris.Attributions,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return AttributionCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the OfficeLocations property.
   /// </summary>
   static PropertyDefinition OfficeLocations =
-      new ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
-          XmlElementNames.OfficeLocations,
-          _PersonaSchemaFieldUris.OfficeLocations,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new AttributedStringCollection();
-  });
+      ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
+        XmlElementNames.OfficeLocations,
+        _PersonaSchemaFieldUris.OfficeLocations,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return AttributedStringCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the ImAddresses property.
   /// </summary>
   static PropertyDefinition ImAddresses =
-      new ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
-          XmlElementNames.ImAddresses,
-          _PersonaSchemaFieldUris.ImAddresses,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new AttributedStringCollection();
-  });
+      ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
+        XmlElementNames.ImAddresses,
+        _PersonaSchemaFieldUris.ImAddresses,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return AttributedStringCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the Departments property.
   /// </summary>
   static PropertyDefinition Departments =
-      new ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
-          XmlElementNames.Departments,
-          _PersonaSchemaFieldUris.Departments,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new AttributedStringCollection();
-  });
+      ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
+        XmlElementNames.Departments,
+        _PersonaSchemaFieldUris.Departments,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return AttributedStringCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the ThirdPartyPhotoUrls property.
   /// </summary>
   static PropertyDefinition ThirdPartyPhotoUrls =
-      new ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
-          XmlElementNames.ThirdPartyPhotoUrls,
-          _PersonaSchemaFieldUris.ThirdPartyPhotoUrls,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013_SP1, () {
-    return new AttributedStringCollection();
-  });
+      ComplexPropertyDefinition<AttributedStringCollection>.withUriAndFlags(
+        XmlElementNames.ThirdPartyPhotoUrls,
+        _PersonaSchemaFieldUris.ThirdPartyPhotoUrls,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return AttributedStringCollection();
+        },
+      );
 
   // This must be declared after the property definitions
-  static PersonaSchema Instance = new PersonaSchema();
+  static PersonaSchema Instance = PersonaSchema();
 
   /// <summary>
   /// Registers properties.
@@ -504,37 +535,37 @@ class PersonaSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(PersonaId);
-    this.RegisterProperty(PersonaType);
-    this.RegisterProperty(CreationTime);
-    this.RegisterProperty(DisplayNameFirstLastHeader);
-    this.RegisterProperty(DisplayNameLastFirstHeader);
-    this.RegisterProperty(DisplayName);
-    this.RegisterProperty(DisplayNameFirstLast);
-    this.RegisterProperty(DisplayNameLastFirst);
-    this.RegisterProperty(FileAs);
-    this.RegisterProperty(Generation);
-    this.RegisterProperty(DisplayNamePrefix);
-    this.RegisterProperty(GivenName);
-    this.RegisterProperty(Surname);
-    this.RegisterProperty(Title);
-    this.RegisterProperty(CompanyName);
-//    this.RegisterProperty(EmailAddress);
-//    this.RegisterProperty(EmailAddresses);
-    this.RegisterProperty(ImAddress);
-    this.RegisterProperty(HomeCity);
-    this.RegisterProperty(WorkCity);
-    this.RegisterProperty(Alias);
-    this.RegisterProperty(RelevanceScore);
-    this.RegisterProperty(Attributions);
-    this.RegisterProperty(OfficeLocations);
-    this.RegisterProperty(ImAddresses);
-    this.RegisterProperty(Departments);
-    this.RegisterProperty(ThirdPartyPhotoUrls);
+    RegisterProperty(PersonaId);
+    RegisterProperty(PersonaType);
+    RegisterProperty(CreationTime);
+    RegisterProperty(DisplayNameFirstLastHeader);
+    RegisterProperty(DisplayNameLastFirstHeader);
+    RegisterProperty(DisplayName);
+    RegisterProperty(DisplayNameFirstLast);
+    RegisterProperty(DisplayNameLastFirst);
+    RegisterProperty(FileAs);
+    RegisterProperty(Generation);
+    RegisterProperty(DisplayNamePrefix);
+    RegisterProperty(GivenName);
+    RegisterProperty(Surname);
+    RegisterProperty(Title);
+    RegisterProperty(CompanyName);
+    //    this.RegisterProperty(EmailAddress);
+    //    this.RegisterProperty(EmailAddresses);
+    RegisterProperty(ImAddress);
+    RegisterProperty(HomeCity);
+    RegisterProperty(WorkCity);
+    RegisterProperty(Alias);
+    RegisterProperty(RelevanceScore);
+    RegisterProperty(Attributions);
+    RegisterProperty(OfficeLocations);
+    RegisterProperty(ImAddresses);
+    RegisterProperty(Departments);
+    RegisterProperty(ThirdPartyPhotoUrls);
   }
 
   /// <summary>
   /// constructor
   /// </summary>
-  PersonaSchema() : super() {}
+  PersonaSchema() : super();
 }

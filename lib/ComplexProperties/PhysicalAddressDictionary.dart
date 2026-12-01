@@ -39,7 +39,7 @@ class PhysicalAddressDictionary
   /// <returns>New instance.</returns>
   @override
   PhysicalAddressEntry CreateEntryInstance() {
-    return new PhysicalAddressEntry();
+    return PhysicalAddressEntry();
   }
 
   /// <summary>
@@ -48,15 +48,15 @@ class PhysicalAddressDictionary
   /// <param name="key">The key of the physical address to get or set.</param>
   /// <returns>The physical address at the specified key.</returns>
   PhysicalAddressEntry? operator [](PhysicalAddressKey key) {
-    return this.Entries[key];
+    return Entries[key];
   }
 
   operator []=(PhysicalAddressKey key, PhysicalAddressEntry? value) {
     if (value == null) {
-      this.InternalRemove(key);
+      InternalRemove(key);
     } else {
       value.Key = key;
-      this.InternalAddOrReplace(value);
+      InternalAddOrReplace(value);
     }
   }
 
@@ -71,10 +71,12 @@ class PhysicalAddressDictionary
   /// <returns>
   /// true if the Dictionary contains a physical address associated with the specified key; otherwise, false.
   /// </returns>
-  bool TryGetValue(PhysicalAddressKey key,
-      OutParam<PhysicalAddressEntry> physicalAddressOutParam) {
-    if (this.Entries.containsKey(key)) {
-      physicalAddressOutParam.param = this.Entries[key];
+  bool TryGetValue(
+    PhysicalAddressKey key,
+    OutParam<PhysicalAddressEntry> physicalAddressOutParam,
+  ) {
+    if (Entries.containsKey(key)) {
+      physicalAddressOutParam.param = Entries[key];
       return true;
     } else {
       physicalAddressOutParam.param = null;

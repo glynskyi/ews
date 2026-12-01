@@ -26,7 +26,6 @@
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/GetItemRequestBase.dart';
 import 'package:ews/Core/Responses/GetItemResponse.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a GetItem request.
@@ -37,9 +36,7 @@ class GetItemRequest extends GetItemRequestBase<GetItemResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  GetItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Creates the service response.
@@ -49,7 +46,9 @@ class GetItemRequest extends GetItemRequestBase<GetItemResponse> {
   /// <returns>Service response.</returns>
   @override
   GetItemResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new GetItemResponse(this.ItemIds[responseIndex], this.PropertySet);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return GetItemResponse(ItemIds[responseIndex], PropertySet);
   }
 }

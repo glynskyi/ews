@@ -35,5 +35,5 @@ enum OffsetBasePoint {
   /// <summary>
   /// The offset is from the end of the view.
   /// </summary>
-  End
+  End,
 }

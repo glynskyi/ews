@@ -47,10 +47,7 @@ class UpdateItemResponse extends ServiceResponse {
   /// </summary>
   /// <param name="item">The item.</param>
   UpdateItemResponse(Item item) : super() {
-    EwsUtilities.Assert(
-        item != null, "UpdateItemResponse.ctor", "item is null");
-
-    this._item = item;
+    _item = item;
   }
 
   /// <summary>
@@ -62,22 +59,29 @@ class UpdateItemResponse extends ServiceResponse {
     await super.ReadElementsFromXml(reader);
 
     await reader.ReadServiceObjectsCollectionFromXml<Item>(
-        XmlElementNames.Items,
-        this._GetObjectInstance,
-        false,
-        /* clearPropertyBag */
-        null,
-        /* requestedPropertySet */
-        false); /* summaryPropertiesOnly */
+      XmlElementNames.Items,
+      _GetObjectInstance,
+      false,
+      /* clearPropertyBag */
+      null,
+      /* requestedPropertySet */
+      false,
+    ); /* summaryPropertiesOnly */
 
     // ConflictResults was only added in 2007 SP1 so if this was a 2007 RTM request we shouldn't expect to find the element
     if (!reader.Service.Exchange2007CompatibilityMode) {
       await reader.ReadStartElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.ConflictResults);
-      this._conflictCount = await reader.ReadElementValueWithNamespace<int>(
-          XmlNamespace.Types, XmlElementNames.Count);
+        XmlNamespace.Messages,
+        XmlElementNames.ConflictResults,
+      );
+      _conflictCount = await reader.ReadElementValueWithNamespace<int>(
+        XmlNamespace.Types,
+        XmlElementNames.Count,
+      );
       await reader.ReadEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.ConflictResults);
+        XmlNamespace.Messages,
+        XmlElementNames.ConflictResults,
+      );
     }
 
     // If UpdateItem returned an item that has the same Id as the item that
@@ -91,10 +95,10 @@ class UpdateItemResponse extends ServiceResponse {
     //
     // Note that there can be no returned item at all, as in an UpdateItem call
     // with MessageDisposition set to SendOnly or SendAndSaveCopy.
-    if (this._returnedItem != null) {
-      if (this._item.Id!.UniqueId == this._returnedItem!.Id!.UniqueId) {
-        this._item.Id!.ChangeKey = this._returnedItem!.Id!.ChangeKey;
-        this._returnedItem = null;
+    if (_returnedItem != null) {
+      if (_item.Id!.UniqueId == _returnedItem!.Id!.UniqueId) {
+        _item.Id!.ChangeKey = _returnedItem!.Id!.ChangeKey;
+        _returnedItem = null;
       }
     }
   }
@@ -104,8 +108,8 @@ class UpdateItemResponse extends ServiceResponse {
   /// </summary>
   @override
   void Loaded() {
-    if (this.Result == ServiceResult.Success) {
-      this._item.ClearChangeLog();
+    if (Result == ServiceResult.Success) {
+      _item.ClearChangeLog();
     }
   }
 
@@ -116,20 +120,22 @@ class UpdateItemResponse extends ServiceResponse {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>Item.</returns>
   Item _GetObjectInstance(ExchangeService? service, String xmlElementName) {
-    this._returnedItem = EwsUtilities.CreateEwsObjectFromXmlElementName<Item>(
-        service, xmlElementName);
+    _returnedItem = EwsUtilities.CreateEwsObjectFromXmlElementName<Item>(
+      service,
+      xmlElementName,
+    );
 
-    return this._returnedItem!;
+    return _returnedItem!;
   }
 
   /// <summary>
   /// Gets the item that was returned by the update operation. ReturnedItem is set only when a recurring Task
   /// is marked as complete or when its recurrence pattern changes.
   /// </summary>
-  Item? get ReturnedItem => this._returnedItem;
+  Item? get ReturnedItem => _returnedItem;
 
   /// <summary>
   /// Gets the number of property conflicts that were resolved during the update operation.
   /// </summary>
-  int? get ConflictCount => this._conflictCount;
+  int? get ConflictCount => _conflictCount;
 }

@@ -49,7 +49,7 @@ class ImAddressDictionary
   /// <returns>New instance.</returns>
   @override
   ImAddressEntry CreateEntryInstance() {
-    return new ImAddressEntry();
+    return ImAddressEntry();
   }
 
   /// <summary>
@@ -58,20 +58,20 @@ class ImAddressDictionary
   /// <param name="key">The key of the Instant Messaging address to get or set.</param>
   /// <returns>The Instant Messaging address at the specified key.</returns>
   String? operator [](ImAddressKey key) {
-    return this.Entries[key]!.ImAddress;
+    return Entries[key]!.ImAddress;
   }
 
   operator []=(ImAddressKey key, String? value) {
     if (value == null) {
-      this.InternalRemove(key);
+      InternalRemove(key);
     } else {
-      if (this.Entries.containsKey(key)) {
-        ImAddressEntry entry = this.Entries[key]!;
+      if (Entries.containsKey(key)) {
+        ImAddressEntry entry = Entries[key]!;
         entry.ImAddress = value;
-        this.Changed();
+        Changed();
       } else {
-        ImAddressEntry entry = new ImAddressEntry.withKey(key, value);
-        this.InternalAdd(entry);
+        ImAddressEntry entry = ImAddressEntry.withKey(key, value);
+        InternalAdd(entry);
       }
     }
   }
@@ -88,10 +88,10 @@ class ImAddressDictionary
   /// true if the Dictionary contains an IM address associated with the specified key; otherwise, false.
   /// </returns>
   bool TryGetValue(ImAddressKey key, OutParam<String> imAddressOutParam) {
-    ImAddressEntry? entry = null;
+    ImAddressEntry? entry;
 
-    if (this.Entries.containsKey(key)) {
-      entry = this.Entries[key];
+    if (Entries.containsKey(key)) {
+      entry = Entries[key];
       imAddressOutParam.param = entry!.ImAddress;
 
       return true;

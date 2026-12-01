@@ -53,12 +53,9 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
   ResponseObject(Item referenceItem) : super(referenceItem.Service) {
-    EwsUtilities.Assert(
-        referenceItem != null, "ResponseObject.ctor", "referenceItem is null");
-
     referenceItem.ThrowIfThisIsNew();
 
-    this._referenceItem = referenceItem;
+    _referenceItem = referenceItem;
   }
 
   /// <summary>
@@ -76,7 +73,7 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// <param name="propertySet">The properties to load.</param>
   @override
   Future<void> InternalLoad(PropertySet propertySet) {
-    throw new NotSupportedException();
+    throw NotSupportedException();
   }
 
   /// <summary>
@@ -87,10 +84,11 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// <param name="affectedTaskOccurrences">Indicate which occurrence of a recurring task should be deleted.</param>
   @override
   Future<void> InternalDelete(
-      DeleteMode deleteMode,
-      SendCancellationsMode sendCancellationsMode,
-      AffectedTaskOccurrence affectedTaskOccurrences) {
-    throw new NotSupportedException();
+    DeleteMode deleteMode,
+    SendCancellationsMode sendCancellationsMode,
+    AffectedTaskOccurrence affectedTaskOccurrences,
+  ) {
+    throw NotSupportedException();
   }
 
   /// <summary>
@@ -100,12 +98,18 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// <param name="messageDisposition">The message disposition.</param>
   /// <returns>The list of items returned by EWS.</returns>
   Future<List<Item>> InternalCreate(
-      FolderId? destinationFolderId, MessageDisposition messageDisposition) {
-    (this.PropertyBag[ResponseObjectSchema.ReferenceItemId] as ItemId)
-        .Assign(this._referenceItem.Id!);
+    FolderId? destinationFolderId,
+    MessageDisposition messageDisposition,
+  ) {
+    (PropertyBag[ResponseObjectSchema.ReferenceItemId] as ItemId).Assign(
+      _referenceItem.Id!,
+    );
 
-    return this.Service.InternalCreateResponseObject(
-        this, destinationFolderId, messageDisposition);
+    return Service.InternalCreateResponseObject(
+      this,
+      destinationFolderId,
+      messageDisposition,
+    );
   }
 
   /// <summary>
@@ -116,8 +120,11 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   Future<TMessage> SaveWithFolderId(FolderId destinationFolderId) async {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    return (await this.InternalCreate(
-        destinationFolderId, MessageDisposition.SaveOnly))[0] as TMessage;
+    return (await InternalCreate(
+          destinationFolderId,
+          MessageDisposition.SaveOnly,
+        ))[0]
+        as TMessage;
   }
 
   /// <summary>
@@ -126,10 +133,13 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// <param name="destinationFolderName">The name of the folder in which to save the response.</param>
   /// <returns>A TMessage that represents the response.</returns>
   Future<TMessage> SaveWithWellKnownFolder(
-      WellKnownFolderName destinationFolderName) async {
-    return (await this.InternalCreate(
-        new FolderId.fromWellKnownFolder(destinationFolderName),
-        MessageDisposition.SaveOnly))[0] as TMessage;
+    WellKnownFolderName destinationFolderName,
+  ) async {
+    return (await InternalCreate(
+          FolderId.fromWellKnownFolder(destinationFolderName),
+          MessageDisposition.SaveOnly,
+        ))[0]
+        as TMessage;
   }
 
   /// <summary>
@@ -137,7 +147,7 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// </summary>
   /// <returns>A TMessage that represents the response.</returns>
   Future<TMessage> Save() async {
-    return (await this.InternalCreate(null, MessageDisposition.SaveOnly))[0]
+    return (await InternalCreate(null, MessageDisposition.SaveOnly))[0]
         as TMessage;
   }
 
@@ -145,7 +155,7 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// Sends this response without saving a copy. Calling this method results in a call to EWS.
   /// </summary>
   Future<void> Send() async {
-    await this.InternalCreate(null, MessageDisposition.SendOnly);
+    await InternalCreate(null, MessageDisposition.SendOnly);
   }
 
   /// <summary>
@@ -155,8 +165,7 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   void SendAndSaveCopyWithFolderId(FolderId destinationFolderId) {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    this.InternalCreate(
-        destinationFolderId, MessageDisposition.SendAndSaveCopy);
+    InternalCreate(destinationFolderId, MessageDisposition.SendAndSaveCopy);
   }
 
   /// <summary>
@@ -164,33 +173,36 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to save the copy of the message.</param>
   void SendAndSaveCopyWithWellKnownFolder(
-      WellKnownFolderName destinationFolderName) {
-    this.InternalCreate(new FolderId.fromWellKnownFolder(destinationFolderName),
-        MessageDisposition.SendAndSaveCopy);
+    WellKnownFolderName destinationFolderName,
+  ) {
+    InternalCreate(
+      FolderId.fromWellKnownFolder(destinationFolderName),
+      MessageDisposition.SendAndSaveCopy,
+    );
   }
 
   /// <summary>
   /// Sends this response and saves a copy in the Sent Items folder. Calling this method results in a call to EWS.
   /// </summary>
   void SendAndSaveCopy() {
-    this.InternalCreate(null, MessageDisposition.SendAndSaveCopy);
+    InternalCreate(null, MessageDisposition.SendAndSaveCopy);
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether read receipts will be requested from recipients of this response.
   /// </summary>
   bool? get IsReadReceiptRequested =>
-      this.PropertyBag[EmailMessageSchema.IsReadReceiptRequested] as bool?;
+      PropertyBag[EmailMessageSchema.IsReadReceiptRequested] as bool?;
 
   set IsReadReceiptRequested(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsReadReceiptRequested] = value;
+      PropertyBag[EmailMessageSchema.IsReadReceiptRequested] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether delivery receipts should be sent to the sender.
   /// </summary>
   bool? get IsDeliveryReceiptRequested =>
-      this.PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] as bool?;
+      PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] as bool?;
 
   set IsDeliveryReceiptRequested(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] = value;
+      PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] = value;
 }

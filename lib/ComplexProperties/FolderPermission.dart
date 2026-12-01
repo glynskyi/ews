@@ -42,184 +42,186 @@ import 'package:ews/Exceptions/ServiceValidationException.dart';
 /// Represents a permission on a folder.
 /// </summary>
 class FolderPermission extends ComplexProperty {
-  static LazyMember<Map<FolderPermissionLevel, FolderPermission>>
-      _defaultPermissions =
-      new LazyMember<Map<FolderPermissionLevel, FolderPermission>>(() {
-    Map<FolderPermissionLevel, FolderPermission> result =
-        new Map<FolderPermissionLevel, FolderPermission>();
+  static final LazyMember<Map<FolderPermissionLevel, FolderPermission>>
+  _defaultPermissions =
+      LazyMember<Map<FolderPermissionLevel, FolderPermission>>(() {
+        Map<FolderPermissionLevel, FolderPermission> result =
+            <FolderPermissionLevel, FolderPermission>{};
 
-    FolderPermission permission = new FolderPermission();
-    permission._canCreateItems = false;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.None;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = false;
-    permission._readItems = FolderPermissionReadAccess.None;
+        FolderPermission permission = FolderPermission();
+        permission._canCreateItems = false;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.None;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = false;
+        permission._readItems = FolderPermissionReadAccess.None;
 
-    result[FolderPermissionLevel.None] = permission;
+        result[FolderPermissionLevel.None] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.None;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.None;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.None;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.None;
 
-    result[FolderPermissionLevel.Contributor] = permission;
+        result[FolderPermissionLevel.Contributor] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = false;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.None;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = false;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.None;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.Reviewer] = permission;
+        result[FolderPermissionLevel.Reviewer] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.Owned;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.Owned;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.NoneditingAuthor] = permission;
+        result[FolderPermissionLevel.NoneditingAuthor] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.Owned;
-    permission._editItems = PermissionScope.Owned;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.Owned;
+        permission._editItems = PermissionScope.Owned;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.Author] = permission;
+        result[FolderPermissionLevel.Author] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = true;
-    permission._deleteItems = PermissionScope.Owned;
-    permission._editItems = PermissionScope.Owned;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = true;
+        permission._deleteItems = PermissionScope.Owned;
+        permission._editItems = PermissionScope.Owned;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.PublishingAuthor] = permission;
+        result[FolderPermissionLevel.PublishingAuthor] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.All;
-    permission._editItems = PermissionScope.All;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.All;
+        permission._editItems = PermissionScope.All;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.Editor] = permission;
+        result[FolderPermissionLevel.Editor] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = true;
-    permission._deleteItems = PermissionScope.All;
-    permission._editItems = PermissionScope.All;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = true;
+        permission._deleteItems = PermissionScope.All;
+        permission._editItems = PermissionScope.All;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.PublishingEditor] = permission;
+        result[FolderPermissionLevel.PublishingEditor] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = true;
-    permission._canCreateSubFolders = true;
-    permission._deleteItems = PermissionScope.All;
-    permission._editItems = PermissionScope.All;
-    permission._isFolderContact = true;
-    permission._isFolderOwner = true;
-    permission._isFolderVisible = true;
-    permission._readItems = FolderPermissionReadAccess.FullDetails;
+        permission = FolderPermission();
+        permission._canCreateItems = true;
+        permission._canCreateSubFolders = true;
+        permission._deleteItems = PermissionScope.All;
+        permission._editItems = PermissionScope.All;
+        permission._isFolderContact = true;
+        permission._isFolderOwner = true;
+        permission._isFolderVisible = true;
+        permission._readItems = FolderPermissionReadAccess.FullDetails;
 
-    result[FolderPermissionLevel.Owner] = permission;
+        result[FolderPermissionLevel.Owner] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = false;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.None;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = false;
-    permission._readItems = FolderPermissionReadAccess.TimeOnly;
+        permission = FolderPermission();
+        permission._canCreateItems = false;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.None;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = false;
+        permission._readItems = FolderPermissionReadAccess.TimeOnly;
 
-    result[FolderPermissionLevel.FreeBusyTimeOnly] = permission;
+        result[FolderPermissionLevel.FreeBusyTimeOnly] = permission;
 
-    permission = new FolderPermission();
-    permission._canCreateItems = false;
-    permission._canCreateSubFolders = false;
-    permission._deleteItems = PermissionScope.None;
-    permission._editItems = PermissionScope.None;
-    permission._isFolderContact = false;
-    permission._isFolderOwner = false;
-    permission._isFolderVisible = false;
-    permission._readItems =
-        FolderPermissionReadAccess.TimeAndSubjectAndLocation;
+        permission = FolderPermission();
+        permission._canCreateItems = false;
+        permission._canCreateSubFolders = false;
+        permission._deleteItems = PermissionScope.None;
+        permission._editItems = PermissionScope.None;
+        permission._isFolderContact = false;
+        permission._isFolderOwner = false;
+        permission._isFolderVisible = false;
+        permission._readItems =
+            FolderPermissionReadAccess.TimeAndSubjectAndLocation;
 
-    result[FolderPermissionLevel.FreeBusyTimeAndSubjectAndLocation] =
-        permission;
+        result[FolderPermissionLevel.FreeBusyTimeAndSubjectAndLocation] =
+            permission;
 
-    return result;
-  });
+        return result;
+      });
 
   /// <summary>
   /// Variants of pre-defined permission levels that Outlook also displays with the same levels.
   /// </summary>
-  static LazyMember<List<FolderPermission>> _levelVariants =
-      new LazyMember<List<FolderPermission>>(() {
-    List<FolderPermission> results = <FolderPermission>[];
+  static final LazyMember<List<FolderPermission>> _levelVariants =
+      LazyMember<List<FolderPermission>>(() {
+        List<FolderPermission> results = <FolderPermission>[];
 
-    FolderPermission permissionNone = FolderPermission
-        ._defaultPermissions.Member![FolderPermissionLevel.None]!;
-    FolderPermission permissionOwner = FolderPermission
-        ._defaultPermissions.Member![FolderPermissionLevel.Owner]!;
+        FolderPermission permissionNone = FolderPermission
+            ._defaultPermissions
+            .Member![FolderPermissionLevel.None]!;
+        FolderPermission permissionOwner = FolderPermission
+            ._defaultPermissions
+            .Member![FolderPermissionLevel.Owner]!;
 
-    // PermissionLevelNoneOption1
-    FolderPermission permission = permissionNone.Clone();
-    permission._isFolderVisible = true;
-    results.add(permission);
+        // PermissionLevelNoneOption1
+        FolderPermission permission = permissionNone.Clone();
+        permission._isFolderVisible = true;
+        results.add(permission);
 
-    // PermissionLevelNoneOption2
-    permission = permissionNone.Clone();
-    permission._isFolderContact = true;
-    results.add(permission);
+        // PermissionLevelNoneOption2
+        permission = permissionNone.Clone();
+        permission._isFolderContact = true;
+        results.add(permission);
 
-    // PermissionLevelNoneOption3
-    permission = permissionNone.Clone();
-    permission._isFolderContact = true;
-    permission._isFolderVisible = true;
-    results.add(permission);
+        // PermissionLevelNoneOption3
+        permission = permissionNone.Clone();
+        permission._isFolderContact = true;
+        permission._isFolderVisible = true;
+        results.add(permission);
 
-    // PermissionLevelOwnerOption1
-    permission = permissionOwner.Clone();
-    permission._isFolderContact = false;
-    results.add(permission);
+        // PermissionLevelOwnerOption1
+        permission = permissionOwner.Clone();
+        permission._isFolderContact = false;
+        results.add(permission);
 
-    return results;
-  });
+        return results;
+      });
 
   property.UserId? _userId;
 
@@ -250,14 +252,14 @@ class FolderPermission extends ComplexProperty {
   /// True is the specified folder permission is equal to this one, false otherwise.
   /// </returns>
   bool _IsEqualTo(FolderPermission permission) {
-    return this.CanCreateItems == permission.CanCreateItems &&
-        this.CanCreateSubFolders == permission.CanCreateSubFolders &&
-        this.IsFolderContact == permission.IsFolderContact &&
-        this.IsFolderVisible == permission.IsFolderVisible &&
-        this.IsFolderOwner == permission.IsFolderOwner &&
-        this.EditItems == permission.EditItems &&
-        this.DeleteItems == permission.DeleteItems &&
-        this.ReadItems == permission.ReadItems;
+    return CanCreateItems == permission.CanCreateItems &&
+        CanCreateSubFolders == permission.CanCreateSubFolders &&
+        IsFolderContact == permission.IsFolderContact &&
+        IsFolderVisible == permission.IsFolderVisible &&
+        IsFolderOwner == permission.IsFolderOwner &&
+        EditItems == permission.EditItems &&
+        DeleteItems == permission.DeleteItems &&
+        ReadItems == permission.ReadItems;
   }
 
   /// <summary>
@@ -266,10 +268,10 @@ class FolderPermission extends ComplexProperty {
   /// <returns>
   /// Clone of this instance.
   /// </returns>
-//        /* private */ FolderPermission Clone()
-//        {
-//            return (FolderPermission)this.MemberwiseClone();
-//        }
+  //        /* private */ FolderPermission Clone()
+  //        {
+  //            return (FolderPermission)this.MemberwiseClone();
+  //        }
 
   /// <summary>
   /// Determines the permission level of this folder permission based on its individual settings,
@@ -278,13 +280,13 @@ class FolderPermission extends ComplexProperty {
   void _AdjustPermissionLevel() {
     for (MapEntry<FolderPermissionLevel, FolderPermission> keyValuePair
         in _defaultPermissions.Member!.entries) {
-      if (this._IsEqualTo(keyValuePair.value)) {
-        this._permissionLevel = keyValuePair.key;
+      if (_IsEqualTo(keyValuePair.value)) {
+        _permissionLevel = keyValuePair.key;
         return;
       }
     }
 
-    this._permissionLevel = FolderPermissionLevel.Custom;
+    _permissionLevel = FolderPermissionLevel.Custom;
   }
 
   /// <summary>
@@ -293,21 +295,21 @@ class FolderPermission extends ComplexProperty {
   /// </summary>
   /// <param name="permission">The folder permission to copy the values from.</param>
   void _AssignIndividualPermissions(FolderPermission permission) {
-    this._canCreateItems = permission.CanCreateItems;
-    this._canCreateSubFolders = permission.CanCreateSubFolders;
-    this._isFolderContact = permission.IsFolderContact;
-    this._isFolderOwner = permission.IsFolderOwner;
-    this._isFolderVisible = permission.IsFolderVisible;
-    this._editItems = permission.EditItems;
-    this._deleteItems = permission.DeleteItems;
-    this._readItems = permission.ReadItems;
+    _canCreateItems = permission.CanCreateItems;
+    _canCreateSubFolders = permission.CanCreateSubFolders;
+    _isFolderContact = permission.IsFolderContact;
+    _isFolderOwner = permission.IsFolderOwner;
+    _isFolderVisible = permission.IsFolderVisible;
+    _editItems = permission.EditItems;
+    _deleteItems = permission.DeleteItems;
+    _readItems = permission.ReadItems;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderPermission"/> class.
   /// </summary>
   FolderPermission() : super() {
-    this._userId = new property.UserId();
+    _userId = property.UserId();
   }
 
   /// <summary>
@@ -316,11 +318,13 @@ class FolderPermission extends ComplexProperty {
   /// <param name="property.UserId">The Id of the user  the permission applies to.</param>
   /// <param name="permissionLevel">The level of the permission.</param>
   FolderPermission.withUserUd(
-      property.UserId userId, FolderPermissionLevel permissionLevel) {
+    property.UserId userId,
+    FolderPermissionLevel permissionLevel,
+  ) {
     EwsUtilities.ValidateParam(property.UserId, "property.UserId");
 
-    this.UserId = userId;
-    this.PermissionLevel = permissionLevel;
+    UserId = userId;
+    PermissionLevel = permissionLevel;
   }
 
   /// <summary>
@@ -329,9 +333,11 @@ class FolderPermission extends ComplexProperty {
   /// <param name="primarySmtpAddress">The primary SMTP address of the user the permission applies to.</param>
   /// <param name="permissionLevel">The level of the permission.</param>
   FolderPermission.withSmtpAddress(
-      String? primarySmtpAddress, FolderPermissionLevel permissionLevel) {
-    this.UserId = new property.UserId.withSmtpAddress(primarySmtpAddress);
-    this.PermissionLevel = permissionLevel;
+    String? primarySmtpAddress,
+    FolderPermissionLevel permissionLevel,
+  ) {
+    UserId = property.UserId.withSmtpAddress(primarySmtpAddress);
+    PermissionLevel = permissionLevel;
   }
 
   /// <summary>
@@ -340,9 +346,11 @@ class FolderPermission extends ComplexProperty {
   /// <param name="standardUser">The standard user the permission applies to.</param>
   /// <param name="permissionLevel">The level of the permission.</param>
   FolderPermission.withStandardUser(
-      StandardUser standardUser, FolderPermissionLevel permissionLevel) {
-    this.UserId = new property.UserId.withStandardUser(standardUser);
-    this.PermissionLevel = permissionLevel;
+    StandardUser standardUser,
+    FolderPermissionLevel permissionLevel,
+  ) {
+    UserId = property.UserId.withStandardUser(standardUser);
+    PermissionLevel = permissionLevel;
   }
 
   FolderPermission Clone() {
@@ -357,26 +365,26 @@ class FolderPermission extends ComplexProperty {
   /// <param name="permissionIndex">Index of the permission.</param>
   void ValidateWithPermissionIndex(bool isCalendarFolder, int permissionIndex) {
     // Check property.UserId
-    if (!this._userId!.IsValid()) {
-      throw new ServiceValidationException("""string.Format(
+    if (!_userId!.IsValid()) {
+      throw ServiceValidationException("""string.Format(
                         Strings.FolderPermissionHasInvalidproperty.UserId,
                         permissionIndex)""");
     }
 
     // If this permission is to be used for a non-calendar folder make sure that read access and permission level aren't set to Calendar-only values
     if (!isCalendarFolder) {
-      if ((this._readItems ==
+      if ((_readItems ==
               FolderPermissionReadAccess.TimeAndSubjectAndLocation) ||
-          (this._readItems == FolderPermissionReadAccess.TimeOnly)) {
-        throw new ServiceLocalException("""string.Format(
+          (_readItems == FolderPermissionReadAccess.TimeOnly)) {
+        throw ServiceLocalException("""string.Format(
                             Strings.ReadAccessInvalidForNonCalendarFolder,
                             this.readItems""");
       }
 
-      if ((this._permissionLevel ==
+      if ((_permissionLevel ==
               FolderPermissionLevel.FreeBusyTimeAndSubjectAndLocation) ||
-          (this._permissionLevel == FolderPermissionLevel.FreeBusyTimeOnly)) {
-        throw new ServiceLocalException("""string.Format(
+          (_permissionLevel == FolderPermissionLevel.FreeBusyTimeOnly)) {
+        throw ServiceLocalException("""string.Format(
                             Strings.PermissionLevelInvalidForNonCalendarFolder,
                             this.permissionLevel)""");
       }
@@ -386,143 +394,142 @@ class FolderPermission extends ComplexProperty {
   /// <summary>
   /// Gets the Id of the user the permission applies to.
   /// </summary>
-  property.UserId? get UserId => this._userId;
+  property.UserId? get UserId => _userId;
 
   set UserId(property.UserId? value) {
-    if (this._userId != null) {
-      this._userId!.removeChangeEvent(this.PropertyChanged);
+    if (_userId != null) {
+      _userId!.removeChangeEvent(PropertyChanged);
     }
 
-    if (this.CanSetFieldValue(this._userId, value)) {
-      this._userId = value;
-      this.Changed();
+    if (CanSetFieldValue(_userId, value)) {
+      _userId = value;
+      Changed();
     }
 
-    if (this.UserId != null) {
-      this.UserId!.addOnChangeEvent(this.PropertyChanged);
+    if (UserId != null) {
+      UserId!.addOnChangeEvent(PropertyChanged);
     }
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the user can create new items.
   /// </summary>
-  bool? get CanCreateItems => this._canCreateItems;
+  bool? get CanCreateItems => _canCreateItems;
 
   set CanCreateItems(bool? value) {
-    if (this.CanSetFieldValue(this._canCreateItems, value)) {
-      this._canCreateItems = value;
-      this.Changed();
+    if (CanSetFieldValue(_canCreateItems, value)) {
+      _canCreateItems = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the user can create sub-folders.
   /// </summary>
-  bool? get CanCreateSubFolders => this._canCreateSubFolders;
+  bool? get CanCreateSubFolders => _canCreateSubFolders;
 
   set CanCreateSubFolders(bool? value) {
-    if (this.CanSetFieldValue(this._canCreateSubFolders, value)) {
-      this._canCreateSubFolders = value;
-      this.Changed();
+    if (CanSetFieldValue(_canCreateSubFolders, value)) {
+      _canCreateSubFolders = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the user owns the folder.
   /// </summary>
-  bool? get IsFolderOwner => this._isFolderOwner;
+  bool? get IsFolderOwner => _isFolderOwner;
 
   set IsFolderOwner(bool? value) {
-    if (this.CanSetFieldValue(this._isFolderOwner, value)) {
-      this._isFolderOwner = value;
-      this.Changed();
+    if (CanSetFieldValue(_isFolderOwner, value)) {
+      _isFolderOwner = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the folder is visible to the user.
   /// </summary>
-  bool? get IsFolderVisible => this._isFolderVisible;
+  bool? get IsFolderVisible => _isFolderVisible;
 
   set IsFolderVisible(bool? value) {
-    if (this.CanSetFieldValue(this._isFolderVisible, value)) {
-      this._isFolderVisible = value;
-      this.Changed();
+    if (CanSetFieldValue(_isFolderVisible, value)) {
+      _isFolderVisible = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the user is a contact for the folder.
   /// </summary>
-  bool? get IsFolderContact => this._isFolderContact;
+  bool? get IsFolderContact => _isFolderContact;
 
   set IsFolderContact(bool? value) {
-    if (this.CanSetFieldValue(this._isFolderContact, value)) {
-      this._isFolderContact = value;
-      this.Changed();
+    if (CanSetFieldValue(_isFolderContact, value)) {
+      _isFolderContact = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating if/how the user can edit existing items.
   /// </summary>
-  PermissionScope? get EditItems => this._editItems;
+  PermissionScope? get EditItems => _editItems;
 
   set EditItems(PermissionScope? value) {
-    if (this.CanSetFieldValue(this._editItems, value)) {
-      this._editItems = value;
-      this.Changed();
+    if (CanSetFieldValue(_editItems, value)) {
+      _editItems = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets a value indicating if/how the user can delete existing items.
   /// </summary>
-  PermissionScope? get DeleteItems => this._deleteItems;
+  PermissionScope? get DeleteItems => _deleteItems;
 
   set DeleteItems(PermissionScope? value) {
-    if (this.CanSetFieldValue(this._deleteItems, value)) {
-      this._deleteItems = value;
-      this.Changed();
+    if (CanSetFieldValue(_deleteItems, value)) {
+      _deleteItems = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
-  FolderPermissionReadAccess? get ReadItems => this._readItems;
+  FolderPermissionReadAccess? get ReadItems => _readItems;
 
   /// <summary>
   /// Gets or sets the read items access permission.
   /// </summary>
   set ReadItems(FolderPermissionReadAccess? value) {
-    if (this.CanSetFieldValue(this._readItems, value)) {
-      this._readItems = value;
-      this.Changed();
+    if (CanSetFieldValue(_readItems, value)) {
+      _readItems = value;
+      Changed();
     }
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
   /// Gets or sets the permission level.
   /// </summary>
-  FolderPermissionLevel? get PermissionLevel => this._permissionLevel;
+  FolderPermissionLevel? get PermissionLevel => _permissionLevel;
 
   set PermissionLevel(FolderPermissionLevel? value) {
-    if (this._permissionLevel != value) {
+    if (_permissionLevel != value) {
       if (value == FolderPermissionLevel.Custom) {
-        throw new ServiceLocalException(
-            "Strings.CannotSetPermissionLevelToCustom");
+        throw ServiceLocalException("Strings.CannotSetPermissionLevelToCustom");
       }
 
-      this._AssignIndividualPermissions(_defaultPermissions.Member![value!]!);
-      if (this.CanSetFieldValue(this._permissionLevel, value)) {
-        this._permissionLevel = value;
-        this.Changed();
+      _AssignIndividualPermissions(_defaultPermissions.Member![value!]!);
+      if (CanSetFieldValue(_permissionLevel, value)) {
+        _permissionLevel = value;
+        Changed();
       }
     }
   }
@@ -533,16 +540,16 @@ class FolderPermission extends ComplexProperty {
   FolderPermissionLevel? get DisplayPermissionLevel {
     // If permission level is set to Custom, see if there's a variant
     // that Outlook would map to the same permission level.
-    if (this._permissionLevel == FolderPermissionLevel.Custom) {
+    if (_permissionLevel == FolderPermissionLevel.Custom) {
       for (FolderPermission variant
           in FolderPermission._levelVariants.Member!) {
-        if (this._IsEqualTo(variant)) {
+        if (_IsEqualTo(variant)) {
           return variant.PermissionLevel;
         }
       }
     }
 
-    return this._permissionLevel;
+    return _permissionLevel;
   }
 
   /// <summary>
@@ -551,7 +558,7 @@ class FolderPermission extends ComplexProperty {
   /// <param name="complexProperty">The complex property.</param>
   /* private */
   void PropertyChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -563,36 +570,36 @@ class FolderPermission extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.UserId:
-        this.UserId = new property.UserId();
-        await this.UserId!.LoadFromXml(reader, reader.LocalName);
+        UserId = property.UserId();
+        await UserId!.LoadFromXml(reader, reader.LocalName);
         return true;
       case XmlElementNames.CanCreateItems:
-        this._canCreateItems = await reader.ReadValue<bool>();
+        _canCreateItems = await reader.ReadValue<bool>();
         return true;
       case XmlElementNames.CanCreateSubFolders:
-        this._canCreateSubFolders = await reader.ReadValue<bool>();
+        _canCreateSubFolders = await reader.ReadValue<bool>();
         return true;
       case XmlElementNames.IsFolderOwner:
-        this._isFolderOwner = await reader.ReadValue<bool>();
+        _isFolderOwner = await reader.ReadValue<bool>();
         return true;
       case XmlElementNames.IsFolderVisible:
-        this._isFolderVisible = await reader.ReadValue<bool>();
+        _isFolderVisible = await reader.ReadValue<bool>();
         return true;
       case XmlElementNames.IsFolderContact:
-        this._isFolderContact = await reader.ReadValue<bool>();
+        _isFolderContact = await reader.ReadValue<bool>();
         return true;
       case XmlElementNames.EditItems:
-        this._editItems = await reader.ReadValue<PermissionScope>();
+        _editItems = await reader.ReadValue<PermissionScope>();
         return true;
       case XmlElementNames.DeleteItems:
-        this._deleteItems = await reader.ReadValue<PermissionScope>();
+        _deleteItems = await reader.ReadValue<PermissionScope>();
         return true;
       case XmlElementNames.ReadItems:
-        this._readItems = await reader.ReadValue<FolderPermissionReadAccess>();
+        _readItems = await reader.ReadValue<FolderPermissionReadAccess>();
         return true;
       case XmlElementNames.PermissionLevel:
       case XmlElementNames.CalendarPermissionLevel:
-        this._permissionLevel = await reader.ReadValue<FolderPermissionLevel>();
+        _permissionLevel = await reader.ReadValue<FolderPermissionLevel>();
         return true;
       default:
         return false;
@@ -606,11 +613,14 @@ class FolderPermission extends ComplexProperty {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   @override
-  Future<void> LoadFromXmlWithNamespace(EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace, String? xmlElementName) async {
+  Future<void> LoadFromXmlWithNamespace(
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+  ) async {
     await super.LoadFromXmlWithNamespace(reader, xmlNamespace, xmlElementName);
 
-    this._AdjustPermissionLevel();
+    _AdjustPermissionLevel();
   }
 
   /// <summary>
@@ -619,43 +629,70 @@ class FolderPermission extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   /// <param name="isCalendarFolder">If true, this permission is for a calendar folder.</param>
   void WriteElementsToXmlWithCalendar(
-      EwsServiceXmlWriter writer, bool isCalendarFolder) {
-    if (this._userId != null) {
-      this._userId!.WriteToXml(writer, XmlElementNames.UserId);
+    EwsServiceXmlWriter writer,
+    bool isCalendarFolder,
+  ) {
+    if (_userId != null) {
+      _userId!.WriteToXml(writer, XmlElementNames.UserId);
     }
 
-    if (this.PermissionLevel == FolderPermissionLevel.Custom) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.CanCreateItems, this.CanCreateItems);
-
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.CanCreateSubFolders, this.CanCreateSubFolders);
-
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.IsFolderOwner, this.IsFolderOwner);
-
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.IsFolderVisible, this.IsFolderVisible);
-
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.IsFolderContact, this.IsFolderContact);
+    if (PermissionLevel == FolderPermissionLevel.Custom) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.CanCreateItems,
+        CanCreateItems,
+      );
 
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.EditItems, this.EditItems);
+        XmlNamespace.Types,
+        XmlElementNames.CanCreateSubFolders,
+        CanCreateSubFolders,
+      );
 
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.DeleteItems, this.DeleteItems);
+        XmlNamespace.Types,
+        XmlElementNames.IsFolderOwner,
+        IsFolderOwner,
+      );
 
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.ReadItems, this.ReadItems);
+        XmlNamespace.Types,
+        XmlElementNames.IsFolderVisible,
+        IsFolderVisible,
+      );
+
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.IsFolderContact,
+        IsFolderContact,
+      );
+
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.EditItems,
+        EditItems,
+      );
+
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.DeleteItems,
+        DeleteItems,
+      );
+
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.ReadItems,
+        ReadItems,
+      );
     }
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types,
-        isCalendarFolder
-            ? XmlElementNames.CalendarPermissionLevel
-            : XmlElementNames.PermissionLevel,
-        this.PermissionLevel);
+      XmlNamespace.Types,
+      isCalendarFolder
+          ? XmlElementNames.CalendarPermissionLevel
+          : XmlElementNames.PermissionLevel,
+      PermissionLevel,
+    );
   }
 
   /// <summary>
@@ -664,11 +701,14 @@ class FolderPermission extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="isCalendarFolder">If true, this permission is for a calendar folder.</param>
-  void WriteToXmlWithElementNameAndCalendar(EwsServiceXmlWriter writer,
-      String xmlElementName, bool isCalendarFolder) {
-    writer.WriteStartElement(this.Namespace, xmlElementName);
-    this.WriteAttributesToXml(writer);
-    this.WriteElementsToXmlWithCalendar(writer, isCalendarFolder);
+  void WriteToXmlWithElementNameAndCalendar(
+    EwsServiceXmlWriter writer,
+    String xmlElementName,
+    bool isCalendarFolder,
+  ) {
+    writer.WriteStartElement(Namespace, xmlElementName);
+    WriteAttributesToXml(writer);
+    WriteElementsToXmlWithCalendar(writer, isCalendarFolder);
     writer.WriteEndElement();
   }
 }

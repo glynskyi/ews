@@ -62,17 +62,14 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <summary>
   /// The owner of this attachment collection.
   /// </summary>
-  ServiceObject? get Owner => this._owner;
+  @override
+  ServiceObject? get Owner => _owner;
 
+  @override
   set Owner(ServiceObject? value) {
     Item? item = value as Item?;
 
-    EwsUtilities.Assert(
-        item is Item?,
-        "AttachmentCollection.IOwnedProperty.set_Owner",
-        "value is not a descendant of ItemBase");
-
-    this._owner = item;
+    _owner = item;
   }
 
   /// <summary>
@@ -80,10 +77,10 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   /// <param name="fileName">The name of the file representing the content of the attachment.</param>
   /// <returns>A FileAttachment instance.</returns>
-// FileAttachment AddFileAttachment(String fileName)
-//        {
-//            return this.AddFileAttachment(Path.GetFileName(fileName), fileName);
-//        }
+  // FileAttachment AddFileAttachment(String fileName)
+  //        {
+  //            return this.AddFileAttachment(Path.GetFileName(fileName), fileName);
+  //        }
 
   /// <summary>
   /// Adds a file attachment to the collection.
@@ -91,16 +88,16 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <param name="name">The display name of the new attachment.</param>
   /// <param name="fileName">The name of the file representing the content of the attachment.</param>
   /// <returns>A FileAttachment instance.</returns>
-// FileAttachment AddFileAttachment(String name, String fileName)
-//        {
-//            FileAttachment fileAttachment = new FileAttachment.withOwner(this.owner);
-//            fileAttachment.Name = name;
-//            fileAttachment.FileName = fileName;
-//
-//            this.InternalAdd(fileAttachment);
-//
-//            return fileAttachment;
-//        }
+  // FileAttachment AddFileAttachment(String name, String fileName)
+  //        {
+  //            FileAttachment fileAttachment = new FileAttachment.withOwner(this.owner);
+  //            fileAttachment.Name = name;
+  //            fileAttachment.FileName = fileName;
+  //
+  //            this.InternalAdd(fileAttachment);
+  //
+  //            return fileAttachment;
+  //        }
 
   /// <summary>
   /// Adds a file attachment to the collection.
@@ -109,12 +106,14 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <param name="contentStream">The stream from which to read the content of the attachment.</param>
   /// <returns>A FileAttachment instance.</returns>
   FileAttachment AddFileAttachmentWithStream(
-      String name, Stream contentStream) {
-    FileAttachment fileAttachment = new FileAttachment.withOwner(this._owner!);
+    String name,
+    Stream contentStream,
+  ) {
+    FileAttachment fileAttachment = FileAttachment.withOwner(_owner!);
     fileAttachment.Name = name;
     fileAttachment.ContentStream = contentStream as Stream<List<int>>?;
 
-    this.InternalAdd(fileAttachment);
+    InternalAdd(fileAttachment);
 
     return fileAttachment;
   }
@@ -126,11 +125,11 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <param name="content">A byte arrays representing the content of the attachment.</param>
   /// <returns>A FileAttachment instance.</returns>
   FileAttachment AddFileAttachmentWithContent(String name, Uint8List content) {
-    FileAttachment fileAttachment = new FileAttachment.withOwner(this._owner!);
+    FileAttachment fileAttachment = FileAttachment.withOwner(_owner!);
     fileAttachment.Name = name;
     fileAttachment.Content = content;
 
-    this.InternalAdd(fileAttachment);
+    InternalAdd(fileAttachment);
 
     return fileAttachment;
   }
@@ -141,48 +140,48 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <param name="name">The display name of the new attachment.</param>
   /// <param name="attachLongPathName">The fully-qualified path identifying the attachment</param>
   /// <returns>A ReferenceAttachment instance</returns>
-// ReferenceAttachment AddReferenceAttachment(
-//            String name,
-//            String attachLongPathName)
-//        {
-//            ReferenceAttachment referenceAttachment = new ReferenceAttachment(this.owner);
-//
-//            referenceAttachment.Name = name;
-//            referenceAttachment.AttachLongPathName = attachLongPathName;
-//
-//            this.InternalAdd(referenceAttachment);
-//
-//            return referenceAttachment;
-//        }
+  // ReferenceAttachment AddReferenceAttachment(
+  //            String name,
+  //            String attachLongPathName)
+  //        {
+  //            ReferenceAttachment referenceAttachment = new ReferenceAttachment(this.owner);
+  //
+  //            referenceAttachment.Name = name;
+  //            referenceAttachment.AttachLongPathName = attachLongPathName;
+  //
+  //            this.InternalAdd(referenceAttachment);
+  //
+  //            return referenceAttachment;
+  //        }
 
   /// <summary>
   /// Adds an item attachment to the collection
   /// </summary>
   /// <typeparam name="TItem">The type of the item to attach.</typeparam>
   /// <returns>An ItemAttachment instance.</returns>
-// ItemAttachment<TItem> AddItemAttachment<TItem extends Item>()
-//        {
-//            if (typeof(TItem).GetCustomAttributes(typeof(AttachableAttribute), false).Length == 0)
-//            {
-//                throw new InvalidOperationException(
-//                    string.Format(
-//                        "Items of type {0} are not supported as attachments.",
-//                        typeof(TItem).Name));
-//            }
-//
-//            ItemAttachment<TItem> itemAttachment = new ItemAttachment<TItem>(this.owner);
-//            itemAttachment.Item = (TItem)EwsUtilities.CreateItemFromItemClass(itemAttachment, typeof(TItem), true);
-//
-//            this.InternalAdd(itemAttachment);
-//
-//            return itemAttachment;
-//        }
+  // ItemAttachment<TItem> AddItemAttachment<TItem extends Item>()
+  //        {
+  //            if (typeof(TItem).GetCustomAttributes(typeof(AttachableAttribute), false).Length == 0)
+  //            {
+  //                throw new InvalidOperationException(
+  //                    string.Format(
+  //                        "Items of type {0} are not supported as attachments.",
+  //                        typeof(TItem).Name));
+  //            }
+  //
+  //            ItemAttachment<TItem> itemAttachment = new ItemAttachment<TItem>(this.owner);
+  //            itemAttachment.Item = (TItem)EwsUtilities.CreateItemFromItemClass(itemAttachment, typeof(TItem), true);
+  //
+  //            this.InternalAdd(itemAttachment);
+  //
+  //            return itemAttachment;
+  //        }
 
   /// <summary>
   /// Removes all attachments from this collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -190,12 +189,17 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   /// <param name="index">Index of the attachment to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this.InternalRemoveAt(index);
+    InternalRemoveAt(index);
   }
 
   /// <summary>
@@ -206,7 +210,7 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   bool Remove(Attachment attachment) {
     EwsUtilities.ValidateParam(attachment, "attachment");
 
-    return this.InternalRemove(attachment);
+    return InternalRemove(attachment);
   }
 
   /// <summary>
@@ -218,11 +222,11 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   Attachment? CreateComplexProperty(String xmlElementName) {
     switch (xmlElementName) {
       case XmlElementNames.FileAttachment:
-        return new FileAttachment.withOwner(this._owner!);
+        return FileAttachment.withOwner(_owner!);
       case XmlElementNames.ItemAttachment:
-        return new ItemAttachment.withOwner(this._owner!);
+        return ItemAttachment.withOwner(_owner!);
       case XmlElementNames.ReferenceAttachment:
-        return new ReferenceAttachment.withOwner(this._owner!);
+        return ReferenceAttachment.withOwner(_owner!);
       default:
         return null;
     }
@@ -251,15 +255,15 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
     List<Attachment?> attachments = <Attachment?>[];
 
     // Retrieve a list of attachments that have to be deleted.
-    for (Attachment? attachment in this.RemovedItems) {
+    for (Attachment? attachment in RemovedItems) {
       if (!attachment!.IsNew) {
         attachments.add(attachment);
       }
     }
 
     // If any, delete them by calling the DeleteAttachment web method.
-    if (attachments.length > 0) {
-      await this._InternalDeleteAttachments(attachments);
+    if (attachments.isNotEmpty) {
+      await _InternalDeleteAttachments(attachments);
     }
 
     attachments.clear();
@@ -272,13 +276,14 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
     }
 
     // If there are any, create them by calling the CreateAttachment web method.
-    if (attachments.length > 0) {
-      if (this._owner!.IsAttachment) {
-        await this._InternalCreateAttachments(
-            this._owner!.ParentAttachment!.Id, attachments);
+    if (attachments.isNotEmpty) {
+      if (_owner!.IsAttachment) {
+        await _InternalCreateAttachments(
+          _owner!.ParentAttachment!.Id,
+          attachments,
+        );
       } else {
-        await this
-            ._InternalCreateAttachments(this._owner!.Id!.UniqueId, attachments);
+        await _InternalCreateAttachments(_owner!.Id!.UniqueId, attachments);
       }
     }
 
@@ -312,14 +317,14 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
     }
 
     // Any pending deletions?
-    for (Attachment? attachment in this.RemovedItems) {
+    for (Attachment? attachment in RemovedItems) {
       if (!attachment!.IsNew) {
         return true;
       }
     }
 
     // Recurse: process item attachments to check for new or deleted sub-attachments.
-    for (ItemAttachment itemAttachment in this.OfType<ItemAttachment>()) {
+    for (ItemAttachment itemAttachment in OfType<ItemAttachment>()) {
       if (itemAttachment.Item != null) {
         if (itemAttachment.Item!.Attachments.HasUnprocessedChanges()) {
           return true;
@@ -342,14 +347,17 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <summary>
   /// Validates this instance.
   /// </summary>
+  @override
   void Validate() {
     // Validate all added attachments
     bool contactPhotoFound = false;
 
-    for (int attachmentIndex = 0;
-        attachmentIndex < this.AddedItems.length;
-        attachmentIndex++) {
-      Attachment attachment = this.AddedItems[attachmentIndex];
+    for (
+      int attachmentIndex = 0;
+      attachmentIndex < AddedItems.length;
+      attachmentIndex++
+    ) {
+      Attachment attachment = AddedItems[attachmentIndex];
       if (attachment.IsNew) {
         // At the server side, only the last attachment with IsContactPhoto is kept, all other IsContactPhoto
         // attachments are removed. CreateAttachment will generate AttachmentId for each of such attachments (although
@@ -360,15 +368,16 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
         //
         // The IsNew check is to still let CreateAttachmentRequest allow multiple IsContactPhoto attachments.
         //
-        if (this._owner!.IsNew &&
-            this._owner!.Service.RequestedServerVersion.index >=
+        if (_owner!.IsNew &&
+            _owner!.Service.RequestedServerVersion.index >=
                 ExchangeVersion.Exchange2010_SP2.index) {
           FileAttachment fileAttachment = attachment as FileAttachment;
 
-          if (fileAttachment != null && fileAttachment.IsContactPhoto!) {
+          if (fileAttachment.IsContactPhoto!) {
             if (contactPhotoFound) {
-              throw new ServiceValidationException(
-                  "Strings.MultipleContactPhotosInAttachment");
+              throw ServiceValidationException(
+                "Strings.MultipleContactPhotosInAttachment",
+              );
             }
 
             contactPhotoFound = true;
@@ -385,22 +394,25 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   /// <param name="attachments">The attachments to delete.</param>
   Future<void> _InternalDeleteAttachments(
-      Iterable<Attachment?> attachments) async {
+    Iterable<Attachment?> attachments,
+  ) async {
     ServiceResponseCollection<DeleteAttachmentResponse> responses =
-        await this._owner!.Service.DeleteAttachments(attachments);
+        await _owner!.Service.DeleteAttachments(attachments);
 
     for (DeleteAttachmentResponse response in responses) {
       // We remove all attachments that were successfully deleted from the change log. We should never
       // receive a warning from EWS, so we ignore them.
       if (response.Result != ServiceResult.Error) {
-        this.RemoveFromChangeLog(response.Attachment);
+        RemoveFromChangeLog(response.Attachment);
       }
     }
 
     // TODO : Should we throw for warnings as well?
     if (responses.OverallResult == ServiceResult.Error) {
-      throw new DeleteAttachmentException(
-          responses, "Strings.AtLeastOneAttachmentCouldNotBeDeleted");
+      throw DeleteAttachmentException(
+        responses,
+        "Strings.AtLeastOneAttachmentCouldNotBeDeleted",
+      );
     }
   }
 
@@ -410,29 +422,30 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// <param name="parentItemId">The Id of the parent item of the new attachments.</param>
   /// <param name="attachments">The attachments to create.</param>
   Future<void> _InternalCreateAttachments(
-      String? parentItemId, Iterable<Attachment?> attachments) async {
+    String? parentItemId,
+    Iterable<Attachment?> attachments,
+  ) async {
     ServiceResponseCollection<CreateAttachmentResponse> responses =
-        await this._owner!.Service.CreateAttachments(parentItemId, attachments);
+        await _owner!.Service.CreateAttachments(parentItemId, attachments);
 
     for (CreateAttachmentResponse response in responses) {
       // We remove all attachments that were successfully created from the change log. We should never
       // receive a warning from EWS, so we ignore them.
       if (response.Result != ServiceResult.Error) {
-        this.RemoveFromChangeLog(response.Attachment);
+        RemoveFromChangeLog(response.Attachment);
       }
     }
 
     // TODO : Should we throw for warnings as well?
     if (responses.OverallResult == ServiceResult.Error) {
-      throw new CreateAttachmentException(
-          responses, "Strings.AttachmentCreationFailed");
+      throw CreateAttachmentException(
+        responses,
+        "Strings.AttachmentCreationFailed",
+      );
     }
   }
 
   List<T> OfType<T extends Attachment>() {
-    return this
-        .where((attachment) => attachment is T)
-        .map((attachment) => attachment as T)
-        .toList();
+    return whereType<T>().map((attachment) => attachment).toList();
   }
 }

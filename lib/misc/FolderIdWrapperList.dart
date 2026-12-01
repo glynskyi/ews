@@ -43,14 +43,14 @@ class FolderIdWrapperList
   /// <summary>
   /// List of <see cref="Microsoft.Exchange.WebServices.Data.AbstractFolderIdWrapper"/>.
   /// </summary>
-  List<AbstractFolderIdWrapper> _ids = <AbstractFolderIdWrapper>[];
+  final List<AbstractFolderIdWrapper> _ids = <AbstractFolderIdWrapper>[];
 
   /// <summary>
   /// Adds the specified folder.
   /// </summary>
   /// <param name="folder">The folder.</param>
   void Add(Folder folder) {
-    this._ids.add(new FolderWrapper(folder));
+    _ids.add(FolderWrapper(folder));
   }
 
   /// <summary>
@@ -58,10 +58,8 @@ class FolderIdWrapperList
   /// </summary>
   /// <param name="folders">The folders.</param>
   void AddRange(Iterable<Folder> folders) {
-    if (folders != null) {
-      for (Folder folder in folders) {
-        this.Add(folder);
-      }
+    for (Folder folder in folders) {
+      Add(folder);
     }
   }
 
@@ -70,7 +68,7 @@ class FolderIdWrapperList
   /// </summary>
   /// <param name="folderId">The folder id.</param>
   void AddFolderId(FolderId? folderId) {
-    this._ids.add(new FolderIdWrapper(folderId));
+    _ids.add(FolderIdWrapper(folderId));
   }
 
   /// <summary>
@@ -80,7 +78,7 @@ class FolderIdWrapperList
   void AddRangeFolderIds(Iterable<FolderId?>? folderIds) {
     if (folderIds != null) {
       for (FolderId? folderId in folderIds) {
-        this.AddFolderId(folderId);
+        AddFolderId(folderId);
       }
     }
   }
@@ -91,12 +89,15 @@ class FolderIdWrapperList
   /// <param name="writer">The writer.</param>
   /// <param name="ewsNamesapce">The ews namesapce.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
-  void WriteToXml(EwsServiceXmlWriter writer, XmlNamespace ewsNamesapce,
-      String xmlElementName) {
-    if (this.Count > 0) {
+  void WriteToXml(
+    EwsServiceXmlWriter writer,
+    XmlNamespace ewsNamesapce,
+    String xmlElementName,
+  ) {
+    if (Count > 0) {
       writer.WriteStartElement(ewsNamesapce, xmlElementName);
 
-      for (AbstractFolderIdWrapper folderIdWrapper in this._ids) {
+      for (AbstractFolderIdWrapper folderIdWrapper in _ids) {
         folderIdWrapper.WriteToXml(writer);
       }
 
@@ -108,14 +109,14 @@ class FolderIdWrapperList
   /// Gets the id count.
   /// </summary>
   /// <value>The count.</value>
-  int get Count => this._ids.length;
+  int get Count => _ids.length;
 
   /// <summary>
   /// Gets the <see cref="Microsoft.Exchange.WebServices.Data.AbstractFolderIdWrapper"/> at the specified index.
   /// </summary>
   /// <param name="index">the index</param>
   AbstractFolderIdWrapper operator [](int index) {
-    return this._ids[index];
+    return _ids[index];
   }
 
   /// <summary>
@@ -123,11 +124,11 @@ class FolderIdWrapperList
   /// </summary>
   /// <param name="version">The version.</param>
   void Validate(ExchangeVersion version) {
-    for (AbstractFolderIdWrapper folderIdWrapper in this._ids) {
+    for (AbstractFolderIdWrapper folderIdWrapper in _ids) {
       folderIdWrapper.Validate(version);
     }
   }
 
   @override
-  Iterator<AbstractFolderIdWrapper> get iterator => this._ids.iterator;
+  Iterator<AbstractFolderIdWrapper> get iterator => _ids.iterator;
 }

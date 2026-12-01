@@ -31,7 +31,7 @@ enum TraceFlags {
   /// <summary>
   /// No tracing.
   /// </summary>
-//  None,
+  //  None,
 
   /// <summary>
   /// Trace EWS request messages.
@@ -86,10 +86,10 @@ enum TraceFlags {
   /// <summary>
   /// Trace EWS timezone related logic.
   /// </summary>
-  EwsTimeZones
+  EwsTimeZones,
 
   /// <summary>
   /// All trace types enabled.
   /// </summary>
-//        All = Int64.MaxValue,
+  //        All = Int64.MaxValue,
 }

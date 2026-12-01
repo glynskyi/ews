@@ -42,17 +42,19 @@ class GetEventsResults {
   /// <remarks>
   /// If you add a new notification event type, you'll need to add a new entry to the dictionary here.
   /// </remarks>
-  static LazyMember<Map<String, EventType>> _xmlElementNameToEventTypeMap =
-      new LazyMember<Map<String, EventType>>(() => {
-            XmlElementNames.CopiedEvent: EventType.Copied,
-            XmlElementNames.CreatedEvent: EventType.Created,
-            XmlElementNames.DeletedEvent: EventType.Deleted,
-            XmlElementNames.ModifiedEvent: EventType.Modified,
-            XmlElementNames.MovedEvent: EventType.Moved,
-            XmlElementNames.NewMailEvent: EventType.NewMail,
-            XmlElementNames.StatusEvent: EventType.Status,
-            XmlElementNames.FreeBusyChangedEvent: EventType.FreeBusyChanged
-          });
+  static final LazyMember<Map<String, EventType>>
+  _xmlElementNameToEventTypeMap = LazyMember<Map<String, EventType>>(
+    () => {
+      XmlElementNames.CopiedEvent: EventType.Copied,
+      XmlElementNames.CreatedEvent: EventType.Created,
+      XmlElementNames.DeletedEvent: EventType.Deleted,
+      XmlElementNames.ModifiedEvent: EventType.Modified,
+      XmlElementNames.MovedEvent: EventType.Moved,
+      XmlElementNames.NewMailEvent: EventType.NewMail,
+      XmlElementNames.StatusEvent: EventType.Status,
+      XmlElementNames.FreeBusyChangedEvent: EventType.FreeBusyChanged,
+    },
+  );
 
   /// <summary>
   /// Gets the XML element name to event type mapping.
@@ -84,12 +86,12 @@ class GetEventsResults {
   /// <summary>
   /// Collection of notification events.
   /// </summary>
-  List<NotificationEvent> _events = <NotificationEvent>[];
+  final List<NotificationEvent> _events = <NotificationEvent>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GetEventsResults"/> class.
   /// </summary>
-  GetEventsResults() {}
+  GetEventsResults();
 
   /// <summary>
   /// Loads from XML.
@@ -97,15 +99,22 @@ class GetEventsResults {
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Notification);
+      XmlNamespace.Messages,
+      XmlElementNames.Notification,
+    );
 
-    this._subscriptionId = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.SubscriptionId);
-    this._previousWatermark = await reader.ReadElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.PreviousWatermark);
-    this._moreEventsAvailable =
-        await reader.ReadElementValueWithNamespace<bool>(
-            XmlNamespace.Types, XmlElementNames.MoreEvents);
+    _subscriptionId = await reader.ReadElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.SubscriptionId,
+    );
+    _previousWatermark = await reader.ReadElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.PreviousWatermark,
+    );
+    _moreEventsAvailable = await reader.ReadElementValueWithNamespace<bool>(
+      XmlNamespace.Types,
+      XmlElementNames.MoreEvents,
+    );
 
     do {
       await reader.Read();
@@ -113,27 +122,37 @@ class GetEventsResults {
       if (reader.IsStartElement()) {
         String eventElementName = reader.LocalName;
 
-        if (_xmlElementNameToEventTypeMap.Member!
-            .containsKey(eventElementName)) {
+        if (_xmlElementNameToEventTypeMap.Member!.containsKey(
+          eventElementName,
+        )) {
           EventType? eventType =
               _xmlElementNameToEventTypeMap.Member![eventElementName];
-          this._newWatermark = await reader.ReadElementValueWithNamespace(
-              XmlNamespace.Types, XmlElementNames.Watermark);
+          _newWatermark = await reader.ReadElementValueWithNamespace(
+            XmlNamespace.Types,
+            XmlElementNames.Watermark,
+          );
 
           if (eventType == EventType.Status) {
             // We don't need to return status events
             await reader.ReadEndElementIfNecessary(
-                XmlNamespace.Types, eventElementName);
+              XmlNamespace.Types,
+              eventElementName,
+            );
           } else {
-            await this._LoadNotificationEventFromXml(
-                reader, eventElementName, eventType);
+            await _LoadNotificationEventFromXml(
+              reader,
+              eventElementName,
+              eventType,
+            );
           }
         } else {
           await reader.SkipCurrentElement();
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Notification));
+      XmlNamespace.Messages,
+      XmlElementNames.Notification,
+    ));
   }
 
   /// <summary>
@@ -142,63 +161,65 @@ class GetEventsResults {
   /// <param name="reader">The reader.</param>
   /// <param name="eventElementName">Name of the event XML element.</param>
   /// <param name="eventType">Type of the event.</param>
-  Future<void> _LoadNotificationEventFromXml(EwsServiceXmlReader reader,
-      String eventElementName, EventType? eventType) async {
+  Future<void> _LoadNotificationEventFromXml(
+    EwsServiceXmlReader reader,
+    String eventElementName,
+    EventType? eventType,
+  ) async {
     DateTime? timestamp = await reader.ReadElementValueWithNamespace<DateTime>(
-        XmlNamespace.Types, XmlElementNames.TimeStamp);
+      XmlNamespace.Types,
+      XmlElementNames.TimeStamp,
+    );
 
     NotificationEvent notificationEvent;
 
     await reader.Read();
 
     if (reader.LocalName == XmlElementNames.FolderId) {
-      notificationEvent = new FolderEvent(eventType, timestamp);
+      notificationEvent = FolderEvent(eventType, timestamp);
     } else {
-      notificationEvent = new ItemEvent(eventType, timestamp);
+      notificationEvent = ItemEvent(eventType, timestamp);
     }
 
     await notificationEvent.LoadFromXml(reader, eventElementName);
-    this._events.add(notificationEvent);
+    _events.add(notificationEvent);
   }
 
   /// <summary>
   /// Gets the Id of the subscription the collection is associated with.
   /// </summary>
-  String? get SubscriptionId => this._subscriptionId;
+  String? get SubscriptionId => _subscriptionId;
 
   /// <summary>
   /// Gets the subscription's previous watermark.
   /// </summary>
-  String? get PreviousWatermark => this._previousWatermark;
+  String? get PreviousWatermark => _previousWatermark;
 
   /// <summary>
   /// Gets the subscription's new watermark.
   /// </summary>
-  String? get NewWatermark => this._newWatermark;
+  String? get NewWatermark => _newWatermark;
 
   /// <summary>
   /// Gets a value indicating whether more events are available on the Exchange server.
   /// </summary>
-  bool? get MoreEventsAvailable => this._moreEventsAvailable;
+  bool? get MoreEventsAvailable => _moreEventsAvailable;
 
   /// <summary>
   /// Gets the collection of folder events.
   /// </summary>
   /// <value>The folder events.</value>
-  Iterable<FolderEvent> get FolderEvents =>
-      this._events.where((event) => event is FolderEvent)
-          as Iterable<FolderEvent>;
+  Iterable<FolderEvent> get FolderEvents => _events.whereType<FolderEvent>();
 
   /// <summary>
   /// Gets the collection of item events.
   /// </summary>
   /// <value>The item events.</value>
-  Iterable<ItemEvent> get ItemEvents =>
-      this._events.where((event) => event is ItemEvent) as Iterable<ItemEvent>;
+  Iterable<ItemEvent> get ItemEvents => _events.whereType<ItemEvent>();
 
   /// <summary>
   /// Gets the collection of all events.
   /// </summary>
   /// <value>The events.</value>
-  List<NotificationEvent> get AllEvents => this._events;
+  List<NotificationEvent> get AllEvents => _events;
 }

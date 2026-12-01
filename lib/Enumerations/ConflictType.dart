@@ -45,5 +45,5 @@ enum ConflictType {
   /// <summary>
   /// There is a conflict with an unresolvable attendee or an attendee that is not a user, group, or contact.
   /// </summary>
-  UnknownAttendeeConflict
+  UnknownAttendeeConflict,
 }

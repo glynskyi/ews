@@ -43,7 +43,7 @@ class DeletedOccurrenceInfo extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="DeletedOccurrenceInfo"/> class.
   /// </summary>
-  DeletedOccurrenceInfo() {}
+  DeletedOccurrenceInfo();
 
   /// <summary>
   /// Tries to read element from XML.
@@ -54,7 +54,7 @@ class DeletedOccurrenceInfo extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Start:
-        this._originalStart = await reader.ReadElementValueAsDateTime();
+        _originalStart = await reader.ReadElementValueAsDateTime();
         return true;
       default:
         return false;
@@ -64,5 +64,5 @@ class DeletedOccurrenceInfo extends ComplexProperty {
   /// <summary>
   /// Gets the original start date and time of the deleted occurrence.
   /// </summary>
-  DateTime? get OriginalStart => this._originalStart;
+  DateTime? get OriginalStart => _originalStart;
 }

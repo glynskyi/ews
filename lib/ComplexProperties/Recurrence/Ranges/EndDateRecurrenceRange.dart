@@ -36,7 +36,8 @@ import 'package:timezone/timezone.dart';
 /// Represents recurrent range with an end date.
 /// </summary>
 class EndDateRecurrenceRange extends RecurrenceRange {
-  /* private */ DateTime? endDate;
+  /* private */
+  DateTime? endDate;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EndDateRecurrenceRange"/> class.
@@ -48,11 +49,8 @@ class EndDateRecurrenceRange extends RecurrenceRange {
   /// </summary>
   /// <param name="startDate">The start date.</param>
   /// <param name="endDate">The end date.</param>
-  EndDateRecurrenceRange.withStartAndEndDates(
-      DateTime? startDate, DateTime? endDate)
-      : super.withStartDate(startDate) {
-    this.endDate = endDate;
-  }
+  EndDateRecurrenceRange.withStartAndEndDates(super.startDate, this.endDate)
+    : super.withStartDate();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -69,7 +67,7 @@ class EndDateRecurrenceRange extends RecurrenceRange {
   void SetupRecurrence(Recurrence recurrence) {
     super.SetupRecurrence(recurrence);
 
-    recurrence.EndDate = this.EndDate as TZDateTime?;
+    recurrence.EndDate = EndDate as TZDateTime?;
   }
 
   /// <summary>
@@ -80,8 +78,11 @@ class EndDateRecurrenceRange extends RecurrenceRange {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.EndDate, EwsUtilities.DateTimeToXSDate(this.EndDate!));
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.EndDate,
+      EwsUtilities.DateTimeToXSDate(EndDate!),
+    );
   }
 
   /// <summary>
@@ -96,7 +97,7 @@ class EndDateRecurrenceRange extends RecurrenceRange {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.EndDate:
-          this.endDate = await reader.ReadElementValueAsDateTime();
+          endDate = await reader.ReadElementValueAsDateTime();
           return true;
         default:
           return false;
@@ -108,11 +109,11 @@ class EndDateRecurrenceRange extends RecurrenceRange {
   /// Gets or sets the end date.
   /// </summary>
   /// <value>The end date.</value>
-  DateTime? get EndDate => this.endDate;
+  DateTime? get EndDate => endDate;
 
   set EndDate(DateTime? value) {
-    if (this.CanSetFieldValue(this.endDate, value)) {
-      this.endDate = value;
+    if (CanSetFieldValue(endDate, value)) {
+      endDate = value;
       Changed();
     }
   }

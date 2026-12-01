@@ -85,15 +85,16 @@ class EwsHttpWebRequest implements IEwsHttpWebRequest {
 
   Future<HttpClientRequest> _InternalGetRequest() async {
     if (_request == null) {
-      _httpClient = (await HttpClientFactory?.Create()) ??
+      _httpClient =
+          (await HttpClientFactory?.Create()) ??
           (await EwsHttpClientFactory().Create());
       _httpClient.autoUncompress = false;
-      if (this.Timeout != null) {
-        _httpClient.connectionTimeout = Duration(milliseconds: this.Timeout!);
+      if (Timeout != null) {
+        _httpClient.connectionTimeout = Duration(milliseconds: Timeout!);
       }
 
-      if (this.UserAgent != null) {
-        _httpClient.userAgent = this.UserAgent;
+      if (UserAgent != null) {
+        _httpClient.userAgent = UserAgent;
       }
 
       if (Method == "POST") {
@@ -109,15 +110,15 @@ class EwsHttpWebRequest implements IEwsHttpWebRequest {
         _request!.headers.add(headerKey, Headers[headerKey] as String);
       }
 
-      if (this.Accept != null) {
-        _request!.headers.add("Accept", this.Accept!);
+      if (Accept != null) {
+        _request!.headers.add("Accept", Accept!);
       }
 
-      if (this.ContentType != null) {
-        _request!.headers.add("Content-Type", this.ContentType!);
+      if (ContentType != null) {
+        _request!.headers.add("Content-Type", ContentType!);
       }
 
-      if (this.KeepAlive == true) {
+      if (KeepAlive == true) {
         _request!.headers.add("Connection", "Keep-Alive");
         _request!.headers.add("Keep-Alive", "300");
       }
@@ -132,8 +133,7 @@ class EwsHttpWebRequest implements IEwsHttpWebRequest {
     _httpClient.close();
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw new WebException(
-          WebExceptionStatus.ProtocolError, _request, response);
+      throw WebException(WebExceptionStatus.ProtocolError, _request, response);
     }
     return EwsHttpWebResponse(this, response);
   }

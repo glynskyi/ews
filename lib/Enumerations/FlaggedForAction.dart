@@ -80,5 +80,5 @@ enum FlaggedForAction {
   /// <summary>
   /// The recipient is requested to review the message.
   /// </summary>
-  Review
+  Review,
 }

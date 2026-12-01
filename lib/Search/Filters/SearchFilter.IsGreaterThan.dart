@@ -29,7 +29,6 @@
 // abstract partial class SearchFilter
 //    {
 import 'package:ews/Core/XmlElementNames.dart';
-import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/Search/Filters/SearchFilter.RelationalFilter.dart';
 
 /// <summary>
@@ -39,7 +38,7 @@ class IsGreaterThan extends RelationalFilter {
   /// <summary>
   /// Initializes a new instance of the <see cref="IsGreaterThan"/> class.
   /// </summary>
-  IsGreaterThan() : super() {}
+  IsGreaterThan() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IsGreaterThan"/> class.
@@ -47,19 +46,17 @@ class IsGreaterThan extends RelationalFilter {
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="otherPropertyDefinition">The definition of the property to compare with. Property definitions are available on schema classes (EmailMessageSchema, AppointmentSchema, etc.)</param>
   IsGreaterThan.withPropertyAndProperty(
-      PropertyDefinitionBase propertyDefinition,
-      PropertyDefinitionBase otherPropertyDefinition)
-      : super.withPropertyAndProperty(
-            propertyDefinition, otherPropertyDefinition) {}
+    super.propertyDefinition,
+    super.otherPropertyDefinition,
+  ) : super.withPropertyAndProperty();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IsGreaterThan"/> class.
   /// </summary>
   /// <param name="propertyDefinition">The definition of the property that is being compared. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   /// <param name="value">The value to compare the property with.</param>
-  IsGreaterThan.withPropertyAndValue(
-      PropertyDefinitionBase propertyDefinition, Object value)
-      : super.withPropertyAndValue(propertyDefinition, value) {}
+  IsGreaterThan.withPropertyAndValue(super.propertyDefinition, super.value)
+    : super.withPropertyAndValue();
 
   /// <summary>
   /// Gets the name of the XML element.

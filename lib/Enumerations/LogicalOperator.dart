@@ -35,5 +35,5 @@ enum LogicalOperator {
   /// <summary>
   /// The OR operator.
   /// </summary>
-  Or
+  Or,
 }

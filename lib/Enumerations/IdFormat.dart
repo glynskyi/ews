@@ -55,5 +55,5 @@ enum IdFormat {
   /// <summary>
   /// The Outlook Web Access Id format.
   /// </summary>
-  OwaId
+  OwaId,
 }

@@ -40,5 +40,5 @@ enum OofExternalAudience {
   /// <summary>
   /// All recipients should receive Out of Office notifications.
   /// </summary>
-  All
+  All,
 }

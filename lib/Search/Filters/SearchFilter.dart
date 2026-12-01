@@ -48,7 +48,7 @@ abstract class SearchFilter extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="SearchFilter"/> class.
   /// </summary>
-  SearchFilter() {}
+  SearchFilter();
 
   /// <summary>
   /// Loads from XML.
@@ -79,42 +79,40 @@ abstract class SearchFilter extends ComplexProperty {
     SearchFilter? searchFilter;
     switch (localName) {
       case XmlElementNames.Exists:
-        searchFilter = new Exists();
+        searchFilter = Exists();
         break;
       case XmlElementNames.Contains:
-        searchFilter = new ContainsSubString();
+        searchFilter = ContainsSubString();
         break;
       case XmlElementNames.Excludes:
-        searchFilter = new ExcludesBitmask();
+        searchFilter = ExcludesBitmask();
         break;
       case XmlElementNames.Not:
-        searchFilter = new Not();
+        searchFilter = Not();
         break;
       case XmlElementNames.And:
-        searchFilter =
-            new SearchFilterCollection.withOperator(LogicalOperator.And);
+        searchFilter = SearchFilterCollection.withOperator(LogicalOperator.And);
         break;
       case XmlElementNames.Or:
-        searchFilter =
-            new SearchFilterCollection.withOperator(LogicalOperator.Or);
+        searchFilter = SearchFilterCollection.withOperator(LogicalOperator.Or);
         break;
       case XmlElementNames.IsEqualTo:
-        searchFilter = new IsEqualTo();
+        searchFilter = IsEqualTo();
         break;
       case XmlElementNames.IsNotEqualTo:
-        searchFilter = new IsNotEqualTo();
+        searchFilter = IsNotEqualTo();
         break;
       case XmlElementNames.IsGreaterThan:
-        searchFilter = new IsGreaterThan();
+        searchFilter = IsGreaterThan();
         break;
       case XmlElementNames.IsGreaterThanOrEqualTo:
-        searchFilter = new IsGreaterThanOrEqualTo();
+        searchFilter = IsGreaterThanOrEqualTo();
         break;
       case XmlElementNames.IsLessThan:
-        searchFilter = new IsLessThan();
+        searchFilter = IsLessThan();
         break;
       case XmlElementNames.IsLessThanOrEqualTo:
-        searchFilter = new IsLessThanOrEqualTo();
+        searchFilter = IsLessThanOrEqualTo();
         break;
       default:
         searchFilter = null;
@@ -134,6 +132,6 @@ abstract class SearchFilter extends ComplexProperty {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlWithWriter(EwsServiceXmlWriter writer) {
-    super.WriteToXml(writer, this.GetXmlElementName());
+    super.WriteToXml(writer, GetXmlElementName());
   }
 }

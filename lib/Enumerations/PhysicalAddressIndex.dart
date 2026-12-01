@@ -45,5 +45,5 @@ enum PhysicalAddressIndex {
   /// <summary>
   /// The alternate address.
   /// </summary>
-  Other
+  Other,
 }

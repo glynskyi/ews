@@ -42,25 +42,31 @@ import 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
 import 'package:ews/Core/ServiceObjects/Items/Task.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 
-typedef Object CreateServiceObjectWithServiceParam(ExchangeService? srv);
+typedef CreateServiceObjectWithServiceParam = Object Function(
+  ExchangeService? srv,
+);
 
-typedef Object CreateServiceObjectWithAttachmentParam(ItemAttachment itemAttachment, bool isNew);
+typedef CreateServiceObjectWithAttachmentParam = Object Function(
+  ItemAttachment itemAttachment,
+  bool isNew,
+);
 
 /// <summary>
 /// ServiceObjectInfo contains metadata on how to map from an element name to a ServiceObject type
 /// as well as how to map from a ServiceObject type to appropriate constructors.
 /// </summary>
 class ServiceObjectInfo {
-  Map<String, Type> _xmlElementNameToServiceObjectClassMap = {};
-  Map<Type, CreateServiceObjectWithServiceParam> _serviceObjectConstructorsWithServiceParam = {};
-  Map<Type, CreateServiceObjectWithAttachmentParam> _serviceObjectConstructorsWithAttachmentParam =
-      {};
+  final Map<String, Type> _xmlElementNameToServiceObjectClassMap = {};
+  final Map<Type, CreateServiceObjectWithServiceParam>
+  _serviceObjectConstructorsWithServiceParam = {};
+  final Map<Type, CreateServiceObjectWithAttachmentParam>
+  _serviceObjectConstructorsWithAttachmentParam = {};
 
   /// <summary>
   /// Default constructor
   /// </summary>
   ServiceObjectInfo() {
-    this._InitializeServiceObjectClassMap();
+    _InitializeServiceObjectClassMap();
   }
 
   /// <summary>
@@ -73,126 +79,179 @@ class ServiceObjectInfo {
   void _InitializeServiceObjectClassMap() {
     // TODO("restore types for service object infos map")
     // Appointment
-    this.AddServiceObjectType(XmlElementNames.CalendarItem, Appointment, (ExchangeService? srv) {
-      return new Appointment(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new Appointment.withAttachment(itemAttachment, isNew);
-    });
+    AddServiceObjectType(
+      XmlElementNames.CalendarItem,
+      Appointment,
+      (ExchangeService? srv) {
+        return Appointment(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return Appointment.withAttachment(itemAttachment, isNew);
+      },
+    );
 
     // CalendarFolder
-    this.AddServiceObjectType(XmlElementNames.CalendarFolder, CalendarFolder,
-        (ExchangeService? srv) {
-      return new CalendarFolder(srv!);
+    AddServiceObjectType(XmlElementNames.CalendarFolder, CalendarFolder, (
+      ExchangeService? srv,
+    ) {
+      return CalendarFolder(srv!);
     }, null);
 
     // Contact
-    this.AddServiceObjectType(XmlElementNames.Contact, Contact, (ExchangeService? srv) {
-      return new Contact(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new Contact.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.Contact,
+      Contact,
+      (ExchangeService? srv) {
+        return Contact(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return Contact.withAttachment(itemAttachment);
+      },
+    );
 
     // ContactsFolder
-    this.AddServiceObjectType(XmlElementNames.ContactsFolder, ContactsFolder,
-        (ExchangeService? srv) {
-      return new ContactsFolder(srv!);
+    AddServiceObjectType(XmlElementNames.ContactsFolder, ContactsFolder, (
+      ExchangeService? srv,
+    ) {
+      return ContactsFolder(srv!);
     }, null);
 
     // ContactGroup
-    this.AddServiceObjectType(XmlElementNames.DistributionList, ContactGroup,
-        (ExchangeService? srv) {
-      return new ContactGroup(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new ContactGroup.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.DistributionList,
+      ContactGroup,
+      (ExchangeService? srv) {
+        return ContactGroup(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return ContactGroup.withAttachment(itemAttachment);
+      },
+    );
 
     // Conversation
-//            this.AddServiceObjectType(
-//                XmlElementNames.Conversation,
-//                typeof(Conversation),
-//                delegate(ExchangeService srv) { return new Conversation(srv); },
-//                null);
+    //            this.AddServiceObjectType(
+    //                XmlElementNames.Conversation,
+    //                typeof(Conversation),
+    //                delegate(ExchangeService srv) { return new Conversation(srv); },
+    //                null);
 
     // EmailMessage
-    this.AddServiceObjectType(XmlElementNames.Message, EmailMessage, (ExchangeService? srv) {
-      return new EmailMessage(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new EmailMessage.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.Message,
+      EmailMessage,
+      (ExchangeService? srv) {
+        return EmailMessage(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return EmailMessage.withAttachment(itemAttachment);
+      },
+    );
 
     // Folder
-    this.AddServiceObjectType(XmlElementNames.Folder, Folder, (ExchangeService? srv) {
-      return new Folder(srv!);
+    AddServiceObjectType(XmlElementNames.Folder, Folder, (
+      ExchangeService? srv,
+    ) {
+      return Folder(srv!);
     }, null);
 
     // Item
-    this.AddServiceObjectType(XmlElementNames.Item, Item, (ExchangeService? srv) {
-      return new Item(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new Item.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.Item,
+      Item,
+      (ExchangeService? srv) {
+        return Item(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return Item.withAttachment(itemAttachment);
+      },
+    );
 
     // MeetingCancellation
-    this.AddServiceObjectType(XmlElementNames.MeetingCancellation, MeetingCancellation,
-        (ExchangeService? srv) {
-      return new MeetingCancellation(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new MeetingCancellation.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.MeetingCancellation,
+      MeetingCancellation,
+      (ExchangeService? srv) {
+        return MeetingCancellation(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return MeetingCancellation.withAttachment(itemAttachment);
+      },
+    );
 
     // MeetingMessage
-    this.AddServiceObjectType(XmlElementNames.MeetingMessage, MeetingMessage,
-        (ExchangeService? srv) {
-      return new MeetingMessage(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new MeetingMessage.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.MeetingMessage,
+      MeetingMessage,
+      (ExchangeService? srv) {
+        return MeetingMessage(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return MeetingMessage.withAttachment(itemAttachment);
+      },
+    );
 
     // MeetingRequest
-    this.AddServiceObjectType(XmlElementNames.MeetingRequest, MeetingRequest,
-        (ExchangeService? srv) {
-      return new MeetingRequest(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new MeetingRequest.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.MeetingRequest,
+      MeetingRequest,
+      (ExchangeService? srv) {
+        return MeetingRequest(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return MeetingRequest.withAttachment(itemAttachment);
+      },
+    );
 
     // MeetingResponse
-    this.AddServiceObjectType(XmlElementNames.MeetingResponse, MeetingResponse,
-        (ExchangeService? srv) {
-      return new MeetingResponse(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new MeetingResponse.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.MeetingResponse,
+      MeetingResponse,
+      (ExchangeService? srv) {
+        return MeetingResponse(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return MeetingResponse.withAttachment(itemAttachment);
+      },
+    );
 
     // Persona
-//            this.AddServiceObjectType(
-//                XmlElementNames.Persona,
-//                typeof(Persona),
-//                delegate(ExchangeService srv) { return new Persona(srv); },
-//                null);
+    //            this.AddServiceObjectType(
+    //                XmlElementNames.Persona,
+    //                typeof(Persona),
+    //                delegate(ExchangeService srv) { return new Persona(srv); },
+    //                null);
 
     // PostItem
-//            this.AddServiceObjectType(
-//                XmlElementNames.PostItem,
-//                typeof(PostItem),
-//                delegate(ExchangeService srv) { return new PostItem(srv); },
-//                delegate(ItemAttachment itemAttachment, bool isNew) { return new PostItem(itemAttachment); });
+    //            this.AddServiceObjectType(
+    //                XmlElementNames.PostItem,
+    //                typeof(PostItem),
+    //                delegate(ExchangeService srv) { return new PostItem(srv); },
+    //                delegate(ItemAttachment itemAttachment, bool isNew) { return new PostItem(itemAttachment); });
 
     // SearchFolder
-    this.AddServiceObjectType(XmlElementNames.SearchFolder, SearchFolder, (ExchangeService? srv) {
-      return new SearchFolder(srv!);
+    AddServiceObjectType(XmlElementNames.SearchFolder, SearchFolder, (
+      ExchangeService? srv,
+    ) {
+      return SearchFolder(srv!);
     }, null);
 
     // Task
-    this.AddServiceObjectType(XmlElementNames.Task, Task, (ExchangeService? srv) {
-      return new Task(srv!);
-    }, (ItemAttachment itemAttachment, bool isNew) {
-      return new Task.withAttachment(itemAttachment);
-    });
+    AddServiceObjectType(
+      XmlElementNames.Task,
+      Task,
+      (ExchangeService? srv) {
+        return Task(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return Task.withAttachment(itemAttachment);
+      },
+    );
 
     // TasksFolder
-    this.AddServiceObjectType(XmlElementNames.TasksFolder, TasksFolder, (ExchangeService? srv) {
-      return new TasksFolder(srv!);
+    AddServiceObjectType(XmlElementNames.TasksFolder, TasksFolder, (
+      ExchangeService? srv,
+    ) {
+      return TasksFolder(srv!);
     }, null);
   }
 
@@ -205,14 +264,17 @@ class ServiceObjectInfo {
   /// <param name="createServiceObjectWithAttachmentParam">Delegate to create service object with attachment param.</param>
   /* private */
   void AddServiceObjectType(
-      String xmlElementName,
-      Type type,
-      CreateServiceObjectWithServiceParam createServiceObjectWithServiceParam,
-      CreateServiceObjectWithAttachmentParam? createServiceObjectWithAttachmentParam) {
-    this._xmlElementNameToServiceObjectClassMap[xmlElementName] = type;
-    this._serviceObjectConstructorsWithServiceParam[type] = createServiceObjectWithServiceParam;
+    String xmlElementName,
+    Type type,
+    CreateServiceObjectWithServiceParam createServiceObjectWithServiceParam,
+    CreateServiceObjectWithAttachmentParam?
+    createServiceObjectWithAttachmentParam,
+  ) {
+    _xmlElementNameToServiceObjectClassMap[xmlElementName] = type;
+    _serviceObjectConstructorsWithServiceParam[type] =
+        createServiceObjectWithServiceParam;
     if (createServiceObjectWithAttachmentParam != null) {
-      this._serviceObjectConstructorsWithAttachmentParam[type] =
+      _serviceObjectConstructorsWithAttachmentParam[type] =
           createServiceObjectWithAttachmentParam;
     }
   }
@@ -221,18 +283,19 @@ class ServiceObjectInfo {
   /// Return Dictionary that maps from element name to ServiceObject Type.
   /// </summary>
   Map<String, Type> get XmlElementNameToServiceObjectClassMap =>
-      this._xmlElementNameToServiceObjectClassMap;
+      _xmlElementNameToServiceObjectClassMap;
 
   /// <summary>
   /// Return Dictionary that maps from ServiceObject Type to CreateServiceObjectWithServiceParam delegate with ExchangeService parameter.
   /// </summary>
-  Map<Type, CreateServiceObjectWithServiceParam> get ServiceObjectConstructorsWithServiceParam =>
-      this._serviceObjectConstructorsWithServiceParam;
+  Map<Type, CreateServiceObjectWithServiceParam>
+  get ServiceObjectConstructorsWithServiceParam =>
+      _serviceObjectConstructorsWithServiceParam;
 
   /// <summary>
   /// Return Dictionary that maps from ServiceObject Type to CreateServiceObjectWithAttachmentParam delegate with ItemAttachment parameter.
   /// </summary>
   Map<Type, CreateServiceObjectWithAttachmentParam>
-      get ServiceObjectConstructorsWithAttachmentParam =>
-          this._serviceObjectConstructorsWithAttachmentParam;
+  get ServiceObjectConstructorsWithAttachmentParam =>
+      _serviceObjectConstructorsWithAttachmentParam;
 }

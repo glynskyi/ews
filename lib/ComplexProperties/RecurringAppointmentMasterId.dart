@@ -36,8 +36,7 @@ class RecurringAppointmentMasterId extends ItemId {
   /// Initializes a new instance of the <see cref="RecurringAppointmentMasterId"/> class.
   /// </summary>
   /// <param name="occurrenceId">The Id of an occurrence in the recurring series.</param>
-  RecurringAppointmentMasterId(String occurrenceId)
-      : super.withUniqueId(occurrenceId) {}
+  RecurringAppointmentMasterId(super.occurrenceId) : super.withUniqueId();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -54,7 +53,7 @@ class RecurringAppointmentMasterId extends ItemId {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.OccurrenceId, this.UniqueId);
-    writer.WriteAttributeValue(XmlAttributeNames.ChangeKey, this.ChangeKey);
+    writer.WriteAttributeValue(XmlAttributeNames.OccurrenceId, UniqueId);
+    writer.WriteAttributeValue(XmlAttributeNames.ChangeKey, ChangeKey);
   }
 }

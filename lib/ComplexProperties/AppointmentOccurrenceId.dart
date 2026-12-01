@@ -36,31 +36,32 @@ class AppointmentOccurrenceId extends ItemId {
   /// <summary>
   /// Index of the occurrence.
   /// </summary>
-  /* private */ late int occurrenceIndex;
+  /* private */
+  late int occurrenceIndex;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AppointmentOccurrenceId"/> class.
   /// </summary>
   /// <param name="recurringMasterUniqueId">The Id of the recurring master the Id represents an occurrence of.</param>
   /// <param name="occurrenceIndex">The index of the occurrence.</param>
-// AppointmentOccurrenceId(String recurringMasterUniqueId, int occurrenceIndex)
-//            : super(recurringMasterUniqueId)
-//        {
-//            this.OccurrenceIndex = occurrenceIndex;
-//        }
+  // AppointmentOccurrenceId(String recurringMasterUniqueId, int occurrenceIndex)
+  //            : super(recurringMasterUniqueId)
+  //        {
+  //            this.OccurrenceIndex = occurrenceIndex;
+  //        }
 
   /// <summary>
   /// Gets or sets the index of the occurrence. Note that the occurrence index starts at one not zero.
   /// </summary>
-  int get OccurrenceIndex => this.occurrenceIndex;
+  int get OccurrenceIndex => occurrenceIndex;
 
   set OccurrenceIndex(int value) {
     // The occurrence index has to be positive integer.
     if (value < 1) {
-      throw new ArgumentException("OccurrenceIndexMustBeGreaterThanZero");
+      throw ArgumentException("OccurrenceIndexMustBeGreaterThanZero");
     }
 
-    this.occurrenceIndex = value;
+    occurrenceIndex = value;
   }
 
   /// <summary>
@@ -78,9 +79,10 @@ class AppointmentOccurrenceId extends ItemId {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
+    writer.WriteAttributeValue(XmlAttributeNames.RecurringMasterId, UniqueId);
     writer.WriteAttributeValue(
-        XmlAttributeNames.RecurringMasterId, this.UniqueId);
-    writer.WriteAttributeValue(
-        XmlAttributeNames.InstanceIndex, this.OccurrenceIndex);
+      XmlAttributeNames.InstanceIndex,
+      OccurrenceIndex,
+    );
   }
 }

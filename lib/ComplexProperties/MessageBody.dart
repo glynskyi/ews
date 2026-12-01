@@ -42,17 +42,19 @@ class MessageBody extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="MessageBody"/> class.
   /// </summary>
-  MessageBody() {}
+  MessageBody();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MessageBody"/> class.
   /// </summary>
   /// <param name="bodyType">The type of the message body's text.</param>
   /// <param name="text">The text of the message body.</param>
-  MessageBody.withText(String? text,
-      [enumerations.BodyType bodyType = enumerations.BodyType.HTML]) {
-    this._bodyType = bodyType;
-    this._text = text;
+  MessageBody.withText(
+    String? text, [
+    enumerations.BodyType bodyType = enumerations.BodyType.HTML,
+  ]) {
+    _bodyType = bodyType;
+    _text = text;
   }
 
   /// <summary>
@@ -60,22 +62,22 @@ class MessageBody extends ComplexProperty {
   /// </summary>
   /// <param name="textBody">The String to convert to MessageBody, assumed to be HTML.</param>
   /// <returns>A MessageBody initialized with the specified string.</returns>
-// static implicit operator MessageBody(String textBody)
-//        {
-//            return new MessageBody(BodyType.HTML, textBody);
-//        }
+  // static implicit operator MessageBody(String textBody)
+  //        {
+  //            return new MessageBody(BodyType.HTML, textBody);
+  //        }
 
   /// <summary>
   /// Defines an implicit conversion of MessageBody into a string.
   /// </summary>
   /// <param name="messageBody">The MessageBody to convert to a string.</param>
   /// <returns>A String containing the text of the MessageBody.</returns>
-// static implicit operator string(MessageBody messageBody)
-//        {
-//            EwsUtilities.ValidateParam(messageBody, "messageBody");
-//
-//            return messageBody.Text;
-//        }
+  // static implicit operator string(MessageBody messageBody)
+  //        {
+  //            EwsUtilities.ValidateParam(messageBody, "messageBody");
+  //
+  //            return messageBody.Text;
+  //        }
 
   /// <summary>
   /// Reads attributes from XML.
@@ -83,8 +85,9 @@ class MessageBody extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this._bodyType = reader.ReadAttributeValue<enumerations.BodyType>(
-        XmlAttributeNames.BodyType);
+    _bodyType = reader.ReadAttributeValue<enumerations.BodyType>(
+      XmlAttributeNames.BodyType,
+    );
   }
 
   /// <summary>
@@ -93,7 +96,7 @@ class MessageBody extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this._text = await reader.ReadValue();
+    _text = await reader.ReadValue();
   }
 
   /// <summary>
@@ -102,7 +105,7 @@ class MessageBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.BodyType, this.BodyType);
+    writer.WriteAttributeValue(XmlAttributeNames.BodyType, BodyType);
   }
 
   /// <summary>
@@ -111,19 +114,19 @@ class MessageBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(this.Text)) {
-      writer.WriteValue(this.Text, XmlElementNames.Body);
+    if (!StringUtils.IsNullOrEmpty(Text)) {
+      writer.WriteValue(Text, XmlElementNames.Body);
     }
   }
 
   /// <summary>
   /// Gets or sets the type of the message body's text.
   /// </summary>
-  enumerations.BodyType? get BodyType => this._bodyType;
+  enumerations.BodyType? get BodyType => _bodyType;
 
   set BodyType(enumerations.BodyType? value) {
-    if (CanSetFieldValue(this._bodyType, value)) {
-      this._bodyType = _bodyType;
+    if (CanSetFieldValue(_bodyType, value)) {
+      _bodyType = _bodyType;
       Changed();
     }
   }
@@ -131,11 +134,11 @@ class MessageBody extends ComplexProperty {
   /// <summary>
   /// Gets or sets the text of the message body.
   /// </summary>
-  String? get Text => this._text;
+  String? get Text => _text;
 
   set Text(String? value) {
-    if (CanSetFieldValue(this._text, value)) {
-      this._text = value;
+    if (CanSetFieldValue(_text, value)) {
+      _text = value;
       Changed();
     }
   }
@@ -148,6 +151,6 @@ class MessageBody extends ComplexProperty {
   /// </returns>
   @override
   String toString() {
-    return (this.Text == null) ? "" : this.Text!;
+    return (Text == null) ? "" : Text!;
   }
 }

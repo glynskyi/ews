@@ -82,20 +82,21 @@ class Recurrence extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteStartElement(XmlNamespace.Types, this.XmlElementName);
-    this.InternalWritePropertiesToXml(writer);
+    writer.WriteStartElement(XmlNamespace.Types, XmlElementName);
+    InternalWritePropertiesToXml(writer);
     writer.WriteEndElement();
 
     complex.RecurrenceRange range;
 
-    if (!this.HasEnd) {
-      range = new NoEndRecurrenceRange.withStartDate(this.StartDate);
-    } else if (this.NumberOfOccurrences != 0) {
-      range = new NumberedRecurrenceRange.withStartDate(
-          this.StartDate, this.NumberOfOccurrences);
+    if (!HasEnd) {
+      range = NoEndRecurrenceRange.withStartDate(StartDate);
+    } else if (NumberOfOccurrences != 0) {
+      range = NumberedRecurrenceRange.withStartDate(
+        StartDate,
+        NumberOfOccurrences,
+      );
     } else {
-      range = new EndDateRecurrenceRange.withStartAndEndDates(
-          this.StartDate, this.EndDate);
+      range = EndDateRecurrenceRange.withStartAndEndDates(StartDate, EndDate);
     }
 
     range.WriteToXml(writer, range.XmlElementName);
@@ -112,8 +113,9 @@ class Recurrence extends ComplexProperty {
     if (value != null) {
       return value;
     } else {
-      throw new ServiceValidationException(
-          "PropertyValueMustBeSpecifiedForRecurrencePattern($name)");
+      throw ServiceValidationException(
+        "PropertyValueMustBeSpecifiedForRecurrencePattern($name)",
+      );
     }
   }
 
@@ -121,22 +123,23 @@ class Recurrence extends ComplexProperty {
   /// Gets or sets the date and time when the recurrence start.
   /// </summary>
   TZDateTime? get StartDate =>
-      this.GetFieldValueOrThrowIfNull<DateTime?>(this._startDate, "StartDate") as TZDateTime?;
+      GetFieldValueOrThrowIfNull<DateTime?>(_startDate, "StartDate")
+          as TZDateTime?;
 
-  set StartDate(TZDateTime? value) => this._startDate = value;
+  set StartDate(TZDateTime? value) => _startDate = value;
 
   /// <summary>
   /// Gets a value indicating whether the pattern has a fixed number of occurrences or an end date.
   /// </summary>
-  bool get HasEnd => this._numberOfOccurrences != null || this._endDate != null;
+  bool get HasEnd => _numberOfOccurrences != null || _endDate != null;
 
   /// <summary>
   /// Sets up this recurrence so that it never ends. Calling NeverEnds is equivalent to setting both NumberOfOccurrences and EndDate to null.
   /// </summary>
   void NeverEnds() {
-    this._numberOfOccurrences = null;
-    this._endDate = null;
-    this.Changed();
+    _numberOfOccurrences = null;
+    _endDate = null;
+    Changed();
   }
 
   /// <summary>
@@ -146,39 +149,41 @@ class Recurrence extends ComplexProperty {
   void InternalValidate() {
     super.InternalValidate();
 
-    if (this._startDate == null) {
-      throw new ServiceValidationException(
-          "Strings.RecurrencePatternMustHaveStartDate");
+    if (_startDate == null) {
+      throw ServiceValidationException(
+        "Strings.RecurrencePatternMustHaveStartDate",
+      );
     }
   }
 
   /// <summary>
   /// Gets or sets the number of occurrences after which the recurrence ends. Setting NumberOfOccurrences resets EndDate.
   /// </summary>
-  int get NumberOfOccurrences => this._numberOfOccurrences!;
+  int get NumberOfOccurrences => _numberOfOccurrences!;
 
   set NumberOfOccurrences(int value) {
     if (value < 1) {
-      throw new ArgumentException(
-          "NumberOfOccurrences: $value, NumberOfOccurrencesMustBeGreaterThanZero");
+      throw ArgumentException(
+        "NumberOfOccurrences: $value, NumberOfOccurrencesMustBeGreaterThanZero",
+      );
     }
-    if (this.CanSetFieldValue(this._numberOfOccurrences, value)) {
-      this._numberOfOccurrences = value;
-      this._endDate = null;
-      this.Changed();
+    if (CanSetFieldValue(_numberOfOccurrences, value)) {
+      _numberOfOccurrences = value;
+      _endDate = null;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the date after which the recurrence ends. Setting EndDate resets NumberOfOccurrences.
   /// </summary>
-  TZDateTime? get EndDate => this._endDate;
+  TZDateTime? get EndDate => _endDate;
 
   set EndDate(TZDateTime? value) {
-    if (this.CanSetFieldValue(this._endDate, value)) {
-      this._endDate = value;
-      this._numberOfOccurrences = null;
-      this.Changed();
+    if (CanSetFieldValue(_endDate, value)) {
+      _endDate = value;
+      _numberOfOccurrences = null;
+      Changed();
     }
   }
 
@@ -188,13 +193,9 @@ class Recurrence extends ComplexProperty {
   /// <param name="otherRecurrence">The recurrence to compare this one to.</param>
   /// <returns>true if the two recurrences are identical, false otherwise.</returns>
   bool IsSame(Recurrence otherRecurrence) {
-    if (otherRecurrence == null) {
-      return false;
-    }
-
-    return (this.runtimeType == otherRecurrence.runtimeType &&
-        this._numberOfOccurrences == otherRecurrence._numberOfOccurrences &&
-        this._endDate == otherRecurrence._endDate &&
-        this._startDate == otherRecurrence._startDate);
+    return (runtimeType == otherRecurrence.runtimeType &&
+        _numberOfOccurrences == otherRecurrence._numberOfOccurrences &&
+        _endDate == otherRecurrence._endDate &&
+        _startDate == otherRecurrence._startDate);
   }
 }

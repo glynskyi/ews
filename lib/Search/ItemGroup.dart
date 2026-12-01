@@ -36,8 +36,8 @@ class ItemGroup<TItem extends Item> {
   /// <param name="groupIndex">Index of the group.</param>
   /// <param name="items">The items.</param>
   ItemGroup(String? groupIndex, List<TItem>? items) {
-    this.GroupIndex = groupIndex;
-    this.Items = items;
+    GroupIndex = groupIndex;
+    Items = items;
   }
 
   /// <summary>

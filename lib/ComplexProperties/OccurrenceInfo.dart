@@ -43,7 +43,7 @@ class OccurrenceInfo extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="OccurrenceInfo"/> class.
   /// </summary>
-  OccurrenceInfo() {}
+  OccurrenceInfo();
 
   /// <summary>
   /// Tries to read element from XML.
@@ -54,17 +54,17 @@ class OccurrenceInfo extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.ItemId:
-        this._itemId = new complex.ItemId();
-        await this._itemId!.LoadFromXml(reader, reader.LocalName);
+        _itemId = complex.ItemId();
+        await _itemId!.LoadFromXml(reader, reader.LocalName);
         return true;
       case XmlElementNames.Start:
-        this._start = await reader.ReadElementValueAsDateTime();
+        _start = await reader.ReadElementValueAsDateTime();
         return true;
       case XmlElementNames.End:
-        this._end = await reader.ReadElementValueAsDateTime();
+        _end = await reader.ReadElementValueAsDateTime();
         return true;
       case XmlElementNames.OriginalStart:
-        this._originalStart = await reader.ReadElementValueAsDateTime();
+        _originalStart = await reader.ReadElementValueAsDateTime();
         return true;
       default:
         return false;
@@ -74,20 +74,20 @@ class OccurrenceInfo extends ComplexProperty {
   /// <summary>
   /// Gets the Id of the occurrence.
   /// </summary>
-  complex.ItemId? get ItemId => this._itemId;
+  complex.ItemId? get ItemId => _itemId;
 
   /// <summary>
   /// Gets the start date and time of the occurrence.
   /// </summary>
-  DateTime? get Start => this._start;
+  DateTime? get Start => _start;
 
   /// <summary>
   /// Gets the end date and time of the occurrence.
   /// </summary>
-  DateTime? get End => this._end;
+  DateTime? get End => _end;
 
   /// <summary>
   /// Gets the original start date and time of the occurrence.
   /// </summary>
-  DateTime? get OriginalStart => this._originalStart;
+  DateTime? get OriginalStart => _originalStart;
 }

@@ -40,5 +40,5 @@ enum ConsentState {
   /// <summary>
   /// User has requested to enable the extension.
   /// </summary>
-  Consented
+  Consented,
 }

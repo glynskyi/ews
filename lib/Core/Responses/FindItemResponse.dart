@@ -57,11 +57,14 @@ class FindItemResponse<TItem extends Item> extends ServiceResponse {
   /// <param name="isGrouped">if set to <c>true</c> if grouped.</param>
   /// <param name="propertySet">The property set.</param>
   FindItemResponse(bool isGrouped, PropertySet propertySet) : super() {
-    this._isGrouped = isGrouped;
-    this._propertySet = propertySet;
+    _isGrouped = isGrouped;
+    _propertySet = propertySet;
 
-    EwsUtilities.Assert(this._propertySet != null, "FindItemResponse.ctor",
-        "PropertySet should not be null");
+    EwsUtilities.Assert(
+      _propertySet != null,
+      "FindItemResponse.ctor",
+      "PropertySet should not be null",
+    );
   }
 
   /// <summary>
@@ -71,81 +74,102 @@ class FindItemResponse<TItem extends Item> extends ServiceResponse {
   @override
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.RootFolder);
+      XmlNamespace.Messages,
+      XmlElementNames.RootFolder,
+    );
 
-    int? totalItemsInView =
-        reader.ReadAttributeValue<int>(XmlAttributeNames.TotalItemsInView);
+    int? totalItemsInView = reader.ReadAttributeValue<int>(
+      XmlAttributeNames.TotalItemsInView,
+    );
     bool moreItemsAvailable = !reader.ReadAttributeValue<bool>(
-        XmlAttributeNames.IncludesLastItemInRange)!;
+      XmlAttributeNames.IncludesLastItemInRange,
+    )!;
 
     // Ignore IndexedPagingOffset attribute if moreItemsAvailable is false.
     int? nextPageOffset = moreItemsAvailable
         ? reader.ReadNullableAttributeValue<int>(
-            XmlAttributeNames.IndexedPagingOffset)
+            XmlAttributeNames.IndexedPagingOffset,
+          )
         : null;
 
-    if (!this._isGrouped) {
-      this._results = new FindItemsResults<TItem>();
-      this._results!.TotalCount = totalItemsInView;
-      this._results!.NextPageOffset = nextPageOffset;
-      this._results!.MoreAvailable = moreItemsAvailable;
-      await _InternalReadItemsFromXml(
-          reader, this._propertySet, this._results!.Items);
+    if (!_isGrouped) {
+      _results = FindItemsResults<TItem>();
+      _results!.TotalCount = totalItemsInView;
+      _results!.NextPageOffset = nextPageOffset;
+      _results!.MoreAvailable = moreItemsAvailable;
+      await _InternalReadItemsFromXml(reader, _propertySet, _results!.Items);
     } else {
-      this._groupedFindResults = new GroupedFindItemsResults<TItem>();
-      this._groupedFindResults!.TotalCount = totalItemsInView;
-      this._groupedFindResults!.NextPageOffset = nextPageOffset;
-      this._groupedFindResults!.MoreAvailable = moreItemsAvailable;
+      _groupedFindResults = GroupedFindItemsResults<TItem>();
+      _groupedFindResults!.TotalCount = totalItemsInView;
+      _groupedFindResults!.NextPageOffset = nextPageOffset;
+      _groupedFindResults!.MoreAvailable = moreItemsAvailable;
 
       await reader.ReadStartElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Groups);
+        XmlNamespace.Types,
+        XmlElementNames.Groups,
+      );
 
       if (!reader.IsEmptyElement) {
         do {
           await reader.Read();
 
           if (reader.IsStartElementWithNamespace(
-              XmlNamespace.Types, XmlElementNames.GroupedItems)) {
+            XmlNamespace.Types,
+            XmlElementNames.GroupedItems,
+          )) {
             String? groupIndex = await reader.ReadElementValueWithNamespace(
-                XmlNamespace.Types, XmlElementNames.GroupIndex);
+              XmlNamespace.Types,
+              XmlElementNames.GroupIndex,
+            );
 
             List<TItem> itemList = <TItem>[];
-            await _InternalReadItemsFromXml(
-                reader, this._propertySet, itemList);
+            await _InternalReadItemsFromXml(reader, _propertySet, itemList);
 
             await reader.ReadEndElementWithNamespace(
-                XmlNamespace.Types, XmlElementNames.GroupedItems);
+              XmlNamespace.Types,
+              XmlElementNames.GroupedItems,
+            );
 
-            this
-                ._groupedFindResults!
-                .ItemGroups
-                .add(new ItemGroup<TItem>(groupIndex, itemList));
+            _groupedFindResults!.ItemGroups.add(
+              ItemGroup<TItem>(groupIndex, itemList),
+            );
           }
         } while (!reader.IsEndElementWithNamespace(
-            XmlNamespace.Types, XmlElementNames.Groups));
+          XmlNamespace.Types,
+          XmlElementNames.Groups,
+        ));
       }
     }
 
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.RootFolder);
+      XmlNamespace.Messages,
+      XmlElementNames.RootFolder,
+    );
 
     await reader.Read();
 
     if (reader.IsStartElementWithNamespace(
-            XmlNamespace.Messages, XmlElementNames.HighlightTerms) &&
+          XmlNamespace.Messages,
+          XmlElementNames.HighlightTerms,
+        ) &&
         !reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.NodeType == XmlNodeType.Element) {
-          HighlightTerm term = new HighlightTerm();
+          HighlightTerm term = HighlightTerm();
 
           await term.LoadFromXmlWithNamespace(
-              reader, XmlNamespace.Types, XmlElementNames.HighlightTerm);
-          this._results!.HighlightTerms.add(term);
+            reader,
+            XmlNamespace.Types,
+            XmlElementNames.HighlightTerm,
+          );
+          _results!.HighlightTerms.add(term);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.HighlightTerms));
+        XmlNamespace.Messages,
+        XmlElementNames.HighlightTerms,
+      ));
     }
   }
 
@@ -156,39 +180,38 @@ class FindItemResponse<TItem extends Item> extends ServiceResponse {
   /// <param name="propertySet">The property set.</param>
   /// <param name="destinationList">The list in which to add the read items.</param>
   static Future<void> _InternalReadItemsFromXml<TItem extends Item>(
-      EwsServiceXmlReader reader,
-      PropertySet? propertySet,
-      List<TItem> destinationList) async {
-    EwsUtilities.Assert(
-        destinationList != null,
-        "FindItemResponse.InternalReadItemsFromXml",
-        "destinationList is null.");
-
+    EwsServiceXmlReader reader,
+    PropertySet? propertySet,
+    List<TItem> destinationList,
+  ) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Items);
+      XmlNamespace.Types,
+      XmlElementNames.Items,
+    );
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.NodeType == XmlNodeType.Element) {
           TItem item = EwsUtilities.CreateEwsObjectFromXmlElementName<TItem>(
-              reader.Service, reader.LocalName);
+            reader.Service,
+            reader.LocalName,
+          );
 
-          if (item == null) {
-            await reader.SkipCurrentElement();
-          } else {
-            await item.LoadFromXmlWithPropertySet(
-                reader,
-                true,
-                /* clearPropertyBag */
-                propertySet,
-                true /* summaryPropertiesOnly */);
+          await item.LoadFromXmlWithPropertySet(
+            reader,
+            true,
+            /* clearPropertyBag */
+            propertySet,
+            true /* summaryPropertiesOnly */,
+          );
 
-            destinationList.add(item);
-          }
+          destinationList.add(item);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Items));
+        XmlNamespace.Types,
+        XmlElementNames.Items,
+      ));
     }
   }
 
@@ -200,18 +223,19 @@ class FindItemResponse<TItem extends Item> extends ServiceResponse {
   /// <returns>Item</returns>
   TItem _CreateItemInstance(ExchangeService service, String xmlElementName) {
     return EwsUtilities.CreateEwsObjectFromXmlElementName<TItem>(
-        service, xmlElementName);
+      service,
+      xmlElementName,
+    );
   }
 
   /// <summary>
   /// Gets a grouped list of items matching the specified search criteria that were found in Exchange. ItemGroups is
   /// null if the search operation did not specify grouping options.
   /// </summary>
-  GroupedFindItemsResults<TItem>? get GroupedFindResults =>
-      this._groupedFindResults;
+  GroupedFindItemsResults<TItem>? get GroupedFindResults => _groupedFindResults;
 
   /// <summary>
   /// Gets the results of the search operation.
   /// </summary>
-  FindItemsResults<TItem>? get Results => this._results;
+  FindItemsResults<TItem>? get Results => _results;
 }

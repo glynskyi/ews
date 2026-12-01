@@ -35,5 +35,5 @@ enum BasePropertySet {
   /// <summary>
   /// Includes all the first class properties of items and folders.
   /// </summary>
-  FirstClassProperties
+  FirstClassProperties,
 }

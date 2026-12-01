@@ -9,24 +9,26 @@ import 'package:test/test.dart';
 
 import '_shared.dart';
 
-main() {
+void main() {
   test('syncs folder hierarhy', () async {
     final service = prepareExchangeService(primaryUserCredential);
     ChangeCollection<FolderChange> fcc = await service.SyncFolderHierarchy(
-        new FolderId.fromWellKnownFolder(WellKnownFolderName.Root),
-        PropertySet.IdOnly,
-        "");
+      FolderId.fromWellKnownFolder(WellKnownFolderName.Root),
+      PropertySet.IdOnly,
+      "",
+    );
     print(fcc.SyncState);
   });
 
   test('syncs folder items', () async {
     final service = prepareExchangeService(primaryUserCredential);
     ChangeCollection<ItemChange>? icc = await service.SyncFolderItems(
-        new FolderId.fromWellKnownFolder(WellKnownFolderName.Inbox),
-        PropertySet.FirstClassProperties,
-        null,
-        512,
-        SyncFolderItemsScope.NormalItems,
-        null);
+      FolderId.fromWellKnownFolder(WellKnownFolderName.Inbox),
+      PropertySet.FirstClassProperties,
+      null,
+      512,
+      SyncFolderItemsScope.NormalItems,
+      null,
+    );
   });
 }

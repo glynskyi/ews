@@ -28,7 +28,6 @@ import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/OutParam.dart';
@@ -45,9 +44,11 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  ComplexPropertyDefinitionBase.withFlags(String xmlElementName,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withFlags(xmlElementName, flags, version);
+  ComplexPropertyDefinitionBase.withFlags(
+    super.xmlElementName,
+    super.flags,
+    super.version,
+  ) : super.withFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexPropertyDefinitionBase"/> class.
@@ -56,8 +57,10 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
   ComplexPropertyDefinitionBase.withUri(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version);
+    super.xmlElementName,
+    super.uri,
+    super.version,
+  ) : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexPropertyDefinitionBase"/> class.
@@ -66,9 +69,12 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  ComplexPropertyDefinitionBase.withUriAndFlags(String xmlElementName,
-      String uri, List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  ComplexPropertyDefinitionBase.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Creates the property instance.
@@ -83,20 +89,30 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="reader">The reader.</param>
   /// <param name="propertyBag">The property bag.</param>
   Future<void> InternalLoadFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
-    OutParam<Object> complexPropertyOutParam = new OutParam<Object>();
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
+    OutParam<Object> complexPropertyOutParam = OutParam<Object>();
 
-    bool justCreated =
-        _GetPropertyInstance(propertyBag, complexPropertyOutParam);
+    bool justCreated = _GetPropertyInstance(
+      propertyBag,
+      complexPropertyOutParam,
+    );
 
     if (!justCreated &&
-        this.HasFlag(PropertyDefinitionFlags.UpdateCollectionItems,
-            propertyBag.Owner!.Service.RequestedServerVersion)) {
-      await (complexPropertyOutParam.param as ComplexProperty)
-          .UpdateFromXml(reader, reader.LocalName);
+        HasFlag(
+          PropertyDefinitionFlags.UpdateCollectionItems,
+          propertyBag.Owner!.Service.RequestedServerVersion,
+        )) {
+      await (complexPropertyOutParam.param as ComplexProperty).UpdateFromXml(
+        reader,
+        reader.LocalName,
+      );
     } else {
-      await (complexPropertyOutParam.param as ComplexProperty)
-          .LoadFromXml(reader, reader.LocalName);
+      await (complexPropertyOutParam.param as ComplexProperty).LoadFromXml(
+        reader,
+        reader.LocalName,
+      );
     }
 
     propertyBag[this] = complexPropertyOutParam.param;
@@ -109,12 +125,15 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="complexProperty">The property instance.</param>
   /// <returns>True if the instance is newly created.</returns>
   bool _GetPropertyInstance(
-      PropertyBag propertyBag, OutParam<Object> complexPropertyOutParam) {
+    PropertyBag propertyBag,
+    OutParam<Object> complexPropertyOutParam,
+  ) {
     if (!propertyBag.TryGetValue(this, complexPropertyOutParam) ||
-        !this.HasFlag(PropertyDefinitionFlags.ReuseInstance,
-            propertyBag.Owner!.Service.RequestedServerVersion)) {
-      complexPropertyOutParam.param =
-          this.CreatePropertyInstance(propertyBag.Owner);
+        !HasFlag(
+          PropertyDefinitionFlags.ReuseInstance,
+          propertyBag.Owner!.Service.RequestedServerVersion,
+        )) {
+      complexPropertyOutParam.param = CreatePropertyInstance(propertyBag.Owner);
       return true;
     }
 
@@ -128,16 +147,19 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, this.XmlElementName);
+      XmlNamespace.Types,
+      XmlElementName,
+    );
 
     if (!reader.IsEmptyElement || reader.HasAttributes) {
-      await this.InternalLoadFromXml(reader, propertyBag);
+      await InternalLoadFromXml(reader, propertyBag);
     }
 
-    await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Types, this.XmlElementName);
+    await reader.ReadEndElementIfNecessary(XmlNamespace.Types, XmlElementName);
   }
 
   /// <summary>
@@ -147,12 +169,15 @@ abstract class ComplexPropertyDefinitionBase extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     ComplexProperty? complexProperty = propertyBag[this] as ComplexProperty?;
 
     if (complexProperty != null) {
-      complexProperty.WriteToXml(writer, this.XmlElementName);
+      complexProperty.WriteToXml(writer, XmlElementName);
     }
   }
 }

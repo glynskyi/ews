@@ -52,20 +52,20 @@ class MeetingTimeZone extends ComplexProperty {
     // supported by TimeZoneInfo. That leaves us unable to accurately convert TimeZoneInfo
     // into MeetingTimeZone. So we don't... Instead, we emit the time zone's Id and
     // hope the server will find a match (which it should).
-    this.Name = timeZone.abbreviation;
+    Name = timeZone.abbreviation;
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingTimeZone"/> class.
   /// </summary>
-  MeetingTimeZone() {}
+  MeetingTimeZone();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingTimeZone"/> class.
   /// </summary>
   /// <param name="name">The name of the time zone.</param>
   MeetingTimeZone.fromName(String name) {
-    this._name = name;
+    _name = name;
   }
 
   /// <summary>
@@ -77,16 +77,17 @@ class MeetingTimeZone extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.BaseOffset:
-        this._baseOffset = EwsUtilities.XSDurationToTimeSpan(
-            (await reader.ReadElementValue<String>())!);
+        _baseOffset = EwsUtilities.XSDurationToTimeSpan(
+          (await reader.ReadElementValue<String>())!,
+        );
         return true;
       case XmlElementNames.Standard:
-        this._standard = new TimeChange();
-        await this._standard!.LoadFromXml(reader, reader.LocalName);
+        _standard = TimeChange();
+        await _standard!.LoadFromXml(reader, reader.LocalName);
         return true;
       case XmlElementNames.Daylight:
-        this._daylight = new TimeChange();
-        await this._daylight!.LoadFromXml(reader, reader.LocalName);
+        _daylight = TimeChange();
+        await _daylight!.LoadFromXml(reader, reader.LocalName);
         return true;
       default:
         return false;
@@ -99,7 +100,7 @@ class MeetingTimeZone extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this._name = reader.ReadAttributeValue(XmlAttributeNames.TimeZoneName);
+    _name = reader.ReadAttributeValue(XmlAttributeNames.TimeZoneName);
   }
 
   /// <summary>
@@ -108,7 +109,7 @@ class MeetingTimeZone extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.TimeZoneName, this.Name);
+    writer.WriteAttributeValue(XmlAttributeNames.TimeZoneName, Name);
   }
 
   /// <summary>
@@ -117,97 +118,98 @@ class MeetingTimeZone extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.BaseOffset != null) {
+    if (BaseOffset != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types,
-          XmlElementNames.BaseOffset,
-          EwsUtilities.TimeSpanToXSDuration(this.BaseOffset!));
+        XmlNamespace.Types,
+        XmlElementNames.BaseOffset,
+        EwsUtilities.TimeSpanToXSDuration(BaseOffset!),
+      );
     }
 
-    if (this.Standard != null) {
-      this.Standard!.WriteToXml(writer, XmlElementNames.Standard);
+    if (Standard != null) {
+      Standard!.WriteToXml(writer, XmlElementNames.Standard);
     }
 
-    if (this.Daylight != null) {
-      this.Daylight!.WriteToXml(writer, XmlElementNames.Daylight);
+    if (Daylight != null) {
+      Daylight!.WriteToXml(writer, XmlElementNames.Daylight);
     }
   }
 
-//        /// <summary>
-//        /// Converts this meeting time zone into a TimeZoneInfo structure.
-//        /// </summary>
-//        /// <returns></returns>
-//        TimeZoneInfo ToTimeZoneInfo()
-//        {
-//            // MeetingTimeZone.ToTimeZoneInfo throws ArgumentNullException if name is null
-//            // TimeZoneName is optional, may not show in the response.
-//            if (StringUtils.IsNullOrEmpty(this.Name))
-//            {
-//                return null;
-//            }
-//
-//            TimeZoneInfo result = null;
-//
-//            try
-//            {
-//                result = TimeZoneInfo.FindSystemTimeZoneById(this.Name);
-//            }
-//            catch (TimeZoneNotFoundException)
-//            {
-//                // Could not find a time zone with that Id on the local system.
-//            }
-//
-//            // Again, we cannot accurately convert MeetingTimeZone into TimeZoneInfo
-//            // because TimeZoneInfo doesn't support absolute date transitions. So if
-//            // there is no system time zone that has a matching Id, we return null.
-//            return result;
-//        }
+  //        /// <summary>
+  //        /// Converts this meeting time zone into a TimeZoneInfo structure.
+  //        /// </summary>
+  //        /// <returns></returns>
+  //        TimeZoneInfo ToTimeZoneInfo()
+  //        {
+  //            // MeetingTimeZone.ToTimeZoneInfo throws ArgumentNullException if name is null
+  //            // TimeZoneName is optional, may not show in the response.
+  //            if (StringUtils.IsNullOrEmpty(this.Name))
+  //            {
+  //                return null;
+  //            }
+  //
+  //            TimeZoneInfo result = null;
+  //
+  //            try
+  //            {
+  //                result = TimeZoneInfo.FindSystemTimeZoneById(this.Name);
+  //            }
+  //            catch (TimeZoneNotFoundException)
+  //            {
+  //                // Could not find a time zone with that Id on the local system.
+  //            }
+  //
+  //            // Again, we cannot accurately convert MeetingTimeZone into TimeZoneInfo
+  //            // because TimeZoneInfo doesn't support absolute date transitions. So if
+  //            // there is no system time zone that has a matching Id, we return null.
+  //            return result;
+  //        }
 
   /// <summary>
   /// Gets or sets the name of the time zone.
   /// </summary>
-  String? get Name => this._name;
+  String? get Name => _name;
 
   set Name(String? value) {
-    if (this.CanSetFieldValue(this._name, value)) {
-      this._name = value;
-      this.Changed();
+    if (CanSetFieldValue(_name, value)) {
+      _name = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the base offset of the time zone from the UTC time zone.
   /// </summary>
-  TimeSpan? get BaseOffset => this._baseOffset;
+  TimeSpan? get BaseOffset => _baseOffset;
 
   set BaseOffset(TimeSpan? value) {
-    if (this.CanSetFieldValue(this._baseOffset, value)) {
-      this._baseOffset = value;
-      this.Changed();
+    if (CanSetFieldValue(_baseOffset, value)) {
+      _baseOffset = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a TimeChange defining when the time changes to Standard Time.
   /// </summary>
-  TimeChange? get Standard => this._standard;
+  TimeChange? get Standard => _standard;
 
   set Standard(TimeChange? value) {
-    if (this.CanSetFieldValue(this._standard, value)) {
-      this._standard = value;
-      this.Changed();
+    if (CanSetFieldValue(_standard, value)) {
+      _standard = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets a TimeChange defining when the time changes to Daylight Saving Time.
   /// </summary>
-  TimeChange? get Daylight => this._daylight;
+  TimeChange? get Daylight => _daylight;
 
   set Daylight(TimeChange? value) {
-    if (this.CanSetFieldValue(this._daylight, value)) {
-      this._daylight = value;
-      this.Changed();
+    if (CanSetFieldValue(_daylight, value)) {
+      _daylight = value;
+      Changed();
     }
   }
 }

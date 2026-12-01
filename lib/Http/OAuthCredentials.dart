@@ -6,6 +6,7 @@ class OAuthCredentials extends ExchangeCredentials {
 
   OAuthCredentials(this.accessToken);
 
+  @override
   void PrepareWebRequest(IEwsHttpWebRequest request) {
     request.Headers.Add("Authorization", "Bearer $accessToken");
   }

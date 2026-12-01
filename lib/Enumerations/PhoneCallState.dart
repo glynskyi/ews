@@ -65,5 +65,5 @@ enum PhoneCallState {
   /// <summary>
   /// Forwarding
   /// </summary>
-  Forwarding
+  Forwarding,
 }

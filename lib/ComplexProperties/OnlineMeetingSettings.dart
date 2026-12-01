@@ -40,7 +40,8 @@ class OnlineMeetingSettings extends ComplexProperty {
   /// <summary>
   /// Email address.
   /// </summary>
-  /* private */ enumerations.LobbyBypass? lobbyBypass;
+  /* private */
+  enumerations.LobbyBypass? lobbyBypass;
 
   /// <summary>
   /// Routing type.
@@ -57,7 +58,7 @@ class OnlineMeetingSettings extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="OnlineMeetingSettings"/> class.
   /// </summary>
-  OnlineMeetingSettings() : super() {}
+  OnlineMeetingSettings() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="OnlineMeetingSettings"/> class.
@@ -66,61 +67,58 @@ class OnlineMeetingSettings extends ComplexProperty {
   /// <param name="accessLevel">The routing type used to initialize the OnlineMeetingSettings.</param>
   /// <param name="presenters">Mailbox type of the participant.</param>
   OnlineMeetingSettings.withParams(
-      enumerations.LobbyBypass lobbyBypass,
-      OnlineMeetingAccessLevel accessLevel,
-      enumerations.Presenters presenters) {
-    this.lobbyBypass = lobbyBypass;
-    this.accessLevel = accessLevel;
-    this.presenters = presenters;
-  }
+    enumerations.LobbyBypass this.lobbyBypass,
+    OnlineMeetingAccessLevel this.accessLevel,
+    enumerations.Presenters this.presenters,
+  );
 
   /// <summary>
   /// Initializes a new instance of the <see cref="OnlineMeetingSettings"/> class from another OnlineMeetingSettings instance.
   /// </summary>
   /// <param name="onlineMeetingSettings">OnlineMeetingSettings instance to copy.</param>
   OnlineMeetingSettings.withOnlineMeetingSettings(
-      OnlineMeetingSettings onlineMeetingSettings)
-      : super() {
+    OnlineMeetingSettings onlineMeetingSettings,
+  ) : super() {
     EwsUtilities.ValidateParam(onlineMeetingSettings, "OnlineMeetingSettings");
 
-    this.LobbyBypass = onlineMeetingSettings.LobbyBypass;
-    this.AccessLevel = onlineMeetingSettings.AccessLevel;
-    this.Presenters = onlineMeetingSettings.Presenters;
+    LobbyBypass = onlineMeetingSettings.LobbyBypass;
+    AccessLevel = onlineMeetingSettings.AccessLevel;
+    Presenters = onlineMeetingSettings.Presenters;
   }
 
   /// <summary>
   /// Gets or sets the online meeting setting that describes whether users dialing in by phone have to wait in the lobby.
   /// </summary>
-  enumerations.LobbyBypass? get LobbyBypass => this.lobbyBypass;
+  enumerations.LobbyBypass? get LobbyBypass => lobbyBypass;
 
   set LobbyBypass(enumerations.LobbyBypass? value) {
-    if (this.CanSetFieldValue(this.lobbyBypass, value)) {
-      this.lobbyBypass = value;
-      this.Changed();
+    if (CanSetFieldValue(lobbyBypass, value)) {
+      lobbyBypass = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the online meeting setting that describes access permission to the meeting.
   /// </summary>
-  OnlineMeetingAccessLevel? get AccessLevel => this.accessLevel;
+  OnlineMeetingAccessLevel? get AccessLevel => accessLevel;
 
   set AccessLevel(OnlineMeetingAccessLevel? value) {
-    if (this.CanSetFieldValue(this.accessLevel, value)) {
-      this.accessLevel = value;
-      this.Changed();
+    if (CanSetFieldValue(accessLevel, value)) {
+      accessLevel = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the online meeting setting that defines the meeting leaders.
   /// </summary>
-  enumerations.Presenters? get Presenters => this.presenters;
+  enumerations.Presenters? get Presenters => presenters;
 
   set Presenters(enumerations.Presenters? value) {
-    if (this.CanSetFieldValue(this.presenters, value)) {
-      this.presenters = value;
-      this.Changed();
+    if (CanSetFieldValue(presenters, value)) {
+      presenters = value;
+      Changed();
     }
   }
 
@@ -133,16 +131,13 @@ class OnlineMeetingSettings extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.LobbyBypass:
-        this.lobbyBypass =
-            await reader.ReadElementValue<enumerations.LobbyBypass>();
+        lobbyBypass = await reader.ReadElementValue<enumerations.LobbyBypass>();
         return true;
       case XmlElementNames.AccessLevel:
-        this.accessLevel =
-            await reader.ReadElementValue<OnlineMeetingAccessLevel>();
+        accessLevel = await reader.ReadElementValue<OnlineMeetingAccessLevel>();
         return true;
       case XmlElementNames.Presenters:
-        this.presenters =
-            await reader.ReadElementValue<enumerations.Presenters>();
+        presenters = await reader.ReadElementValue<enumerations.Presenters>();
         return true;
       default:
         return false;
@@ -156,10 +151,19 @@ class OnlineMeetingSettings extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.LobbyBypass, this.LobbyBypass);
+      XmlNamespace.Types,
+      XmlElementNames.LobbyBypass,
+      LobbyBypass,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.AccessLevel, this.AccessLevel);
+      XmlNamespace.Types,
+      XmlElementNames.AccessLevel,
+      AccessLevel,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Presenters, this.Presenters);
+      XmlNamespace.Types,
+      XmlElementNames.Presenters,
+      Presenters,
+    );
   }
 }

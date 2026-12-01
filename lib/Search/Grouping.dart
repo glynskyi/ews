@@ -55,14 +55,14 @@ class Grouping extends ISelfValidate {
   /// </summary>
   /* private */
   void InternalValidate() {
-    EwsUtilities.ValidateParam(this.GroupOn, "GroupOn");
-    EwsUtilities.ValidateParam(this.AggregateOn, "AggregateOn");
+    EwsUtilities.ValidateParam(GroupOn, "GroupOn");
+    EwsUtilities.ValidateParam(AggregateOn, "AggregateOn");
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Grouping"/> class.
   /// </summary>
-  Grouping() {}
+  Grouping();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Grouping"/> class.
@@ -72,18 +72,16 @@ class Grouping extends ISelfValidate {
   /// <param name="aggregateOn">The property to aggregate on.</param>
   /// <param name="aggregateType">The type of aggregate to calculate.</param>
   Grouping.withSettings(
-      PropertyDefinitionBase groupOn,
-      enumerations.SortDirection sortDirection,
-      PropertyDefinitionBase aggregateOn,
-      enumerations.AggregateType aggregateType)
-      : super() {
+    PropertyDefinitionBase groupOn,
+    this.sortDirection,
+    PropertyDefinitionBase aggregateOn,
+    enumerations.AggregateType this.aggregateType,
+  ) : super() {
     EwsUtilities.ValidateParam(groupOn, "groupOn");
     EwsUtilities.ValidateParam(aggregateOn, "aggregateOn");
 
     this.groupOn = groupOn;
-    this.sortDirection = sortDirection;
     this.aggregateOn = aggregateOn;
-    this.aggregateType = aggregateType;
   }
 
   /// <summary>
@@ -92,14 +90,14 @@ class Grouping extends ISelfValidate {
   /// <param name="writer">The writer.</param>
   void WriteToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(XmlNamespace.Messages, XmlElementNames.GroupBy);
-    writer.WriteAttributeValue(XmlAttributeNames.Order, this.SortDirection);
+    writer.WriteAttributeValue(XmlAttributeNames.Order, SortDirection);
 
-    this.GroupOn!.WriteToXml(writer);
+    GroupOn!.WriteToXml(writer);
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.AggregateOn);
-    writer.WriteAttributeValue(XmlAttributeNames.Aggregate, this.AggregateType);
+    writer.WriteAttributeValue(XmlAttributeNames.Aggregate, AggregateType);
 
-    this.AggregateOn!.WriteToXml(writer);
+    AggregateOn!.WriteToXml(writer);
 
     writer.WriteEndElement(); // AggregateOn
 
@@ -109,36 +107,36 @@ class Grouping extends ISelfValidate {
   /// <summary>
   /// Gets or sets the sort direction.
   /// </summary>
-  enumerations.SortDirection get SortDirection => this.sortDirection;
+  enumerations.SortDirection get SortDirection => sortDirection;
 
-  set Sort(enumerations.SortDirection value) => this.sortDirection = value;
+  set Sort(enumerations.SortDirection value) => sortDirection = value;
 
   /// <summary>
   /// Gets or sets the property to group on.
   /// </summary>
-  PropertyDefinitionBase? get GroupOn => this.groupOn;
+  PropertyDefinitionBase? get GroupOn => groupOn;
 
-  set GroupOn(PropertyDefinitionBase? value) => this.groupOn = value;
+  set GroupOn(PropertyDefinitionBase? value) => groupOn = value;
 
   /// <summary>
   /// Gets or sets the property to aggregate on.
   /// </summary>
-  PropertyDefinitionBase? get AggregateOn => this.aggregateOn;
+  PropertyDefinitionBase? get AggregateOn => aggregateOn;
 
-  set AggregateOn(PropertyDefinitionBase? value) => this.aggregateOn = value;
+  set AggregateOn(PropertyDefinitionBase? value) => aggregateOn = value;
 
   /// <summary>
   /// Gets or sets the types of aggregate to calculate.
   /// </summary>
-  enumerations.AggregateType? get AggregateType => this.aggregateType;
+  enumerations.AggregateType? get AggregateType => aggregateType;
 
-  set AggregateType(enumerations.AggregateType? value) =>
-      this.aggregateType = value;
+  set AggregateType(enumerations.AggregateType? value) => aggregateType = value;
 
   /// <summary>
   /// Implements ISelfValidate.Validate. Validates this grouping.
   /// </summary>
+  @override
   void Validate() {
-    this.InternalValidate();
+    InternalValidate();
   }
 }

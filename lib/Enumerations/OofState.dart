@@ -40,5 +40,5 @@ enum OofState {
   /// <summary>
   /// The assistant is scheduled.
   /// </summary>
-  Scheduled
+  Scheduled,
 }

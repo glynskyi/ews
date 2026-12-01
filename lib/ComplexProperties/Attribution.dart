@@ -72,7 +72,7 @@ class Attribution extends ComplexProperty {
   /// <summary>
   /// Default constructor
   /// </summary>
-  Attribution() : super() {}
+  Attribution() : super();
 
   /// <summary>
   /// Creates an instance with required values only
@@ -81,8 +81,7 @@ class Attribution extends ComplexProperty {
   /// <param name="sourceId">Source Id</param>
   /// <param name="displayName">Display name</param>
   Attribution.withRequiredValues(String id, ItemId sourceId, String displayName)
-      : this.withAllValues(
-            id, sourceId, displayName, false, false, false, null);
+    : this.withAllValues(id, sourceId, displayName, false, false, false, null);
 
   /// <summary>
   /// Creates an instance with all values
@@ -95,24 +94,24 @@ class Attribution extends ComplexProperty {
   /// <param name="isHidden">Whether hidden</param>
   /// <param name="folderId">Folder id</param>
   Attribution.withAllValues(
-      String id,
-      ItemId sourceId,
-      String displayName,
-      bool isWritable,
-      bool isQuickContact,
-      bool isHidden,
-      complex.FolderId? folderId)
-      : super() {
+    String id,
+    ItemId sourceId,
+    String displayName,
+    bool isWritable,
+    bool isQuickContact,
+    bool isHidden,
+    complex.FolderId? folderId,
+  ) : super() {
     EwsUtilities.ValidateParam(id, "id");
     EwsUtilities.ValidateParam(displayName, "displayName");
 
-    this.Id = id;
-    this.SourceId = sourceId;
-    this.DisplayName = displayName;
-    this.IsWritable = isWritable;
-    this.IsQuickContact = isQuickContact;
-    this.IsHidden = isHidden;
-    this.FolderId = folderId;
+    Id = id;
+    SourceId = sourceId;
+    DisplayName = displayName;
+    IsWritable = isWritable;
+    IsQuickContact = isQuickContact;
+    IsHidden = isHidden;
+    FolderId = folderId;
   }
 
   /// <summary>
@@ -124,27 +123,27 @@ class Attribution extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Id:
-        this.Id = await reader.ReadElementValue<String>();
+        Id = await reader.ReadElementValue<String>();
         break;
       case XmlElementNames.SourceId:
-        this.SourceId = new ItemId();
-        await this.SourceId.LoadFromXml(reader, reader.LocalName);
+        SourceId = ItemId();
+        await SourceId.LoadFromXml(reader, reader.LocalName);
         break;
       case XmlElementNames.DisplayName:
-        this.DisplayName = await reader.ReadElementValue<String>();
+        DisplayName = await reader.ReadElementValue<String>();
         break;
       case XmlElementNames.IsWritable:
-        this.IsWritable = await reader.ReadElementValue<bool>();
+        IsWritable = await reader.ReadElementValue<bool>();
         break;
       case XmlElementNames.IsQuickContact:
-        this.IsQuickContact = await reader.ReadElementValue<bool>();
+        IsQuickContact = await reader.ReadElementValue<bool>();
         break;
       case XmlElementNames.IsHidden:
-        this.IsHidden = await reader.ReadElementValue<bool>();
+        IsHidden = await reader.ReadElementValue<bool>();
         break;
       case XmlElementNames.FolderId:
-        this.FolderId = new complex.FolderId();
-        await this.FolderId!.LoadFromXml(reader, reader.LocalName);
+        FolderId = complex.FolderId();
+        await FolderId!.LoadFromXml(reader, reader.LocalName);
         break;
 
       default:

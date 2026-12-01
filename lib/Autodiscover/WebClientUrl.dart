@@ -38,7 +38,7 @@ class WebClientUrl {
   /// <summary>
   /// Initializes a new instance of the <see cref="WebClientUrl"/> class.
   /// </summary>
-  WebClientUrl._() {}
+  WebClientUrl._();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="WebClientUrl"/> class.
@@ -46,8 +46,8 @@ class WebClientUrl {
   /// <param name="authenticationMethods">The authentication methods.</param>
   /// <param name="url">The URL.</param>
   WebClientUrl(String? authenticationMethods, String? url) {
-    this._authenticationMethods = authenticationMethods;
-    this._url = url;
+    _authenticationMethods = authenticationMethods;
+    _url = url;
   }
 
   /// <summary>
@@ -56,7 +56,7 @@ class WebClientUrl {
   /// <param name="reader">The reader.</param>
   /// <returns>WebClientUrl.</returns>
   static Future<WebClientUrl> LoadFromXml(EwsXmlReader reader) async {
-    WebClientUrl webClientUrl = new WebClientUrl._();
+    WebClientUrl webClientUrl = WebClientUrl._();
 
     do {
       await reader.Read();
@@ -73,7 +73,9 @@ class WebClientUrl {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.WebClientUrl));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.WebClientUrl,
+    ));
 
     return webClientUrl;
   }
@@ -81,15 +83,14 @@ class WebClientUrl {
   /// <summary>
   /// Gets the authentication methods.
   /// </summary>
-  String? get AuthenticationMethods => this._authenticationMethods;
+  String? get AuthenticationMethods => _authenticationMethods;
 
-  set AuthenticationMethods(String? value) =>
-      this._authenticationMethods = value;
+  set AuthenticationMethods(String? value) => _authenticationMethods = value;
 
   /// <summary>
   /// Gets the URL.
   /// </summary>
-  String? get Url => this._url;
+  String? get Url => _url;
 
-  set Url(String? value) => this._url = value;
+  set Url(String? value) => _url = value;
 }

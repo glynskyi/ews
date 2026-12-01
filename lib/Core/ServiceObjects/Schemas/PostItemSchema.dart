@@ -46,8 +46,8 @@ class PostItemSchema extends ItemSchema {
   /// <summary>
   /// Defines the ConversationIndex property.
   /// </summary>
-// static PropertyDefinition ConversationIndex =
-//            EmailMessageSchema.ConversationIndex;
+  // static PropertyDefinition ConversationIndex =
+  //            EmailMessageSchema.ConversationIndex;
 
   /// <summary>
   /// Defines the ConversationTopic property.
@@ -58,8 +58,8 @@ class PostItemSchema extends ItemSchema {
   /// <summary>
   /// Defines the From property.
   /// </summary>
-// static PropertyDefinition From =
-//            EmailMessageSchema.From;
+  // static PropertyDefinition From =
+  //            EmailMessageSchema.From;
 
   /// <summary>
   /// Defines the InternetMessageId property.
@@ -76,11 +76,12 @@ class PostItemSchema extends ItemSchema {
   /// Defines the PostedTime property.
   /// </summary>
   static PropertyDefinition PostedTime =
-      new DateTimePropertyDefinition.withUriAndFlags(
-          XmlElementNames.PostedTime,
-          _PostItemSchemaFieldUris.PostedTime,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      DateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.PostedTime,
+        _PostItemSchemaFieldUris.PostedTime,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the References property.
@@ -93,7 +94,7 @@ class PostItemSchema extends ItemSchema {
   static PropertyDefinition Sender = EmailMessageSchema.Sender;
 
   // This must be after the declaration of property definitions
-  static PostItemSchema Instance = new PostItemSchema();
+  static PostItemSchema Instance = PostItemSchema();
 
   /// <summary>
   /// Registers properties.
@@ -105,18 +106,18 @@ class PostItemSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-//            this.RegisterProperty(ConversationIndex);
-    this.RegisterProperty(ConversationTopic);
-//            this.RegisterProperty(From);
-    this.RegisterProperty(InternetMessageId);
-    this.RegisterProperty(IsRead);
-    this.RegisterProperty(PostedTime);
-    this.RegisterProperty(References);
-    this.RegisterProperty(Sender);
+    //            this.RegisterProperty(ConversationIndex);
+    RegisterProperty(ConversationTopic);
+    //            this.RegisterProperty(From);
+    RegisterProperty(InternetMessageId);
+    RegisterProperty(IsRead);
+    RegisterProperty(PostedTime);
+    RegisterProperty(References);
+    RegisterProperty(Sender);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="PostItemSchema"/> class.
   /// </summary>
-  PostItemSchema() : super() {}
+  PostItemSchema() : super();
 }

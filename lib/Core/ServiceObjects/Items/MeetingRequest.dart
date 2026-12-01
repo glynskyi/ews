@@ -26,7 +26,6 @@
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/AttendeeCollection.dart';
 import 'package:ews/ComplexProperties/EnhancedLocation.dart' as complex;
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemCollection.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
@@ -58,14 +57,14 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// Initializes a new instance of the <see cref="MeetingRequest"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  MeetingRequest.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment) {}
+  MeetingRequest.withAttachment(super.parentAttachment)
+    : super.withAttachment();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingRequest"/> class.
   /// </summary>
   /// <param name="service">EWS service to which this object belongs.</param>
-  MeetingRequest(ExchangeService service) : super(service) {}
+  MeetingRequest(super.service);
 
   /// <summary>
   /// Binds to an existing meeting request and loads the specified set of properties.
@@ -76,7 +75,10 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A MeetingRequest instance representing the meeting request corresponding to the specified Id.</returns>
   static Future<MeetingRequest> BindItemIdAndPropertySet(
-      ExchangeService service, ItemId id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<MeetingRequest>(id, propertySet);
   }
 
@@ -89,7 +91,10 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <returns>A MeetingRequest instance representing the meeting request corresponding to the specified Id.</returns>
   static Future<MeetingRequest> Bind(ExchangeService service, ItemId id) {
     return MeetingRequest.BindItemIdAndPropertySet(
-        service, id, PropertySet.FirstClassProperties);
+      service,
+      id,
+      PropertySet.FirstClassProperties,
+    );
   }
 
   /// <summary>
@@ -115,16 +120,18 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// </summary>
   /// <param name="tentative">Specifies whether the meeting will be tentatively accepted.</param>
   /// <returns>An AcceptMeetingInvitationMessage representing the meeting acceptance message. </returns>
+  @override
   AcceptMeetingInvitationMessage CreateAcceptMessage(bool tentative) {
-    return new AcceptMeetingInvitationMessage(this, tentative);
+    return AcceptMeetingInvitationMessage(this, tentative);
   }
 
   /// <summary>
   /// Creates a local meeting declination message that can be customized and sent.
   /// </summary>
   /// <returns>A DeclineMeetingInvitation representing the meeting declination message. </returns>
+  @override
   DeclineMeetingInvitationMessage CreateDeclineMessage() {
-    return new DeclineMeetingInvitationMessage(this);
+    return DeclineMeetingInvitationMessage(this);
   }
 
   /// <summary>
@@ -135,8 +142,9 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> Accept(bool sendResponse) {
-    return this.InternalAccept(false, sendResponse);
+    return InternalAccept(false, sendResponse);
   }
 
   /// <summary>
@@ -147,8 +155,9 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> AcceptTentatively(bool sendResponse) {
-    return this.InternalAccept(true, sendResponse);
+    return InternalAccept(true, sendResponse);
   }
 
   /// <summary>
@@ -161,18 +170,20 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// results of this operation.
   /// </returns>
   Future<CalendarActionResults> InternalAccept(
-      bool tentative, bool sendResponse) {
+    bool tentative,
+    bool sendResponse,
+  ) {
     throw NotImplementedException("InternalAccept");
-//            AcceptMeetingInvitationMessage accept = this.CreateAcceptMessage(tentative);
-//
-//            if (sendResponse)
-//            {
-//                return accept.SendAndSaveCopy();
-//            }
-//            else
-//            {
-//                return accept.Save();
-//            }
+    //            AcceptMeetingInvitationMessage accept = this.CreateAcceptMessage(tentative);
+    //
+    //            if (sendResponse)
+    //            {
+    //                return accept.SendAndSaveCopy();
+    //            }
+    //            else
+    //            {
+    //                return accept.Save();
+    //            }
   }
 
   /// <summary>
@@ -183,263 +194,257 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
+  @override
   Future<CalendarActionResults> Decline(bool sendResponse) {
     throw NotImplementedException("Decline");
-//            DeclineMeetingInvitationMessage decline = this.CreateDeclineMessage();
-//
-//            if (sendResponse)
-//            {
-//                return decline.SendAndSaveCopy();
-//            }
-//            else
-//            {
-//                return decline.Save();
-//            }
+    //            DeclineMeetingInvitationMessage decline = this.CreateDeclineMessage();
+    //
+    //            if (sendResponse)
+    //            {
+    //                return decline.SendAndSaveCopy();
+    //            }
+    //            else
+    //            {
+    //                return decline.Save();
+    //            }
   }
 
   /// <summary>
   /// Gets the type of this meeting request.
   /// </summary>
   enumerations.MeetingRequestType? get MeetingRequestType =>
-      this.PropertyBag[MeetingRequestSchema.MeetingRequestType]
+      PropertyBag[MeetingRequestSchema.MeetingRequestType]
           as enumerations.MeetingRequestType?;
 
   /// <summary>
   /// Gets the a value representing the intended free/busy status of the meeting.
   /// </summary>
-//        LegacyFreeBusyStatus get IntendedFreeBusyStatus => this.PropertyBag[MeetingRequestSchema.IntendedFreeBusyStatus];
+  //        LegacyFreeBusyStatus get IntendedFreeBusyStatus => this.PropertyBag[MeetingRequestSchema.IntendedFreeBusyStatus];
 
   /// <summary>
   /// Gets the change highlights of the meeting request.
   /// </summary>
-//        ChangeHighlights get ChangeHighlights => this.PropertyBag[MeetingRequestSchema.ChangeHighlights];
+  //        ChangeHighlights get ChangeHighlights => this.PropertyBag[MeetingRequestSchema.ChangeHighlights];
 
   /// <summary>
   /// Gets the Enhanced location object.
   /// </summary>
   complex.EnhancedLocation? get EnhancedLocation =>
-      this.PropertyBag[MeetingRequestSchema.EnhancedLocation]
+      PropertyBag[MeetingRequestSchema.EnhancedLocation]
           as complex.EnhancedLocation?;
 
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-//        DateTime get Start => this.PropertyBag[AppointmentSchema.Start];
+  //        DateTime get Start => this.PropertyBag[AppointmentSchema.Start];
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-//        DateTime get End => this.PropertyBag[AppointmentSchema.End];
+  //        DateTime get End => this.PropertyBag[AppointmentSchema.End];
 
   /// <summary>
   /// Gets the original start time of this appointment.
   /// </summary>
-//        DateTime get OriginalStart => this.PropertyBag[AppointmentSchema.OriginalStart];
+  //        DateTime get OriginalStart => this.PropertyBag[AppointmentSchema.OriginalStart];
 
   /// <summary>
   /// Gets a value indicating whether this appointment is an all day event.
   /// </summary>
   bool? get IsAllDayEvent =>
-      this.PropertyBag[AppointmentSchema.IsAllDayEvent] as bool?;
+      PropertyBag[AppointmentSchema.IsAllDayEvent] as bool?;
 
   /// <summary>
   /// Gets a value indicating the free/busy status of the owner of this appointment.
   /// </summary>
-//        LegacyFreeBusyStatus get LegacyFreeBusyStatus => this.PropertyBag[AppointmentSchema.LegacyFreeBusyStatus];
+  //        LegacyFreeBusyStatus get LegacyFreeBusyStatus => this.PropertyBag[AppointmentSchema.LegacyFreeBusyStatus];
 
   /// <summary>
   /// Gets the location of this appointment.
   /// </summary>
-  String? get Location =>
-      this.PropertyBag[AppointmentSchema.Location] as String?;
+  String? get Location => PropertyBag[AppointmentSchema.Location] as String?;
 
   /// <summary>
 
   /// </summary>
-  String? get When => this.PropertyBag[AppointmentSchema.When] as String?;
+  String? get When => PropertyBag[AppointmentSchema.When] as String?;
 
   /// <summary>
   /// Gets a value indicating whether the appointment is a meeting.
   /// </summary>
-  bool? get IsMeeting => this.PropertyBag[AppointmentSchema.IsMeeting] as bool?;
+  bool? get IsMeeting => PropertyBag[AppointmentSchema.IsMeeting] as bool?;
 
   /// <summary>
   ///  Gets a value indicating whether the appointment has been cancelled.
   /// </summary>
-  bool? get IsCancelled =>
-      this.PropertyBag[AppointmentSchema.IsCancelled] as bool?;
+  bool? get IsCancelled => PropertyBag[AppointmentSchema.IsCancelled] as bool?;
 
   /// <summary>
   ///  Gets a value indicating whether the appointment is recurring.
   /// </summary>
-  bool? get IsRecurring =>
-      this.PropertyBag[AppointmentSchema.IsRecurring] as bool?;
+  bool? get IsRecurring => PropertyBag[AppointmentSchema.IsRecurring] as bool?;
 
   /// <summary>
   ///  Gets a value indicating whether the meeting request has already been sent.
   /// </summary>
   bool? get MeetingRequestWasSent =>
-      this.PropertyBag[AppointmentSchema.MeetingRequestWasSent] as bool?;
+      PropertyBag[AppointmentSchema.MeetingRequestWasSent] as bool?;
 
   /// <summary>
   /// Gets a value indicating the type of this appointment.
   /// </summary>
   enumerations.AppointmentType? get AppointmentType =>
-      this.PropertyBag[AppointmentSchema.AppointmentType]
+      PropertyBag[AppointmentSchema.AppointmentType]
           as enumerations.AppointmentType?;
 
   /// <summary>
   /// Gets a value indicating what was the last response of the user that loaded this meeting.
   /// </summary>
   MeetingResponseType? get MyResponseType =>
-      this.PropertyBag[AppointmentSchema.MyResponseType]
-          as MeetingResponseType?;
+      PropertyBag[AppointmentSchema.MyResponseType] as MeetingResponseType?;
 
   /// <summary>
   /// Gets the organizer of this meeting.
   /// </summary>
-//        EmailAddress get Organizer => this.PropertyBag[AppointmentSchema.Organizer];
+  //        EmailAddress get Organizer => this.PropertyBag[AppointmentSchema.Organizer];
 
   /// <summary>
   /// Gets a list of required attendees for this meeting.
   /// </summary>
   AttendeeCollection get RequiredAttendees =>
-      this.PropertyBag[AppointmentSchema.RequiredAttendees]
-          as AttendeeCollection;
+      PropertyBag[AppointmentSchema.RequiredAttendees] as AttendeeCollection;
 
   /// <summary>
   /// Gets a list of optional attendeed for this meeting.
   /// </summary>
   AttendeeCollection get OptionalAttendees =>
-      this.PropertyBag[AppointmentSchema.OptionalAttendees]
-          as AttendeeCollection;
+      PropertyBag[AppointmentSchema.OptionalAttendees] as AttendeeCollection;
 
   /// <summary>
   /// Gets a list of resources for this meeting.
   /// </summary>
   AttendeeCollection get Resources =>
-      this.PropertyBag[AppointmentSchema.Resources] as AttendeeCollection;
+      PropertyBag[AppointmentSchema.Resources] as AttendeeCollection;
 
   /// <summary>
   /// Gets the number of calendar entries that conflict with this appointment in the authenticated user's calendar.
   /// </summary>
   int? get ConflictingMeetingCount =>
-      this.PropertyBag[AppointmentSchema.ConflictingMeetingCount] as int?;
+      PropertyBag[AppointmentSchema.ConflictingMeetingCount] as int?;
 
   /// <summary>
   /// Gets the number of calendar entries that are adjacent to this appointment in the authenticated user's calendar.
   /// </summary>
   int? get AdjacentMeetingCount =>
-      this.PropertyBag[AppointmentSchema.AdjacentMeetingCount] as int?;
+      PropertyBag[AppointmentSchema.AdjacentMeetingCount] as int?;
 
   /// <summary>
   /// Gets a list of meetings that conflict with this appointment in the authenticated user's calendar.
   /// </summary>
   ItemCollection<Appointment>? get ConflictingMeetings =>
-      this.PropertyBag[AppointmentSchema.ConflictingMeetings]
+      PropertyBag[AppointmentSchema.ConflictingMeetings]
           as ItemCollection<Appointment>?;
 
   /// <summary>
   /// Gets a list of meetings that conflict with this appointment in the authenticated user's calendar.
   /// </summary>
   ItemCollection<Appointment>? get AdjacentMeetings =>
-      this.PropertyBag[AppointmentSchema.AdjacentMeetings]
+      PropertyBag[AppointmentSchema.AdjacentMeetings]
           as ItemCollection<Appointment>?;
 
   /// <summary>
   /// Gets the duration of this appointment.
   /// </summary>
-//        TimeSpan get Duration => this.PropertyBag[AppointmentSchema.Duration];
+  //        TimeSpan get Duration => this.PropertyBag[AppointmentSchema.Duration];
 
   /// <summary>
   /// Gets the name of the time zone this appointment is defined in.
   /// </summary>
-  String? get TimeZone =>
-      this.PropertyBag[AppointmentSchema.TimeZone] as String?;
+  String? get TimeZone => PropertyBag[AppointmentSchema.TimeZone] as String?;
 
   /// <summary>
   /// Gets the time when the attendee replied to the meeting request.
   /// </summary>
   DateTime? get AppointmentReplyTime =>
-      this.PropertyBag[AppointmentSchema.AppointmentReplyTime] as DateTime?;
+      PropertyBag[AppointmentSchema.AppointmentReplyTime] as DateTime?;
 
   /// <summary>
   /// Gets the sequence number of this appointment.
   /// </summary>
   int? get AppointmentSequenceNumber =>
-      this.PropertyBag[AppointmentSchema.AppointmentSequenceNumber] as int?;
+      PropertyBag[AppointmentSchema.AppointmentSequenceNumber] as int?;
 
   /// <summary>
   /// Gets the state of this appointment.
   /// </summary>
   int? get AppointmentState =>
-      this.PropertyBag[AppointmentSchema.AppointmentState] as int?;
+      PropertyBag[AppointmentSchema.AppointmentState] as int?;
 
   /// <summary>
   /// Gets the recurrence pattern for this meeting request.
   /// </summary>
   complex.Recurrence? get Recurrence =>
-      this.PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
+      PropertyBag[AppointmentSchema.Recurrence] as complex.Recurrence?;
 
   /// <summary>
   /// Gets an OccurrenceInfo identifying the first occurrence of this meeting.
   /// </summary>
-//        OccurrenceInfo get FirstOccurrence => this.PropertyBag[AppointmentSchema.FirstOccurrence];
+  //        OccurrenceInfo get FirstOccurrence => this.PropertyBag[AppointmentSchema.FirstOccurrence];
 
   /// <summary>
   /// Gets an OccurrenceInfo identifying the last occurrence of this meeting.
   /// </summary>
-//        OccurrenceInfo get LastOccurrence => this.PropertyBag[AppointmentSchema.LastOccurrence];
+  //        OccurrenceInfo get LastOccurrence => this.PropertyBag[AppointmentSchema.LastOccurrence];
 
   /// <summary>
   /// Gets a list of modified occurrences for this meeting.
   /// </summary>
-//        OccurrenceInfoCollection get ModifiedOccurrences => this.PropertyBag[AppointmentSchema.ModifiedOccurrences];
+  //        OccurrenceInfoCollection get ModifiedOccurrences => this.PropertyBag[AppointmentSchema.ModifiedOccurrences];
 
   /// <summary>
   /// Gets a list of deleted occurrences for this meeting.
   /// </summary>
-//        DeletedOccurrenceInfoCollection get DeletedOccurrences => this.PropertyBag[AppointmentSchema.DeletedOccurrences];
+  //        DeletedOccurrenceInfoCollection get DeletedOccurrences => this.PropertyBag[AppointmentSchema.DeletedOccurrences];
 
   /// <summary>
   /// Gets time zone of the start property of this meeting request.
   /// </summary>
-//        TimeZoneInfo get StartTimeZone => this.PropertyBag[AppointmentSchema.StartTimeZone];
+  //        TimeZoneInfo get StartTimeZone => this.PropertyBag[AppointmentSchema.StartTimeZone];
 
   /// <summary>
   /// Gets time zone of the end property of this meeting request.
   /// </summary>
-//        TimeZoneInfo get EndTimeZone => this.PropertyBag[AppointmentSchema.EndTimeZone];
+  //        TimeZoneInfo get EndTimeZone => this.PropertyBag[AppointmentSchema.EndTimeZone];
 
   /// <summary>
   /// Gets the type of conferencing that will be used during the meeting.
   /// </summary>
   int? get ConferenceType =>
-      this.PropertyBag[AppointmentSchema.ConferenceType] as int?;
+      PropertyBag[AppointmentSchema.ConferenceType] as int?;
 
   /// <summary>
   /// Gets a value indicating whether new time proposals are allowed for attendees of this meeting.
   /// </summary>
   bool? get AllowNewTimeProposal =>
-      this.PropertyBag[AppointmentSchema.AllowNewTimeProposal] as bool?;
+      PropertyBag[AppointmentSchema.AllowNewTimeProposal] as bool?;
 
   /// <summary>
   /// Gets a value indicating whether this is an online meeting.
   /// </summary>
   bool? get IsOnlineMeeting =>
-      this.PropertyBag[AppointmentSchema.IsOnlineMeeting] as bool?;
+      PropertyBag[AppointmentSchema.IsOnlineMeeting] as bool?;
 
   /// <summary>
   /// Gets the URL of the meeting workspace. A meeting workspace is a shared Web site for planning meetings and tracking results.
   /// </summary>
   String? get MeetingWorkspaceUrl =>
-      this.PropertyBag[AppointmentSchema.MeetingWorkspaceUrl] as String?;
+      PropertyBag[AppointmentSchema.MeetingWorkspaceUrl] as String?;
 
   /// <summary>
   /// Gets the URL of the Microsoft NetShow online meeting.
   /// </summary>
   String? get NetShowUrl =>
-      this.PropertyBag[AppointmentSchema.NetShowUrl] as String?;
+      PropertyBag[AppointmentSchema.NetShowUrl] as String?;
 
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {

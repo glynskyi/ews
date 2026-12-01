@@ -40,36 +40,36 @@ class FindFoldersResults extends Iterable<Folder> {
   /// <summary>
   /// Initializes a new instance of the <see cref="FindFoldersResults"/> class.
   /// </summary>
-  FindFoldersResults() {}
+  FindFoldersResults();
 
   /// <summary>
   /// Gets the total number of folders matching the search criteria available in the searched folder.
   /// </summary>
-  int? get TotalCount => this._totalCount;
+  int? get TotalCount => _totalCount;
 
-  set TotalCount(int? value) => this._totalCount = value;
+  set TotalCount(int? value) => _totalCount = value;
 
   /// <summary>
   /// Gets the offset that should be used with FolderView to retrieve the next page of folders in a FindFolders operation.
   /// </summary>
-  int? get NextPageOffset => this._nextPageOffset;
+  int? get NextPageOffset => _nextPageOffset;
 
-  set NextPageOffset(int? value) => this._nextPageOffset = value;
+  set NextPageOffset(int? value) => _nextPageOffset = value;
 
   /// <summary>
   /// Gets a value indicating whether more folders matching the search criteria.
   /// are available in the searched folder.
   /// </summary>
-  bool get MoreAvailable => this._moreAvailable;
+  bool get MoreAvailable => _moreAvailable;
 
-  set MoreAvailable(bool value) => this._moreAvailable = value;
+  set MoreAvailable(bool value) => _moreAvailable = value;
 
   /// <summary>
   /// Gets a collection containing the folders that were found by the search operation.
   /// </summary>
-  List<Folder> get Folders => this._folders;
+  List<Folder> get Folders => _folders;
 
-  set Folders(List<Folder> value) => this._folders = value;
+  set Folders(List<Folder> value) => _folders = value;
 
   /// <summary>
   /// Returns an enumerator that iterates through the collection.
@@ -78,5 +78,5 @@ class FindFoldersResults extends Iterable<Folder> {
   /// A <see cref="T:System.Collections.Generic.IEnumerator`1"/> that can be used to iterate through the collection.
   /// </returns>
   @override
-  Iterator<Folder> get iterator => this._folders.iterator;
+  Iterator<Folder> get iterator => _folders.iterator;
 }

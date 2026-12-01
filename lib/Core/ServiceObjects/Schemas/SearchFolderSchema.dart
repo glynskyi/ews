@@ -47,20 +47,22 @@ class SearchFolderSchema extends FolderSchema {
   /// Defines the SearchParameters property.
   /// </summary>
   static PropertyDefinition SearchParameters =
-      new ComplexPropertyDefinition<SearchFolderParameters>.withUriAndFlags(
-          XmlElementNames.SearchParameters,
-          _SearchFolderSchemaFieldUris.SearchParameters,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.AutoInstantiateOnRead
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new SearchFolderParameters();
-  });
+      ComplexPropertyDefinition<SearchFolderParameters>.withUriAndFlags(
+        XmlElementNames.SearchParameters,
+        _SearchFolderSchemaFieldUris.SearchParameters,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return SearchFolderParameters();
+        },
+      );
 
   // This must be declared after the property definitions
-  static SearchFolderSchema Instance = new SearchFolderSchema();
+  static SearchFolderSchema Instance = SearchFolderSchema();
 
   /// <summary>
   /// Registers properties.
@@ -72,6 +74,6 @@ class SearchFolderSchema extends FolderSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(SearchParameters);
+    RegisterProperty(SearchParameters);
   }
 }

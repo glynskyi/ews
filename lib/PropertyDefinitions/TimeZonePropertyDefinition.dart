@@ -30,8 +30,6 @@ import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:timezone/standalone.dart';
 
@@ -46,9 +44,12 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  TimeZonePropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  TimeZonePropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Loads from XML.
@@ -57,9 +58,11 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   @override
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag) async {
-    TimeZoneDefinition timeZoneDefinition = new TimeZoneDefinition();
-    await timeZoneDefinition.LoadFromXml(reader, this.XmlElementName);
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  ) async {
+    TimeZoneDefinition timeZoneDefinition = TimeZoneDefinition();
+    await timeZoneDefinition.LoadFromXml(reader, XmlElementName);
 
     propertyBag[this] = timeZoneDefinition.ToTimeZoneInfo(reader.Service);
   }
@@ -71,8 +74,11 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
   @override
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation) {
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  ) {
     TimeZone? value = propertyBag[this] as TimeZone?;
 
     if (value != null) {
@@ -80,10 +86,11 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
       // or if this time zone is different from that of the service through which the request
       // is being emitted.
       if (!writer.IsTimeZoneHeaderEmitted || value != writer.Service.TimeZone) {
-        TimeZoneDefinition timeZoneDefinition =
-            new TimeZoneDefinition.withTimeZone(value);
+        TimeZoneDefinition timeZoneDefinition = TimeZoneDefinition.withTimeZone(
+          value,
+        );
 
-        timeZoneDefinition.WriteToXml(writer, this.XmlElementName);
+        timeZoneDefinition.WriteToXml(writer, XmlElementName);
       }
     }
   }

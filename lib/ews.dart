@@ -1,4 +1,4 @@
-library ews;
+library;
 
 export 'package:ews/ComplexProperties/AppointmentOccurrenceId.dart';
 export 'package:ews/ComplexProperties/ApprovalRequestData.dart';
@@ -51,7 +51,6 @@ export 'package:ews/ComplexProperties/UserId.dart';
 export 'package:ews/Core/ExchangeService.dart';
 export 'package:ews/Core/ExchangeServiceBase.dart';
 export 'package:ews/Core/PropertySet.dart';
-export 'package:ews/Core/PropertySet.dart';
 export 'package:ews/Core/ServiceObjects/Folders/CalendarFolder.dart';
 export 'package:ews/Core/ServiceObjects/Folders/ContactsFolder.dart';
 export 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
@@ -64,7 +63,6 @@ export 'package:ews/Core/ServiceObjects/Items/Item.dart';
 export 'package:ews/Core/ServiceObjects/Items/MeetingCancellation.dart';
 export 'package:ews/Core/ServiceObjects/Items/MeetingMessage.dart';
 export 'package:ews/Core/ServiceObjects/Items/MeetingRequest.dart';
-export 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
 export 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
 export 'package:ews/Core/ServiceObjects/Items/Task.dart';
 export 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';

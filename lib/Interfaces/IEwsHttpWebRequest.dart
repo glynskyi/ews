@@ -50,7 +50,7 @@ abstract class IEwsHttpWebRequest {
   /// <returns>
   /// An <see cref="T:System.IAsyncResult"/> that references the asynchronous request.
   /// </returns>
-//        IAsyncResult BeginGetRequestStream(AsyncCallback callback, Object state);
+  //        IAsyncResult BeginGetRequestStream(AsyncCallback callback, Object state);
 
   /// <summary>
   /// Begins an asynchronous request to an Internet resource.
@@ -60,7 +60,7 @@ abstract class IEwsHttpWebRequest {
   /// <returns>
   /// An <see cref="T:System.IAsyncResult"/> that references the asynchronous request for a response.
   /// </returns>
-//        IAsyncResult BeginGetResponse(AsyncCallback callback, Object state);
+  //        IAsyncResult BeginGetResponse(AsyncCallback callback, Object state);
 
   /// <summary>
   /// Ends an asynchronous request for a <see cref="T:System.IO.Stream"/> object to use to write data.
@@ -69,7 +69,7 @@ abstract class IEwsHttpWebRequest {
   /// <returns>
   /// A <see cref="T:System.IO.Stream"/> to use to write request data.
   /// </returns>
-//        Stream EndGetRequestStream(IAsyncResult asyncResult);
+  //        Stream EndGetRequestStream(IAsyncResult asyncResult);
 
   /// <summary>
   /// Ends an asynchronous request to an Internet resource.
@@ -78,7 +78,7 @@ abstract class IEwsHttpWebRequest {
   /// <returns>
   /// A <see cref="T:System.Net.WebResponse"/> that contains the response from the Internet resource.
   /// </returns>
-//        IEwsHttpWebResponse EndGetResponse(IAsyncResult asyncResult);
+  //        IEwsHttpWebResponse EndGetResponse(IAsyncResult asyncResult);
 
   /// <summary>
   /// Gets a <see cref="T:System.IO.Stream"/> object to use to write request data.

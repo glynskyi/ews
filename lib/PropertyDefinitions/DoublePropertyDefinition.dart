@@ -23,8 +23,6 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 
 /// <summary>
@@ -38,7 +36,10 @@ class DoublePropertyDefinition extends GenericPropertyDefinition<double> {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  DoublePropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  DoublePropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 }

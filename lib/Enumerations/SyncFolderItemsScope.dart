@@ -35,5 +35,5 @@ enum SyncFolderItemsScope {
   /// <summary>
   /// Include normal and associated items in the response.
   /// </summary>
-  NormalAndAssociatedItems
+  NormalAndAssociatedItems,
 }

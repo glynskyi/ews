@@ -87,5 +87,5 @@ enum FolderPermissionLevel {
   /// <summary>
   /// The Custom level.
   /// </summary>
-  Custom
+  Custom,
 }

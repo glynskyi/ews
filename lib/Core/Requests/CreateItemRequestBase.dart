@@ -25,7 +25,6 @@
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/CreateRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
@@ -33,15 +32,16 @@ import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/MessageDisposition.dart' as enumerations;
 import 'package:ews/Enumerations/SendInvitationsMode.dart' as enumerations;
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents an abstract CreateItem request.
 /// </summary>
 /// <typeparam name="TServiceObject">The type of the service object.</typeparam>
 /// <typeparam name="TResponse">The type of the response.</typeparam>
-abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
-        TResponse extends ServiceResponse>
+abstract class CreateItemRequestBase<
+  TServiceObject extends ServiceObject,
+  TResponse extends ServiceResponse
+>
     extends CreateRequest<TServiceObject, TResponse> {
   enumerations.MessageDisposition? _messageDisposition;
 
@@ -52,9 +52,7 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateItemRequestBase(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  CreateItemRequestBase(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Gets a value indicating whether the TimeZoneContext SOAP header should be emitted.
@@ -62,22 +60,22 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   /// <value>
   ///     <c>true</c> if the time zone should be emitted; otherwise, <c>false</c>.
   /// </value>
-//@override
-//        bool EmitTimeZoneHeader
-//        {
-//            get
-//            {
-//                for (TServiceObject serviceObject in this.Items)
-//                {
-//                    if (serviceObject.GetIsTimeZoneHeaderRequired(false /* isUpdateOperation */))
-//                    {
-//                        return true;
-//                    }
-//                }
-//
-//                return false;
-//            }
-//        }
+  //@override
+  //        bool EmitTimeZoneHeader
+  //        {
+  //            get
+  //            {
+  //                for (TServiceObject serviceObject in this.Items)
+  //                {
+  //                    if (serviceObject.GetIsTimeZoneHeaderRequired(false /* isUpdateOperation */))
+  //                    {
+  //                        return true;
+  //                    }
+  //                }
+  //
+  //                return false;
+  //            }
+  //        }
 
   /// <summary>
   /// Validate the request.
@@ -86,7 +84,7 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   void Validate() {
     super.Validate();
 
-    EwsUtilities.ValidateParam(this.Items, "Items");
+    EwsUtilities.ValidateParam(Items, "Items");
   }
 
   /// <summary>
@@ -142,14 +140,18 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    if (this.MessageDisposition != null) {
+    if (MessageDisposition != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.MessageDisposition, this.MessageDisposition);
+        XmlAttributeNames.MessageDisposition,
+        MessageDisposition,
+      );
     }
 
-    if (this.SendInvitationsMode != null) {
+    if (SendInvitationsMode != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.SendMeetingInvitations, this.SendInvitationsMode);
+        XmlAttributeNames.SendMeetingInvitations,
+        SendInvitationsMode,
+      );
     }
   }
 
@@ -158,10 +160,10 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   /// </summary>
   /// <value>The message disposition.</value>
   enumerations.MessageDisposition? get MessageDisposition =>
-      this._messageDisposition;
+      _messageDisposition;
 
   set MessageDisposition(enumerations.MessageDisposition? value) {
-    this._messageDisposition = value;
+    _messageDisposition = value;
   }
 
   /// <summary>
@@ -169,19 +171,19 @@ abstract class CreateItemRequestBase<TServiceObject extends ServiceObject,
   /// </summary>
   /// <value>The send invitations mode.</value>
   enumerations.SendInvitationsMode? get SendInvitationsMode =>
-      this._sendInvitationsMode;
+      _sendInvitationsMode;
 
   set SendInvitationsMode(enumerations.SendInvitationsMode? value) {
-    this._sendInvitationsMode = value;
+    _sendInvitationsMode = value;
   }
 
   /// <summary>
   /// Gets or sets the items.
   /// </summary>
   /// <value>The items.</value>
-  Iterable<TServiceObject>? get Items => this.Objects;
+  Iterable<TServiceObject>? get Items => Objects;
 
   set Items(Iterable<TServiceObject>? value) {
-    this.Objects = value;
+    Objects = value;
   }
 }

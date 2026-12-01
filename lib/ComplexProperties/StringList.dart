@@ -38,7 +38,7 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 class StringList extends ComplexProperty
     with IterableMixin<String>
     implements Iterable<String> {
-  List<String> _items = <String>[];
+  final List<String> _items = <String>[];
 
   String _itemXmlElementName = XmlElementNames.String;
 
@@ -52,7 +52,7 @@ class StringList extends ComplexProperty
   /// </summary>
   /// <param name="strings">The strings.</param>
   StringList.fromStrings(Iterable<String> strings) {
-    this.AddRange(strings);
+    AddRange(strings);
   }
 
   /// <summary>
@@ -60,7 +60,7 @@ class StringList extends ComplexProperty
   /// </summary>
   /// <param name="itemXmlElementName">Name of the item XML element.</param>
   StringList.fromElementName(String itemXmlElementName) {
-    this._itemXmlElementName = itemXmlElementName;
+    _itemXmlElementName = itemXmlElementName;
   }
 
   /// <summary>
@@ -70,8 +70,8 @@ class StringList extends ComplexProperty
   /// <returns>True if element was read.</returns>
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
-    if (reader.LocalName == this._itemXmlElementName) {
-      this.Add((await reader.ReadValue<String>())!);
+    if (reader.LocalName == _itemXmlElementName) {
+      Add((await reader.ReadValue<String>())!);
 
       return true;
     } else {
@@ -86,8 +86,8 @@ class StringList extends ComplexProperty
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     for (String? item in this) {
-      writer.WriteStartElement(XmlNamespace.Types, this._itemXmlElementName);
-      writer.WriteValue(item, this._itemXmlElementName);
+      writer.WriteStartElement(XmlNamespace.Types, _itemXmlElementName);
+      writer.WriteValue(item, _itemXmlElementName);
       writer.WriteEndElement();
     }
   }
@@ -97,8 +97,8 @@ class StringList extends ComplexProperty
   /// </summary>
   /// <param name="s">The String to add.</param>
   void Add(String s) {
-    this._items.add(s);
-    this.Changed();
+    _items.add(s);
+    Changed();
   }
 
   /// <summary>
@@ -109,14 +109,14 @@ class StringList extends ComplexProperty
     bool changed = false;
 
     for (String s in strings) {
-      if (!this.Contains(s)) {
-        this._items.add(s);
+      if (!Contains(s)) {
+        _items.add(s);
         changed = true;
       }
     }
 
     if (changed) {
-      this.Changed();
+      Changed();
     }
   }
 
@@ -126,7 +126,7 @@ class StringList extends ComplexProperty
   /// <param name="s">The String to check the presence of.</param>
   /// <returns>True if s is present in the list, false otherwise.</returns>
   bool Contains(String s) {
-    return this._items.contains(s);
+    return _items.contains(s);
   }
 
   /// <summary>
@@ -135,10 +135,10 @@ class StringList extends ComplexProperty
   /// <param name="s">The String to remove.</param>
   /// <returns>True is s was removed, false otherwise.</returns>
   bool Remove(String s) {
-    bool result = this._items.remove(s);
+    bool result = _items.remove(s);
 
     if (result) {
-      this.Changed();
+      Changed();
     }
 
     return result;
@@ -149,22 +149,27 @@ class StringList extends ComplexProperty
   /// </summary>
   /// <param name="index">The index of the String to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.length) {
-      throw new RangeError.range(
-          index, 0, this.length, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= length) {
+      throw RangeError.range(
+        index,
+        0,
+        length,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this._items.removeAt(index);
+    _items.removeAt(index);
 
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
   /// Clears the list.
   /// </summary>
   void Clear() {
-    this._items.clear();
-    this.Changed();
+    _items.clear();
+    Changed();
   }
 
   /// <summary>
@@ -173,13 +178,13 @@ class StringList extends ComplexProperty
   /// <returns>A comma-separated list of the strings present in the list.</returns>
   @override
   String toString() {
-    return this._items.join(",");
+    return _items.join(",");
   }
 
   /// <summary>
   /// Gets the number of strings in the list.
   /// </summary>
-  int get Count => this._items.length;
+  int get Count => _items.length;
 
   /// <summary>
   /// Gets or sets the String at the specified index.
@@ -187,23 +192,33 @@ class StringList extends ComplexProperty
   /// <param name="index">The index of the String to get or set.</param>
   /// <returns>The String at the specified index.</returns>
   String? operator [](int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    return this._items[index];
+    return _items[index];
   }
 
   void operator []=(int index, String value) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    if (this._items[index] != value) {
-      this._items[index] = value;
-      this.Changed();
+    if (_items[index] != value) {
+      _items[index] = value;
+      Changed();
     }
   }
 
@@ -211,7 +226,8 @@ class StringList extends ComplexProperty
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
-  Iterator<String> get iterator => this._items.iterator;
+  @override
+  Iterator<String> get iterator => _items.iterator;
 
   /// <summary>
   /// Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:System.Object"/>.
@@ -225,7 +241,7 @@ class StringList extends ComplexProperty
   bool operator ==(obj) {
     StringList? other = obj is StringList ? obj : null;
     if (other != null) {
-      return this.toString() == other.toString();
+      return toString() == other.toString();
     } else {
       return false;
     }
@@ -239,6 +255,6 @@ class StringList extends ComplexProperty
   /// </returns>
   @override
   int get hashCode {
-    return this.toString().hashCode;
+    return toString().hashCode;
   }
 }

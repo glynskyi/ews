@@ -25,45 +25,50 @@
 
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/Items/Appointment.dart'
-    as serviceObjects;
+    as service_objects;
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingCancellation.dart'
-    as serviceObjects;
+    as service_objects;
 import 'package:ews/Core/ServiceObjects/Items/MeetingRequest.dart'
-    as serviceObjects;
+    as service_objects;
 import 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart'
-    as serviceObjects;
+    as service_objects;
 
 /// <summary>
 /// Represents the results of an action performed on a calendar item or meeting message,
 /// such as accepting, tentatively accepting or declining a meeting request.
 /// </summary>
 class CalendarActionResults {
-  /* private */ serviceObjects.Appointment? appointment;
+  /* private */
+  service_objects.Appointment? appointment;
 
   /* private */
-  serviceObjects.MeetingRequest? meetingRequest;
+  service_objects.MeetingRequest? meetingRequest;
 
   /* private */
-  serviceObjects.MeetingResponse? meetingResponse;
+  service_objects.MeetingResponse? meetingResponse;
 
   /* private */
-  serviceObjects.MeetingCancellation? meetingCancellation;
+  service_objects.MeetingCancellation? meetingCancellation;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="CalendarActionResults"/> class.
   /// </summary>
   /// <param name="items">Collection of items that were created or modified as a result of a calendar action.</param>
   CalendarActionResults(Iterable<Item> items) {
-    this.appointment =
-        EwsUtilities.FindFirstItemOfType<serviceObjects.Appointment>(items);
-    this.meetingRequest =
-        EwsUtilities.FindFirstItemOfType<serviceObjects.MeetingRequest>(items);
-    this.meetingResponse =
-        EwsUtilities.FindFirstItemOfType<serviceObjects.MeetingResponse>(items);
-    this.meetingCancellation =
-        EwsUtilities.FindFirstItemOfType<serviceObjects.MeetingCancellation>(
-            items);
+    appointment = EwsUtilities.FindFirstItemOfType<service_objects.Appointment>(
+      items,
+    );
+    meetingRequest =
+        EwsUtilities.FindFirstItemOfType<service_objects.MeetingRequest>(items);
+    meetingResponse =
+        EwsUtilities.FindFirstItemOfType<service_objects.MeetingResponse>(
+          items,
+        );
+    meetingCancellation =
+        EwsUtilities.FindFirstItemOfType<service_objects.MeetingCancellation>(
+          items,
+        );
   }
 
   /// <summary>
@@ -83,7 +88,7 @@ class CalendarActionResults {
   /// When a meeting is declined via either an Appointment or a MeetingRequest object
   /// from the Deleted Items folder, Appointment is null.
   /// </remarks>
-  serviceObjects.Appointment? get Appointment => this.appointment;
+  service_objects.Appointment? get Appointment => appointment;
 
   /// <summary>
   /// Gets the meeting request that was moved to the Deleted Items folder as a result
@@ -91,19 +96,19 @@ class CalendarActionResults {
   /// If the meeting request is accepted, tentatively accepted or declined from the
   /// Deleted Items folder, it is permanently deleted and MeetingRequest is null.
   /// </summary>
-  serviceObjects.MeetingRequest? get MeetingRequest => this.meetingRequest;
+  service_objects.MeetingRequest? get MeetingRequest => meetingRequest;
 
   /// <summary>
   /// Gets the copy of the response that is sent to the organizer of a meeting when
   /// the meeting is accepted, tentatively accepted or declined by an attendee.
   /// MeetingResponse is null if the attendee chose not to send a response.
   /// </summary>
-  serviceObjects.MeetingResponse? get MeetingResponse => this.meetingResponse;
+  service_objects.MeetingResponse? get MeetingResponse => meetingResponse;
 
   /// <summary>
   /// Gets the copy of the meeting cancellation message sent by the organizer to the
   /// attendees of a meeting when the meeting is cancelled.
   /// </summary>
-  serviceObjects.MeetingCancellation? get MeetingCancellation =>
-      this.meetingCancellation;
+  service_objects.MeetingCancellation? get MeetingCancellation =>
+      meetingCancellation;
 }

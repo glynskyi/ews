@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Core/EwsServiceXmlReader.dart';
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Notifications/SubscriptionBase.dart';
 
@@ -41,10 +40,7 @@ class SubscribeResponse<TSubscription extends SubscriptionBase>
   /// </summary>
   /// <param name="subscription">The subscription.</param>
   SubscribeResponse(TSubscription subscription) : super() {
-    EwsUtilities.Assert(
-        subscription != null, "SubscribeResponse.ctor", "subscription is null");
-
-    this._subscription = subscription;
+    _subscription = subscription;
   }
 
   /// <summary>
@@ -55,11 +51,11 @@ class SubscribeResponse<TSubscription extends SubscriptionBase>
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await super.ReadElementsFromXml(reader);
 
-    await this._subscription!.LoadFromXml(reader);
+    await _subscription!.LoadFromXml(reader);
   }
 
   /// <summary>
   /// Gets the subscription that was created.
   /// </summary>
-  TSubscription? get Subscription => this._subscription;
+  TSubscription? get Subscription => _subscription;
 }

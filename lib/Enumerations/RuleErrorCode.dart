@@ -148,5 +148,5 @@ enum RuleErrorCode {
   /// <summary>
   /// The rule is not supported.
   /// </summary>
-  UnsupportedRule
+  UnsupportedRule,
 }

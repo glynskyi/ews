@@ -38,17 +38,19 @@ import 'PropertySet.dart';
 /// XML reader.
 /// </summary>
 class EwsServiceXmlReader extends EwsXmlReader {
-  ExchangeServiceBase _service;
+  final ExchangeServiceBase _service;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EwsServiceXmlReader"/> class.
   /// </summary>
   /// <param name="stream">The stream.</param>
   /// <param name="service">The service.</param>
-  EwsServiceXmlReader(XmlReader xmlReader, this._service) : super(xmlReader);
+  EwsServiceXmlReader(super.xmlReader, this._service);
 
   static Future<EwsServiceXmlReader> Create(
-      Stream<List<int>> stream, ExchangeServiceBase service) async {
+    Stream<List<int>> stream,
+    ExchangeServiceBase service,
+  ) async {
     final xmlReader = await XmlReader.Create(stream);
     return EwsServiceXmlReader(xmlReader, service);
   }
@@ -59,9 +61,9 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="dateTimeString">The date time String to convert.</param>
   /// <returns>A DateTime representing the converted string.</returns>
   DateTime? _ConvertStringToDateTime(String? dateTimeString) {
-    return this
-        .Service
-        .ConvertUniversalDateTimeStringToLocalDateTime(dateTimeString);
+    return Service.ConvertUniversalDateTimeStringToLocalDateTime(
+      dateTimeString,
+    );
   }
 
   /// <summary>
@@ -70,7 +72,7 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="dateTimeString">The date time String to convert.</param>
   /// <returns>A DateTime representing the converted string.</returns>
   DateTime? _ConvertStringToUnspecifiedDate(String? dateTimeString) {
-    return this.Service.ConvertStartDateToUnspecifiedDateTime(dateTimeString);
+    return Service.ConvertStartDateToUnspecifiedDateTime(dateTimeString);
   }
 
   /// <summary>
@@ -78,7 +80,7 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// </summary>
   /// <returns>Element value.</returns>
   Future<DateTime?> ReadElementValueAsDateTime() async {
-    return this._ConvertStringToDateTime(await this.ReadElementValue<String>());
+    return _ConvertStringToDateTime(await ReadElementValue<String>());
   }
 
   /// <summary>
@@ -86,8 +88,7 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// </summary>
   /// <returns>Element value.</returns>
   Future<DateTime?> ReadElementValueAsUnspecifiedDate() async {
-    return this
-        ._ConvertStringToUnspecifiedDate(await this.ReadElementValue<String>());
+    return _ConvertStringToUnspecifiedDate(await ReadElementValue<String>());
   }
 
   /// <summary>
@@ -95,11 +96,11 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// and scoped to service's time zone.
   /// </summary>
   /// <returns>The element's value as a DateTime object.</returns>
-// DateTime ReadElementValueAsUnbiasedDateTimeScopedToServiceTimeZone()
-//        {
-//            String elementValue = this.ReadElementValue<String>();
-//            return EwsUtilities.ParseAsUnbiasedDatetimescopedToServicetimeZone(elementValue, this.Service);
-//        }
+  // DateTime ReadElementValueAsUnbiasedDateTimeScopedToServiceTimeZone()
+  //        {
+  //            String elementValue = this.ReadElementValue<String>();
+  //            return EwsUtilities.ParseAsUnbiasedDatetimescopedToServicetimeZone(elementValue, this.Service);
+  //        }
 
   /// <summary>
   /// Reads the element value as date time.
@@ -107,10 +108,10 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   /// <returns>Element value.</returns>
-// DateTime ReadElementValueAsDateTime(XmlNamespace xmlNamespace, String localName)
-//        {
-//            return this.ConvertStringToDateTime(this.ReadElementValueWithNamespace(xmlNamespace, localName));
-//        }
+  // DateTime ReadElementValueAsDateTime(XmlNamespace xmlNamespace, String localName)
+  //        {
+  //            return this.ConvertStringToDateTime(this.ReadElementValueWithNamespace(xmlNamespace, localName));
+  //        }
 
   /// <summary>
   /// Reads the service objects collection from XML.
@@ -124,46 +125,54 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="summaryPropertiesOnly">if set to <c>true</c> [summary properties only].</param>
   /// <returns>List of service objects.</returns>
   Future<List<TServiceObject>> ReadServiceObjectsCollectionFromXmlWithNamespace<
-          TServiceObject extends ServiceObject>(
-      XmlNamespace collectionXmlNamespace,
-      String collectionXmlElementName,
-      IGetObjectInstanceDelegate<TServiceObject> getObjectInstanceDelegate,
-      bool clearPropertyBag,
-      PropertySet? requestedPropertySet,
-      bool summaryPropertiesOnly) async {
+    TServiceObject extends ServiceObject
+  >(
+    XmlNamespace collectionXmlNamespace,
+    String collectionXmlElementName,
+    IGetObjectInstanceDelegate<TServiceObject> getObjectInstanceDelegate,
+    bool clearPropertyBag,
+    PropertySet? requestedPropertySet,
+    bool summaryPropertiesOnly,
+  ) async {
     List<TServiceObject> serviceObjects = <TServiceObject>[];
-    TServiceObject? serviceObject = null;
+    TServiceObject? serviceObject;
 
-    if (!this.IsStartElementWithNamespace(
-        collectionXmlNamespace, collectionXmlElementName)) {
-      await this.ReadStartElementWithNamespace(
-          collectionXmlNamespace, collectionXmlElementName);
+    if (!IsStartElementWithNamespace(
+      collectionXmlNamespace,
+      collectionXmlElementName,
+    )) {
+      await ReadStartElementWithNamespace(
+        collectionXmlNamespace,
+        collectionXmlElementName,
+      );
     }
 
-    if (!this.IsEmptyElement) {
+    if (!IsEmptyElement) {
       do {
-        await this.Read();
+        await Read();
 
-        if (this.IsStartElement()) {
-          serviceObject =
-              getObjectInstanceDelegate(this.Service, this.LocalName);
+        if (IsStartElement()) {
+          serviceObject = getObjectInstanceDelegate(Service, LocalName);
 
-          if (serviceObject == null) {
-            await this.SkipCurrentElement();
-          } else {
-            if (this.LocalName != serviceObject.GetXmlElementName()) {
-              throw new ServiceLocalException(
-                  "The type of the object in the store (${this.LocalName}) does not match that of the local object (${serviceObject.GetXmlElementName()}).");
-            }
-
-            await serviceObject.LoadFromXmlWithPropertySet(this,
-                clearPropertyBag, requestedPropertySet, summaryPropertiesOnly);
-
-            serviceObjects.add(serviceObject);
+          if (LocalName != serviceObject.GetXmlElementName()) {
+            throw ServiceLocalException(
+              "The type of the object in the store ($LocalName) does not match that of the local object (${serviceObject.GetXmlElementName()}).",
+            );
           }
+
+          await serviceObject.LoadFromXmlWithPropertySet(
+            this,
+            clearPropertyBag,
+            requestedPropertySet,
+            summaryPropertiesOnly,
+          );
+
+          serviceObjects.add(serviceObject);
         }
-      } while (!this.IsEndElementWithNamespace(
-          collectionXmlNamespace, collectionXmlElementName));
+      } while (!IsEndElementWithNamespace(
+        collectionXmlNamespace,
+        collectionXmlElementName,
+      ));
     }
 
     return serviceObjects;
@@ -180,25 +189,26 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="summaryPropertiesOnly">if set to <c>true</c> [summary properties only].</param>
   /// <returns>List of service objects.</returns>
   Future<List<TServiceObject>>
-      ReadServiceObjectsCollectionFromXml<TServiceObject extends ServiceObject>(
-          String collectionXmlElementName,
-          IGetObjectInstanceDelegate<TServiceObject> getObjectInstanceDelegate,
-          bool clearPropertyBag,
-          PropertySet? requestedPropertySet,
-          bool summaryPropertiesOnly) async {
-    return this
-        .ReadServiceObjectsCollectionFromXmlWithNamespace<TServiceObject>(
-            XmlNamespace.Messages,
-            collectionXmlElementName,
-            getObjectInstanceDelegate,
-            clearPropertyBag,
-            requestedPropertySet,
-            summaryPropertiesOnly);
+  ReadServiceObjectsCollectionFromXml<TServiceObject extends ServiceObject>(
+    String collectionXmlElementName,
+    IGetObjectInstanceDelegate<TServiceObject> getObjectInstanceDelegate,
+    bool clearPropertyBag,
+    PropertySet? requestedPropertySet,
+    bool summaryPropertiesOnly,
+  ) async {
+    return ReadServiceObjectsCollectionFromXmlWithNamespace<TServiceObject>(
+      XmlNamespace.Messages,
+      collectionXmlElementName,
+      getObjectInstanceDelegate,
+      clearPropertyBag,
+      requestedPropertySet,
+      summaryPropertiesOnly,
+    );
   }
 
   /// <summary>
   /// Gets the service.
   /// </summary>
   /// <value>The service.</value>
-  ExchangeService get Service => this._service as ExchangeService;
+  ExchangeService get Service => _service as ExchangeService;
 }

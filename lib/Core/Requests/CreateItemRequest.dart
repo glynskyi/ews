@@ -30,7 +30,6 @@ import 'package:ews/Core/Responses/CreateItemResponse.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a CreateItem request.
@@ -41,9 +40,7 @@ class CreateItemRequest extends CreateItemRequestBase<Item, ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  CreateItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Creates the service response.
@@ -53,9 +50,12 @@ class CreateItemRequest extends CreateItemRequestBase<Item, ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new CreateItemResponse(
-        EwsUtilities.GetEnumeratedObjectAt(this.Items!, responseIndex) as Item);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return CreateItemResponse(
+      EwsUtilities.GetEnumeratedObjectAt(Items!, responseIndex) as Item,
+    );
   }
 
   /// <summary>
@@ -66,7 +66,7 @@ class CreateItemRequest extends CreateItemRequestBase<Item, ServiceResponse> {
     super.Validate();
 
     // Validate each item.
-    for (Item item in this.Items!) {
+    for (Item item in Items!) {
       item.Validate();
     }
   }

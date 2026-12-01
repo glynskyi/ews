@@ -1,9 +1,29 @@
+include: package:lints/recommended.yaml
+
 analyzer:
   errors:
     unawaited_futures: error
+    # Code kept as scaffolding for the ongoing C# -> Dart migration
+    # (placeholders, not-yet-ported members, commented-out branches).
+    dead_code: ignore
+    dead_code_catch_following_catch: ignore
+    unused_field: ignore
+    unused_element: ignore
+    unused_local_variable: ignore
 
 linter:
   rules:
     unawaited_futures: true
     prefer_null_aware_method_calls: true
 
+    # This library is a port of the C# EWS Managed API and intentionally keeps
+    # its naming (PascalCase members, enum values and file names). Enum value
+    # names are also the wire format sent to / parsed from Exchange, so they
+    # must not be renamed.
+    constant_identifier_names: false
+    non_constant_identifier_names: false
+    file_names: false
+    # Doc comments are ported from C# and use XML tags such as <summary>.
+    unintended_html_in_doc_comment: false
+    # Getter/setter pairs mirror C# properties of the original API.
+    unnecessary_getters_setters: false

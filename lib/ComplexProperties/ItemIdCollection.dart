@@ -33,7 +33,7 @@ class ItemIdCollection extends ComplexPropertyCollection<ItemId> {
   /// <summary>
   /// Initializes a new instance of the <see cref="ItemIdCollection"/> class.
   /// </summary>
-  ItemIdCollection() : super() {}
+  ItemIdCollection() : super();
 
   /// <summary>
   /// Creates the complex property.
@@ -42,7 +42,7 @@ class ItemIdCollection extends ComplexPropertyCollection<ItemId> {
   /// <returns>ItemId.</returns>
   @override
   ItemId CreateComplexProperty(String xmlElementName) {
-    return new ItemId();
+    return ItemId();
   }
 
   /// <summary>

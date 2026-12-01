@@ -37,25 +37,29 @@ import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 /// </summary>
 class ResponseObjectSchema extends ServiceObjectSchema {
   static PropertyDefinition ReferenceItemId =
-      new ComplexPropertyDefinition<ItemId>.withFlags(
-          XmlElementNames.ReferenceItemId,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ItemId();
-  });
+      ComplexPropertyDefinition<ItemId>.withFlags(
+        XmlElementNames.ReferenceItemId,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ItemId();
+        },
+      );
   static PropertyDefinition BodyPrefix =
-      new ComplexPropertyDefinition<MessageBody>.withFlags(
-          XmlElementNames.NewBodyContent,
-          [PropertyDefinitionFlags.CanSet],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new MessageBody();
-  });
+      ComplexPropertyDefinition<MessageBody>.withFlags(
+        XmlElementNames.NewBodyContent,
+        [PropertyDefinitionFlags.CanSet],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return MessageBody();
+        },
+      );
 
   // This must be declared after the property definitions
-  static ResponseObjectSchema Instance = new ResponseObjectSchema();
+  static ResponseObjectSchema Instance = ResponseObjectSchema();
 
   /// <summary>
   /// Registers properties.
@@ -67,6 +71,6 @@ class ResponseObjectSchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ResponseObjectSchema.ReferenceItemId);
+    RegisterProperty(ResponseObjectSchema.ReferenceItemId);
   }
 }

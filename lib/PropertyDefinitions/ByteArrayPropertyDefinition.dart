@@ -28,8 +28,6 @@ import 'dart:core';
 import 'dart:core' as core;
 import 'dart:typed_data';
 
-import 'package:ews/Enumerations/Enumerations.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/TypedPropertyDefinition.dart';
 
 /// <summary>
@@ -43,9 +41,12 @@ class ByteArrayPropertyDefinition extends TypedPropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  ByteArrayPropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  ByteArrayPropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Parses the specified value.
@@ -62,10 +63,10 @@ class ByteArrayPropertyDefinition extends TypedPropertyDefinition {
   /// </summary>
   /// <param name="value">The value.</param>
   /// <returns>Byte array value.</returns>
-//  @override
-//  String toString(Object value) {
-//    return Convert.ToBase64String((Uint8List)value);
-//  }
+  //  @override
+  //  String toString(Object value) {
+  //    return Convert.ToBase64String((Uint8List)value);
+  //  }
 
   /// <summary>
   /// Gets a value indicating whether this property definition is for a nullable type (ref, int?, bool?...).

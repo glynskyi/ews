@@ -50,28 +50,27 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.FolderIds, "FolderIds");
-    EwsUtilities.ValidateParamCollection(this.EventTypes, "EventTypes");
-    this.FolderIds!.Validate(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParam(FolderIds, "FolderIds");
+    EwsUtilities.ValidateParamCollection(EventTypes, "EventTypes");
+    FolderIds!.Validate(Service.RequestedServerVersion);
 
     // Check that caller isn't trying to subscribe to Status events.
-    if (this
-            .EventTypes
-            .where((eventType) => (eventType == EventType.Status))
-            .length >
-        0) {
-      throw new ServiceValidationException(
-          "Strings.CannotSubscribeToStatusEvents");
+    if (EventTypes.where((eventType) => (eventType == EventType.Status))
+        .isNotEmpty) {
+      throw ServiceValidationException("Strings.CannotSubscribeToStatusEvents");
     }
 
     // If Watermark was specified, make sure it's not a blank string.
-    if (!StringUtils.IsNullOrEmpty(this.Watermark)) {
-      EwsUtilities.ValidateNonBlankStringParam(this.Watermark, "Watermark");
+    if (!StringUtils.IsNullOrEmpty(Watermark)) {
+      EwsUtilities.ValidateNonBlankStringParam(Watermark, "Watermark");
     }
 
-    this.EventTypes.forEach((eventType) =>
-        EwsUtilities.ValidateEnumVersionValue(
-            eventType, this.Service.RequestedServerVersion));
+    for (var eventType in EventTypes) {
+      EwsUtilities.ValidateEnumVersionValue(
+        eventType,
+        Service.RequestedServerVersion,
+      );
+    }
   }
 
   /// <summary>
@@ -129,29 +128,39 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Messages, this.GetSubscriptionXmlElementName());
+      XmlNamespace.Messages,
+      GetSubscriptionXmlElementName(),
+    );
 
-    if (this.FolderIds!.Count == 0) {
+    if (FolderIds!.Count == 0) {
       writer.WriteAttributeValue(XmlAttributeNames.SubscribeToAllFolders, true);
     }
 
-    this
-        .FolderIds!
-        .WriteToXml(writer, XmlNamespace.Types, XmlElementNames.FolderIds);
+    FolderIds!.WriteToXml(
+      writer,
+      XmlNamespace.Types,
+      XmlElementNames.FolderIds,
+    );
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.EventTypes);
-    for (EventType eventType in this.EventTypes) {
+    for (EventType eventType in EventTypes) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.EventType, eventType);
+        XmlNamespace.Types,
+        XmlElementNames.EventType,
+        eventType,
+      );
     }
     writer.WriteEndElement();
 
-    if (!StringUtils.IsNullOrEmpty(this.Watermark)) {
+    if (!StringUtils.IsNullOrEmpty(Watermark)) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Watermark, this.Watermark);
+        XmlNamespace.Types,
+        XmlElementNames.Watermark,
+        Watermark,
+      );
     }
 
-    this.InternalWriteElementsToXml(writer);
+    InternalWriteElementsToXml(writer);
 
     writer.WriteEndElement();
   }
@@ -161,9 +170,9 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
   /// </summary>
   /// <param name="service">The service.</param>
   SubscribeRequest(ExchangeService service)
-      : super(service, ServiceErrorHandling.ThrowOnError) {
-    this.FolderIds = new FolderIdWrapperList();
-    this.EventTypes = <EventType>[];
+    : super(service, ServiceErrorHandling.ThrowOnError) {
+    FolderIds = FolderIdWrapperList();
+    EventTypes = <EventType>[];
   }
 
   /// <summary>

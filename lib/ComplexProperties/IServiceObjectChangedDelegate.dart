@@ -1,3 +1,5 @@
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 
-typedef void IServiceObjectChangedDelegate(ServiceObject serviceObject);
+typedef IServiceObjectChangedDelegate = void Function(
+  ServiceObject serviceObject,
+);

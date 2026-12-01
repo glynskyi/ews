@@ -24,12 +24,10 @@
  */
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/MultiResponseServiceRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Enumerations/DeleteMode.dart' as enumerations;
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents an abstract Delete request.
@@ -47,8 +45,7 @@ abstract class DeleteRequest<TResponse extends ServiceResponse>
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  DeleteRequest(ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  DeleteRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Writes XML attributes.
@@ -58,16 +55,16 @@ abstract class DeleteRequest<TResponse extends ServiceResponse>
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    writer.WriteAttributeValue(XmlAttributeNames.DeleteType, this.DeleteMode);
+    writer.WriteAttributeValue(XmlAttributeNames.DeleteType, DeleteMode);
   }
 
   /// <summary>
   /// Gets or sets the delete mode.
   /// </summary>
   /// <value>The delete mode.</value>
-  enumerations.DeleteMode get DeleteMode => this._deleteMode;
+  enumerations.DeleteMode get DeleteMode => _deleteMode;
 
   set DeleteMode(enumerations.DeleteMode value) {
-    this._deleteMode = value;
+    _deleteMode = value;
   }
 }

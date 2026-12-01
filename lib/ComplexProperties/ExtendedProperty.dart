@@ -45,7 +45,7 @@ class ExtendedProperty extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="ExtendedProperty"/> class.
   /// </summary>
-  ExtendedProperty() {}
+  ExtendedProperty();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExtendedProperty"/> class.
@@ -64,30 +64,37 @@ class ExtendedProperty extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.ExtendedFieldURI:
-        this._propertyDefinition = new ExtendedPropertyDefinition();
-        await this._propertyDefinition!.LoadFromXml(reader);
+        _propertyDefinition = ExtendedPropertyDefinition();
+        await _propertyDefinition!.LoadFromXml(reader);
         return true;
       case XmlElementNames.Value:
         EwsUtilities.Assert(
-            this.PropertyDefinition != null,
-            "ExtendedProperty.TryReadElementFromXml",
-            "PropertyDefintion is missing");
+          PropertyDefinition != null,
+          "ExtendedProperty.TryReadElementFromXml",
+          "PropertyDefintion is missing",
+        );
 
         String? stringValue = await reader.ReadElementValue<String>();
-        this._value = MapiTypeConverter.ConvertToValueWithStringValue(
-            this.PropertyDefinition!.MapiType, stringValue);
+        _value = MapiTypeConverter.ConvertToValueWithStringValue(
+          PropertyDefinition!.MapiType,
+          stringValue,
+        );
         return true;
       case XmlElementNames.Values:
         EwsUtilities.Assert(
-            this.PropertyDefinition != null,
-            "ExtendedProperty.TryReadElementFromXml",
-            "PropertyDefintion is missing");
+          PropertyDefinition != null,
+          "ExtendedProperty.TryReadElementFromXml",
+          "PropertyDefintion is missing",
+        );
 
-        StringList stringList =
-            new StringList.fromElementName(XmlElementNames.Value);
+        StringList stringList = StringList.fromElementName(
+          XmlElementNames.Value,
+        );
         await stringList.LoadFromXml(reader, reader.LocalName);
-        this._value = MapiTypeConverter.ConvertToValue(
-            this.PropertyDefinition!.MapiType, stringList);
+        _value = MapiTypeConverter.ConvertToValue(
+          PropertyDefinition!.MapiType,
+          stringList,
+        );
         return true;
       default:
         return false;
@@ -100,46 +107,50 @@ class ExtendedProperty extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.PropertyDefinition!.WriteToXml(writer);
+    PropertyDefinition!.WriteToXml(writer);
 
-    if (MapiTypeConverter.IsArrayType(this.PropertyDefinition!.MapiType)) {
-      List array = this.Value as List;
+    if (MapiTypeConverter.IsArrayType(PropertyDefinition!.MapiType)) {
+      List array = Value as List;
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Values);
       for (int index = 0; index < array.length; index++) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Types,
-            XmlElementNames.Value,
-            MapiTypeConverter.ConvertToString(
-                this.PropertyDefinition!.MapiType, array[index]));
+          XmlNamespace.Types,
+          XmlElementNames.Value,
+          MapiTypeConverter.ConvertToString(
+            PropertyDefinition!.MapiType,
+            array[index],
+          ),
+        );
       }
       writer.WriteEndElement();
     } else {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types,
-          XmlElementNames.Value,
-          MapiTypeConverter.ConvertToString(
-              this.PropertyDefinition!.MapiType, this.Value));
+        XmlNamespace.Types,
+        XmlElementNames.Value,
+        MapiTypeConverter.ConvertToString(PropertyDefinition!.MapiType, Value),
+      );
     }
   }
 
   /// <summary>
   /// Gets the definition of the extended property.
   /// </summary>
-  ExtendedPropertyDefinition? get PropertyDefinition =>
-      this._propertyDefinition;
+  ExtendedPropertyDefinition? get PropertyDefinition => _propertyDefinition;
 
   /// <summary>
   /// Gets or sets the value of the extended property.
   /// </summary>
-  Object? get Value => this._value;
+  Object? get Value => _value;
 
   set Value(Object? value) {
     EwsUtilities.ValidateParam(value, "value");
-    final mapiValue =
-        MapiTypeConverter.ChangeType(this.PropertyDefinition!.MapiType, value);
-    if (this.CanSetFieldValue(this._value, mapiValue)) {
-      this._value = mapiValue;
-      this.Changed();
+    final mapiValue = MapiTypeConverter.ChangeType(
+      PropertyDefinition!.MapiType,
+      value,
+    );
+    if (CanSetFieldValue(_value, mapiValue)) {
+      _value = mapiValue;
+      Changed();
     }
   }
 
@@ -148,16 +159,20 @@ class ExtendedProperty extends ComplexProperty {
   /// </summary>
   /// <returns>Value as string.</returns>
   String _GetStringValue() {
-    if (MapiTypeConverter.IsArrayType(this.PropertyDefinition!.MapiType)) {
-      List? array = this.Value as List?;
+    if (MapiTypeConverter.IsArrayType(PropertyDefinition!.MapiType)) {
+      List? array = Value as List?;
       if (array == null) {
         return "";
       } else {
-        StringBuffer sb = new StringBuffer();
+        StringBuffer sb = StringBuffer();
         sb.write("[");
         for (int index = 0; index <= array.length; index++) {
-          sb.write(MapiTypeConverter.ConvertToString(
-              this.PropertyDefinition!.MapiType, array[index]));
+          sb.write(
+            MapiTypeConverter.ConvertToString(
+              PropertyDefinition!.MapiType,
+              array[index],
+            ),
+          );
           sb.write(",");
         }
         sb.write("]");
@@ -166,7 +181,9 @@ class ExtendedProperty extends ComplexProperty {
       }
     } else {
       return MapiTypeConverter.ConvertToString(
-          this.PropertyDefinition!.MapiType, this.Value);
+        PropertyDefinition!.MapiType,
+        Value,
+      );
     }
   }
 
@@ -181,9 +198,8 @@ class ExtendedProperty extends ComplexProperty {
   @override
   bool operator ==(obj) {
     ExtendedProperty? other = obj is ExtendedProperty ? obj : null;
-    if ((other != null) &&
-        other.PropertyDefinition == this.PropertyDefinition) {
-      return this._GetStringValue() == other._GetStringValue();
+    if ((other != null) && other.PropertyDefinition == PropertyDefinition) {
+      return _GetStringValue() == other._GetStringValue();
     } else {
       return false;
     }
@@ -191,10 +207,10 @@ class ExtendedProperty extends ComplexProperty {
 
   @override
   int get hashCode {
-    final part1 = (this.PropertyDefinition != null)
-        ? this.PropertyDefinition!.GetPrintableName()
+    final part1 = (PropertyDefinition != null)
+        ? PropertyDefinition!.GetPrintableName()
         : "";
-    final part2 = this._GetStringValue();
+    final part2 = _GetStringValue();
     return (part1 + part2).hashCode;
   }
 }

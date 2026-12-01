@@ -19,10 +19,10 @@ class RotConverter extends Converter<List<XmlEvent>, List<XmlEvent>> {
     return input;
   }
 
-// List<int> convert(List<int> data, { int? key }) {
-//   print(">>> $data");
-//   return data;
-// }
+  // List<int> convert(List<int> data, { int? key }) {
+  //   print(">>> $data");
+  //   return data;
+  // }
 }
 
 class XmlReader {
@@ -37,9 +37,11 @@ class XmlReader {
   XmlEvent? _current;
 
   XmlReader(Stream<String> inputStream) {
-    _queue = StreamQueue(inputStream
-        .toXmlEvents(entityMapping: XmlDefaultEntityMapping({}))
-        .transform(XmlNormalizeEvents()));
+    _queue = StreamQueue(
+      inputStream
+          .toXmlEvents(entityMapping: XmlDefaultEntityMapping({}))
+          .transform(XmlNormalizeEvents()),
+    );
   }
 
   String get Value => throw NotImplementedException("Value");
@@ -57,7 +59,7 @@ class XmlReader {
         } else if (_current is XmlEndElementEvent) {
           return xml.XmlNodeType.EndElement;
         } else {
-          throw ArgumentException("Unexpected ${_current} element");
+          throw ArgumentException("Unexpected $_current element");
         }
         break;
       case XmlNodeType.ATTRIBUTE:
@@ -81,8 +83,12 @@ class XmlReader {
         break;
       case XmlNodeType.DECLARATION:
         return xml.XmlNodeType.XmlDeclaration;
+      case XmlNodeType.ENTITY:
+      case XmlNodeType.NAMESPACE:
+      case XmlNodeType.NOTATION:
+        break;
     }
-    throw NotImplementedException("Can't convert NodeType of ${_current}");
+    throw NotImplementedException("Can't convert NodeType of $_current");
   }
 
   String get Name {
@@ -173,21 +179,20 @@ class XmlReader {
     }
     if (_current is XmlStartElementEvent) {
       _namespaces.insert(0, {});
-      final attributes = (_current as XmlStartElementEvent)
-          .attributes
+      final attributes = (_current as XmlStartElementEvent).attributes
           .where(
-              (attr) => attr.namespacePrefix == "xmlns" || attr.name == "xmlns")
+            (attr) => attr.namespacePrefix == "xmlns" || attr.name == "xmlns",
+          )
           .toList();
-      attributes.forEach((attr) {
+      for (var attr in attributes) {
         _namespaces.first[attr.localName] = attr.value;
-      });
+      }
     }
     _previous = _current;
   }
 
   String? GetAttribute(String attributeName) {
-    return (_current as XmlStartElementEvent)
-        .attributes
+    return (_current as XmlStartElementEvent).attributes
         .firstWhereOrNull((attr) => attr.localName == attributeName)
         ?.value;
   }
@@ -199,13 +204,15 @@ class XmlReader {
         resolvedNamespaces[namespace.key] = namespace.value;
       }
     }
-    var namespacePrefix = resolvedNamespaces.keys
-        .firstWhereOrNull((prefix) => resolvedNamespaces[prefix] == namespace);
-    return (_current as XmlStartElementEvent)
-        .attributes
-        .firstWhereOrNull((attr) =>
-            attr.localName == attributeName &&
-            attr.namespacePrefix == namespacePrefix)
+    var namespacePrefix = resolvedNamespaces.keys.firstWhereOrNull(
+      (prefix) => resolvedNamespaces[prefix] == namespace,
+    );
+    return (_current as XmlStartElementEvent).attributes
+        .firstWhereOrNull(
+          (attr) =>
+              attr.localName == attributeName &&
+              attr.namespacePrefix == namespacePrefix,
+        )
         ?.value;
   }
 
@@ -219,7 +226,7 @@ class XmlReader {
       }
       final buffer = StringBuffer();
       do {
-        buffer.write((_current as XmlTextEvent).text);
+        buffer.write((_current as XmlTextEvent).value);
       } while (await Read() && _current is XmlTextEvent);
       return _htmlUnescape.convert(buffer.toString());
     }
@@ -239,11 +246,12 @@ class XmlReader {
 
   void ReadToDescendant(String localName, String getNamespaceUri) {
     throw NotImplementedException(
-        "ReadToDescendant($localName, $getNamespaceUri)");
+      "ReadToDescendant($localName, $getNamespaceUri)",
+    );
   }
 
   static Future<XmlReader> Create(Stream<List<int>> inputStream) async {
-    return new XmlReader(inputStream.transform(utf8.decoder));
+    return XmlReader(inputStream.transform(utf8.decoder));
   }
 }
 
@@ -254,11 +262,11 @@ class XmlNormalizeEvents extends XmlListConverter<XmlEvent, XmlEvent> {
 
   @override
   ChunkedConversionSink<List<XmlEvent>> startChunkedConversion(
-          Sink<List<XmlEvent>> sink) =>
-      _XmlNormalizeEventsSink(sink);
+    Sink<List<XmlEvent>> sink,
+  ) => _XmlNormalizeEventsSink(sink);
 }
 
-class _XmlNormalizeEventsSink extends ChunkedConversionSink<List<XmlEvent>> {
+class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
   _XmlNormalizeEventsSink(this.sink);
 
   int _nestingLevel = 0;

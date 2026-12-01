@@ -31,7 +31,7 @@ import 'package:ews/Xml/XmlNodeType.dart';
 
 import 'IComplexPropertyChangedDelegate.dart';
 
-typedef Future<bool> ReadAction(EwsServiceXmlReader reader);
+typedef ReadAction = Future<bool> Function(EwsServiceXmlReader reader);
 
 /// <summary>
 /// Represents a property that can be sent to or retrieved from EWS.
@@ -42,15 +42,15 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexProperty"/> class.
   /// </summary>
-  ComplexProperty() {}
+  ComplexProperty();
 
   /// <summary>
   /// Gets or sets the namespace.
   /// </summary>
   /// <value>The namespace.</value>
-  XmlNamespace get Namespace => this._xmlNamespace;
+  XmlNamespace get Namespace => _xmlNamespace;
 
-  set Namespace(XmlNamespace value) => this._xmlNamespace = value;
+  set Namespace(XmlNamespace value) => _xmlNamespace = value;
 
   /// <summary>
   /// Sets value of field.
@@ -126,10 +126,17 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="reader">The reader.</param>
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
-  Future<void> LoadFromXmlWithNamespace(EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace, String? xmlElementName) async {
-    await this._InternalLoadFromXml(
-        reader, xmlNamespace, xmlElementName, this.TryReadElementFromXml);
+  Future<void> LoadFromXmlWithNamespace(
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+  ) async {
+    await _InternalLoadFromXml(
+      reader,
+      xmlNamespace,
+      xmlElementName,
+      TryReadElementFromXml,
+    );
   }
 
   /// <summary>
@@ -138,10 +145,17 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="reader">The reader.</param>
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
-  Future<void> UpdateFromXmlWithNamespace(EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace, String xmlElementName) async {
-    await this._InternalLoadFromXml(reader, xmlNamespace, xmlElementName,
-        this.TryReadElementFromXmlToPatch);
+  Future<void> UpdateFromXmlWithNamespace(
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String xmlElementName,
+  ) async {
+    await _InternalLoadFromXml(
+      reader,
+      xmlNamespace,
+      xmlElementName,
+      TryReadElementFromXmlToPatch,
+    );
   }
 
   /// <summary>
@@ -152,14 +166,17 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="readAction"></param>
   Future<void> _InternalLoadFromXml(
-      EwsServiceXmlReader reader,
-      XmlNamespace xmlNamespace,
-      String? xmlElementName,
-      ReadAction readAction) async {
+    EwsServiceXmlReader reader,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+    ReadAction readAction,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        xmlNamespace, xmlElementName);
+      xmlNamespace,
+      xmlElementName,
+    );
 
-    this.ReadAttributesFromXml(reader);
+    ReadAttributesFromXml(reader);
 
     if (!reader.IsEmptyElement) {
       do {
@@ -172,7 +189,7 @@ abstract class ComplexProperty implements ISelfValidate {
             }
             break;
           case XmlNodeType.Text:
-            await this.ReadTextValueFromXml(reader);
+            await ReadTextValueFromXml(reader);
             break;
           // todo("check other branches")
           case XmlNodeType.XmlDeclaration:
@@ -191,8 +208,10 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="reader">The reader.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? xmlElementName) async {
-    await this.LoadFromXmlWithNamespace(reader, this.Namespace, xmlElementName);
+    EwsServiceXmlReader reader,
+    String? xmlElementName,
+  ) async {
+    await LoadFromXmlWithNamespace(reader, Namespace, xmlElementName);
   }
 
   /// <summary>
@@ -201,9 +220,10 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="reader">The reader.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   Future<void> UpdateFromXml(
-      EwsServiceXmlReader reader, String xmlElementName) async {
-    await this
-        .UpdateFromXmlWithNamespace(reader, this.Namespace, xmlElementName);
+    EwsServiceXmlReader reader,
+    String xmlElementName,
+  ) async {
+    await UpdateFromXmlWithNamespace(reader, Namespace, xmlElementName);
   }
 
   /// <summary>
@@ -212,11 +232,14 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="writer">The writer.</param>
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
-  void WriteToXmlWithNamespace(EwsServiceXmlWriter writer,
-      XmlNamespace xmlNamespace, String? xmlElementName) {
+  void WriteToXmlWithNamespace(
+    EwsServiceXmlWriter writer,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+  ) {
     writer.WriteStartElement(xmlNamespace, xmlElementName);
-    this.WriteAttributesToXml(writer);
-    this.WriteElementsToXml(writer);
+    WriteAttributesToXml(writer);
+    WriteElementsToXml(writer);
     writer.WriteEndElement();
   }
 
@@ -226,13 +249,13 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <param name="writer">The writer.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   void WriteToXml(EwsServiceXmlWriter writer, String? xmlElementName) {
-    this.WriteToXmlWithNamespace(writer, this.Namespace, xmlElementName);
+    WriteToXmlWithNamespace(writer, Namespace, xmlElementName);
   }
 
   /// <summary>
   /// Occurs when property changed.
   /// </summary>
-//        event ComplexPropertyChangedDelegate OnChange;
+  //        event ComplexPropertyChangedDelegate OnChange;
   List<IComplexPropertyChangedDelegate> OnChangeList = [];
 
   void addOnChangeEvent(IComplexPropertyChangedDelegate change) {
@@ -246,7 +269,7 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <summary>
   /// Instance was changed.
   /// </summary>
-  Changed() {
+  void Changed() {
     if (OnChangeList.isNotEmpty) {
       for (IComplexPropertyChangedDelegate change in OnChangeList) {
         change(this);
@@ -257,8 +280,9 @@ abstract class ComplexProperty implements ISelfValidate {
   /// <summary>
   /// Implements ISelfValidate.Validate. Validates this instance.
   /// </summary>
+  @override
   void Validate() {
-    this.InternalValidate();
+    InternalValidate();
   }
 
   /// <summary>

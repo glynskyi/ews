@@ -35,23 +35,22 @@ import 'package:ews/Search/Grouping.dart';
 /// Represents the base view class for search operations.
 /// </summary>
 abstract class ViewBase {
-  /* private */ core.PropertySet? propertySet;
+  /* private */
+  core.PropertySet? propertySet;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ViewBase"/> class.
   /// </summary>
-  ViewBase() {}
+  ViewBase();
 
   /// <summary>
   /// Validates this view.
   /// </summary>
 
   void InternalValidate(ServiceRequestBase request) {
-    if (this.PropertySet != null) {
-      this.PropertySet!.InternalValidate();
-      this
-          .PropertySet!
-          .ValidateForRequest(request, true /*summaryPropertiesOnly*/);
+    if (PropertySet != null) {
+      PropertySet!.InternalValidate();
+      PropertySet!.ValidateForRequest(request, true /*summaryPropertiesOnly*/);
     }
   }
 
@@ -60,11 +59,13 @@ abstract class ViewBase {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void InternalWriteViewToXml(EwsServiceXmlWriter writer) {
-    int? maxEntriesReturned = this.GetMaxEntriesReturned();
+    int? maxEntriesReturned = GetMaxEntriesReturned();
 
     if (maxEntriesReturned != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.MaxEntriesReturned, maxEntriesReturned);
+        XmlAttributeNames.MaxEntriesReturned,
+        maxEntriesReturned,
+      );
     }
   }
 
@@ -74,7 +75,9 @@ abstract class ViewBase {
   /// <param name="writer">The writer.</param>
   /// <param name="groupBy">The group by clause.</param>
   void InternalWriteSearchSettingsToXml(
-      EwsServiceXmlWriter writer, Grouping? groupBy);
+    EwsServiceXmlWriter writer,
+    Grouping? groupBy,
+  );
 
   /// <summary>
   /// Writes OrderBy property to XML.
@@ -112,18 +115,15 @@ abstract class ViewBase {
   /// <param name="writer">The writer.</param>
   /// <param name="groupBy">The group by clause.</param>
   void WriteToXml(EwsServiceXmlWriter writer, Grouping? groupBy) {
-    this
-        .GetPropertySetOrDefault()
-        .WriteToXml(writer, this.GetServiceObjectType());
+    GetPropertySetOrDefault().WriteToXml(writer, GetServiceObjectType());
 
-    writer.WriteStartElement(
-        XmlNamespace.Messages, this.GetViewXmlElementName());
+    writer.WriteStartElement(XmlNamespace.Messages, GetViewXmlElementName());
 
-    this.InternalWriteViewToXml(writer);
+    InternalWriteViewToXml(writer);
 
     writer.WriteEndElement(); // this.GetViewXmlElementName()
 
-    this.InternalWriteSearchSettingsToXml(writer, groupBy);
+    InternalWriteSearchSettingsToXml(writer, groupBy);
   }
 
   /// <summary>
@@ -132,7 +132,7 @@ abstract class ViewBase {
   /// <returns>PropertySet</returns>
   core.PropertySet GetPropertySetOrDefault() {
     // If property set is null, default is FirstClassProperties
-    return this.PropertySet ?? core.PropertySet.FirstClassProperties;
+    return PropertySet ?? core.PropertySet.FirstClassProperties;
   }
 
   /// <summary>
@@ -140,7 +140,7 @@ abstract class ViewBase {
   /// all first class properties are loaded on found items.
   /// </summary>
 
-  core.PropertySet? get PropertySet => this.propertySet;
+  core.PropertySet? get PropertySet => propertySet;
 
-  set PropertySet(core.PropertySet? value) => this.propertySet = value;
+  set PropertySet(core.PropertySet? value) => propertySet = value;
 }

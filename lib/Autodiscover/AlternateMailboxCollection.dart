@@ -37,7 +37,7 @@ class AlternateMailboxCollection {
   /// Initializes a new instance of the <see cref="AlternateMailboxCollection"/> class.
   /// </summary>
   AlternateMailboxCollection() {
-    this.Entries = <AlternateMailbox>[];
+    Entries = <AlternateMailbox>[];
   }
 
   /// <summary>
@@ -46,8 +46,9 @@ class AlternateMailboxCollection {
   /// <param name="reader">The reader.</param>
   /// <returns>AlternateMailboxCollection</returns>
   static Future<AlternateMailboxCollection> LoadFromXml(
-      EwsXmlReader reader) async {
-    AlternateMailboxCollection instance = new AlternateMailboxCollection();
+    EwsXmlReader reader,
+  ) async {
+    AlternateMailboxCollection instance = AlternateMailboxCollection();
 
     do {
       await reader.Read();
@@ -57,7 +58,9 @@ class AlternateMailboxCollection {
         instance.Entries.add(await AlternateMailbox.LoadFromXml(reader));
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.AlternateMailboxes));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.AlternateMailboxes,
+    ));
 
     return instance;
   }

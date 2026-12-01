@@ -30,8 +30,7 @@ import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 
 class CalendarResponseObjectSchema extends ServiceObjectSchema {
   // This must be declared after the property definitions
-  static CalendarResponseObjectSchema Instance =
-      new CalendarResponseObjectSchema();
+  static CalendarResponseObjectSchema Instance = CalendarResponseObjectSchema();
 
   /// <summary>
   /// Registers properties.
@@ -43,18 +42,18 @@ class CalendarResponseObjectSchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ItemSchema.ItemClass);
-    this.RegisterProperty(ItemSchema.Sensitivity);
-    this.RegisterProperty(ItemSchema.Body);
-    this.RegisterProperty(ItemSchema.Attachments);
+    RegisterProperty(ItemSchema.ItemClass);
+    RegisterProperty(ItemSchema.Sensitivity);
+    RegisterProperty(ItemSchema.Body);
+    RegisterProperty(ItemSchema.Attachments);
     // TODO restore registrations
-//            this.RegisterProperty(ItemSchema.InternetMessageHeaders);
-//            this.RegisterProperty(EmailMessageSchema.Sender);
-    this.RegisterProperty(EmailMessageSchema.ToRecipients);
-    this.RegisterProperty(EmailMessageSchema.CcRecipients);
-    this.RegisterProperty(EmailMessageSchema.BccRecipients);
-    this.RegisterProperty(EmailMessageSchema.IsReadReceiptRequested);
-    this.RegisterProperty(EmailMessageSchema.IsDeliveryReceiptRequested);
-    this.RegisterProperty(ResponseObjectSchema.ReferenceItemId);
+    //            this.RegisterProperty(ItemSchema.InternetMessageHeaders);
+    //            this.RegisterProperty(EmailMessageSchema.Sender);
+    RegisterProperty(EmailMessageSchema.ToRecipients);
+    RegisterProperty(EmailMessageSchema.CcRecipients);
+    RegisterProperty(EmailMessageSchema.BccRecipients);
+    RegisterProperty(EmailMessageSchema.IsReadReceiptRequested);
+    RegisterProperty(EmailMessageSchema.IsDeliveryReceiptRequested);
+    RegisterProperty(ResponseObjectSchema.ReferenceItemId);
   }
 }

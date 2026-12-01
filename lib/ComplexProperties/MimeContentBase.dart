@@ -38,7 +38,8 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <summary>
   /// characterSet returned
   /// </summary>
-  /* private */ String? characterSet;
+  /* private */
+  String? characterSet;
 
   /// <summary>
   /// content received
@@ -53,8 +54,9 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.characterSet =
-        reader.ReadAttributeValue<String>(XmlAttributeNames.CharacterSet);
+    characterSet = reader.ReadAttributeValue<String>(
+      XmlAttributeNames.CharacterSet,
+    );
   }
 
   /// <summary>
@@ -63,7 +65,7 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this.content = base64.decode(await reader.ReadValue());
+    content = base64.decode(await reader.ReadValue());
   }
 
   /// <summary>
@@ -72,8 +74,7 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(
-        XmlAttributeNames.CharacterSet, this.CharacterSet);
+    writer.WriteAttributeValue(XmlAttributeNames.CharacterSet, CharacterSet);
   }
 
   /// <summary>
@@ -82,32 +83,32 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.Content != null && this.Content!.length > 0) {
-      writer.WriteBase64ElementValue(this.Content!);
+    if (Content != null && Content!.isNotEmpty) {
+      writer.WriteBase64ElementValue(Content!);
     }
   }
 
   /// <summary>
   /// Gets or sets the character set of the content.
   /// </summary>
-  String? get CharacterSet => this.characterSet;
+  String? get CharacterSet => characterSet;
 
   set CharacterSet(String? value) {
-    if (this.CanSetFieldValue(this.characterSet, value)) {
-      this.characterSet = value;
-      this.Changed();
+    if (CanSetFieldValue(characterSet, value)) {
+      characterSet = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the content.
   /// </summary>
-  Uint8List? get Content => this.content;
+  Uint8List? get Content => content;
 
   set Content(Uint8List? value) {
-    if (this.CanSetFieldValue(this.content, value)) {
-      this.content = value;
-      this.Changed();
+    if (CanSetFieldValue(content, value)) {
+      content = value;
+      Changed();
     }
   }
 }

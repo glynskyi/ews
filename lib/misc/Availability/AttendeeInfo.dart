@@ -41,7 +41,7 @@ class AttendeeInfo extends ISelfValidate {
   /// <summary>
   /// Initializes a new instance of the <see cref="AttendeeInfo"/> class.
   /// </summary>
-  AttendeeInfo() {}
+  AttendeeInfo();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AttendeeInfo"/> class.
@@ -49,19 +49,21 @@ class AttendeeInfo extends ISelfValidate {
   /// <param name="smtpAddress">The SMTP address of the attendee.</param>
   /// <param name="attendeeType">The yype of the attendee.</param>
   /// <param name="excludeConflicts">Indicates whether times when this attendee is not available should be returned.</param>
-  AttendeeInfo.withSmtpAddress(this._smtpAddress,
-      [this._attendeeType = MeetingAttendeeType.Required,
-      this._excludeConflicts = false]);
+  AttendeeInfo.withSmtpAddress(
+    this._smtpAddress, [
+    this._attendeeType = MeetingAttendeeType.Required,
+    this._excludeConflicts = false,
+  ]);
 
   /// <summary>
   /// Defines an implicit conversion between a String representing an SMTP address and AttendeeInfo.
   /// </summary>
   /// <param name="smtpAddress">The SMTP address to convert to AttendeeInfo.</param>
   /// <returns>An AttendeeInfo initialized with the specified SMTP address.</returns>
-// static implicit operator AttendeeInfo(String smtpAddress)
-//        {
-//            return new AttendeeInfo(smtpAddress);
-//        }
+  // static implicit operator AttendeeInfo(String smtpAddress)
+  //        {
+  //            return new AttendeeInfo(smtpAddress);
+  //        }
 
   /// <summary>
   /// Writes to XML.
@@ -72,14 +74,23 @@ class AttendeeInfo extends ISelfValidate {
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Email);
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Address, this.SmtpAddress);
+      XmlNamespace.Types,
+      XmlElementNames.Address,
+      SmtpAddress,
+    );
     writer.WriteEndElement(); // Email
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.AttendeeType, this._attendeeType);
+      XmlNamespace.Types,
+      XmlElementNames.AttendeeType,
+      _attendeeType,
+    );
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.ExcludeConflicts, this._excludeConflicts);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.ExcludeConflicts,
+      _excludeConflicts,
+    );
 
     writer.WriteEndElement(); // MailboxData
   }
@@ -87,28 +98,29 @@ class AttendeeInfo extends ISelfValidate {
   /// <summary>
   /// Gets or sets the SMTP address of this attendee.
   /// </summary>
-  String? get SmtpAddress => this._smtpAddress;
+  String? get SmtpAddress => _smtpAddress;
 
-  set SmtpAddress(String? value) => this._smtpAddress = value;
+  set SmtpAddress(String? value) => _smtpAddress = value;
 
   /// <summary>
   /// Gets or sets the type of this attendee.
   /// </summary>
-  MeetingAttendeeType get AttendeeType => this._attendeeType;
+  MeetingAttendeeType get AttendeeType => _attendeeType;
 
-  set AttendeeType(MeetingAttendeeType value) => this._attendeeType = value;
+  set AttendeeType(MeetingAttendeeType value) => _attendeeType = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether times when this attendee is not available should be returned.
   /// </summary>
-  bool? get ExcludeConflicts => this._excludeConflicts;
+  bool? get ExcludeConflicts => _excludeConflicts;
 
-  set ExcludeConflicts(bool? value) => this._excludeConflicts = value;
+  set ExcludeConflicts(bool? value) => _excludeConflicts = value;
 
   /// <summary>
   /// Validates this instance.
   /// </summary>
+  @override
   void Validate() {
-    EwsUtilities.ValidateParam(this._smtpAddress, "SmtpAddress");
+    EwsUtilities.ValidateParam(_smtpAddress, "SmtpAddress");
   }
 }

@@ -51,10 +51,13 @@ class ExchangeServerInfo {
   /// <param name="reader">EwsServiceXmlReader</param>
   /// <returns>ExchangeServerInfo</returns>
   static ExchangeServerInfo Parse(EwsServiceXmlReader reader) {
-    EwsUtilities.Assert(reader.HasAttributes, "ExchangeServerVersion.Parse",
-        "Current element doesn't have attributes");
+    EwsUtilities.Assert(
+      reader.HasAttributes,
+      "ExchangeServerVersion.Parse",
+      "Current element doesn't have attributes",
+    );
 
-    ExchangeServerInfo info = new ExchangeServerInfo();
+    ExchangeServerInfo info = ExchangeServerInfo();
     info.MajorVersion = reader.ReadAttributeValue<int>("MajorVersion");
     info.MinorVersion = reader.ReadAttributeValue<int>("MinorVersion");
     info.MajorBuildNumber = reader.ReadAttributeValue<int>("MajorBuildNumber");
@@ -66,37 +69,37 @@ class ExchangeServerInfo {
   /// <summary>
   /// Gets the Major Exchange server version number
   /// </summary>
-  int? get MajorVersion => this._majorVersion;
+  int? get MajorVersion => _majorVersion;
 
   set MajorVersion(int? value) {
-    this._majorVersion = value;
+    _majorVersion = value;
   }
 
   /// <summary>
   /// Gets the Minor Exchange server version number
   /// </summary>
-  int? get MinorVersion => this._minorVersion;
+  int? get MinorVersion => _minorVersion;
 
   set MinorVersion(int? value) {
-    this._minorVersion = value;
+    _minorVersion = value;
   }
 
   /// <summary>
   /// Gets the Major Exchange server build number
   /// </summary>
-  int? get MajorBuildNumber => this._majorBuildNumber;
+  int? get MajorBuildNumber => _majorBuildNumber;
 
   set MajorBuildNumber(int? value) {
-    this._majorBuildNumber = value;
+    _majorBuildNumber = value;
   }
 
   /// <summary>
   /// Gets the Minor Exchange server build number
   /// </summary>
-  int? get MinorBuildNumber => this._minorBuildNumber;
+  int? get MinorBuildNumber => _minorBuildNumber;
 
   set MinorBuildNumber(int? value) {
-    this._minorBuildNumber = value;
+    _minorBuildNumber = value;
   }
 
   /// <summary>
@@ -106,10 +109,10 @@ class ExchangeServerInfo {
   /// The version is a String rather than an enum since its possible for the client to
   /// be connected to a later server for which there would be no appropriate enum value.
   /// </remarks>
-  String? get VersionString => this._versionString;
+  String? get VersionString => _versionString;
 
   set VersionString(String? value) {
-    this._versionString = value;
+    _versionString = value;
   }
 
   /// <summary>

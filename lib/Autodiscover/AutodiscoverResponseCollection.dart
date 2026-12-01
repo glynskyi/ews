@@ -35,7 +35,9 @@ import 'package:ews/Xml/XmlNodeType.dart';
 /// </summary>
 /// <typeparam name="TResponse">The type of the responses in the collection.</typeparam>
 abstract class AutodiscoverResponseCollection<
-        TResponse extends AutodiscoverResponse> extends AutodiscoverResponse
+  TResponse extends AutodiscoverResponse
+>
+    extends AutodiscoverResponse
     with IterableMixin<TResponse> {
   List<TResponse>? _responses;
 
@@ -43,26 +45,26 @@ abstract class AutodiscoverResponseCollection<
   /// Initializes a new instance of the <see cref="AutodiscoverResponseCollection&lt;TResponse&gt;"/> class.
   /// </summary>
   AutodiscoverResponseCollection() {
-    this._responses = <TResponse>[];
+    _responses = <TResponse>[];
   }
 
   /// <summary>
   /// Gets the number of responses in the collection.
   /// </summary>
-  int get Count => this._responses!.length;
+  int get Count => _responses!.length;
 
   /// <summary>
   /// Gets the response at the specified index.
   /// </summary>
   /// <param name="index">Index.</param>
   TResponse operator [](int index) {
-    return this._responses![index];
+    return _responses![index];
   }
 
   /// <summary>
   /// Gets the responses list.
   /// </summary>
-  List<TResponse>? get Responses => this._responses;
+  List<TResponse>? get Responses => _responses;
 
   /// <summary>
   /// Loads response from XML.
@@ -75,14 +77,16 @@ abstract class AutodiscoverResponseCollection<
       await reader.Read();
 
       if (reader.NodeType == XmlNodeType.Element) {
-        if (reader.LocalName == this.GetResponseCollectionXmlElementName()) {
-          await this.LoadResponseCollectionFromXml(reader);
+        if (reader.LocalName == GetResponseCollectionXmlElementName()) {
+          await LoadResponseCollectionFromXml(reader);
         } else {
           await super.LoadFromXml(reader, endElementName);
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, endElementName));
+      XmlNamespace.Autodiscover,
+      endElementName,
+    ));
   }
 
   /// <summary>
@@ -95,14 +99,18 @@ abstract class AutodiscoverResponseCollection<
       do {
         await reader.Read();
         if ((reader.NodeType == XmlNodeType.Element) &&
-            (reader.LocalName == this.GetResponseInstanceXmlElementName())) {
-          TResponse response = this.CreateResponseInstance();
+            (reader.LocalName == GetResponseInstanceXmlElementName())) {
+          TResponse response = CreateResponseInstance();
           await response.LoadFromXml(
-              reader, this.GetResponseInstanceXmlElementName());
-          this.Responses!.add(response);
+            reader,
+            GetResponseInstanceXmlElementName(),
+          );
+          Responses!.add(response);
         }
-      } while (!reader.IsEndElementWithNamespace(XmlNamespace.Autodiscover,
-          this.GetResponseCollectionXmlElementName()));
+      } while (!reader.IsEndElementWithNamespace(
+        XmlNamespace.Autodiscover,
+        GetResponseCollectionXmlElementName(),
+      ));
     }
   }
 
@@ -129,5 +137,5 @@ abstract class AutodiscoverResponseCollection<
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<TResponse> get iterator => this._responses!.iterator;
+  Iterator<TResponse> get iterator => _responses!.iterator;
 }

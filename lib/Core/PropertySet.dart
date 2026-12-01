@@ -55,27 +55,30 @@ class PropertySet
   /// Returns a predefined property set that only includes the Id property.
   /// </summary>
   static PropertySet IdOnly = PropertySet._CreateReadonlyPropertySet(
-      enumerations.BasePropertySet.IdOnly);
+    enumerations.BasePropertySet.IdOnly,
+  );
 
   /// <summary>
   /// Returns a predefined property set that includes the first class properties of an item or folder.
   /// </summary>
   static PropertySet FirstClassProperties =
       PropertySet._CreateReadonlyPropertySet(
-          enumerations.BasePropertySet.FirstClassProperties);
+        enumerations.BasePropertySet.FirstClassProperties,
+      );
 
   /// <summary>
   /// Maps BasePropertySet values to EWS's BaseShape values.
   /// </summary>
-  static LazyMember<Map<enumerations.BasePropertySet, String>>
-      _defaultPropertySetMap =
-      new LazyMember<Map<enumerations.BasePropertySet, String>>(() {
-    Map<enumerations.BasePropertySet, String> result =
-        new Map<enumerations.BasePropertySet, String>();
-    result[enumerations.BasePropertySet.IdOnly] = "IdOnly";
-    result[enumerations.BasePropertySet.FirstClassProperties] = "AllProperties";
-    return result;
-  });
+  static final LazyMember<Map<enumerations.BasePropertySet, String>>
+  _defaultPropertySetMap =
+      LazyMember<Map<enumerations.BasePropertySet, String>>(() {
+        Map<enumerations.BasePropertySet, String> result =
+            <enumerations.BasePropertySet, String>{};
+        result[enumerations.BasePropertySet.IdOnly] = "IdOnly";
+        result[enumerations.BasePropertySet.FirstClassProperties] =
+            "AllProperties";
+        return result;
+      });
 
   /// <summary>
   /// The base property set this property set is based upon.
@@ -85,7 +88,7 @@ class PropertySet
   /// <summary>
   /// The list of additional properties included in this property set.
   /// </summary>
-  List<PropertyDefinitionBase> _additionalProperties =
+  final List<PropertyDefinitionBase> _additionalProperties =
       <PropertyDefinitionBase>[];
 
   /// <summary>
@@ -143,12 +146,14 @@ class PropertySet
   /// </summary>
   /// <param name="basePropertySet">The base property set to base the property set upon.</param>
   /// <param name="additionalProperties">Additional properties to include in the property set. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
-  PropertySet(enumerations.BasePropertySet basePropertySet,
-      Iterable<PropertyDefinitionBase>? additionalProperties) {
-    this._basePropertySet = basePropertySet;
+  PropertySet(
+    enumerations.BasePropertySet basePropertySet,
+    Iterable<PropertyDefinitionBase>? additionalProperties,
+  ) {
+    _basePropertySet = basePropertySet;
 
     if (additionalProperties != null) {
-      this._additionalProperties.addAll(additionalProperties);
+      _additionalProperties.addAll(additionalProperties);
     }
   }
 
@@ -162,36 +167,36 @@ class PropertySet
   /// </summary>
   /// <param name="basePropertySet">The base property set to base the property set upon.</param>
   PropertySet.fromPropertySet(enumerations.BasePropertySet basePropertySet)
-      : this(basePropertySet, null);
+    : this(basePropertySet, null);
 
   /// <summary>
   /// Initializes a new instance of PropertySet based upon BasePropertySet.IdOnly.
   /// </summary>
   /// <param name="additionalProperties">Additional properties to include in the property set. Property definitions are available as static members from schema classes (for example, EmailMessageSchema.Subject, AppointmentSchema.Start, ContactSchema.GivenName, etc.)</param>
   PropertySet.fromPropertyDefinitions(
-      List<PropertyDefinitionBase> additionalProperties)
-      : this(enumerations.BasePropertySet.IdOnly, additionalProperties);
+    List<PropertyDefinitionBase> additionalProperties,
+  ) : this(enumerations.BasePropertySet.IdOnly, additionalProperties);
 
   /// <summary>
   /// Implements an implicit conversion between PropertySet and BasePropertySet.
   /// </summary>
   /// <param name="basePropertySet">The BasePropertySet value to convert from.</param>
   /// <returns>A PropertySet instance based on the specified base property set.</returns>
-// static implicit operator PropertySet(BasePropertySet basePropertySet)
-//        {
-//            return new PropertySet(basePropertySet);
-//        }
+  // static implicit operator PropertySet(BasePropertySet basePropertySet)
+  //        {
+  //            return new PropertySet(basePropertySet);
+  //        }
 
   /// <summary>
   /// Adds the specified property to the property set.
   /// </summary>
   /// <param name="property">The property to add.</param>
   void Add(PropertyDefinitionBase property) {
-    this._ThrowIfReadonly();
-//            EwsUtilities.ValidateParam(property, "property");
+    _ThrowIfReadonly();
+    //            EwsUtilities.ValidateParam(property, "property");
 
-    if (!this._additionalProperties.contains(property)) {
-      this._additionalProperties.add(property);
+    if (!_additionalProperties.contains(property)) {
+      _additionalProperties.add(property);
     }
   }
 
@@ -200,11 +205,11 @@ class PropertySet
   /// </summary>
   /// <param name="properties">The properties to add.</param>
   void AddRange(Iterable<PropertyDefinitionBase> properties) {
-    this._ThrowIfReadonly();
-//            EwsUtilities.ValidateParamCollection(properties, "properties");
+    _ThrowIfReadonly();
+    //            EwsUtilities.ValidateParamCollection(properties, "properties");
 
     for (PropertyDefinitionBase property in properties) {
-      this.Add(property);
+      Add(property);
     }
   }
 
@@ -212,8 +217,8 @@ class PropertySet
   /// Remove all explicitly added properties from the property set.
   /// </summary>
   void Clear() {
-    this._ThrowIfReadonly();
-    this._additionalProperties.clear();
+    _ThrowIfReadonly();
+    _additionalProperties.clear();
   }
 
   /// <summary>
@@ -222,8 +227,9 @@ class PropertySet
   /// <param name="basePropertySet">The base property set.</param>
   /// <returns>PropertySet</returns>
   static PropertySet _CreateReadonlyPropertySet(
-      enumerations.BasePropertySet basePropertySet) {
-    PropertySet propertySet = new PropertySet.fromPropertySet(basePropertySet);
+    enumerations.BasePropertySet basePropertySet,
+  ) {
+    PropertySet propertySet = PropertySet.fromPropertySet(basePropertySet);
     propertySet._isReadOnly = true;
     return propertySet;
   }
@@ -244,8 +250,11 @@ class PropertySet
       case ServiceObjectType.Persona:
         return XmlElementNames.PersonaShape;
       default:
-        EwsUtilities.Assert(false, "PropertySet.GetShapeName",
-            "An unexpected object type $serviceObjectType for property shape. This code path should never be reached.");
+        EwsUtilities.Assert(
+          false,
+          "PropertySet.GetShapeName",
+          "An unexpected object type $serviceObjectType for property shape. This code path should never be reached.",
+        );
         return "";
     }
   }
@@ -254,8 +263,8 @@ class PropertySet
   /// Throws if readonly property set.
   /// </summary>
   void _ThrowIfReadonly() {
-    if (this._isReadOnly) {
-      throw new NotSupportedException("Strings.PropertySetCannotBeModified");
+    if (_isReadOnly) {
+      throw NotSupportedException("Strings.PropertySetCannotBeModified");
     }
   }
 
@@ -267,7 +276,7 @@ class PropertySet
   ///     <c>true</c> if this property set contains the specified propert]; otherwise, <c>false</c>.
   /// </returns>
   bool Contains(PropertyDefinitionBase property) {
-    return this._additionalProperties.contains(property);
+    return _additionalProperties.contains(property);
   }
 
   /// <summary>
@@ -276,104 +285,103 @@ class PropertySet
   /// <param name="property">The property to remove.</param>
   /// <returns>true if the property was successfully removed, false otherwise.</returns>
   bool Remove(PropertyDefinitionBase property) {
-    this._ThrowIfReadonly();
-    return this._additionalProperties.remove(property);
+    _ThrowIfReadonly();
+    return _additionalProperties.remove(property);
   }
 
   /// <summary>
   /// Gets or sets the base property set the property set is based upon.
   /// </summary>
-  enumerations.BasePropertySet? get BasePropertySet => this._basePropertySet;
+  enumerations.BasePropertySet? get BasePropertySet => _basePropertySet;
 
   set BasePropertySet(enumerations.BasePropertySet? value) {
-    this._ThrowIfReadonly();
-    this._basePropertySet = value;
+    _ThrowIfReadonly();
+    _basePropertySet = value;
   }
 
   /// <summary>
   /// Gets or sets type of body that should be loaded on items. If RequestedBodyType is null, body is returned as HTML if available, plain text otherwise.
   /// </summary>
-  BodyType? get RequestedBodyType => this._requestedBodyType;
+  BodyType? get RequestedBodyType => _requestedBodyType;
 
   set RequestedBodyType(BodyType? value) {
-    this._ThrowIfReadonly();
-    this._requestedBodyType = value;
+    _ThrowIfReadonly();
+    _requestedBodyType = value;
   }
 
   /// <summary>
   /// Gets or sets type of body that should be loaded on items. If null, the should return the same value as body type.
   /// </summary>
-  BodyType? get RequestedUniqueBodyType => this._requestedUniqueBodyType;
+  BodyType? get RequestedUniqueBodyType => _requestedUniqueBodyType;
 
   set RequestedUniqueBodyType(BodyType? value) {
-    this._ThrowIfReadonly();
-    this._requestedUniqueBodyType = value;
+    _ThrowIfReadonly();
+    _requestedUniqueBodyType = value;
   }
 
   /// <summary>
   /// Gets or sets type of normalized body that should be loaded on items. If null, the should return the same value as body type.
   /// </summary>
-  BodyType? get RequestedNormalizedBodyType =>
-      this._requestedNormalizedBodyType;
+  BodyType? get RequestedNormalizedBodyType => _requestedNormalizedBodyType;
 
   set RequestedNormalizedBodyType(BodyType? value) {
-    this._ThrowIfReadonly();
-    this._requestedNormalizedBodyType = value;
+    _ThrowIfReadonly();
+    _requestedNormalizedBodyType = value;
   }
 
   /// <summary>
   /// Gets the number of explicitly added properties in this set.
   /// </summary>
-  int get Count => this._additionalProperties.length;
+  int get Count => _additionalProperties.length;
 
   /// <summary>
   /// Gets or sets value indicating whether or not to filter potentially unsafe HTML content from message bodies.
   /// </summary>
-  bool? get FilterHtmlContent => this._filterHtml;
+  bool? get FilterHtmlContent => _filterHtml;
 
   set FilterHtmlContent(bool? value) {
-    this._ThrowIfReadonly();
-    this._filterHtml = value;
+    _ThrowIfReadonly();
+    _filterHtml = value;
   }
 
   /// <summary>
   /// Gets or sets value indicating whether or not to convert HTML code page to UTF8 encoding.
   /// </summary>
-  bool? get ConvertHtmlCodePageToUTF8 => this._convertHtmlCodePageToUTF8;
+  bool? get ConvertHtmlCodePageToUTF8 => _convertHtmlCodePageToUTF8;
 
   set ConvertHtmlCodePageToUTF8(bool? value) {
-    this._ThrowIfReadonly();
-    this._convertHtmlCodePageToUTF8 = value;
+    _ThrowIfReadonly();
+    _convertHtmlCodePageToUTF8 = value;
   }
 
   /// <summary>
   /// Gets or sets a value of the URL template to use for the src attribute of inline IMG elements.
   /// </summary>
-  String? get InlineImageUrlTemplate => this._inlineImageUrlTemplate;
+  String? get InlineImageUrlTemplate => _inlineImageUrlTemplate;
 
   set InlineImageUrlTemplate(String? value) {
-    this._ThrowIfReadonly();
-    this._inlineImageUrlTemplate = value;
+    _ThrowIfReadonly();
+    _inlineImageUrlTemplate = value;
   }
 
   /// <summary>
   /// Gets or sets value indicating whether or not to convert inline images to data URLs.
   /// </summary>
-  bool? get BlockExternalImages => this._blockExternalImages;
+  bool? get BlockExternalImages => _blockExternalImages;
 
   set BlockExternalImages(bool? value) {
-    this._ThrowIfReadonly();
-    this._blockExternalImages = value;
+    _ThrowIfReadonly();
+    _blockExternalImages = value;
   }
 
   /// <summary>
   /// Gets or sets value indicating whether or not to add blank target attribute to anchor links.
   /// </summary>
-  bool? get AddBlankTargetToLinks => this._addTargetToLinks;
+  bool? get AddBlankTargetToLinks => _addTargetToLinks;
 
   set AddBlankTargetToLinks(bool? value) {
-    this._ThrowIfReadonly();
-    this._addTargetToLinks = value;
+    _ThrowIfReadonly();
+    _addTargetToLinks = value;
   }
 
   /// <summary>
@@ -382,42 +390,46 @@ class PropertySet
   /// <value>
   /// The maximum size of the body to be retrieved.
   /// </value>
-  int? get MaximumBodySize => this._maximumBodySize;
+  int? get MaximumBodySize => _maximumBodySize;
 
   set MaximumBodySize(int? value) {
-    this._ThrowIfReadonly();
-    this._maximumBodySize = value;
+    _ThrowIfReadonly();
+    _maximumBodySize = value;
   }
 
   /// <summary>
   /// Gets the <see cref="Microsoft.Exchange.WebServices.Data.PropertyDefinitionBase"/> at the specified index.
   /// </summary>
   /// <param name="index">Index.</param>
-  PropertyDefinitionBase operator [](int index) =>
-      this._additionalProperties[index];
+  PropertyDefinitionBase operator [](int index) => _additionalProperties[index];
 
   /// <summary>
   /// Implements ISelfValidate.Validate. Validates this property set.
   /// </summary>
+  @override
   void Validate() {
-    this.InternalValidate();
+    InternalValidate();
   }
 
   /// <summary>
   /// Maps BasePropertySet values to EWS's BaseShape values.
   /// </summary>
   static LazyMember<Map<enumerations.BasePropertySet, String>>
-      get DefaultPropertySetMap => PropertySet._defaultPropertySetMap;
+  get DefaultPropertySetMap => PropertySet._defaultPropertySetMap;
 
   /// <summary>
   /// Writes additonal properties to XML.
   /// </summary>
   /// <param name="writer">The writer to write to.</param>
   /// <param name="propertyDefinitions">The property definitions to write.</param>
-  static void WriteAdditionalPropertiesToXml(EwsServiceXmlWriter writer,
-      Iterable<PropertyDefinitionBase> propertyDefinitions) {
+  static void WriteAdditionalPropertiesToXml(
+    EwsServiceXmlWriter writer,
+    Iterable<PropertyDefinitionBase> propertyDefinitions,
+  ) {
     writer.WriteStartElement(
-        XmlNamespace.Types, XmlElementNames.AdditionalProperties);
+      XmlNamespace.Types,
+      XmlElementNames.AdditionalProperties,
+    );
 
     for (PropertyDefinitionBase propertyDefinition in propertyDefinitions) {
       propertyDefinition.WriteToXml(writer);
@@ -430,11 +442,7 @@ class PropertySet
   /// Validates this property set.
   /// </summary>
   void InternalValidate() {
-    for (int i = 0; i < this._additionalProperties.length; i++) {
-      if (this._additionalProperties[i] == null) {
-        throw new ServiceValidationException("AdditionalPropertyIsNull($i)");
-      }
-    }
+    for (int i = 0; i < _additionalProperties.length; i++) {}
   }
 
   /// <summary>
@@ -445,23 +453,26 @@ class PropertySet
   /// <param name="request">The request.</param>
   /// <param name="summaryPropertiesOnly">if set to <c>true</c> then only summary properties are allowed.</param>
   void ValidateForRequest(
-      ServiceRequestBase request, bool summaryPropertiesOnly) {
-    for (PropertyDefinitionBase propDefBase in this._additionalProperties) {
+    ServiceRequestBase request,
+    bool summaryPropertiesOnly,
+  ) {
+    for (PropertyDefinitionBase propDefBase in _additionalProperties) {
       if (propDefBase is PropertyDefinition) {
-        PropertyDefinition propertyDefinition =
-            propDefBase as PropertyDefinition;
+        PropertyDefinition propertyDefinition = propDefBase;
         if (propertyDefinition.Version!.index >
             request.Service.RequestedServerVersion.index) {
-          throw new ServiceVersionException("""string.Format(
+          throw ServiceVersionException("""string.Format(
                                 Strings.PropertyIncompatibleWithRequestVersion,
                                 propertyDefinition.Name,
                                 propertyDefinition.Version)""");
         }
 
         if (summaryPropertiesOnly &&
-            !propertyDefinition.HasFlag(PropertyDefinitionFlags.CanFind,
-                request.Service.RequestedServerVersion)) {
-          throw new ServiceValidationException("""string.Format(
+            !propertyDefinition.HasFlag(
+              PropertyDefinitionFlags.CanFind,
+              request.Service.RequestedServerVersion,
+            )) {
+          throw ServiceValidationException("""string.Format(
                                 Strings.NonSummaryPropertyCannotBeUsed,
                                 propertyDefinition.Name,
                                 request.GetXmlElementName())""");
@@ -469,60 +480,60 @@ class PropertySet
       }
     }
 
-    if (this.FilterHtmlContent != null) {
+    if (FilterHtmlContent != null) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2010.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "FilterHtmlContent",
                             ExchangeVersion.Exchange2010)""");
       }
     }
 
-    if (this.ConvertHtmlCodePageToUTF8 != null) {
+    if (ConvertHtmlCodePageToUTF8 != null) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2010_SP1.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "ConvertHtmlCodePageToUTF8",
                             ExchangeVersion.Exchange2010_SP1)""");
       }
     }
 
-    if (!StringUtils.IsNullOrEmpty(this.InlineImageUrlTemplate)) {
+    if (!StringUtils.IsNullOrEmpty(InlineImageUrlTemplate)) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "InlineImageUrlTemplate",
                             ExchangeVersion.Exchange2013.index)""");
       }
     }
 
-    if (this.BlockExternalImages != null) {
+    if (BlockExternalImages != null) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "BlockExternalImages",
                             ExchangeVersion.Exchange2013.index)""");
       }
     }
 
-    if (this.AddBlankTargetToLinks != null) {
+    if (AddBlankTargetToLinks != null) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "AddTargetToLinks",
                             ExchangeVersion.Exchange2013.index)""");
       }
     }
 
-    if (this.MaximumBodySize != null) {
+    if (MaximumBodySize != null) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
-        throw new ServiceVersionException("""string.Format(
+        throw ServiceVersionException("""string.Format(
                             Strings.PropertyIncompatibleWithRequestVersion,
                             "MaximumBodySize",
                             ExchangeVersion.Exchange2013.index)""");
@@ -536,81 +547,105 @@ class PropertySet
   /// <param name="writer">The writer to write to.</param>
   /// <param name="serviceObjectType">The type of service object the property set is emitted for.</param>
   void WriteToXml(
-      EwsServiceXmlWriter writer, ServiceObjectType? serviceObjectType) {
+    EwsServiceXmlWriter writer,
+    ServiceObjectType? serviceObjectType,
+  ) {
     String shapeElementName = _GetShapeName(serviceObjectType);
 
     writer.WriteStartElement(XmlNamespace.Messages, shapeElementName);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types,
-        XmlElementNames.BaseShape,
-        _defaultPropertySetMap.Member![this.BasePropertySet!]);
+      XmlNamespace.Types,
+      XmlElementNames.BaseShape,
+      _defaultPropertySetMap.Member![BasePropertySet!],
+    );
 
     if (serviceObjectType == ServiceObjectType.Item) {
-      if (this.RequestedBodyType != null) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.BodyType, this.RequestedBodyType);
-      }
-
-      if (this.RequestedUniqueBodyType != null) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.UniqueBodyType, this.RequestedUniqueBodyType);
-      }
-
-      if (this.RequestedNormalizedBodyType != null) {
+      if (RequestedBodyType != null) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Types,
-            XmlElementNames.NormalizedBodyType,
-            this.RequestedNormalizedBodyType);
+          XmlNamespace.Types,
+          XmlElementNames.BodyType,
+          RequestedBodyType,
+        );
       }
 
-      if (this.FilterHtmlContent != null) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.FilterHtmlContent, this.FilterHtmlContent);
+      if (RequestedUniqueBodyType != null) {
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.UniqueBodyType,
+          RequestedUniqueBodyType,
+        );
       }
 
-      if (this.ConvertHtmlCodePageToUTF8 != null &&
+      if (RequestedNormalizedBodyType != null) {
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.NormalizedBodyType,
+          RequestedNormalizedBodyType,
+        );
+      }
+
+      if (FilterHtmlContent != null) {
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.FilterHtmlContent,
+          FilterHtmlContent,
+        );
+      }
+
+      if (ConvertHtmlCodePageToUTF8 != null &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2010_SP1.index) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Types,
-            XmlElementNames.ConvertHtmlCodePageToUTF8,
-            this.ConvertHtmlCodePageToUTF8);
+          XmlNamespace.Types,
+          XmlElementNames.ConvertHtmlCodePageToUTF8,
+          ConvertHtmlCodePageToUTF8,
+        );
       }
 
-      if (!StringUtils.IsNullOrEmpty(this.InlineImageUrlTemplate) &&
+      if (!StringUtils.IsNullOrEmpty(InlineImageUrlTemplate) &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2013.index) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Types,
-            XmlElementNames.InlineImageUrlTemplate,
-            this.InlineImageUrlTemplate);
+          XmlNamespace.Types,
+          XmlElementNames.InlineImageUrlTemplate,
+          InlineImageUrlTemplate,
+        );
       }
 
-      if (this.BlockExternalImages != null &&
+      if (BlockExternalImages != null &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2013.index) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.BlockExternalImages, this.BlockExternalImages);
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.BlockExternalImages,
+          BlockExternalImages,
+        );
       }
 
-      if (this.AddBlankTargetToLinks != null &&
+      if (AddBlankTargetToLinks != null &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2013.index) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.AddBlankTargetToLinks, this.AddBlankTargetToLinks);
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.AddBlankTargetToLinks,
+          AddBlankTargetToLinks,
+        );
       }
 
-      if (this.MaximumBodySize != null &&
+      if (MaximumBodySize != null &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2013.index) {
-        writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-            XmlElementNames.MaximumBodySize, this.MaximumBodySize);
+        writer.WriteElementValueWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.MaximumBodySize,
+          MaximumBodySize,
+        );
       }
     }
 
-    if (this._additionalProperties.length > 0) {
-      WriteAdditionalPropertiesToXml(writer, this._additionalProperties);
+    if (_additionalProperties.isNotEmpty) {
+      WriteAdditionalPropertiesToXml(writer, _additionalProperties);
     }
 
     writer.WriteEndElement(); // Item/FolderShape
@@ -618,7 +653,7 @@ class PropertySet
 
   @override
   Iterator<PropertyDefinitionBase> get iterator =>
-      this._additionalProperties.iterator;
+      _additionalProperties.iterator;
 
   /// <summary>
   /// Returns an enumerator that iterates through the collection.
@@ -626,10 +661,10 @@ class PropertySet
   /// <returns>
   /// A <see cref="T:System.Collections.Generic.IEnumerator`1"/> that can be used to iterate through the collection.
   /// </returns>
-//        IEnumerator<PropertyDefinitionBase> GetEnumerator()
-//        {
-//            return this.additionalProperties.GetEnumerator();
-//        }
+  //        IEnumerator<PropertyDefinitionBase> GetEnumerator()
+  //        {
+  //            return this.additionalProperties.GetEnumerator();
+  //        }
 
   /// <summary>
   /// Returns an enumerator that iterates through a collection.
@@ -637,8 +672,8 @@ class PropertySet
   /// <returns>
   /// An <see cref="T:System.Collections.IEnumerator"/> object that can be used to iterate through the collection.
   /// </returns>
-//        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
-//        {
-//            return this.additionalProperties.GetEnumerator();
-//        }
+  //        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
+  //        {
+  //            return this.additionalProperties.GetEnumerator();
+  //        }
 }

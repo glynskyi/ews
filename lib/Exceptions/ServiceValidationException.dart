@@ -34,9 +34,11 @@ class ServiceValidationException extends ServiceLocalException {
   /// ServiceValidationException Constructor.
   /// </summary>
   /// <param name="message">Error message text.</param>
-  ServiceValidationException(String message,
-      [Exception? innerException, StackTrace? innerStackTrace])
-      : super(message, innerException, innerStackTrace);
+  ServiceValidationException(
+    String super.message, [
+    super.innerException,
+    super.innerStackTrace,
+  ]);
 
   @override
   String toString() {
@@ -48,18 +50,18 @@ class ServiceValidationException extends ServiceLocalException {
   /// </summary>
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
-// ServiceValidationException(String message, Exception innerException)
-//            : super(message, innerException)
-//        {
-//		}
+  // ServiceValidationException(String message, Exception innerException)
+  //            : super(message, innerException)
+  //        {
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.ServiceValidationException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		/* private */ ServiceValidationException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		/* private */ ServiceValidationException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

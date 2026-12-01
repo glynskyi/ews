@@ -33,7 +33,6 @@ import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 
 /// <summary>
@@ -50,12 +49,12 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.Items, "Items");
+    EwsUtilities.ValidateParam(Items, "Items");
 
-    if (this.SavedCopyDestinationFolderId != null) {
-      this
-          .SavedCopyDestinationFolderId!
-          .ValidateExchangeVersion(this.Service.RequestedServerVersion);
+    if (SavedCopyDestinationFolderId != null) {
+      SavedCopyDestinationFolderId!.ValidateExchangeVersion(
+        Service.RequestedServerVersion,
+      );
     }
   }
 
@@ -67,8 +66,10 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ServiceResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ServiceResponse();
   }
 
   /// <summary>
@@ -77,7 +78,7 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return EwsUtilities.GetEnumeratedObjectCount(this.Items!);
+    return EwsUtilities.GetEnumeratedObjectCount(Items!);
   }
 
   /// <summary>
@@ -115,8 +116,10 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    writer.WriteAttributeValue(XmlAttributeNames.SaveItemToFolder,
-        this.SavedCopyDestinationFolderId != null);
+    writer.WriteAttributeValue(
+      XmlAttributeNames.SaveItemToFolder,
+      SavedCopyDestinationFolderId != null,
+    );
   }
 
   /// <summary>
@@ -127,16 +130,18 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(XmlNamespace.Messages, XmlElementNames.ItemIds);
 
-    for (Item item in this.Items!) {
+    for (Item item in Items!) {
       item.Id!.WriteToXml(writer, XmlElementNames.ItemId);
     }
 
     writer.WriteEndElement(); // ItemIds
 
-    if (this.SavedCopyDestinationFolderId != null) {
+    if (SavedCopyDestinationFolderId != null) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.SavedItemFolderId);
-      this.SavedCopyDestinationFolderId!.WriteToXmlElemenetName(writer);
+        XmlNamespace.Messages,
+        XmlElementNames.SavedItemFolderId,
+      );
+      SavedCopyDestinationFolderId!.WriteToXmlElemenetName(writer);
       writer.WriteEndElement();
     }
   }
@@ -155,25 +160,22 @@ class SendItemRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  SendItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  SendItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Gets or sets the items.
   /// </summary>
   /// <value>The items.</value>
-  Iterable<Item>? get Items => this._items;
+  Iterable<Item>? get Items => _items;
 
-  set Items(Iterable<Item>? value) => this._items = value;
+  set Items(Iterable<Item>? value) => _items = value;
 
   /// <summary>
   /// Gets or sets the saved copy destination folder id.
   /// </summary>
   /// <value>The saved copy destination folder id.</value>
-  FolderId? get SavedCopyDestinationFolderId =>
-      this._savedCopyDestinationFolderId;
+  FolderId? get SavedCopyDestinationFolderId => _savedCopyDestinationFolderId;
 
   set SavedCopyDestinationFolderId(FolderId? value) =>
-      this._savedCopyDestinationFolderId = value;
+      _savedCopyDestinationFolderId = value;
 }

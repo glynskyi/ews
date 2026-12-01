@@ -31,26 +31,25 @@ import 'package:ews/Exceptions/ServiceRemoteException.dart';
 /// </summary>
 //    [Serializable]
 class AutodiscoverRemoteException extends ServiceRemoteException {
-  /* private */ final AutodiscoverError? error;
+  /* private */
+  final AutodiscoverError? error;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverRemoteException"/> class.
   /// </summary>
   /// <param name="error">The error.</param>
-// AutodiscoverRemoteException(AutodiscoverError error)
-//            : super()
-//        {
-//            this.error = error;
-//        }
+  // AutodiscoverRemoteException(AutodiscoverError error)
+  //            : super()
+  //        {
+  //            this.error = error;
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverRemoteException"/> class.
   /// </summary>
   /// <param name="message">The message.</param>
   /// <param name="error">The error.</param>
-  AutodiscoverRemoteException(String message, AutodiscoverError? error)
-      : this.error = error,
-        super(message);
+  AutodiscoverRemoteException(super.message, this.error);
 
   @override
   String toString() {
@@ -63,43 +62,43 @@ class AutodiscoverRemoteException extends ServiceRemoteException {
   /// <param name="message">The message.</param>
   /// <param name="error">The error.</param>
   /// <param name="innerException">The inner exception.</param>
-// AutodiscoverRemoteException(
-//            String message,
-//            AutodiscoverError error,
-//            Exception innerException)
-//            : super(message, innerException)
-//        {
-//            this.error = error;
-//		}
+  // AutodiscoverRemoteException(
+  //            String message,
+  //            AutodiscoverError error,
+  //            Exception innerException)
+  //            : super(message, innerException)
+  //        {
+  //            this.error = error;
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.AutodiscoverRemoteException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected AutodiscoverRemoteException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//			this.error = (AutodiscoverError)info.GetValue("Error", typeof(AutodiscoverError));
-//		}
+  //		protected AutodiscoverRemoteException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //			this.error = (AutodiscoverError)info.GetValue("Error", typeof(AutodiscoverError));
+  //		}
 
   /// <summary>Sets the <see cref="T:System.Runtime.Serialization.SerializationInfo" /> object with the parameter name and additional exception information.</summary>
   /// <param name="info">The object that holds the serialized object data. </param>
   /// <param name="context">The contextual information about the source or destination. </param>
   /// <exception cref="T:System.ArgumentNullException">The <paramref name="info" /> object is a null reference (Nothing in Visual Basic). </exception>
-//@override
-// void GetObjectData(SerializationInfo info, StreamingContext context)
-//		{
-//			EwsUtilities.Assert(info != null, "AutodiscoverRemoteException.GetObjectData", "info is null");
-//
-//			base.GetObjectData(info, context);
-//
-//			info.AddValue("Error", this.error, typeof(Uri));
-//		}
+  //@override
+  // void GetObjectData(SerializationInfo info, StreamingContext context)
+  //		{
+  //			EwsUtilities.Assert(info != null, "AutodiscoverRemoteException.GetObjectData", "info is null");
+  //
+  //			base.GetObjectData(info, context);
+  //
+  //			info.AddValue("Error", this.error, typeof(Uri));
+  //		}
 
   /// <summary>
   /// Gets the error.
   /// </summary>
   /// <value>The error.</value>
-  AutodiscoverError? get Error => this.error;
+  AutodiscoverError? get Error => error;
 }

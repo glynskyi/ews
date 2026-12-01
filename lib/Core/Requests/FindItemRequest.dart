@@ -29,7 +29,6 @@ import 'package:ews/Core/Responses/FindItemResponse.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Search/Grouping.dart';
 
 /// <summary>
@@ -45,9 +44,7 @@ class FindItemRequest<TItem extends Item>
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  FindItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  FindItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Gets the group by clause.
@@ -55,7 +52,7 @@ class FindItemRequest<TItem extends Item>
   /// <returns>The group by clause, null if the request does not have or support grouping.</returns>
   @override
   Grouping? GetGroupBy() {
-    return this.GroupBy;
+    return GroupBy;
   }
 
   /// <summary>
@@ -66,9 +63,13 @@ class FindItemRequest<TItem extends Item>
   /// <returns>Service response.</returns>
   @override
   FindItemResponse<TItem> CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new FindItemResponse<TItem>(
-        this.GroupBy != null, this.View!.GetPropertySetOrDefault());
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return FindItemResponse<TItem>(
+      GroupBy != null,
+      View!.GetPropertySetOrDefault(),
+    );
   }
 
   /// <summary>
@@ -111,7 +112,7 @@ class FindItemRequest<TItem extends Item>
   /// Gets or sets the group by.
   /// </summary>
   /// <value>The group by.</value>
-  Grouping? get GroupBy => this._groupBy;
+  Grouping? get GroupBy => _groupBy;
 
-  set GroupBy(Grouping? value) => this._groupBy = value;
+  set GroupBy(Grouping? value) => _groupBy = value;
 }

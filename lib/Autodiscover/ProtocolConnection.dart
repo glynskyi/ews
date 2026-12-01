@@ -39,14 +39,14 @@ class ProtocolConnection {
   /// <summary>
   /// Initializes a new instance of the <see cref="ProtocolConnection"/> class.
   /// </summary>
-  ProtocolConnection() {}
+  ProtocolConnection();
 
   /// <summary>
   /// Read user setting with ProtocolConnection value.
   /// </summary>
   /// <param name="reader">EwsServiceXmlReader</param>
   static Future<ProtocolConnection> LoadFromXml(EwsXmlReader reader) async {
-    ProtocolConnection connection = new ProtocolConnection();
+    ProtocolConnection connection = ProtocolConnection();
 
     do {
       await reader.Read();
@@ -66,7 +66,9 @@ class ProtocolConnection {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.ProtocolConnection));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.ProtocolConnection,
+    ));
 
     return connection;
   }
@@ -78,33 +80,36 @@ class ProtocolConnection {
   /// <param name="hostname">The hostname.</param>
   /// <param name="port">The port number to use for the portocol.</param>
   ProtocolConnection.withEncryptionMethodAndHostnameAndPort(
-      String encryptionMethod, String hostname, int port) {
-    this._encryptionMethod = encryptionMethod;
-    this._hostname = hostname;
-    this._port = port;
+    String encryptionMethod,
+    String hostname,
+    int port,
+  ) {
+    _encryptionMethod = encryptionMethod;
+    _hostname = hostname;
+    _port = port;
   }
 
   /// <summary>
   /// Gets or sets the encryption method.
   /// </summary>
   /// <value>The encryption method.</value>
-  String? get EncryptionMethod => this._encryptionMethod;
+  String? get EncryptionMethod => _encryptionMethod;
 
-  set EncryptionMethod(String? value) => this._encryptionMethod = value;
+  set EncryptionMethod(String? value) => _encryptionMethod = value;
 
   /// <summary>
   /// Gets or sets the Hostname.
   /// </summary>
   /// <value>The hostname.</value>
-  String? get Hostname => this._hostname;
+  String? get Hostname => _hostname;
 
-  set Hostname(String? value) => this._hostname = value;
+  set Hostname(String? value) => _hostname = value;
 
   /// <summary>
   /// Gets or sets the port number.
   /// </summary>
   /// <value>The port number.</value>
-  int? get Port => this._port;
+  int? get Port => _port;
 
-  set Port(int? value) => this._port = value;
+  set Port(int? value) => _port = value;
 }

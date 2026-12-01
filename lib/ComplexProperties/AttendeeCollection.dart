@@ -35,14 +35,14 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   /// <summary>
   /// Initializes a new instance of the <see cref="AttendeeCollection"/> class.
   /// </summary>
-  AttendeeCollection() : super() {}
+  AttendeeCollection() : super();
 
   /// <summary>
   /// Adds an attendee to the collection.
   /// </summary>
   /// <param name="attendee">The attendee to add.</param>
   void Add(Attendee attendee) {
-    this.InternalAdd(attendee);
+    InternalAdd(attendee);
   }
 
   /// <summary>
@@ -51,9 +51,9 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   /// <param name="smtpAddress">The SMTP address of the attendee.</param>
   /// <returns>An Attendee instance initialized with the provided SMTP address.</returns>
   Attendee AddWithSmtpAddress(String smtpAddress) {
-    Attendee result = new Attendee(smtpAddress: smtpAddress);
+    Attendee result = Attendee(smtpAddress: smtpAddress);
 
-    this.InternalAdd(result);
+    InternalAdd(result);
 
     return result;
   }
@@ -65,9 +65,9 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   /// <param name="smtpAddress">The SMTP address of the attendee.</param>
   /// <returns>An Attendee instance initialized with the provided name and SMTP address.</returns>
   Attendee AddWithNameAndSmtpAddress(String name, String smtpAddress) {
-    Attendee result = new Attendee(name: name, smtpAddress: smtpAddress);
+    Attendee result = Attendee(name: name, smtpAddress: smtpAddress);
 
-    this.InternalAdd(result);
+    InternalAdd(result);
 
     return result;
   }
@@ -76,7 +76,7 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -84,12 +84,17 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   /// </summary>
   /// <param name="index">The index of the attendee to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this.InternalRemoveAt(index);
+    InternalRemoveAt(index);
   }
 
   /// <summary>
@@ -100,7 +105,7 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   bool Remove(Attendee attendee) {
     EwsUtilities.ValidateParam(attendee, "attendee");
 
-    return this.InternalRemove(attendee);
+    return InternalRemove(attendee);
   }
 
   /// <summary>
@@ -111,7 +116,7 @@ class AttendeeCollection extends ComplexPropertyCollection<Attendee> {
   @override
   Attendee? CreateComplexProperty(String xmlElementName) {
     if (xmlElementName == XmlElementNames.Attendee) {
-      return new Attendee();
+      return Attendee();
     } else {
       return null;
     }

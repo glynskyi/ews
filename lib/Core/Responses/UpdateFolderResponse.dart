@@ -34,7 +34,7 @@ import 'package:ews/Enumerations/ServiceResult.dart';
 /// Represents response to UpdateFolder request.
 /// </summary>
 class UpdateFolderResponse extends ServiceResponse {
-  Folder _folder;
+  final Folder _folder;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="UpdateFolderResponse"/> class.
@@ -51,13 +51,14 @@ class UpdateFolderResponse extends ServiceResponse {
     await super.ReadElementsFromXml(reader);
 
     await reader.ReadServiceObjectsCollectionFromXml<Folder>(
-        XmlElementNames.Folders,
-        this._GetObjectInstance,
-        false,
-        /* clearPropertyBag */
-        null,
-        /* requestedPropertySet */
-        false); /* summaryPropertiesOnly */
+      XmlElementNames.Folders,
+      _GetObjectInstance,
+      false,
+      /* clearPropertyBag */
+      null,
+      /* requestedPropertySet */
+      false,
+    ); /* summaryPropertiesOnly */
   }
 
   /// <summary>
@@ -65,8 +66,8 @@ class UpdateFolderResponse extends ServiceResponse {
   /// </summary>
   @override
   void Loaded() {
-    if (this.Result == ServiceResult.Success) {
-      this._folder.ClearChangeLog();
+    if (Result == ServiceResult.Success) {
+      _folder.ClearChangeLog();
     }
   }
 
@@ -77,6 +78,6 @@ class UpdateFolderResponse extends ServiceResponse {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>Folder.</returns>
   Folder _GetObjectInstance(ExchangeService? session, String xmlElementName) {
-    return this._folder;
+    return _folder;
   }
 }

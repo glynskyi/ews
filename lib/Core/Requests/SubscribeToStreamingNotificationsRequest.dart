@@ -42,8 +42,7 @@ class SubscribeToStreamingNotificationsRequest
   /// Initializes a new instance of the <see cref="SubscribeToStreamingNotificationsRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
-  SubscribeToStreamingNotificationsRequest(ExchangeService service)
-      : super(service) {}
+  SubscribeToStreamingNotificationsRequest(super.service);
 
   /// <summary>
   /// Validate request.
@@ -52,9 +51,10 @@ class SubscribeToStreamingNotificationsRequest
   void Validate() {
     super.Validate();
 
-    if (!StringUtils.IsNullOrEmpty(this.Watermark)) {
-      throw new ArgumentException(
-          "Watermarks cannot be used with StreamingSubscriptions., Watermark");
+    if (!StringUtils.IsNullOrEmpty(Watermark)) {
+      throw ArgumentException(
+        "Watermarks cannot be used with StreamingSubscriptions., Watermark",
+      );
     }
   }
 
@@ -82,9 +82,12 @@ class SubscribeToStreamingNotificationsRequest
   /// <returns>Service response.</returns>
   @override
   SubscribeResponse<StreamingSubscription> CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new SubscribeResponse<StreamingSubscription>(
-        new StreamingSubscription(service));
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return SubscribeResponse<StreamingSubscription>(
+      StreamingSubscription(service),
+    );
   }
 
   /// <summary>

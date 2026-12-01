@@ -31,8 +31,6 @@ import 'package:ews/ComplexProperties/FolderPermissionCollection.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/ComplexPropertyDefinitionBase.dart';
 
 /// <summary>
@@ -46,9 +44,12 @@ class PermissionSetPropertyDefinition extends ComplexPropertyDefinitionBase {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  PermissionSetPropertyDefinition(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  PermissionSetPropertyDefinition(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Creates the property instance.
@@ -60,11 +61,12 @@ class PermissionSetPropertyDefinition extends ComplexPropertyDefinitionBase {
     Folder? folder = owner as Folder?;
 
     EwsUtilities.Assert(
-        folder != null,
-        "PermissionCollectionPropertyDefinition.CreatePropertyInstance",
-        "The owner parameter is not of type Folder or a derived class.");
+      folder != null,
+      "PermissionCollectionPropertyDefinition.CreatePropertyInstance",
+      "The owner parameter is not of type Folder or a derived class.",
+    );
 
-    return new FolderPermissionCollection(folder);
+    return FolderPermissionCollection(folder);
   }
 
   /// <summary>

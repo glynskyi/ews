@@ -45,5 +45,5 @@ enum ResolveNameSearchLocation {
   /// <summary>
   /// The name is resolved against the Contacts folder and then against the Global Address List if no match was found.
   /// </summary>
-  ContactsThenDirectory
+  ContactsThenDirectory,
 }

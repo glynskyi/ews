@@ -80,10 +80,12 @@ class _ContactSchemaFieldUris {
   static const String Mileage = "contacts:Mileage";
   static const String OfficeLocation = "contacts:OfficeLocation";
   static const String PhysicalAddressCity = "contacts:PhysicalAddress:City";
-  static const String PhysicalAddressCountryOrRegion = "contacts:PhysicalAddress:CountryOrRegion";
+  static const String PhysicalAddressCountryOrRegion =
+      "contacts:PhysicalAddress:CountryOrRegion";
   static const String PhysicalAddressState = "contacts:PhysicalAddress:State";
   static const String PhysicalAddressStreet = "contacts:PhysicalAddress:Street";
-  static const String PhysicalAddressPostalCode = "contacts:PhysicalAddress:PostalCode";
+  static const String PhysicalAddressPostalCode =
+      "contacts:PhysicalAddress:PostalCode";
   static const String PostalAddressIndex = "contacts:PostalAddressIndex";
   static const String Profession = "contacts:Profession";
   static const String SpouseName = "contacts:SpouseName";
@@ -111,203 +113,222 @@ class ContactSchema extends ItemSchema {
   /// <summary>
   /// Defines the FileAs property.
   /// </summary>
-  static PropertyDefinition FileAs = new StringPropertyDefinition(
-      XmlElementNames.FileAs,
-      _ContactSchemaFieldUris.FileAs,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition FileAs = StringPropertyDefinition(
+    XmlElementNames.FileAs,
+    _ContactSchemaFieldUris.FileAs,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the FileAsMapping property.
   /// </summary>
   static PropertyDefinition FileAsMapping =
-      new GenericPropertyDefinition<enumerations.FileAsMapping>.withUriAndFlags(
-          XmlElementNames.FileAsMapping,
-          _ContactSchemaFieldUris.FileAsMapping,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<enumerations.FileAsMapping>.withUriAndFlags(
+        XmlElementNames.FileAsMapping,
+        _ContactSchemaFieldUris.FileAsMapping,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the DisplayName property.
   /// </summary>
-  static PropertyDefinition DisplayName = new StringPropertyDefinition(
-      XmlElementNames.DisplayName,
-      _ContactSchemaFieldUris.DisplayName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition DisplayName = StringPropertyDefinition(
+    XmlElementNames.DisplayName,
+    _ContactSchemaFieldUris.DisplayName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the GivenName property.
   /// </summary>
-  static PropertyDefinition GivenName = new StringPropertyDefinition(
-      XmlElementNames.GivenName,
-      _ContactSchemaFieldUris.GivenName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition GivenName = StringPropertyDefinition(
+    XmlElementNames.GivenName,
+    _ContactSchemaFieldUris.GivenName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Initials property.
   /// </summary>
-  static PropertyDefinition Initials = new StringPropertyDefinition(
-      XmlElementNames.Initials,
-      _ContactSchemaFieldUris.Initials,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Initials = StringPropertyDefinition(
+    XmlElementNames.Initials,
+    _ContactSchemaFieldUris.Initials,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the MiddleName property.
   /// </summary>
-  static PropertyDefinition MiddleName = new StringPropertyDefinition(
-      XmlElementNames.MiddleName,
-      _ContactSchemaFieldUris.MiddleName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition MiddleName = StringPropertyDefinition(
+    XmlElementNames.MiddleName,
+    _ContactSchemaFieldUris.MiddleName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the NickName property.
   /// </summary>
-  static PropertyDefinition NickName = new StringPropertyDefinition(
-      XmlElementNames.NickName,
-      _ContactSchemaFieldUris.NickName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition NickName = StringPropertyDefinition(
+    XmlElementNames.NickName,
+    _ContactSchemaFieldUris.NickName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the CompleteName property.
   /// </summary>
   static PropertyDefinition CompleteName =
-      new ComplexPropertyDefinition<complex.CompleteName>.withUriAndFlags(
-          XmlElementNames.CompleteName,
-          _ContactSchemaFieldUris.CompleteName,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new complex.CompleteName();
-  });
+      ComplexPropertyDefinition<complex.CompleteName>.withUriAndFlags(
+        XmlElementNames.CompleteName,
+        _ContactSchemaFieldUris.CompleteName,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return complex.CompleteName();
+        },
+      );
 
   /// <summary>
   /// Defines the CompanyName property.
   /// </summary>
-  static PropertyDefinition CompanyName = new StringPropertyDefinition(
-      XmlElementNames.CompanyName,
-      _ContactSchemaFieldUris.CompanyName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition CompanyName = StringPropertyDefinition(
+    XmlElementNames.CompanyName,
+    _ContactSchemaFieldUris.CompanyName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the EmailAddresses property.
   /// </summary>
   static PropertyDefinition EmailAddresses =
-      new ComplexPropertyDefinition<EmailAddressDictionary>.withUriAndFlags(
-          XmlElementNames.EmailAddresses,
-          _ContactSchemaFieldUris.EmailAddresses,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddressDictionary();
-  });
+      ComplexPropertyDefinition<EmailAddressDictionary>.withUriAndFlags(
+        XmlElementNames.EmailAddresses,
+        _ContactSchemaFieldUris.EmailAddresses,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddressDictionary();
+        },
+      );
 
   /// <summary>
   /// Defines the PhysicalAddresses property.
   /// </summary>
   static PropertyDefinition PhysicalAddresses =
-      new ComplexPropertyDefinition<PhysicalAddressDictionary>.withUriAndFlags(
-          XmlElementNames.PhysicalAddresses,
-          _ContactSchemaFieldUris.PhysicalAddresses,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new PhysicalAddressDictionary();
-  });
+      ComplexPropertyDefinition<PhysicalAddressDictionary>.withUriAndFlags(
+        XmlElementNames.PhysicalAddresses,
+        _ContactSchemaFieldUris.PhysicalAddresses,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return PhysicalAddressDictionary();
+        },
+      );
 
   /// <summary>
   /// Defines the PhoneNumbers property.
   /// </summary>
   static PropertyDefinition PhoneNumbers =
-      new ComplexPropertyDefinition<PhoneNumberDictionary>.withUriAndFlags(
-          XmlElementNames.PhoneNumbers,
-          _ContactSchemaFieldUris.PhoneNumbers,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new PhoneNumberDictionary();
-  });
+      ComplexPropertyDefinition<PhoneNumberDictionary>.withUriAndFlags(
+        XmlElementNames.PhoneNumbers,
+        _ContactSchemaFieldUris.PhoneNumbers,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return PhoneNumberDictionary();
+        },
+      );
 
   /// <summary>
   /// Defines the AssistantName property.
   /// </summary>
-  static PropertyDefinition AssistantName = new StringPropertyDefinition(
-      XmlElementNames.AssistantName,
-      _ContactSchemaFieldUris.AssistantName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition AssistantName = StringPropertyDefinition(
+    XmlElementNames.AssistantName,
+    _ContactSchemaFieldUris.AssistantName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Birthday property.
   /// </summary>
-  static PropertyDefinition Birthday = new DateTimePropertyDefinition.withUriAndFlags(
-      XmlElementNames.Birthday,
-      _ContactSchemaFieldUris.Birthday,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Birthday =
+      DateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.Birthday,
+        _ContactSchemaFieldUris.Birthday,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the BusinessHomePage property.
@@ -315,588 +336,713 @@ class ContactSchema extends ItemSchema {
   /// <remarks>
   /// Defined as anyURI in the EWS schema. String is fine here.
   /// </remarks>
-  static PropertyDefinition BusinessHomePage = new StringPropertyDefinition(
-      XmlElementNames.BusinessHomePage,
-      _ContactSchemaFieldUris.BusinessHomePage,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition BusinessHomePage = StringPropertyDefinition(
+    XmlElementNames.BusinessHomePage,
+    _ContactSchemaFieldUris.BusinessHomePage,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Children property.
   /// </summary>
-  static PropertyDefinition Children = new ComplexPropertyDefinition<StringList>.withUriAndFlags(
-      XmlElementNames.Children,
-      _ContactSchemaFieldUris.Children,
-      [
-        PropertyDefinitionFlags.AutoInstantiateOnRead,
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1, () {
-    return new StringList();
-  });
+  static PropertyDefinition Children =
+      ComplexPropertyDefinition<StringList>.withUriAndFlags(
+        XmlElementNames.Children,
+        _ContactSchemaFieldUris.Children,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return StringList();
+        },
+      );
 
   /// <summary>
   /// Defines the Companies property.
   /// </summary>
-  static PropertyDefinition Companies = new ComplexPropertyDefinition<StringList>.withUriAndFlags(
-      XmlElementNames.Companies,
-      _ContactSchemaFieldUris.Companies,
-      [
-        PropertyDefinitionFlags.AutoInstantiateOnRead,
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1, () {
-    return new StringList();
-  });
+  static PropertyDefinition Companies =
+      ComplexPropertyDefinition<StringList>.withUriAndFlags(
+        XmlElementNames.Companies,
+        _ContactSchemaFieldUris.Companies,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return StringList();
+        },
+      );
 
   /// <summary>
   /// Defines the ContactSource property.
   /// </summary>
   static PropertyDefinition ContactSource =
-      new GenericPropertyDefinition<complex.ContactSource>.withUriAndFlags(
-          XmlElementNames.ContactSource,
-          _ContactSchemaFieldUris.ContactSource,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<complex.ContactSource>.withUriAndFlags(
+        XmlElementNames.ContactSource,
+        _ContactSchemaFieldUris.ContactSource,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Department property.
   /// </summary>
-  static PropertyDefinition Department = new StringPropertyDefinition(
-      XmlElementNames.Department,
-      _ContactSchemaFieldUris.Department,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Department = StringPropertyDefinition(
+    XmlElementNames.Department,
+    _ContactSchemaFieldUris.Department,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Generation property.
   /// </summary>
-  static PropertyDefinition Generation = new StringPropertyDefinition(
-      XmlElementNames.Generation,
-      _ContactSchemaFieldUris.Generation,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Generation = StringPropertyDefinition(
+    XmlElementNames.Generation,
+    _ContactSchemaFieldUris.Generation,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ImAddresses property.
   /// </summary>
   static PropertyDefinition ImAddresses =
-      new ComplexPropertyDefinition<ImAddressDictionary>.withUriAndFlags(
-          XmlElementNames.ImAddresses,
-          _ContactSchemaFieldUris.ImAddresses,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ImAddressDictionary();
-  });
+      ComplexPropertyDefinition<ImAddressDictionary>.withUriAndFlags(
+        XmlElementNames.ImAddresses,
+        _ContactSchemaFieldUris.ImAddresses,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ImAddressDictionary();
+        },
+      );
 
   /// <summary>
   /// Defines the JobTitle property.
   /// </summary>
-  static PropertyDefinition JobTitle = new StringPropertyDefinition(
-      XmlElementNames.JobTitle,
-      _ContactSchemaFieldUris.JobTitle,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition JobTitle = StringPropertyDefinition(
+    XmlElementNames.JobTitle,
+    _ContactSchemaFieldUris.JobTitle,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Manager property.
   /// </summary>
-  static PropertyDefinition Manager = new StringPropertyDefinition(
-      XmlElementNames.Manager,
-      _ContactSchemaFieldUris.Manager,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Manager = StringPropertyDefinition(
+    XmlElementNames.Manager,
+    _ContactSchemaFieldUris.Manager,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Mileage property.
   /// </summary>
-  static PropertyDefinition Mileage = new StringPropertyDefinition(
-      XmlElementNames.Mileage,
-      _ContactSchemaFieldUris.Mileage,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Mileage = StringPropertyDefinition(
+    XmlElementNames.Mileage,
+    _ContactSchemaFieldUris.Mileage,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the OfficeLocation property.
   /// </summary>
-  static PropertyDefinition OfficeLocation = new StringPropertyDefinition(
-      XmlElementNames.OfficeLocation,
-      _ContactSchemaFieldUris.OfficeLocation,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition OfficeLocation = StringPropertyDefinition(
+    XmlElementNames.OfficeLocation,
+    _ContactSchemaFieldUris.OfficeLocation,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the PostalAddressIndex property.
   /// </summary>
-// static PropertyDefinition PostalAddressIndex =
-//            new GenericPropertyDefinition<PhysicalAddressIndex>(
-//                XmlElementNames.PostalAddressIndex,
-//                ContactSchemaFieldUris.PostalAddressIndex,
-//                [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate, PropertyDefinitionFlags.CanDelete, PropertyDefinitionFlags.CanFind],
-//                ExchangeVersion.Exchange2007_SP1);
+  // static PropertyDefinition PostalAddressIndex =
+  //            new GenericPropertyDefinition<PhysicalAddressIndex>(
+  //                XmlElementNames.PostalAddressIndex,
+  //                ContactSchemaFieldUris.PostalAddressIndex,
+  //                [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate, PropertyDefinitionFlags.CanDelete, PropertyDefinitionFlags.CanFind],
+  //                ExchangeVersion.Exchange2007_SP1);
 
   /// <summary>
   /// Defines the Profession property.
   /// </summary>
-  static PropertyDefinition Profession = new StringPropertyDefinition(
-      XmlElementNames.Profession,
-      _ContactSchemaFieldUris.Profession,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Profession = StringPropertyDefinition(
+    XmlElementNames.Profession,
+    _ContactSchemaFieldUris.Profession,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the SpouseName property.
   /// </summary>
-  static PropertyDefinition SpouseName = new StringPropertyDefinition(
-      XmlElementNames.SpouseName,
-      _ContactSchemaFieldUris.SpouseName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition SpouseName = StringPropertyDefinition(
+    XmlElementNames.SpouseName,
+    _ContactSchemaFieldUris.SpouseName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Surname property.
   /// </summary>
-  static PropertyDefinition Surname = new StringPropertyDefinition(
-      XmlElementNames.Surname,
-      _ContactSchemaFieldUris.Surname,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Surname = StringPropertyDefinition(
+    XmlElementNames.Surname,
+    _ContactSchemaFieldUris.Surname,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the WeddingAnniversary property.
   /// </summary>
-  static PropertyDefinition WeddingAnniversary = new DateTimePropertyDefinition.withUriAndFlags(
-      XmlElementNames.WeddingAnniversary,
-      _ContactSchemaFieldUris.WeddingAnniversary,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition WeddingAnniversary =
+      DateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.WeddingAnniversary,
+        _ContactSchemaFieldUris.WeddingAnniversary,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the HasPicture property.
   /// </summary>
-  static PropertyDefinition HasPicture = new BoolPropertyDefinition.withUriAndFlags(
-      XmlElementNames.HasPicture,
-      _ContactSchemaFieldUris.HasPicture,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010);
+  static PropertyDefinition HasPicture = BoolPropertyDefinition.withUriAndFlags(
+    XmlElementNames.HasPicture,
+    _ContactSchemaFieldUris.HasPicture,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010,
+  );
 
   /// <summary>
   /// Defines the PhoneticFullName property.
   /// </summary>
-  static PropertyDefinition PhoneticFullName = new StringPropertyDefinition(
-      XmlElementNames.PhoneticFullName,
-      _ContactSchemaFieldUris.PhoneticFullName,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition PhoneticFullName = StringPropertyDefinition(
+    XmlElementNames.PhoneticFullName,
+    _ContactSchemaFieldUris.PhoneticFullName,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the PhoneticFirstName property.
   /// </summary>
-  static PropertyDefinition PhoneticFirstName = new StringPropertyDefinition(
-      XmlElementNames.PhoneticFirstName,
-      _ContactSchemaFieldUris.PhoneticFirstName,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition PhoneticFirstName = StringPropertyDefinition(
+    XmlElementNames.PhoneticFirstName,
+    _ContactSchemaFieldUris.PhoneticFirstName,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the PhoneticLastName property.
   /// </summary>
-  static PropertyDefinition PhoneticLastName = new StringPropertyDefinition(
-      XmlElementNames.PhoneticLastName,
-      _ContactSchemaFieldUris.PhoneticLastName,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition PhoneticLastName = StringPropertyDefinition(
+    XmlElementNames.PhoneticLastName,
+    _ContactSchemaFieldUris.PhoneticLastName,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the Alias property.
   /// </summary>
-  static PropertyDefinition Alias = new StringPropertyDefinition(
-      XmlElementNames.Alias,
-      _ContactSchemaFieldUris.Alias,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition Alias = StringPropertyDefinition(
+    XmlElementNames.Alias,
+    _ContactSchemaFieldUris.Alias,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the Notes property.
   /// </summary>
-  static PropertyDefinition Notes = new StringPropertyDefinition(
-      XmlElementNames.Notes,
-      _ContactSchemaFieldUris.Notes,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition Notes = StringPropertyDefinition(
+    XmlElementNames.Notes,
+    _ContactSchemaFieldUris.Notes,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the Photo property.
   /// </summary>
-  static PropertyDefinition Photo = new ByteArrayPropertyDefinition(
-      XmlElementNames.Photo,
-      _ContactSchemaFieldUris.Photo,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition Photo = ByteArrayPropertyDefinition(
+    XmlElementNames.Photo,
+    _ContactSchemaFieldUris.Photo,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the UserSMIMECertificate property.
   /// </summary>
-// static PropertyDefinition UserSMIMECertificate =
-//            new ComplexPropertyDefinition<ByteArrayArray>(
-//                XmlElementNames.UserSMIMECertificate,
-//                ContactSchemaFieldUris.UserSMIMECertificate,
-//                [PropertyDefinitionFlags.CanFind],
-//                ExchangeVersion.Exchange2010_SP1,
-//                () { return new ByteArrayArray(); });
+  // static PropertyDefinition UserSMIMECertificate =
+  //            new ComplexPropertyDefinition<ByteArrayArray>(
+  //                XmlElementNames.UserSMIMECertificate,
+  //                ContactSchemaFieldUris.UserSMIMECertificate,
+  //                [PropertyDefinitionFlags.CanFind],
+  //                ExchangeVersion.Exchange2010_SP1,
+  //                () { return new ByteArrayArray(); });
 
   /// <summary>
   /// Defines the MSExchangeCertificate property.
   /// </summary>
-// static PropertyDefinition MSExchangeCertificate =
-//            new ComplexPropertyDefinition<ByteArrayArray>(
-//                XmlElementNames.MSExchangeCertificate,
-//                ContactSchemaFieldUris.MSExchangeCertificate,
-//                [PropertyDefinitionFlags.CanFind],
-//                ExchangeVersion.Exchange2010_SP1,
-//                () { return new ByteArrayArray(); });
+  // static PropertyDefinition MSExchangeCertificate =
+  //            new ComplexPropertyDefinition<ByteArrayArray>(
+  //                XmlElementNames.MSExchangeCertificate,
+  //                ContactSchemaFieldUris.MSExchangeCertificate,
+  //                [PropertyDefinitionFlags.CanFind],
+  //                ExchangeVersion.Exchange2010_SP1,
+  //                () { return new ByteArrayArray(); });
 
   /// <summary>
   /// Defines the DirectoryId property.
   /// </summary>
-  static PropertyDefinition DirectoryId = new StringPropertyDefinition(
-      XmlElementNames.DirectoryId,
-      _ContactSchemaFieldUris.DirectoryId,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2010_SP1);
+  static PropertyDefinition DirectoryId = StringPropertyDefinition(
+    XmlElementNames.DirectoryId,
+    _ContactSchemaFieldUris.DirectoryId,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2010_SP1,
+  );
 
   /// <summary>
   /// Defines the ManagerMailbox property.
   /// </summary>
   static PropertyDefinition ManagerMailbox =
-      new ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
-          XmlElementNames.ManagerMailbox,
-          _ContactSchemaFieldUris.ManagerMailbox,
-          XmlElementNames.Mailbox,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2010_SP1, () {
-    return new EmailAddress();
-  });
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.ManagerMailbox,
+        _ContactSchemaFieldUris.ManagerMailbox,
+        XmlElementNames.Mailbox,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2010_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the DirectReports property.
   /// </summary>
   static PropertyDefinition DirectReports =
-      new ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
-          XmlElementNames.DirectReports,
-          _ContactSchemaFieldUris.DirectReports,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2010_SP1, () {
-    return new EmailAddressCollection();
-  });
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.DirectReports,
+        _ContactSchemaFieldUris.DirectReports,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2010_SP1,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the EmailAddress1 property.
   /// </summary>
-  static IndexedPropertyDefinition EmailAddress1 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.EmailAddress, "EmailAddress1");
+  static IndexedPropertyDefinition EmailAddress1 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.EmailAddress,
+    "EmailAddress1",
+  );
 
   /// <summary>
   /// Defines the EmailAddress2 property.
   /// </summary>
-  static IndexedPropertyDefinition EmailAddress2 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.EmailAddress, "EmailAddress2");
+  static IndexedPropertyDefinition EmailAddress2 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.EmailAddress,
+    "EmailAddress2",
+  );
 
   /// <summary>
   /// Defines the EmailAddress3 property.
   /// </summary>
-  static IndexedPropertyDefinition EmailAddress3 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.EmailAddress, "EmailAddress3");
+  static IndexedPropertyDefinition EmailAddress3 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.EmailAddress,
+    "EmailAddress3",
+  );
 
   /// <summary>
   /// Defines the ImAddress1 property.
   /// </summary>
-  static IndexedPropertyDefinition ImAddress1 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.ImAddress, "ImAddress1");
+  static IndexedPropertyDefinition ImAddress1 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.ImAddress,
+    "ImAddress1",
+  );
 
   /// <summary>
   /// Defines the ImAddress2 property.
   /// </summary>
-  static IndexedPropertyDefinition ImAddress2 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.ImAddress, "ImAddress2");
+  static IndexedPropertyDefinition ImAddress2 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.ImAddress,
+    "ImAddress2",
+  );
 
   /// <summary>
   /// Defines the ImAddress3 property.
   /// </summary>
-  static IndexedPropertyDefinition ImAddress3 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.ImAddress, "ImAddress3");
+  static IndexedPropertyDefinition ImAddress3 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.ImAddress,
+    "ImAddress3",
+  );
 
   /// <summary>
   /// Defines the AssistentPhone property.
   /// </summary>
-  static IndexedPropertyDefinition AssistantPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "AssistantPhone");
+  static IndexedPropertyDefinition AssistantPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "AssistantPhone",
+  );
 
   /// <summary>
   /// Defines the BusinessFax property.
   /// </summary>
-  static IndexedPropertyDefinition BusinessFax =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "BusinessFax");
+  static IndexedPropertyDefinition BusinessFax = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "BusinessFax",
+  );
 
   /// <summary>
   /// Defines the BusinessPhone property.
   /// </summary>
-  static IndexedPropertyDefinition BusinessPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "BusinessPhone");
+  static IndexedPropertyDefinition BusinessPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "BusinessPhone",
+  );
 
   /// <summary>
   /// Defines the BusinessPhone2 property.
   /// </summary>
-  static IndexedPropertyDefinition BusinessPhone2 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "BusinessPhone2");
+  static IndexedPropertyDefinition BusinessPhone2 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "BusinessPhone2",
+  );
 
   /// <summary>
   /// Defines the Callback property.
   /// </summary>
-  static IndexedPropertyDefinition Callback =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "Callback");
+  static IndexedPropertyDefinition Callback = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "Callback",
+  );
 
   /// <summary>
   /// Defines the CarPhone property.
   /// </summary>
-  static IndexedPropertyDefinition CarPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "CarPhone");
+  static IndexedPropertyDefinition CarPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "CarPhone",
+  );
 
   /// <summary>
   /// Defines the CompanyMainPhone property.
   /// </summary>
-  static IndexedPropertyDefinition CompanyMainPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "CompanyMainPhone");
+  static IndexedPropertyDefinition CompanyMainPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "CompanyMainPhone",
+  );
 
   /// <summary>
   /// Defines the HomeFax property.
   /// </summary>
-  static IndexedPropertyDefinition HomeFax =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "HomeFax");
+  static IndexedPropertyDefinition HomeFax = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "HomeFax",
+  );
 
   /// <summary>
   /// Defines the HomePhone property.
   /// </summary>
-  static IndexedPropertyDefinition HomePhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "HomePhone");
+  static IndexedPropertyDefinition HomePhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "HomePhone",
+  );
 
   /// <summary>
   /// Defines the HomePhone2 property.
   /// </summary>
-  static IndexedPropertyDefinition HomePhone2 =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "HomePhone2");
+  static IndexedPropertyDefinition HomePhone2 = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "HomePhone2",
+  );
 
   /// <summary>
   /// Defines the Isdn property.
   /// </summary>
-  static IndexedPropertyDefinition Isdn =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "Isdn");
+  static IndexedPropertyDefinition Isdn = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "Isdn",
+  );
 
   /// <summary>
   /// Defines the MobilePhone property.
   /// </summary>
-  static IndexedPropertyDefinition MobilePhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "MobilePhone");
+  static IndexedPropertyDefinition MobilePhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "MobilePhone",
+  );
 
   /// <summary>
   /// Defines the OtherFax property.
   /// </summary>
-  static IndexedPropertyDefinition OtherFax =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "OtherFax");
+  static IndexedPropertyDefinition OtherFax = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "OtherFax",
+  );
 
   /// <summary>
   /// Defines the OtherTelephone property.
   /// </summary>
-  static IndexedPropertyDefinition OtherTelephone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "OtherTelephone");
+  static IndexedPropertyDefinition OtherTelephone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "OtherTelephone",
+  );
 
   /// <summary>
   /// Defines the Pager property.
   /// </summary>
-  static IndexedPropertyDefinition Pager =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "Pager");
+  static IndexedPropertyDefinition Pager = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "Pager",
+  );
 
   /// <summary>
   /// Defines the PrimaryPhone property.
   /// </summary>
-  static IndexedPropertyDefinition PrimaryPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "PrimaryPhone");
+  static IndexedPropertyDefinition PrimaryPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "PrimaryPhone",
+  );
 
   /// <summary>
   /// Defines the RadioPhone property.
   /// </summary>
-  static IndexedPropertyDefinition RadioPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "RadioPhone");
+  static IndexedPropertyDefinition RadioPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "RadioPhone",
+  );
 
   /// <summary>
   /// Defines the Telex property.
   /// </summary>
-  static IndexedPropertyDefinition Telex =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "Telex");
+  static IndexedPropertyDefinition Telex = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "Telex",
+  );
 
   /// <summary>
   /// Defines the TtyTddPhone property.
   /// </summary>
-  static IndexedPropertyDefinition TtyTddPhone =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhoneNumber, "TtyTddPhone");
+  static IndexedPropertyDefinition TtyTddPhone = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhoneNumber,
+    "TtyTddPhone",
+  );
 
   /// <summary>
   /// Defines the BusinessAddressStreet property.
   /// </summary>
   static IndexedPropertyDefinition BusinessAddressStreet =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressStreet, "Business");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressStreet,
+        "Business",
+      );
 
   /// <summary>
   /// Defines the BusinessAddressCity property.
   /// </summary>
   static IndexedPropertyDefinition BusinessAddressCity =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressCity, "Business");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressCity,
+        "Business",
+      );
 
   /// <summary>
   /// Defines the BusinessAddressState property.
   /// </summary>
   static IndexedPropertyDefinition BusinessAddressState =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressState, "Business");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressState,
+        "Business",
+      );
 
   /// <summary>
   /// Defines the BusinessAddressCountryOrRegion property.
   /// </summary>
-  static IndexedPropertyDefinition BusinessAddressCountryOrRegion = new IndexedPropertyDefinition(
-      _ContactSchemaFieldUris.PhysicalAddressCountryOrRegion, "Business");
+  static IndexedPropertyDefinition BusinessAddressCountryOrRegion =
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressCountryOrRegion,
+        "Business",
+      );
 
   /// <summary>
   /// Defines the BusinessAddressPostalCode property.
   /// </summary>
   static IndexedPropertyDefinition BusinessAddressPostalCode =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressPostalCode, "Business");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressPostalCode,
+        "Business",
+      );
 
   /// <summary>
   /// Defines the HomeAddressStreet property.
   /// </summary>
   static IndexedPropertyDefinition HomeAddressStreet =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressStreet, "Home");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressStreet,
+        "Home",
+      );
 
   /// <summary>
   /// Defines the HomeAddressCity property.
   /// </summary>
-  static IndexedPropertyDefinition HomeAddressCity =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressCity, "Home");
+  static IndexedPropertyDefinition HomeAddressCity = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhysicalAddressCity,
+    "Home",
+  );
 
   /// <summary>
   /// Defines the HomeAddressState property.
   /// </summary>
-  static IndexedPropertyDefinition HomeAddressState =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressState, "Home");
+  static IndexedPropertyDefinition HomeAddressState = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhysicalAddressState,
+    "Home",
+  );
 
   /// <summary>
   /// Defines the HomeAddressCountryOrRegion property.
   /// </summary>
   static IndexedPropertyDefinition HomeAddressCountryOrRegion =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressCountryOrRegion, "Home");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressCountryOrRegion,
+        "Home",
+      );
 
   /// <summary>
   /// Defines the HomeAddressPostalCode property.
   /// </summary>
   static IndexedPropertyDefinition HomeAddressPostalCode =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressPostalCode, "Home");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressPostalCode,
+        "Home",
+      );
 
   /// <summary>
   /// Defines the OtherAddressStreet property.
   /// </summary>
   static IndexedPropertyDefinition OtherAddressStreet =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressStreet, "Other");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressStreet,
+        "Other",
+      );
 
   /// <summary>
   /// Defines the OtherAddressCity property.
   /// </summary>
-  static IndexedPropertyDefinition OtherAddressCity =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressCity, "Other");
+  static IndexedPropertyDefinition OtherAddressCity = IndexedPropertyDefinition(
+    _ContactSchemaFieldUris.PhysicalAddressCity,
+    "Other",
+  );
 
   /// <summary>
   /// Defines the OtherAddressState property.
   /// </summary>
   static IndexedPropertyDefinition OtherAddressState =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressState, "Other");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressState,
+        "Other",
+      );
 
   /// <summary>
   /// Defines the OtherAddressCountryOrRegion property.
   /// </summary>
-  static IndexedPropertyDefinition OtherAddressCountryOrRegion = new IndexedPropertyDefinition(
-      _ContactSchemaFieldUris.PhysicalAddressCountryOrRegion, "Other");
+  static IndexedPropertyDefinition OtherAddressCountryOrRegion =
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressCountryOrRegion,
+        "Other",
+      );
 
   /// <summary>
   /// Defines the OtherAddressPostalCode property.
   /// </summary>
   static IndexedPropertyDefinition OtherAddressPostalCode =
-      new IndexedPropertyDefinition(_ContactSchemaFieldUris.PhysicalAddressPostalCode, "Other");
+      IndexedPropertyDefinition(
+        _ContactSchemaFieldUris.PhysicalAddressPostalCode,
+        "Other",
+      );
 
   // This must be declared after the property definitions
-  static ContactSchema Instance = new ContactSchema();
+  static ContactSchema Instance = ContactSchema();
 
   /// <summary>
   /// Registers properties.
@@ -908,90 +1054,90 @@ class ContactSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(FileAs);
-    this.RegisterProperty(FileAsMapping);
-    this.RegisterProperty(DisplayName);
-    this.RegisterProperty(GivenName);
-    this.RegisterProperty(Initials);
-    this.RegisterProperty(MiddleName);
-    this.RegisterProperty(NickName);
-    this.RegisterProperty(CompleteName);
-    this.RegisterProperty(CompanyName);
-    this.RegisterProperty(EmailAddresses);
-    this.RegisterProperty(PhysicalAddresses);
-    this.RegisterProperty(PhoneNumbers);
-    this.RegisterProperty(AssistantName);
-    this.RegisterProperty(Birthday);
-    this.RegisterProperty(BusinessHomePage);
-    this.RegisterProperty(Children);
-    this.RegisterProperty(Companies);
-    this.RegisterProperty(ContactSource);
-    this.RegisterProperty(Department);
-    this.RegisterProperty(Generation);
-    this.RegisterProperty(ImAddresses);
-    this.RegisterProperty(JobTitle);
-    this.RegisterProperty(Manager);
-    this.RegisterProperty(Mileage);
-    this.RegisterProperty(OfficeLocation);
-//    this.RegisterProperty(PostalAddressIndex);
-    this.RegisterProperty(Profession);
-    this.RegisterProperty(SpouseName);
-    this.RegisterProperty(Surname);
-    this.RegisterProperty(WeddingAnniversary);
-    this.RegisterProperty(HasPicture);
-    this.RegisterProperty(PhoneticFullName);
-    this.RegisterProperty(PhoneticFirstName);
-    this.RegisterProperty(PhoneticLastName);
-    this.RegisterProperty(Alias);
-    this.RegisterProperty(Notes);
-    this.RegisterProperty(Photo);
-//            this.RegisterProperty(UserSMIMECertificate);
-//            this.RegisterProperty(MSExchangeCertificate);
-    this.RegisterProperty(DirectoryId);
-    this.RegisterProperty(ManagerMailbox);
-    this.RegisterProperty(DirectReports);
+    RegisterProperty(FileAs);
+    RegisterProperty(FileAsMapping);
+    RegisterProperty(DisplayName);
+    RegisterProperty(GivenName);
+    RegisterProperty(Initials);
+    RegisterProperty(MiddleName);
+    RegisterProperty(NickName);
+    RegisterProperty(CompleteName);
+    RegisterProperty(CompanyName);
+    RegisterProperty(EmailAddresses);
+    RegisterProperty(PhysicalAddresses);
+    RegisterProperty(PhoneNumbers);
+    RegisterProperty(AssistantName);
+    RegisterProperty(Birthday);
+    RegisterProperty(BusinessHomePage);
+    RegisterProperty(Children);
+    RegisterProperty(Companies);
+    RegisterProperty(ContactSource);
+    RegisterProperty(Department);
+    RegisterProperty(Generation);
+    RegisterProperty(ImAddresses);
+    RegisterProperty(JobTitle);
+    RegisterProperty(Manager);
+    RegisterProperty(Mileage);
+    RegisterProperty(OfficeLocation);
+    //    this.RegisterProperty(PostalAddressIndex);
+    RegisterProperty(Profession);
+    RegisterProperty(SpouseName);
+    RegisterProperty(Surname);
+    RegisterProperty(WeddingAnniversary);
+    RegisterProperty(HasPicture);
+    RegisterProperty(PhoneticFullName);
+    RegisterProperty(PhoneticFirstName);
+    RegisterProperty(PhoneticLastName);
+    RegisterProperty(Alias);
+    RegisterProperty(Notes);
+    RegisterProperty(Photo);
+    //            this.RegisterProperty(UserSMIMECertificate);
+    //            this.RegisterProperty(MSExchangeCertificate);
+    RegisterProperty(DirectoryId);
+    RegisterProperty(ManagerMailbox);
+    RegisterProperty(DirectReports);
 
-    this.RegisterIndexedProperty(EmailAddress1);
-    this.RegisterIndexedProperty(EmailAddress2);
-    this.RegisterIndexedProperty(EmailAddress3);
-    this.RegisterIndexedProperty(ImAddress1);
-    this.RegisterIndexedProperty(ImAddress2);
-    this.RegisterIndexedProperty(ImAddress3);
-    this.RegisterIndexedProperty(AssistantPhone);
-    this.RegisterIndexedProperty(BusinessFax);
-    this.RegisterIndexedProperty(BusinessPhone);
-    this.RegisterIndexedProperty(BusinessPhone2);
-    this.RegisterIndexedProperty(Callback);
-    this.RegisterIndexedProperty(CarPhone);
-    this.RegisterIndexedProperty(CompanyMainPhone);
-    this.RegisterIndexedProperty(HomeFax);
-    this.RegisterIndexedProperty(HomePhone);
-    this.RegisterIndexedProperty(HomePhone2);
-    this.RegisterIndexedProperty(Isdn);
-    this.RegisterIndexedProperty(MobilePhone);
-    this.RegisterIndexedProperty(OtherFax);
-    this.RegisterIndexedProperty(OtherTelephone);
-    this.RegisterIndexedProperty(Pager);
-    this.RegisterIndexedProperty(PrimaryPhone);
-    this.RegisterIndexedProperty(RadioPhone);
-    this.RegisterIndexedProperty(Telex);
-    this.RegisterIndexedProperty(TtyTddPhone);
-    this.RegisterIndexedProperty(BusinessAddressStreet);
-    this.RegisterIndexedProperty(BusinessAddressCity);
-    this.RegisterIndexedProperty(BusinessAddressState);
-    this.RegisterIndexedProperty(BusinessAddressCountryOrRegion);
-    this.RegisterIndexedProperty(BusinessAddressPostalCode);
-    this.RegisterIndexedProperty(HomeAddressStreet);
-    this.RegisterIndexedProperty(HomeAddressCity);
-    this.RegisterIndexedProperty(HomeAddressState);
-    this.RegisterIndexedProperty(HomeAddressCountryOrRegion);
-    this.RegisterIndexedProperty(HomeAddressPostalCode);
-    this.RegisterIndexedProperty(OtherAddressStreet);
-    this.RegisterIndexedProperty(OtherAddressCity);
-    this.RegisterIndexedProperty(OtherAddressState);
-    this.RegisterIndexedProperty(OtherAddressCountryOrRegion);
-    this.RegisterIndexedProperty(OtherAddressPostalCode);
+    RegisterIndexedProperty(EmailAddress1);
+    RegisterIndexedProperty(EmailAddress2);
+    RegisterIndexedProperty(EmailAddress3);
+    RegisterIndexedProperty(ImAddress1);
+    RegisterIndexedProperty(ImAddress2);
+    RegisterIndexedProperty(ImAddress3);
+    RegisterIndexedProperty(AssistantPhone);
+    RegisterIndexedProperty(BusinessFax);
+    RegisterIndexedProperty(BusinessPhone);
+    RegisterIndexedProperty(BusinessPhone2);
+    RegisterIndexedProperty(Callback);
+    RegisterIndexedProperty(CarPhone);
+    RegisterIndexedProperty(CompanyMainPhone);
+    RegisterIndexedProperty(HomeFax);
+    RegisterIndexedProperty(HomePhone);
+    RegisterIndexedProperty(HomePhone2);
+    RegisterIndexedProperty(Isdn);
+    RegisterIndexedProperty(MobilePhone);
+    RegisterIndexedProperty(OtherFax);
+    RegisterIndexedProperty(OtherTelephone);
+    RegisterIndexedProperty(Pager);
+    RegisterIndexedProperty(PrimaryPhone);
+    RegisterIndexedProperty(RadioPhone);
+    RegisterIndexedProperty(Telex);
+    RegisterIndexedProperty(TtyTddPhone);
+    RegisterIndexedProperty(BusinessAddressStreet);
+    RegisterIndexedProperty(BusinessAddressCity);
+    RegisterIndexedProperty(BusinessAddressState);
+    RegisterIndexedProperty(BusinessAddressCountryOrRegion);
+    RegisterIndexedProperty(BusinessAddressPostalCode);
+    RegisterIndexedProperty(HomeAddressStreet);
+    RegisterIndexedProperty(HomeAddressCity);
+    RegisterIndexedProperty(HomeAddressState);
+    RegisterIndexedProperty(HomeAddressCountryOrRegion);
+    RegisterIndexedProperty(HomeAddressPostalCode);
+    RegisterIndexedProperty(OtherAddressStreet);
+    RegisterIndexedProperty(OtherAddressCity);
+    RegisterIndexedProperty(OtherAddressState);
+    RegisterIndexedProperty(OtherAddressCountryOrRegion);
+    RegisterIndexedProperty(OtherAddressPostalCode);
   }
 
-  ContactSchema() : super() {}
+  ContactSchema() : super();
 }

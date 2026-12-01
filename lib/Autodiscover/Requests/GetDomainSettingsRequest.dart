@@ -36,8 +36,6 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/misc/StringUtils.dart';
 
-import '../AutodiscoverService.dart';
-
 /// <summary>
 /// Represents a GetDomainSettings request.
 /// </summary>
@@ -47,8 +45,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /// </summary>
   /* private */
   static const String GetDomainSettingsActionUri =
-      EwsUtilities.AutodiscoverSoapNamespace +
-          "/Autodiscover/GetDomainSettings";
+      "${EwsUtilities.AutodiscoverSoapNamespace}/Autodiscover/GetDomainSettings";
 
   List<String>? _domains;
 
@@ -61,8 +58,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /// </summary>
   /// <param name="service">Autodiscover service associated with this request.</param>
   /// <param name="url">URL of Autodiscover service.</param>
-  GetDomainSettingsRequest(AutodiscoverService service, Uri? url)
-      : super(service, url) {}
+  GetDomainSettingsRequest(super.service, super.url);
 
   /// <summary>
   /// Validates the request.
@@ -71,23 +67,24 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   void Validate() {
     super.Validate();
 
-    EwsUtilities.ValidateParam(this.Domains, "domains");
-    EwsUtilities.ValidateParam(this.Settings, "settings");
+    EwsUtilities.ValidateParam(Domains, "domains");
+    EwsUtilities.ValidateParam(Settings, "settings");
 
-    if (this.Settings!.length == 0) {
-      throw new ServiceValidationException(
-          "Strings.InvalidAutodiscoverSettingsCount");
+    if (Settings!.isEmpty) {
+      throw ServiceValidationException(
+        "Strings.InvalidAutodiscoverSettingsCount",
+      );
     }
 
-    if (_domains!.length == 0) {
-      throw new ServiceValidationException(
-          "Strings.InvalidAutodiscoverDomainsCount");
+    if (_domains!.isEmpty) {
+      throw ServiceValidationException(
+        "Strings.InvalidAutodiscoverDomainsCount",
+      );
     }
 
-    for (String domain in this._domains!) {
+    for (String domain in _domains!) {
       if (StringUtils.IsNullOrEmpty(domain)) {
-        throw new ServiceValidationException(
-            "Strings.InvalidAutodiscoverDomain");
+        throw ServiceValidationException("Strings.InvalidAutodiscoverDomain");
       }
     }
   }
@@ -98,9 +95,9 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /// <returns></returns>
   Future<GetDomainSettingsResponseCollection> Execute() async {
     GetDomainSettingsResponseCollection responses =
-        (await this.InternalExecute()) as GetDomainSettingsResponseCollection;
+        (await InternalExecute()) as GetDomainSettingsResponseCollection;
     if (responses.ErrorCode == AutodiscoverErrorCode.NoError) {
-      this.PostProcessResponses(responses);
+      PostProcessResponses(responses);
     }
     return responses;
   }
@@ -113,7 +110,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   void PostProcessResponses(GetDomainSettingsResponseCollection responses) {
     // Note:The response collection may not include all of the requested domains if the request has been throttled.
     for (int index = 0; index < responses.Count; index++) {
-      responses[index].Domain = this.Domains![index];
+      responses[index].Domain = Domains![index];
     }
   }
 
@@ -150,7 +147,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /// <returns>AutodiscoverResponse</returns>
   @override
   AutodiscoverResponse CreateServiceResponse() {
-    return new GetDomainSettingsResponseCollection();
+    return GetDomainSettingsResponseCollection();
   }
 
   /// <summary>
@@ -160,9 +157,10 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.AutodiscoverSoapNamespacePrefix,
-        EwsUtilities.AutodiscoverSoapNamespace);
+      "xmlns",
+      EwsUtilities.AutodiscoverSoapNamespacePrefix,
+      EwsUtilities.AutodiscoverSoapNamespace,
+    );
   }
 
   /// <summary>
@@ -172,31 +170,46 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, XmlElementNames.Request);
+      XmlNamespace.Autodiscover,
+      XmlElementNames.Request,
+    );
 
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, XmlElementNames.Domains);
+      XmlNamespace.Autodiscover,
+      XmlElementNames.Domains,
+    );
 
-    for (String domain in this.Domains!) {
+    for (String domain in Domains!) {
       if (!StringUtils.IsNullOrEmpty(domain)) {
         writer.WriteElementValueWithNamespace(
-            XmlNamespace.Autodiscover, XmlElementNames.Domain, domain);
+          XmlNamespace.Autodiscover,
+          XmlElementNames.Domain,
+          domain,
+        );
       }
     }
     writer.WriteEndElement(); // Domains
 
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, XmlElementNames.RequestedSettings);
+      XmlNamespace.Autodiscover,
+      XmlElementNames.RequestedSettings,
+    );
     for (DomainSettingName setting in _settings!) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Autodiscover, XmlElementNames.Setting, setting);
+        XmlNamespace.Autodiscover,
+        XmlElementNames.Setting,
+        setting,
+      );
     }
 
     writer.WriteEndElement(); // RequestedSettings
 
-    if (this._requestedVersion != null) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Autodiscover,
-          XmlElementNames.RequestedVersion, this._requestedVersion);
+    if (_requestedVersion != null) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Autodiscover,
+        XmlElementNames.RequestedVersion,
+        _requestedVersion,
+      );
     }
 
     writer.WriteEndElement(); // Request
@@ -205,21 +218,21 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /// <summary>
   /// Gets or sets the domains.
   /// </summary>
-  List<String>? get Domains => this._domains;
+  List<String>? get Domains => _domains;
 
-  set Domains(List<String>? value) => this._domains = value;
+  set Domains(List<String>? value) => _domains = value;
 
   /// <summary>
   /// Gets or sets the settings.
   /// </summary>
-  List<DomainSettingName>? get Settings => this._settings;
+  List<DomainSettingName>? get Settings => _settings;
 
-  set Settings(List<DomainSettingName>? value) => this._settings = value;
+  set Settings(List<DomainSettingName>? value) => _settings = value;
 
   /// <summary>
   /// Gets or sets the RequestedVersion.
   /// </summary>
-  ExchangeVersion? get RequestedVersion => this._requestedVersion;
+  ExchangeVersion? get RequestedVersion => _requestedVersion;
 
-  set RequestedVersion(ExchangeVersion? value) => this._requestedVersion = value;
+  set RequestedVersion(ExchangeVersion? value) => _requestedVersion = value;
 }

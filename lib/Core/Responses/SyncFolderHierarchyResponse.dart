@@ -23,7 +23,6 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/Responses/SyncResponse.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -37,7 +36,7 @@ class SyncFolderHierarchyResponse extends SyncResponse<Folder, FolderChange> {
   /// Initializes a new instance of the <see cref="SyncFolderHierarchyResponse"/> class.
   /// </summary>
   /// <param name="propertySet">Property set.</param>
-  SyncFolderHierarchyResponse(PropertySet? propertySet) : super(propertySet) {}
+  SyncFolderHierarchyResponse(super.propertySet);
 
   /// <summary>
   /// Gets the name of the includes last in range XML element.
@@ -54,7 +53,7 @@ class SyncFolderHierarchyResponse extends SyncResponse<Folder, FolderChange> {
   /// <returns>FolderChange instance</returns>
   @override
   FolderChange CreateChangeInstance() {
-    return new FolderChange();
+    return FolderChange();
   }
 
   /// <summary>

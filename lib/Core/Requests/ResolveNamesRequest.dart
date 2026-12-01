@@ -45,8 +45,8 @@ import '../XmlElementNames.dart';
 /// </summary>
 class ResolveNamesRequest
     extends MultiResponseServiceRequest<ResolveNamesResponse> {
-  static LazyMember<Map<ResolveNameSearchLocation, String>> _searchScopeMap =
-      new LazyMember<Map<ResolveNameSearchLocation, String>>(() {
+  static final LazyMember<Map<ResolveNameSearchLocation, String>>
+  _searchScopeMap = LazyMember<Map<ResolveNameSearchLocation, String>>(() {
     return {
       ResolveNameSearchLocation.DirectoryOnly: "ActiveDirectory",
       ResolveNameSearchLocation.DirectoryThenContacts:
@@ -61,7 +61,7 @@ class ResolveNamesRequest
   bool? _returnFullContactData;
   ResolveNameSearchLocation? _searchLocation;
   PropertySet? _contactDataPropertySet;
-  FolderIdWrapperList _parentFolderIds = new FolderIdWrapperList();
+  final FolderIdWrapperList _parentFolderIds = FolderIdWrapperList();
 
   /// <summary>
   /// Asserts the valid.
@@ -69,8 +69,7 @@ class ResolveNamesRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateNonBlankStringParam(
-        this.NameToResolve, "NameToResolve");
+    EwsUtilities.ValidateNonBlankStringParam(NameToResolve, "NameToResolve");
   }
 
   /// <summary>
@@ -81,8 +80,10 @@ class ResolveNamesRequest
   /// <returns>Service response.</returns>
   @override
   ResolveNamesResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ResolveNamesResponse(service);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ResolveNamesResponse(service);
   }
 
   /// <summary>
@@ -117,7 +118,7 @@ class ResolveNamesRequest
   /// </summary>
   /// <param name="service">The service.</param>
   ResolveNamesRequest(ExchangeService service)
-      : super(service, ServiceErrorHandling.ThrowOnError) {}
+    : super(service, ServiceErrorHandling.ThrowOnError);
 
   /// <summary>
   /// Gets the expected response message count.
@@ -135,29 +136,35 @@ class ResolveNamesRequest
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     writer.WriteAttributeValue(
-        XmlAttributeNames.ReturnFullContactData, this.ReturnFullContactData);
+      XmlAttributeNames.ReturnFullContactData,
+      ReturnFullContactData,
+    );
 
-    String? searchScope = null;
+    String? searchScope;
 
-    searchScope = _searchScopeMap.Member![this.SearchLocation!];
+    searchScope = _searchScopeMap.Member![SearchLocation!];
 
     EwsUtilities.Assert(
-        !StringUtils.IsNullOrEmpty(searchScope),
-        "ResolveNameRequest.WriteAttributesToXml",
-        "The specified search location cannot be mapped to an EWS search scope.");
+      !StringUtils.IsNullOrEmpty(searchScope),
+      "ResolveNameRequest.WriteAttributesToXml",
+      "The specified search location cannot be mapped to an EWS search scope.",
+    );
 
-    String? propertySet = null;
-    if (this._contactDataPropertySet != null) {
-      propertySet = PropertySet.DefaultPropertySetMap
-          .Member![this._contactDataPropertySet!.BasePropertySet!];
+    String? propertySet;
+    if (_contactDataPropertySet != null) {
+      propertySet = PropertySet
+          .DefaultPropertySetMap
+          .Member![_contactDataPropertySet!.BasePropertySet!];
     }
 
-    if (!this.Service.Exchange2007CompatibilityMode) {
+    if (!Service.Exchange2007CompatibilityMode) {
       writer.WriteAttributeValue(XmlAttributeNames.SearchScope, searchScope);
     }
     if (!StringUtils.IsNullOrEmpty(propertySet)) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.ContactDataShape, propertySet);
+        XmlAttributeNames.ContactDataShape,
+        propertySet,
+      );
     }
   }
 
@@ -167,11 +174,17 @@ class ResolveNamesRequest
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.ParentFolderIds.WriteToXml(
-        writer, XmlNamespace.Messages, XmlElementNames.ParentFolderIds);
+    ParentFolderIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.ParentFolderIds,
+    );
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Messages,
-        XmlElementNames.UnresolvedEntry, this.NameToResolve);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.UnresolvedEntry,
+      NameToResolve,
+    );
   }
 
   /// <summary>
@@ -187,9 +200,9 @@ class ResolveNamesRequest
   /// Gets or sets the name to resolve.
   /// </summary>
   /// <value>The name to resolve.</value>
-  String? get NameToResolve => this._nameToResolve;
+  String? get NameToResolve => _nameToResolve;
 
-  set NameToResolve(String? value) => this._nameToResolve = value;
+  set NameToResolve(String? value) => _nameToResolve = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether to return full contact data or not.
@@ -197,31 +210,31 @@ class ResolveNamesRequest
   /// <value>
   ///     <c>true</c> if should return full contact data; otherwise, <c>false</c>.
   /// </value>
-  bool? get ReturnFullContactData => this._returnFullContactData;
+  bool? get ReturnFullContactData => _returnFullContactData;
 
-  set ReturnFullContactData(bool? value) => this._returnFullContactData = value;
+  set ReturnFullContactData(bool? value) => _returnFullContactData = value;
 
   /// <summary>
   /// Gets or sets the search location.
   /// </summary>
   /// <value>The search scope.</value>
-  ResolveNameSearchLocation? get SearchLocation => this._searchLocation;
+  ResolveNameSearchLocation? get SearchLocation => _searchLocation;
 
   set SearchLocation(ResolveNameSearchLocation? value) =>
-      this._searchLocation = value;
+      _searchLocation = value;
 
   /// <summary>
   /// Gets or sets the PropertySet for Contact Data
   /// </summary>
   /// <value>The PropertySet</value>
-  PropertySet? get ContactDataPropertySet => this._contactDataPropertySet;
+  PropertySet? get ContactDataPropertySet => _contactDataPropertySet;
 
   set ContactDataPropertySet(PropertySet? value) =>
-      this._contactDataPropertySet = value;
+      _contactDataPropertySet = value;
 
   /// <summary>
   /// Gets the parent folder ids.
   /// </summary>
   /// <value>The parent folder ids.</value>
-  FolderIdWrapperList get ParentFolderIds => this._parentFolderIds;
+  FolderIdWrapperList get ParentFolderIds => _parentFolderIds;
 }

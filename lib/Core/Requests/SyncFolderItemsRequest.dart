@@ -52,7 +52,7 @@ class SyncFolderItemsRequest
 
   String? _syncState;
 
-  ItemIdWrapperList _ignoredItemIds = new ItemIdWrapperList();
+  final ItemIdWrapperList _ignoredItemIds = ItemIdWrapperList();
 
   int _maxChangesReturned = 100;
 
@@ -63,7 +63,7 @@ class SyncFolderItemsRequest
   /// </summary>
   /// <param name="service">The service.</param>
   SyncFolderItemsRequest(ExchangeService service)
-      : super(service, ServiceErrorHandling.ThrowOnError) {}
+    : super(service, ServiceErrorHandling.ThrowOnError);
 
   /// <summary>
   /// Creates service response.
@@ -73,8 +73,10 @@ class SyncFolderItemsRequest
   /// <returns>Service response.</returns>
   @override
   SyncFolderItemsResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new SyncFolderItemsResponse(this.PropertySet);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return SyncFolderItemsResponse(PropertySet);
   }
 
   /// <summary>
@@ -119,18 +121,16 @@ class SyncFolderItemsRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.PropertySet, "PropertySet");
-    EwsUtilities.ValidateParam(this.SyncFolderId, "SyncFolderId");
-    this
-        .SyncFolderId!
-        .ValidateExchangeVersion(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParam(PropertySet, "PropertySet");
+    EwsUtilities.ValidateParam(SyncFolderId, "SyncFolderId");
+    SyncFolderId!.ValidateExchangeVersion(Service.RequestedServerVersion);
 
     // SyncFolderItemsScope enum was introduced with Exchange2010.  Only
     // value NormalItems is valid with previous server versions.
-    if (this.Service.RequestedServerVersion.index <
+    if (Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2010.index &&
-        this._syncScope != SyncFolderItemsScope.NormalItems) {
-      throw new ServiceVersionException("""string.Format(
+        _syncScope != SyncFolderItemsScope.NormalItems) {
+      throw ServiceVersionException("""string.Format(
                                   Strings.EnumValueIncompatibleWithRequestVersion,
                                   this.syncScope.ToString(),
                                   this.syncScope.GetType().Name,
@@ -138,17 +138,17 @@ class SyncFolderItemsRequest
     }
 
     // NumberOfDays was introduced with Exchange 2013.
-    if (this.Service.RequestedServerVersion.index <
+    if (Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index &&
-        this.NumberOfDays != 0) {
-      throw new ServiceVersionException("""string.Format(
+        NumberOfDays != 0) {
+      throw ServiceVersionException("""string.Format(
                                   Strings.ParameterIncompatibleWithRequestVersion,
                                   "numberOfDays",
                                   ExchangeVersion.Exchange2013)""");
     }
 
     // SyncFolderItems can only handle summary properties
-    this.PropertySet!.ValidateForRequest(this, true /*summaryPropertiesOnly*/);
+    PropertySet!.ValidateForRequest(this, true /*summaryPropertiesOnly*/);
   }
 
   /// <summary>
@@ -157,32 +157,48 @@ class SyncFolderItemsRequest
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.PropertySet!.WriteToXml(writer, ServiceObjectType.Item);
+    PropertySet!.WriteToXml(writer, ServiceObjectType.Item);
 
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.SyncFolderId);
-    this.SyncFolderId!.WriteToXmlElemenetName(writer);
+      XmlNamespace.Messages,
+      XmlElementNames.SyncFolderId,
+    );
+    SyncFolderId!.WriteToXmlElemenetName(writer);
     writer.WriteEndElement();
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.SyncState, this.SyncState);
+      XmlNamespace.Messages,
+      XmlElementNames.SyncState,
+      SyncState,
+    );
 
-    this
-        .IgnoredItemIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.Ignore);
+    IgnoredItemIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.Ignore,
+    );
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Messages,
-        XmlElementNames.MaxChangesReturned, this.MaxChangesReturned);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.MaxChangesReturned,
+      MaxChangesReturned,
+    );
 
-    if (this.Service.RequestedServerVersion.index >=
+    if (Service.RequestedServerVersion.index >=
         ExchangeVersion.Exchange2010.index) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.SyncScope, this._syncScope);
+        XmlNamespace.Messages,
+        XmlElementNames.SyncScope,
+        _syncScope,
+      );
     }
 
-    if (this.NumberOfDays != 0) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Messages,
-          XmlElementNames.NumberOfDays, this._numberOfDays);
+    if (NumberOfDays != 0) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Messages,
+        XmlElementNames.NumberOfDays,
+        _numberOfDays,
+      );
     }
   }
 
@@ -199,61 +215,65 @@ class SyncFolderItemsRequest
   /// Gets or sets the property set.
   /// </summary>
   /// <value>The property set.</value>
-  core.PropertySet? get PropertySet => this._propertySet;
+  core.PropertySet? get PropertySet => _propertySet;
 
   set PropertySet(core.PropertySet? value) {
-    this._propertySet = value;
+    _propertySet = value;
   }
 
   /// <summary>
   /// Gets or sets the sync folder id.
   /// </summary>
   /// <value>The sync folder id.</value>
-  FolderId? get SyncFolderId => this._syncFolderId;
+  FolderId? get SyncFolderId => _syncFolderId;
 
   set SyncFolderId(FolderId? value) {
-    this._syncFolderId = value;
+    _syncFolderId = value;
   }
 
   /// <summary>
   /// Gets or sets the scope of the sync.
   /// </summary>
   /// <value>The scope of the sync.</value>
-  SyncFolderItemsScope? get SyncScope => this._syncScope;
+  SyncFolderItemsScope? get SyncScope => _syncScope;
 
   set SyncScope(SyncFolderItemsScope? value) {
-    this._syncScope = value;
+    _syncScope = value;
   }
 
   /// <summary>
   /// Gets or sets the state of the sync.
   /// </summary>
   /// <value>The state of the sync.</value>
-  String? get SyncState => this._syncState;
+  String? get SyncState => _syncState;
 
   set SyncState(String? value) {
-    this._syncState = value;
+    _syncState = value;
   }
 
   /// <summary>
   /// Gets the list of ignored item ids.
   /// </summary>
   /// <value>The ignored item ids.</value>
-  ItemIdWrapperList get IgnoredItemIds => this._ignoredItemIds;
+  ItemIdWrapperList get IgnoredItemIds => _ignoredItemIds;
 
   /// <summary>
   /// Gets or sets the maximum number of changes returned by SyncFolderItems.
   /// Values must be between 1 and 512.
   /// Default is 100.
   /// </summary>
-  int get MaxChangesReturned => this._maxChangesReturned;
+  int get MaxChangesReturned => _maxChangesReturned;
 
   set MaxChangesReturned(int value) {
     if (value >= 1 && value <= 512) {
-      this._maxChangesReturned = value;
+      _maxChangesReturned = value;
     } else {
-      throw new RangeError.range(
-          value, 1, 512, "Strings.MaxChangesMustBeBetween1And512");
+      throw RangeError.range(
+        value,
+        1,
+        512,
+        "Strings.MaxChangesMustBeBetween1And512",
+      );
     }
   }
 
@@ -262,13 +282,13 @@ class SyncFolderItemsRequest
   /// Zero means return all content.
   /// Default is zero.
   /// </summary>
-  int get NumberOfDays => this._numberOfDays;
+  int get NumberOfDays => _numberOfDays;
 
   set NumberOfDays(int value) {
     if (value >= 0) {
-      this._numberOfDays = value;
+      _numberOfDays = value;
     } else {
-      throw new RangeError("Strings.NumberOfDaysMustBePositive");
+      throw RangeError("Strings.NumberOfDaysMustBePositive");
     }
   }
 }

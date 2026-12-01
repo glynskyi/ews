@@ -27,7 +27,6 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/FolderTraversal.dart';
-import 'package:ews/Enumerations/OffsetBasePoint.dart';
 import 'package:ews/Enumerations/ServiceObjectType.dart';
 import 'package:ews/Search/PagedView.dart';
 
@@ -61,22 +60,22 @@ class FolderView extends PagedView {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Traversal, this.Traversal);
+    writer.WriteAttributeValue(XmlAttributeNames.Traversal, Traversal);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderView"/> class.
   /// </summary>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
-  FolderView.withPageSize(int pageSize) : super.withPageSize(pageSize);
+  FolderView.withPageSize(super.pageSize) : super.withPageSize();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderView"/> class.
   /// </summary>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   /// <param name="offset">The offset of the view from the base point.</param>
-  FolderView.withPageSizeAndOffset(int pageSize, int offset)
-      : super.withPageSizeAndOffset(pageSize, offset);
+  FolderView.withPageSizeAndOffset(super.pageSize, super.offset)
+    : super.withPageSizeAndOffset();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderView"/> class.
@@ -85,14 +84,15 @@ class FolderView extends PagedView {
   /// <param name="offset">The offset of the view from the base point.</param>
   /// <param name="offsetBasePoint">The base point of the offset.</param>
   FolderView.withPageSizeAndOffsetAndBasePoint(
-      int pageSize, int offset, OffsetBasePoint offsetBasePoint)
-      : super.withPageSizeAndOffsetAndBasePoint(
-            pageSize, offset, offsetBasePoint) {}
+    super.pageSize,
+    super.offset,
+    super.offsetBasePoint,
+  ) : super.withPageSizeAndOffsetAndBasePoint();
 
   /// <summary>
   /// Gets or sets the search traversal mode. Defaults to FolderTraversal.Shallow.
   /// </summary>
-  FolderTraversal? get Traversal => this._traversal;
+  FolderTraversal? get Traversal => _traversal;
 
-  set Traversal(FolderTraversal? value) => this._traversal = value;
+  set Traversal(FolderTraversal? value) => _traversal = value;
 }

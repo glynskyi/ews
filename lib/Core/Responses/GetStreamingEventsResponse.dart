@@ -45,14 +45,14 @@ enum ConnectionStatus {
   /// <summary>
   /// Server is closing the connection.
   /// </summary>
-  Closed
+  Closed,
 }
 
 /// <summary>
 /// Represents the response to a subscription event retrieval operation.
 /// </summary>
 class GetStreamingEventsResponse extends ServiceResponse {
-  GetStreamingEventsResults _results = new GetStreamingEventsResults();
+  final GetStreamingEventsResults _results = GetStreamingEventsResults();
 
   late HangingServiceRequestBase _request;
 
@@ -61,8 +61,8 @@ class GetStreamingEventsResponse extends ServiceResponse {
   /// </summary>
   /// <param name="request">Request to disconnect when we get a close message.</param>
   GetStreamingEventsResponse(HangingServiceRequestBase request) : super() {
-    this.ErrorSubscriptionIds = <String?>[];
-    this._request = request;
+    ErrorSubscriptionIds = <String?>[];
+    _request = request;
   }
 
   /// <summary>
@@ -76,15 +76,18 @@ class GetStreamingEventsResponse extends ServiceResponse {
     await reader.Read();
 
     if (reader.LocalName == XmlElementNames.Notifications) {
-      await this._results.LoadFromXml(reader);
+      await _results.LoadFromXml(reader);
     } else if (reader.LocalName == XmlElementNames.ConnectionStatus) {
       String? connectionStatus = await reader.ReadElementValueWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.ConnectionStatus);
+        XmlNamespace.Messages,
+        XmlElementNames.ConnectionStatus,
+      );
 
       if (EnumToString.parse(ConnectionStatus.Closed) == connectionStatus) {
-        await this
-            ._request
-            .DisconnectWithReason(HangingRequestDisconnectReason.Clean, null);
+        await _request.DisconnectWithReason(
+          HangingRequestDisconnectReason.Clean,
+          null,
+        );
       }
     }
   }
@@ -100,23 +103,34 @@ class GetStreamingEventsResponse extends ServiceResponse {
   /// </returns>
   @override
   Future<bool> LoadExtraErrorDetailsFromXml(
-      EwsServiceXmlReader reader, String xmlElementName) async {
-    bool baseReturnVal =
-        await super.LoadExtraErrorDetailsFromXml(reader, xmlElementName);
+    EwsServiceXmlReader reader,
+    String xmlElementName,
+  ) async {
+    bool baseReturnVal = await super.LoadExtraErrorDetailsFromXml(
+      reader,
+      xmlElementName,
+    );
 
     if (reader.IsStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.ErrorSubscriptionIds)) {
+      XmlNamespace.Messages,
+      XmlElementNames.ErrorSubscriptionIds,
+    )) {
       do {
         await reader.Read();
 
         if (reader.NodeType == XmlNodeType.Element &&
             reader.LocalName == XmlElementNames.SubscriptionId) {
-          this.ErrorSubscriptionIds.add(
-              await reader.ReadElementValueWithNamespace(
-                  XmlNamespace.Messages, XmlElementNames.SubscriptionId));
+          ErrorSubscriptionIds.add(
+            await reader.ReadElementValueWithNamespace(
+              XmlNamespace.Messages,
+              XmlElementNames.SubscriptionId,
+            ),
+          );
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.ErrorSubscriptionIds));
+        XmlNamespace.Messages,
+        XmlElementNames.ErrorSubscriptionIds,
+      ));
 
       return true;
     } else {
@@ -127,7 +141,7 @@ class GetStreamingEventsResponse extends ServiceResponse {
   /// <summary>
   /// Gets event results from subscription.
   /// </summary>
-  GetStreamingEventsResults get Results => this._results;
+  GetStreamingEventsResults get Results => _results;
 
   /// <summary>
   /// Gets the error subscription ids.

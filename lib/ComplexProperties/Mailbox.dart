@@ -58,7 +58,7 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// True if this instance is valid, false otherthise.
   /// </summary>
   /// <value><c>true</c> if this instance is valid; otherwise, <c>false</c>.</value>
-  bool get IsValid => !StringUtils.IsNullOrEmpty(this.Address);
+  bool get IsValid => !StringUtils.IsNullOrEmpty(Address);
 
   /// <summary>
   /// Gets or sets the address used to refer to the user mailbox.
@@ -75,10 +75,10 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// </summary>
   /// <param name="smtpAddress">The SMTP address to convert to EmailAddress.</param>
   /// <returns>A Mailbox initialized with the specified SMTP address.</returns>
-// static implicit operator Mailbox(String smtpAddress)
-//        {
-//            return new Mailbox(smtpAddress);
-//        }
+  // static implicit operator Mailbox(String smtpAddress)
+  //        {
+  //            return new Mailbox(smtpAddress);
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -89,10 +89,10 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.EmailAddress:
-        this.Address = await reader.ReadElementValue<String>();
+        Address = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.RoutingType:
-        this.RoutingType = await reader.ReadElementValue<String>();
+        RoutingType = await reader.ReadElementValue<String>();
         return true;
       default:
         return false;
@@ -106,9 +106,15 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.EmailAddress, this.Address);
+      XmlNamespace.Types,
+      XmlElementNames.EmailAddress,
+      Address,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.RoutingType, this.RoutingType);
+      XmlNamespace.Types,
+      XmlElementNames.RoutingType,
+      RoutingType,
+    );
   }
 
   /// <summary>
@@ -117,7 +123,7 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// <returns>String representation of instance.</returns>
   @override
   String? GetSearchString() {
-    return this.Address;
+    return Address;
   }
 
   /// <summary>
@@ -127,9 +133,11 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   void InternalValidate() {
     super.InternalValidate();
 
-    EwsUtilities.ValidateNonBlankStringParamAllowNull(this.Address, "address");
+    EwsUtilities.ValidateNonBlankStringParamAllowNull(Address, "address");
     EwsUtilities.ValidateNonBlankStringParamAllowNull(
-        this.RoutingType, "routingType");
+      RoutingType,
+      "routingType",
+    );
   }
 
   /// <summary>
@@ -149,11 +157,10 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
 
       if (other == null) {
         return false;
-      } else if (((this.Address == null) && (other.Address == null)) ||
-          ((this.Address != null) && this.Address == other.Address)) {
-        return ((this.RoutingType == null) && (other.RoutingType == null)) ||
-            ((this.RoutingType != null) &&
-                this.RoutingType == other.RoutingType);
+      } else if (((Address == null) && (other.Address == null)) ||
+          ((Address != null) && Address == other.Address)) {
+        return ((RoutingType == null) && (other.RoutingType == null)) ||
+            ((RoutingType != null) && RoutingType == other.RoutingType);
       } else {
         return false;
       }
@@ -168,11 +175,11 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// </returns>
   @override
   int get hashCode {
-    if (!StringUtils.IsNullOrEmpty(this.Address)) {
-      int hashCode = this.Address.hashCode;
+    if (!StringUtils.IsNullOrEmpty(Address)) {
+      int hashCode = Address.hashCode;
 
-      if (!StringUtils.IsNullOrEmpty(this.RoutingType)) {
-        hashCode ^= this.RoutingType.hashCode;
+      if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+        hashCode ^= RoutingType.hashCode;
       }
 
       return hashCode;
@@ -189,12 +196,12 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// </returns>
   @override
   String toString() {
-    if (!this.IsValid) {
+    if (!IsValid) {
       return "";
-    } else if (!StringUtils.IsNullOrEmpty(this.RoutingType)) {
-      return this.RoutingType! + ":" + this.Address!;
+    } else if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+      return "${RoutingType!}:${Address!}";
     } else {
-      return this.Address!;
+      return Address!;
     }
   }
 }

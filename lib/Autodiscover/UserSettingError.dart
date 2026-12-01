@@ -36,7 +36,7 @@ class UserSettingError {
   /// <summary>
   /// Initializes a new instance of the <see cref="UserSettingError"/> class.
   /// </summary>
-  UserSettingError() {}
+  UserSettingError();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="UserSettingError"/> class.
@@ -44,11 +44,14 @@ class UserSettingError {
   /// <param name="errorCode">The error code.</param>
   /// <param name="errorMessage">The error message.</param>
   /// <param name="settingName">Name of the setting.</param>
-  UserSettingError.withDetails(AutodiscoverErrorCode errorCode,
-      String errorMessage, String settingName) {
-    this.ErrorCode = errorCode;
-    this.ErrorMessage = errorMessage;
-    this.SettingName = settingName;
+  UserSettingError.withDetails(
+    AutodiscoverErrorCode errorCode,
+    String errorMessage,
+    String settingName,
+  ) {
+    ErrorCode = errorCode;
+    ErrorMessage = errorMessage;
+    SettingName = settingName;
   }
 
   /// <summary>
@@ -62,19 +65,20 @@ class UserSettingError {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.ErrorCode:
-            this.ErrorCode =
-                await reader.ReadElementValue<AutodiscoverErrorCode>();
+            ErrorCode = await reader.ReadElementValue<AutodiscoverErrorCode>();
             break;
           case XmlElementNames.ErrorMessage:
-            this.ErrorMessage = await reader.ReadElementValue<String>();
+            ErrorMessage = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.SettingName:
-            this.SettingName = await reader.ReadElementValue<String>();
+            SettingName = await reader.ReadElementValue<String>();
             break;
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.UserSettingError));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.UserSettingError,
+    ));
   }
 
   /// <summary>

@@ -35,7 +35,7 @@ class DeletedOccurrenceInfoCollection
   /// <summary>
   /// Initializes a new instance of the <see cref="OccurrenceInfoCollection"/> class.
   /// </summary>
-  DeletedOccurrenceInfoCollection() {}
+  DeletedOccurrenceInfoCollection();
 
   /// <summary>
   /// Creates the complex property.
@@ -45,7 +45,7 @@ class DeletedOccurrenceInfoCollection
   @override
   DeletedOccurrenceInfo? CreateComplexProperty(String xmlElementName) {
     if (xmlElementName == XmlElementNames.DeletedOccurrence) {
-      return new DeletedOccurrenceInfo();
+      return DeletedOccurrenceInfo();
     } else {
       return null;
     }
@@ -58,7 +58,8 @@ class DeletedOccurrenceInfoCollection
   /// <returns>XML element name.</returns>
   @override
   String GetCollectionItemXmlElementName(
-      DeletedOccurrenceInfo complexProperty) {
+    DeletedOccurrenceInfo complexProperty,
+  ) {
     return XmlElementNames.Occurrence;
   }
 }

@@ -117,566 +117,624 @@ class AppointmentSchema extends ItemSchema {
   /// <summary>
   /// Defines the StartTimeZone property.
   /// </summary>
-  static PropertyDefinition StartTimeZone = new StartTimeZonePropertyDefinition(
-      XmlElementNames.StartTimeZone,
-      _AppointmentSchemaFieldUris.StartTimeZone,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition StartTimeZone = StartTimeZonePropertyDefinition(
+    XmlElementNames.StartTimeZone,
+    _AppointmentSchemaFieldUris.StartTimeZone,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the EndTimeZone property.
   /// </summary>
-  static PropertyDefinition EndTimeZone = new TimeZonePropertyDefinition(
-      XmlElementNames.EndTimeZone,
-      _AppointmentSchemaFieldUris.EndTimeZone,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2010);
+  static PropertyDefinition EndTimeZone = TimeZonePropertyDefinition(
+    XmlElementNames.EndTimeZone,
+    _AppointmentSchemaFieldUris.EndTimeZone,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2010,
+  );
 
   /// <summary>
   /// Defines the Start property.
   /// </summary>
   static PropertyDefinition Start =
-      new ScopedDateTimePropertyDefinition.withUriAndFlags(
-          XmlElementNames.Start,
-          _AppointmentSchemaFieldUris.Start,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1, (ExchangeVersion version) {
-    return AppointmentSchema.StartTimeZone;
-  });
+      ScopedDateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.Start,
+        _AppointmentSchemaFieldUris.Start,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        (ExchangeVersion version) {
+          return AppointmentSchema.StartTimeZone;
+        },
+      );
 
   /// <summary>
   /// Defines the End property.
   /// </summary>
   static PropertyDefinition End =
-      new ScopedDateTimePropertyDefinition.withUriAndFlags(
-          XmlElementNames.End,
-          _AppointmentSchemaFieldUris.End,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1, (ExchangeVersion version) {
-    return version == ExchangeVersion.Exchange2007_SP1
-        ? AppointmentSchema.StartTimeZone
-        : AppointmentSchema.EndTimeZone;
-  });
+      ScopedDateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.End,
+        _AppointmentSchemaFieldUris.End,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        (ExchangeVersion version) {
+          return version == ExchangeVersion.Exchange2007_SP1
+              ? AppointmentSchema.StartTimeZone
+              : AppointmentSchema.EndTimeZone;
+        },
+      );
 
   /// <summary>
   /// Defines the OriginalStart property.
   /// </summary>
-  static PropertyDefinition OriginalStart = new DateTimePropertyDefinition(
-      XmlElementNames.OriginalStart,
-      _AppointmentSchemaFieldUris.OriginalStart,
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition OriginalStart = DateTimePropertyDefinition(
+    XmlElementNames.OriginalStart,
+    _AppointmentSchemaFieldUris.OriginalStart,
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the IsAllDayEvent property.
   /// </summary>
   static PropertyDefinition IsAllDayEvent =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsAllDayEvent,
-          _AppointmentSchemaFieldUris.IsAllDayEvent,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsAllDayEvent,
+        _AppointmentSchemaFieldUris.IsAllDayEvent,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the LegacyFreeBusyStatus property.
   /// </summary>
   static PropertyDefinition LegacyFreeBusyStatus =
-      new GenericPropertyDefinition<
-              enumerations.LegacyFreeBusyStatus>.withUriAndFlags(
-          XmlElementNames.LegacyFreeBusyStatus,
-          _AppointmentSchemaFieldUris.LegacyFreeBusyStatus,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<
+        enumerations.LegacyFreeBusyStatus
+      >.withUriAndFlags(
+        XmlElementNames.LegacyFreeBusyStatus,
+        _AppointmentSchemaFieldUris.LegacyFreeBusyStatus,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Location property.
   /// </summary>
-  static PropertyDefinition Location = new StringPropertyDefinition(
-      XmlElementNames.Location,
-      _AppointmentSchemaFieldUris.Location,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Location = StringPropertyDefinition(
+    XmlElementNames.Location,
+    _AppointmentSchemaFieldUris.Location,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the When property.
   /// </summary>
-  static PropertyDefinition When = new StringPropertyDefinition(
-      XmlElementNames.When,
-      _AppointmentSchemaFieldUris.When,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition When = StringPropertyDefinition(
+    XmlElementNames.When,
+    _AppointmentSchemaFieldUris.When,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the IsMeeting property.
   /// </summary>
-  static PropertyDefinition IsMeeting =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsMeeting,
-          _AppointmentSchemaFieldUris.IsMeeting,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition IsMeeting = BoolPropertyDefinition.withUriAndFlags(
+    XmlElementNames.IsMeeting,
+    _AppointmentSchemaFieldUris.IsMeeting,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the IsCancelled property.
   /// </summary>
   static PropertyDefinition IsCancelled =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsCancelled,
-          _AppointmentSchemaFieldUris.IsCancelled,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsCancelled,
+        _AppointmentSchemaFieldUris.IsCancelled,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsRecurring property.
   /// </summary>
   static PropertyDefinition IsRecurring =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsRecurring,
-          _AppointmentSchemaFieldUris.IsRecurring,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsRecurring,
+        _AppointmentSchemaFieldUris.IsRecurring,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the MeetingRequestWasSent property.
   /// </summary>
   static PropertyDefinition MeetingRequestWasSent =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.MeetingRequestWasSent,
-          _AppointmentSchemaFieldUris.MeetingRequestWasSent,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.MeetingRequestWasSent,
+        _AppointmentSchemaFieldUris.MeetingRequestWasSent,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsResponseRequested property.
   /// </summary>
   static PropertyDefinition IsResponseRequested =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsResponseRequested,
-          _AppointmentSchemaFieldUris.IsResponseRequested,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsResponseRequested,
+        _AppointmentSchemaFieldUris.IsResponseRequested,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the AppointmentType property.
   /// </summary>
-  static PropertyDefinition AppointmentType = new GenericPropertyDefinition<
-          enumerations.AppointmentType>.withUriAndFlags(
-      XmlElementNames.CalendarItemType,
-      _AppointmentSchemaFieldUris.CalendarItemType,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition AppointmentType =
+      GenericPropertyDefinition<enumerations.AppointmentType>.withUriAndFlags(
+        XmlElementNames.CalendarItemType,
+        _AppointmentSchemaFieldUris.CalendarItemType,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the MyResponseType property.
   /// </summary>
   static PropertyDefinition MyResponseType =
-      new GenericPropertyDefinition<MeetingResponseType>.withUriAndFlags(
-          XmlElementNames.MyResponseType,
-          _AppointmentSchemaFieldUris.MyResponseType,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<MeetingResponseType>.withUriAndFlags(
+        XmlElementNames.MyResponseType,
+        _AppointmentSchemaFieldUris.MyResponseType,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Organizer property.
   /// </summary>
   static PropertyDefinition Organizer =
-      new ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
-          XmlElementNames.Organizer,
-          _AppointmentSchemaFieldUris.Organizer,
-          XmlElementNames.Mailbox,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new EmailAddress();
-  });
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.Organizer,
+        _AppointmentSchemaFieldUris.Organizer,
+        XmlElementNames.Mailbox,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the RequiredAttendees property.
   /// </summary>
   static PropertyDefinition RequiredAttendees =
-      new ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
-          XmlElementNames.RequiredAttendees,
-          _AppointmentSchemaFieldUris.RequiredAttendees,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new AttendeeCollection();
-  });
+      ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
+        XmlElementNames.RequiredAttendees,
+        _AppointmentSchemaFieldUris.RequiredAttendees,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return AttendeeCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the OptionalAttendees property.
   /// </summary>
   static PropertyDefinition OptionalAttendees =
-      new ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
-          XmlElementNames.OptionalAttendees,
-          _AppointmentSchemaFieldUris.OptionalAttendees,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new AttendeeCollection();
-  });
+      ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
+        XmlElementNames.OptionalAttendees,
+        _AppointmentSchemaFieldUris.OptionalAttendees,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return AttendeeCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the Resources property.
   /// </summary>
   static PropertyDefinition Resources =
-      new ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
-          XmlElementNames.Resources,
-          _AppointmentSchemaFieldUris.Resources,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete
-          ],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new AttendeeCollection();
-  });
+      ComplexPropertyDefinition<AttendeeCollection>.withUriAndFlags(
+        XmlElementNames.Resources,
+        _AppointmentSchemaFieldUris.Resources,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return AttendeeCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the ConflictingMeetingCount property.
   /// </summary>
-  static PropertyDefinition ConflictingMeetingCount = new IntPropertyDefinition(
-      XmlElementNames.ConflictingMeetingCount,
-      _AppointmentSchemaFieldUris.ConflictingMeetingCount,
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition ConflictingMeetingCount = IntPropertyDefinition(
+    XmlElementNames.ConflictingMeetingCount,
+    _AppointmentSchemaFieldUris.ConflictingMeetingCount,
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the AdjacentMeetingCount property.
   /// </summary>
-  static PropertyDefinition AdjacentMeetingCount = new IntPropertyDefinition(
-      XmlElementNames.AdjacentMeetingCount,
-      _AppointmentSchemaFieldUris.AdjacentMeetingCount,
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition AdjacentMeetingCount = IntPropertyDefinition(
+    XmlElementNames.AdjacentMeetingCount,
+    _AppointmentSchemaFieldUris.AdjacentMeetingCount,
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ConflictingMeetings property.
   /// </summary>
   static PropertyDefinition ConflictingMeetings =
-      new ComplexPropertyDefinition<ItemCollection<Appointment>>.withUri(
-          XmlElementNames.ConflictingMeetings,
-          _AppointmentSchemaFieldUris.ConflictingMeetings,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ItemCollection<Appointment>();
-  });
+      ComplexPropertyDefinition<ItemCollection<Appointment>>.withUri(
+        XmlElementNames.ConflictingMeetings,
+        _AppointmentSchemaFieldUris.ConflictingMeetings,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ItemCollection<Appointment>();
+        },
+      );
 
   /// <summary>
   /// Defines the AdjacentMeetings property.
   /// </summary>
   static PropertyDefinition AdjacentMeetings =
-      new ComplexPropertyDefinition<ItemCollection<Appointment>>.withUri(
-          XmlElementNames.AdjacentMeetings,
-          _AppointmentSchemaFieldUris.AdjacentMeetings,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ItemCollection<Appointment>();
-  });
+      ComplexPropertyDefinition<ItemCollection<Appointment>>.withUri(
+        XmlElementNames.AdjacentMeetings,
+        _AppointmentSchemaFieldUris.AdjacentMeetings,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ItemCollection<Appointment>();
+        },
+      );
 
   /// <summary>
   /// Defines the Duration property.
   /// </summary>
   static PropertyDefinition Duration =
-      new TimeSpanPropertyDefinition.withUriAndFlags(
-          XmlElementNames.Duration,
-          _AppointmentSchemaFieldUris.Duration,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      TimeSpanPropertyDefinition.withUriAndFlags(
+        XmlElementNames.Duration,
+        _AppointmentSchemaFieldUris.Duration,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the TimeZone property.
   /// </summary>
-  static PropertyDefinition TimeZone = new StringPropertyDefinition(
-      XmlElementNames.TimeZone,
-      _AppointmentSchemaFieldUris.TimeZone,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition TimeZone = StringPropertyDefinition(
+    XmlElementNames.TimeZone,
+    _AppointmentSchemaFieldUris.TimeZone,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the AppointmentReplyTime property.
   /// </summary>
   static PropertyDefinition AppointmentReplyTime =
-      new DateTimePropertyDefinition.withUriAndFlags(
-          XmlElementNames.AppointmentReplyTime,
-          _AppointmentSchemaFieldUris.AppointmentReplyTime,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      DateTimePropertyDefinition.withUriAndFlags(
+        XmlElementNames.AppointmentReplyTime,
+        _AppointmentSchemaFieldUris.AppointmentReplyTime,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the AppointmentSequenceNumber property.
   /// </summary>
-  static PropertyDefinition AppointmentSequenceNumber =
-      new IntPropertyDefinition(
-          XmlElementNames.AppointmentSequenceNumber,
-          _AppointmentSchemaFieldUris.AppointmentSequenceNumber,
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition AppointmentSequenceNumber = IntPropertyDefinition(
+    XmlElementNames.AppointmentSequenceNumber,
+    _AppointmentSchemaFieldUris.AppointmentSequenceNumber,
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the AppointmentState property.
   /// </summary>
   static PropertyDefinition AppointmentState =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.AppointmentState,
-          _AppointmentSchemaFieldUris.AppointmentState,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      IntPropertyDefinition.withUriAndFlags(
+        XmlElementNames.AppointmentState,
+        _AppointmentSchemaFieldUris.AppointmentState,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Recurrence property.
   /// </summary>
-  static PropertyDefinition Recurrence = new RecurrencePropertyDefinition(
-      XmlElementNames.Recurrence,
-      _AppointmentSchemaFieldUris.Recurrence,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Recurrence = RecurrencePropertyDefinition(
+    XmlElementNames.Recurrence,
+    _AppointmentSchemaFieldUris.Recurrence,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the FirstOccurrence property.
   /// </summary>
   static PropertyDefinition FirstOccurrence =
-      new ComplexPropertyDefinition<OccurrenceInfo>.withUri(
-          XmlElementNames.FirstOccurrence,
-          _AppointmentSchemaFieldUris.FirstOccurrence,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new OccurrenceInfo();
-  });
+      ComplexPropertyDefinition<OccurrenceInfo>.withUri(
+        XmlElementNames.FirstOccurrence,
+        _AppointmentSchemaFieldUris.FirstOccurrence,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return OccurrenceInfo();
+        },
+      );
 
   /// <summary>
   /// Defines the LastOccurrence property.
   /// </summary>
   static PropertyDefinition LastOccurrence =
-      new ComplexPropertyDefinition<OccurrenceInfo>.withUri(
-          XmlElementNames.LastOccurrence,
-          _AppointmentSchemaFieldUris.LastOccurrence,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new OccurrenceInfo();
-  });
+      ComplexPropertyDefinition<OccurrenceInfo>.withUri(
+        XmlElementNames.LastOccurrence,
+        _AppointmentSchemaFieldUris.LastOccurrence,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return OccurrenceInfo();
+        },
+      );
 
   /// <summary>
   /// Defines the ModifiedOccurrences property.
   /// </summary>
   static PropertyDefinition ModifiedOccurrences =
-      new ComplexPropertyDefinition<OccurrenceInfoCollection>.withUri(
-          XmlElementNames.ModifiedOccurrences,
-          _AppointmentSchemaFieldUris.ModifiedOccurrences,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new OccurrenceInfoCollection();
-  });
+      ComplexPropertyDefinition<OccurrenceInfoCollection>.withUri(
+        XmlElementNames.ModifiedOccurrences,
+        _AppointmentSchemaFieldUris.ModifiedOccurrences,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return OccurrenceInfoCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the DeletedOccurrences property.
   /// </summary>
   static PropertyDefinition DeletedOccurrences =
-      new ComplexPropertyDefinition<DeletedOccurrenceInfoCollection>.withUri(
-          XmlElementNames.DeletedOccurrences,
-          _AppointmentSchemaFieldUris.DeletedOccurrences,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new DeletedOccurrenceInfoCollection();
-  });
+      ComplexPropertyDefinition<DeletedOccurrenceInfoCollection>.withUri(
+        XmlElementNames.DeletedOccurrences,
+        _AppointmentSchemaFieldUris.DeletedOccurrences,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return DeletedOccurrenceInfoCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the MeetingTimeZone property.
   /// </summary>
   static PropertyDefinition MeetingTimeZone =
-      new MeetingTimeZonePropertyDefinition.withUriAndFlags(
-          XmlElementNames.MeetingTimeZone,
-          _AppointmentSchemaFieldUris.MeetingTimeZone,
-          [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate],
-          ExchangeVersion.Exchange2007_SP1);
+      MeetingTimeZonePropertyDefinition.withUriAndFlags(
+        XmlElementNames.MeetingTimeZone,
+        _AppointmentSchemaFieldUris.MeetingTimeZone,
+        [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the ConferenceType property.
   /// </summary>
   static PropertyDefinition ConferenceType =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.ConferenceType,
-          _AppointmentSchemaFieldUris.ConferenceType,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      IntPropertyDefinition.withUriAndFlags(
+        XmlElementNames.ConferenceType,
+        _AppointmentSchemaFieldUris.ConferenceType,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the AllowNewTimeProposal property.
   /// </summary>
   static PropertyDefinition AllowNewTimeProposal =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.AllowNewTimeProposal,
-          _AppointmentSchemaFieldUris.AllowNewTimeProposal,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.AllowNewTimeProposal,
+        _AppointmentSchemaFieldUris.AllowNewTimeProposal,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsOnlineMeeting property.
   /// </summary>
   static PropertyDefinition IsOnlineMeeting =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsOnlineMeeting,
-          _AppointmentSchemaFieldUris.IsOnlineMeeting,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsOnlineMeeting,
+        _AppointmentSchemaFieldUris.IsOnlineMeeting,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the MeetingWorkspaceUrl property.
   /// </summary>
-  static PropertyDefinition MeetingWorkspaceUrl = new StringPropertyDefinition(
-      XmlElementNames.MeetingWorkspaceUrl,
-      _AppointmentSchemaFieldUris.MeetingWorkspaceUrl,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition MeetingWorkspaceUrl = StringPropertyDefinition(
+    XmlElementNames.MeetingWorkspaceUrl,
+    _AppointmentSchemaFieldUris.MeetingWorkspaceUrl,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the NetShowUrl property.
   /// </summary>
-  static PropertyDefinition NetShowUrl = new StringPropertyDefinition(
-      XmlElementNames.NetShowUrl,
-      _AppointmentSchemaFieldUris.NetShowUrl,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition NetShowUrl = StringPropertyDefinition(
+    XmlElementNames.NetShowUrl,
+    _AppointmentSchemaFieldUris.NetShowUrl,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the iCalendar Uid property.
   /// </summary>
-  static PropertyDefinition ICalUid = new StringPropertyDefinition(
-      XmlElementNames.Uid,
-      _AppointmentSchemaFieldUris.Uid,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition ICalUid = StringPropertyDefinition(
+    XmlElementNames.Uid,
+    _AppointmentSchemaFieldUris.Uid,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the iCalendar RecurrenceId property.
   /// </summary>
   static PropertyDefinition ICalRecurrenceId =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.RecurrenceId,
-          _AppointmentSchemaFieldUris.RecurrenceId,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.RecurrenceId,
+        _AppointmentSchemaFieldUris.RecurrenceId,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Defines the iCalendar DateTimeStamp property.
   /// </summary>
   static PropertyDefinition ICalDateTimeStamp =
-      new DateTimePropertyDefinition.withUriAndFlagsANdNullable(
-          XmlElementNames.DateTimeStamp,
-          _AppointmentSchemaFieldUris.DateTimeStamp,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1,
-          true); // isNullable
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.DateTimeStamp,
+        _AppointmentSchemaFieldUris.DateTimeStamp,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        true,
+      ); // isNullable
 
   /// <summary>
   /// Enhanced Location property.
   /// </summary>
   static PropertyDefinition EnhancedLocation =
-      new ComplexPropertyDefinition<complex.EnhancedLocation>.withUriAndFlags(
-          XmlElementNames.EnhancedLocation,
-          _AppointmentSchemaFieldUris.EnhancedLocation,
-          [
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate,
-            PropertyDefinitionFlags.CanDelete,
-            PropertyDefinitionFlags.CanFind
-          ],
-          ExchangeVersion.Exchange2013, () {
-    return new complex.EnhancedLocation();
-  });
+      ComplexPropertyDefinition<complex.EnhancedLocation>.withUriAndFlags(
+        XmlElementNames.EnhancedLocation,
+        _AppointmentSchemaFieldUris.EnhancedLocation,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.EnhancedLocation();
+        },
+      );
 
   /// <summary>
   /// JoinOnlineMeetingUrl property.
   /// </summary>
-  static PropertyDefinition JoinOnlineMeetingUrl = new StringPropertyDefinition(
-      XmlElementNames.JoinOnlineMeetingUrl,
-      _AppointmentSchemaFieldUris.JoinOnlineMeetingUrl,
-      [PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2013);
+  static PropertyDefinition JoinOnlineMeetingUrl = StringPropertyDefinition(
+    XmlElementNames.JoinOnlineMeetingUrl,
+    _AppointmentSchemaFieldUris.JoinOnlineMeetingUrl,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2013,
+  );
 
   /// <summary>
   /// OnlineMeetingSettings property.
   /// </summary>
   static PropertyDefinition OnlineMeetingSettings =
-      new ComplexPropertyDefinition<
-              complex.OnlineMeetingSettings>.withUriAndFlags(
-          XmlElementNames.OnlineMeetingSettings,
-          _AppointmentSchemaFieldUris.OnlineMeetingSettings,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2013, () {
-    return new complex.OnlineMeetingSettings();
-  });
+      ComplexPropertyDefinition<complex.OnlineMeetingSettings>.withUriAndFlags(
+        XmlElementNames.OnlineMeetingSettings,
+        _AppointmentSchemaFieldUris.OnlineMeetingSettings,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.OnlineMeetingSettings();
+        },
+      );
 
   /// <summary>
   /// Instance of schema.
@@ -684,7 +742,7 @@ class AppointmentSchema extends ItemSchema {
   /// <remarks>
   /// This must be after the declaration of property definitions.
   /// </remarks>
-  static AppointmentSchema Instance = new AppointmentSchema();
+  static AppointmentSchema Instance = AppointmentSchema();
 
   /// <summary>
   /// Registers properties.
@@ -696,56 +754,56 @@ class AppointmentSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(ICalUid);
-    this.RegisterProperty(ICalRecurrenceId);
-    this.RegisterProperty(ICalDateTimeStamp);
-    this.RegisterProperty(Start);
-    this.RegisterProperty(End);
-    this.RegisterProperty(OriginalStart);
-    this.RegisterProperty(IsAllDayEvent);
-    this.RegisterProperty(LegacyFreeBusyStatus);
-    this.RegisterProperty(Location);
-    this.RegisterProperty(When);
-    this.RegisterProperty(IsMeeting);
-    this.RegisterProperty(IsCancelled);
-    this.RegisterProperty(IsRecurring);
-    this.RegisterProperty(MeetingRequestWasSent);
-    this.RegisterProperty(IsResponseRequested);
-    this.RegisterProperty(AppointmentType);
-    this.RegisterProperty(MyResponseType);
-    this.RegisterProperty(Organizer);
-    this.RegisterProperty(RequiredAttendees);
-    this.RegisterProperty(OptionalAttendees);
-    this.RegisterProperty(Resources);
-    this.RegisterProperty(ConflictingMeetingCount);
-    this.RegisterProperty(AdjacentMeetingCount);
-    this.RegisterProperty(ConflictingMeetings);
-    this.RegisterProperty(AdjacentMeetings);
-    this.RegisterProperty(Duration);
-    this.RegisterProperty(TimeZone);
-    this.RegisterProperty(AppointmentReplyTime);
-    this.RegisterProperty(AppointmentSequenceNumber);
-    this.RegisterProperty(AppointmentState);
-    this.RegisterProperty(Recurrence);
-    this.RegisterProperty(FirstOccurrence);
-    this.RegisterProperty(LastOccurrence);
-    this.RegisterProperty(ModifiedOccurrences);
-    this.RegisterProperty(DeletedOccurrences);
-    this.RegisterInternalProperty(MeetingTimeZone);
-    this.RegisterProperty(StartTimeZone);
-    this.RegisterProperty(EndTimeZone);
-    this.RegisterProperty(ConferenceType);
-    this.RegisterProperty(AllowNewTimeProposal);
-    this.RegisterProperty(IsOnlineMeeting);
-    this.RegisterProperty(MeetingWorkspaceUrl);
-    this.RegisterProperty(NetShowUrl);
-    this.RegisterProperty(EnhancedLocation);
-    this.RegisterProperty(JoinOnlineMeetingUrl);
-    this.RegisterProperty(OnlineMeetingSettings);
+    RegisterProperty(ICalUid);
+    RegisterProperty(ICalRecurrenceId);
+    RegisterProperty(ICalDateTimeStamp);
+    RegisterProperty(Start);
+    RegisterProperty(End);
+    RegisterProperty(OriginalStart);
+    RegisterProperty(IsAllDayEvent);
+    RegisterProperty(LegacyFreeBusyStatus);
+    RegisterProperty(Location);
+    RegisterProperty(When);
+    RegisterProperty(IsMeeting);
+    RegisterProperty(IsCancelled);
+    RegisterProperty(IsRecurring);
+    RegisterProperty(MeetingRequestWasSent);
+    RegisterProperty(IsResponseRequested);
+    RegisterProperty(AppointmentType);
+    RegisterProperty(MyResponseType);
+    RegisterProperty(Organizer);
+    RegisterProperty(RequiredAttendees);
+    RegisterProperty(OptionalAttendees);
+    RegisterProperty(Resources);
+    RegisterProperty(ConflictingMeetingCount);
+    RegisterProperty(AdjacentMeetingCount);
+    RegisterProperty(ConflictingMeetings);
+    RegisterProperty(AdjacentMeetings);
+    RegisterProperty(Duration);
+    RegisterProperty(TimeZone);
+    RegisterProperty(AppointmentReplyTime);
+    RegisterProperty(AppointmentSequenceNumber);
+    RegisterProperty(AppointmentState);
+    RegisterProperty(Recurrence);
+    RegisterProperty(FirstOccurrence);
+    RegisterProperty(LastOccurrence);
+    RegisterProperty(ModifiedOccurrences);
+    RegisterProperty(DeletedOccurrences);
+    RegisterInternalProperty(MeetingTimeZone);
+    RegisterProperty(StartTimeZone);
+    RegisterProperty(EndTimeZone);
+    RegisterProperty(ConferenceType);
+    RegisterProperty(AllowNewTimeProposal);
+    RegisterProperty(IsOnlineMeeting);
+    RegisterProperty(MeetingWorkspaceUrl);
+    RegisterProperty(NetShowUrl);
+    RegisterProperty(EnhancedLocation);
+    RegisterProperty(JoinOnlineMeetingUrl);
+    RegisterProperty(OnlineMeetingSettings);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AppointmentSchema"/> class.
   /// </summary>
-  AppointmentSchema() : super() {}
+  AppointmentSchema() : super();
 }

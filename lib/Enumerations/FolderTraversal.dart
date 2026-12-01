@@ -40,5 +40,5 @@ enum FolderTraversal {
   /// <summary>
   /// Only soft deleted folders are retrieved.
   /// </summary>
-  SoftDeleted
+  SoftDeleted,
 }

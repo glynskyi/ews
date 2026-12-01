@@ -28,7 +28,6 @@ import 'package:ews/Core/Requests/CreateItemRequestBase.dart';
 import 'package:ews/Core/Responses/CreateResponseObjectResponse.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a CreateItem request for a response object.
@@ -40,9 +39,7 @@ class CreateResponseObjectRequest
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateResponseObjectRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  CreateResponseObjectRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Creates the service response.
@@ -52,8 +49,10 @@ class CreateResponseObjectRequest
   /// <returns>Service object.</returns>
   @override
   CreateResponseObjectResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new CreateResponseObjectResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return CreateResponseObjectResponse();
   }
 
   /// <summary>

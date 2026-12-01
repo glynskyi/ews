@@ -35,7 +35,6 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
-import 'package:timezone/standalone.dart';
 
 /// <summary>
 /// Represents a recurrence pattern where each occurrence happens on a specific day a specific number of
@@ -47,7 +46,7 @@ class MonthlyPattern extends IntervalPattern {
   /// <summary>
   /// Initializes a new instance of the <see cref="MonthlyPattern"/> class.
   /// </summary>
-  MonthlyPattern() : super() {}
+  MonthlyPattern() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MonthlyPattern"/> class.
@@ -56,9 +55,11 @@ class MonthlyPattern extends IntervalPattern {
   /// <param name="interval">The number of months between each occurrence.</param>
   /// <param name="dayOfMonth">The day of the month when each occurrence happens.</param>
   MonthlyPattern.withStartDateAndIntervalAndDayOfMonth(
-      TZDateTime startDate, int interval, int dayOfMonth)
-      : super.withStartDateAndInterval(startDate, interval) {
-    this.DayOfMonth = dayOfMonth;
+    super.startDate,
+    super.interval,
+    int dayOfMonth,
+  ) : super.withStartDateAndInterval() {
+    DayOfMonth = dayOfMonth;
   }
 
   /// <summary>
@@ -77,7 +78,10 @@ class MonthlyPattern extends IntervalPattern {
     super.InternalWritePropertiesToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.DayOfMonth, this.DayOfMonth);
+      XmlNamespace.Types,
+      XmlElementNames.DayOfMonth,
+      DayOfMonth,
+    );
   }
 
   /// <summary>
@@ -92,7 +96,7 @@ class MonthlyPattern extends IntervalPattern {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.DayOfMonth:
-          this._dayOfMonth = await reader.ReadElementValue<int>();
+          _dayOfMonth = await reader.ReadElementValue<int>();
           return true;
         default:
           return false;
@@ -107,9 +111,8 @@ class MonthlyPattern extends IntervalPattern {
   void InternalValidate() {
     super.InternalValidate();
 
-    if (this._dayOfMonth == null) {
-      throw new ServiceValidationException(
-          "Strings.DayOfMonthMustBeBetween1And31");
+    if (_dayOfMonth == null) {
+      throw ServiceValidationException("Strings.DayOfMonthMustBeBetween1And31");
     }
   }
 
@@ -117,15 +120,15 @@ class MonthlyPattern extends IntervalPattern {
   /// Gets or sets the day of the month when each occurrence happens. DayOfMonth must be between 1 and 31.
   /// </summary>
   int get DayOfMonth =>
-      this.GetFieldValueOrThrowIfNull<int?>(this._dayOfMonth, "DayOfMonth")!;
+      GetFieldValueOrThrowIfNull<int?>(_dayOfMonth, "DayOfMonth")!;
 
   set DayOfMonth(int value) {
     if (value < 1 || value > 31) {
-      throw new RangeError("DayOfMonth Strings.DayOfMonthMustBeBetween1And31");
+      throw RangeError("DayOfMonth Strings.DayOfMonthMustBeBetween1And31");
     }
-    if (this.CanSetFieldValue(this._dayOfMonth, value)) {
-      this._dayOfMonth = value;
-      this.Changed();
+    if (CanSetFieldValue(_dayOfMonth, value)) {
+      _dayOfMonth = value;
+      Changed();
     }
   }
 
@@ -137,7 +140,7 @@ class MonthlyPattern extends IntervalPattern {
   @override
   bool IsSame(Recurrence otherRecurrence) {
     return super.IsSame(otherRecurrence) &&
-        this._dayOfMonth == (otherRecurrence as MonthlyPattern)._dayOfMonth;
+        _dayOfMonth == (otherRecurrence as MonthlyPattern)._dayOfMonth;
   }
 }
 //    }

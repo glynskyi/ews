@@ -40,5 +40,5 @@ enum ResponseMessageType {
   /// <summary>
   /// The ResponseMessage is a forward.
   /// </summary>
-  Forward
+  Forward,
 }

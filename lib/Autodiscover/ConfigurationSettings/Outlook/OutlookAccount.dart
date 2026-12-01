@@ -51,8 +51,8 @@ class OutlookAccount {
   /// Initializes a new instance of the <see cref="OutlookAccount"/> class.
   /// </summary>
   OutlookAccount() {
-    this._protocols = new Map<OutlookProtocolType?, OutlookProtocol>();
-    this._alternateMailboxes = new AlternateMailboxCollection();
+    _protocols = <OutlookProtocolType?, OutlookProtocol>{};
+    _alternateMailboxes = AlternateMailboxCollection();
   }
 
   /// <summary>
@@ -66,45 +66,46 @@ class OutlookAccount {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.AccountType:
-            this.AccountType = await reader.ReadElementValue<String>();
+            AccountType = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.Action:
             String? xmlResponseType = await reader.ReadElementValue<String>();
 
             switch (xmlResponseType) {
               case OutlookAccount._Settings:
-                this.ResponseType = AutodiscoverResponseType.Success;
+                ResponseType = AutodiscoverResponseType.Success;
                 break;
               case OutlookAccount._RedirectUrl:
-                this.ResponseType = AutodiscoverResponseType.RedirectUrl;
+                ResponseType = AutodiscoverResponseType.RedirectUrl;
                 break;
               case OutlookAccount._RedirectAddr:
-                this.ResponseType = AutodiscoverResponseType.RedirectAddress;
+                ResponseType = AutodiscoverResponseType.RedirectAddress;
                 break;
               default:
-                this.ResponseType = AutodiscoverResponseType.Error;
+                ResponseType = AutodiscoverResponseType.Error;
                 break;
             }
 
             break;
           case XmlElementNames.Protocol:
-            OutlookProtocol protocol = new OutlookProtocol();
+            OutlookProtocol protocol = OutlookProtocol();
             await protocol.LoadFromXml(reader);
-            if (this._protocols.containsKey(protocol.ProtocolType)) {
+            if (_protocols.containsKey(protocol.ProtocolType)) {
               // There should be strictly one node per protocol type in the autodiscover response.
-              throw new ServiceLocalException(
-                  "Strings.InvalidAutodiscoverServiceResponse");
+              throw ServiceLocalException(
+                "Strings.InvalidAutodiscoverServiceResponse",
+              );
             }
-            this._protocols[protocol.ProtocolType] = protocol;
+            _protocols[protocol.ProtocolType] = protocol;
             break;
           case XmlElementNames.RedirectAddr:
           case XmlElementNames.RedirectUrl:
-            this.RedirectTarget = await reader.ReadElementValue<String>();
+            RedirectTarget = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.AlternateMailboxes:
             AlternateMailbox alternateMailbox =
                 await AlternateMailbox.LoadFromXml(reader);
-            this._alternateMailboxes!.Entries.add(alternateMailbox);
+            _alternateMailboxes!.Entries.add(alternateMailbox);
             break;
 
           default:
@@ -113,7 +114,9 @@ class OutlookAccount {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Account));
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Account,
+    ));
   }
 
   /// <summary>
@@ -121,15 +124,17 @@ class OutlookAccount {
   /// </summary>
   /// <param name="requestedSettings">The requested settings.</param>
   /// <param name="response">GetUserSettings response.</param>
-  void ConvertToUserSettings(List<UserSettingName> requestedSettings,
-      GetUserSettingsResponse response) {
-    for (OutlookProtocol protocol in this._protocols.values) {
+  void ConvertToUserSettings(
+    List<UserSettingName> requestedSettings,
+    GetUserSettingsResponse response,
+  ) {
+    for (OutlookProtocol protocol in _protocols.values) {
       protocol.ConvertToUserSettings(requestedSettings, response);
     }
 
     if (requestedSettings.contains(UserSettingName.AlternateMailboxes)) {
       response.Settings[UserSettingName.AlternateMailboxes] =
-          this._alternateMailboxes;
+          _alternateMailboxes;
     }
   }
 

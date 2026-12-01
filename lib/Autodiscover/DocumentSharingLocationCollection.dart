@@ -37,7 +37,7 @@ class DocumentSharingLocationCollection {
   /// Initializes a new instance of the <see cref="DocumentSharingLocationCollection"/> class.
   /// </summary>
   DocumentSharingLocationCollection() {
-    this.Entries = <DocumentSharingLocation>[];
+    Entries = <DocumentSharingLocation>[];
   }
 
   /// <summary>
@@ -46,9 +46,10 @@ class DocumentSharingLocationCollection {
   /// <param name="reader">The reader.</param>
   /// <returns>DocumentSharingLocationCollection</returns>
   static Future<DocumentSharingLocationCollection> LoadFromXml(
-      EwsXmlReader reader) async {
+    EwsXmlReader reader,
+  ) async {
     DocumentSharingLocationCollection instance =
-        new DocumentSharingLocationCollection();
+        DocumentSharingLocationCollection();
 
     do {
       await reader.Read();
@@ -60,7 +61,9 @@ class DocumentSharingLocationCollection {
         instance.Entries.add(location);
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.DocumentSharingLocations));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.DocumentSharingLocations,
+    ));
 
     return instance;
   }

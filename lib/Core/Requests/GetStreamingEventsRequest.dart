@@ -54,15 +54,15 @@ class GetStreamingEventsRequest extends HangingServiceRequestBase {
   /// <param name="subscriptionIds">List of subscription ids to listen to on this request.</param>
   /// <param name="connectionTimeout">Connection timeout, in minutes.</param>
   GetStreamingEventsRequest(
-      ExchangeService service,
-      HandleResponseObject serviceObjectHandler,
-      Iterable<String> subscriptionIds,
-      int connectionTimeout)
-      : super(service, serviceObjectHandler,
-            GetStreamingEventsRequest.heartbeatFrequency) {
-    this.subscriptionIds = subscriptionIds;
-    this.connectionTimeout = connectionTimeout;
-  }
+    ExchangeService service,
+    HandleResponseObject serviceObjectHandler,
+    this.subscriptionIds,
+    int this.connectionTimeout,
+  ) : super(
+        service,
+        serviceObjectHandler,
+        GetStreamingEventsRequest.heartbeatFrequency,
+      );
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -89,17 +89,25 @@ class GetStreamingEventsRequest extends HangingServiceRequestBase {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.SubscriptionIds);
+      XmlNamespace.Messages,
+      XmlElementNames.SubscriptionIds,
+    );
 
-    for (String id in this.subscriptionIds) {
+    for (String id in subscriptionIds) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.SubscriptionId, id);
+        XmlNamespace.Types,
+        XmlElementNames.SubscriptionId,
+        id,
+      );
     }
 
     writer.WriteEndElement();
 
-    writer.WriteElementValueWithNamespace(XmlNamespace.Messages,
-        XmlElementNames.ConnectionTimeout, this.connectionTimeout);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.ConnectionTimeout,
+      connectionTimeout,
+    );
   }
 
   /// <summary>
@@ -119,14 +127,20 @@ class GetStreamingEventsRequest extends HangingServiceRequestBase {
   @override
   Future<Object> ParseResponse(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.ResponseMessages);
+      XmlNamespace.Messages,
+      XmlElementNames.ResponseMessages,
+    );
 
-    GetStreamingEventsResponse response = new GetStreamingEventsResponse(this);
+    GetStreamingEventsResponse response = GetStreamingEventsResponse(this);
     await response.LoadFromXml(
-        reader, XmlElementNames.GetStreamingEventsResponseMessage);
+      reader,
+      XmlElementNames.GetStreamingEventsResponseMessage,
+    );
 
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Messages, XmlElementNames.ResponseMessages);
+      XmlNamespace.Messages,
+      XmlElementNames.ResponseMessages,
+    );
 
     return response;
   }
@@ -134,11 +148,11 @@ class GetStreamingEventsRequest extends HangingServiceRequestBase {
   /// <summary>
   /// Allow test code to change heartbeat value
   /// </summary>
-//        static int HeartbeatFrequency
-//        {
-//            set
-//            {
-//                heartbeatFrequency = value;
-//            }
-//        }
+  //        static int HeartbeatFrequency
+  //        {
+  //            set
+  //            {
+  //                heartbeatFrequency = value;
+  //            }
+  //        }
 }

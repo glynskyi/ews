@@ -42,7 +42,7 @@ class CreateFolderResponse extends ServiceResponse {
   /// </summary>
   /// <param name="folder">The folder.</param>
   CreateFolderResponse(Folder folder) : super() {
-    this._folder = folder;
+    _folder = folder;
   }
 
   /// <summary>
@@ -52,11 +52,13 @@ class CreateFolderResponse extends ServiceResponse {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>Folder.</returns>
   Folder _GetObjectInstance(ExchangeService? service, String xmlElementName) {
-    if (this._folder != null) {
-      return this._folder!;
+    if (_folder != null) {
+      return _folder!;
     } else {
       return EwsUtilities.CreateEwsObjectFromXmlElementName<Folder>(
-          service, xmlElementName);
+        service,
+        xmlElementName,
+      );
     }
   }
 
@@ -70,15 +72,16 @@ class CreateFolderResponse extends ServiceResponse {
 
     List<Folder> folders =
         await reader.ReadServiceObjectsCollectionFromXml<Folder>(
-            XmlElementNames.Folders,
-            this._GetObjectInstance,
-            false,
-            /* clearPropertyBag */
-            null,
-            /* requestedPropertySet */
-            false); /* summaryPropertiesOnly */
+          XmlElementNames.Folders,
+          _GetObjectInstance,
+          false,
+          /* clearPropertyBag */
+          null,
+          /* requestedPropertySet */
+          false,
+        ); /* summaryPropertiesOnly */
 
-    this._folder = folders[0];
+    _folder = folders[0];
   }
 
   /// <summary>
@@ -86,8 +89,8 @@ class CreateFolderResponse extends ServiceResponse {
   /// </summary>
   @override
   void Loaded() {
-    if (this.Result == ServiceResult.Success) {
-      this._folder!.ClearChangeLog();
+    if (Result == ServiceResult.Success) {
+      _folder!.ClearChangeLog();
     }
   }
 }

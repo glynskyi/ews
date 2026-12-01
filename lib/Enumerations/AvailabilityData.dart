@@ -40,5 +40,5 @@ enum AvailabilityData {
   /// <summary>
   /// Return both free/busy data and suggestions.
   /// </summary>
-  FreeBusyAndSuggestions
+  FreeBusyAndSuggestions,
 }

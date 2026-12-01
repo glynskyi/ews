@@ -36,8 +36,10 @@ class ServiceRequestException extends ServiceRemoteException {
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
   ServiceRequestException(
-      String message, Exception innerException, StackTrace innerStackTrace)
-      : super(message, innerException, innerStackTrace);
+    super.message,
+    Exception super.innerException,
+    StackTrace super.innerStackTrace,
+  );
 
   @override
   String toString() {
@@ -49,8 +51,8 @@ class ServiceRequestException extends ServiceRemoteException {
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected ServiceRequestException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		protected ServiceRequestException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

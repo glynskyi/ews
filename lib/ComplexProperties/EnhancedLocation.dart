@@ -42,7 +42,7 @@ class EnhancedLocation extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="EnhancedLocation"/> class.
   /// </summary>
-  EnhancedLocation() : super() {}
+  EnhancedLocation() : super();
 
   // todo : restore constructors
 
@@ -50,20 +50,20 @@ class EnhancedLocation extends ComplexProperty {
   /// Initializes a new instance of the <see cref="EnhancedLocation"/> class.
   /// </summary>
   /// <param name="displayName">The location DisplayName.</param>
-// EnhancedLocation(String displayName)
-//            : this(displayName, String.Empty, new complex.PersonaPostalAddress())
-//        {
-//        }
+  // EnhancedLocation(String displayName)
+  //            : this(displayName, String.Empty, new complex.PersonaPostalAddress())
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EnhancedLocation"/> class.
   /// </summary>
   /// <param name="displayName">The location DisplayName.</param>
   /// <param name="annotation">The annotation on the location.</param>
-// EnhancedLocation(String displayName, String annotation)
-//            : this(displayName, annotation, new complex.PersonaPostalAddress())
-//        {
-//        }
+  // EnhancedLocation(String displayName, String annotation)
+  //            : this(displayName, annotation, new complex.PersonaPostalAddress())
+  //        {
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EnhancedLocation"/> class.
@@ -71,14 +71,14 @@ class EnhancedLocation extends ComplexProperty {
   /// <param name="displayName">The location DisplayName.</param>
   /// <param name="annotation">The annotation on the location.</param>
   /// <param name="personaPostalAddress">The persona postal address.</param>
-// EnhancedLocation(String displayName, String annotation, complex.PersonaPostalAddress personaPostalAddress)
-//            : this()
-//        {
-//            this.displayName = displayName;
-//            this.annotation = annotation;
-//            this.personaPostalAddress = personaPostalAddress;
-//            this.personaPostalAddress.OnChange += new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
-//        }
+  // EnhancedLocation(String displayName, String annotation, complex.PersonaPostalAddress personaPostalAddress)
+  //            : this()
+  //        {
+  //            this.displayName = displayName;
+  //            this.annotation = annotation;
+  //            this.personaPostalAddress = personaPostalAddress;
+  //            this.personaPostalAddress.OnChange += new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -89,17 +89,15 @@ class EnhancedLocation extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.LocationDisplayName:
-        this._displayName = await reader.ReadValue<String>();
+        _displayName = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.LocationAnnotation:
-        this._annotation = await reader.ReadValue<String>();
+        _annotation = await reader.ReadValue<String>();
         return true;
       case XmlElementNames.PersonaPostalAddress:
-        this._personaPostalAddress = new complex.PersonaPostalAddress();
-        await this._personaPostalAddress!.LoadFromXmlElementName(reader);
-        this
-            ._personaPostalAddress!
-            .addOnChangeEvent(_PersonaPostalAddress_OnChange);
+        _personaPostalAddress = complex.PersonaPostalAddress();
+        await _personaPostalAddress!.LoadFromXmlElementName(reader);
+        _personaPostalAddress!.addOnChangeEvent(_PersonaPostalAddress_OnChange);
         return true;
       default:
         return false;
@@ -109,48 +107,48 @@ class EnhancedLocation extends ComplexProperty {
   /// <summary>
   /// Gets or sets the Location DisplayName.
   /// </summary>
-  String? get DisplayName => this._displayName;
+  String? get DisplayName => _displayName;
 
   set DisplayName(String? value) {
-    if (this.CanSetFieldValue(this._displayName, value)) {
-      this._displayName = value;
-      this.Changed();
+    if (CanSetFieldValue(_displayName, value)) {
+      _displayName = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the Location Annotation.
   /// </summary>
-  String? get Annotation => this._annotation;
+  String? get Annotation => _annotation;
 
   set Annotation(String? value) {
-    if (this.CanSetFieldValue(this._annotation, value)) {
-      this._annotation = value;
-      this.Changed();
+    if (CanSetFieldValue(_annotation, value)) {
+      _annotation = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the Persona Postal Address.
   /// </summary>
-//    complex.PersonaPostalAddress PersonaPostalAddress
-//        {
-//            get { return this.personaPostalAddress; }
-//            set
-//            {
-//                if (!this.personaPostalAddress.Equals(value))
-//                {
-//                    if (this.personaPostalAddress != null)
-//                    {
-//                        this.personaPostalAddress.OnChange -= new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
-//                    }
-//
-//                    this.SetFieldValue<PersonaPostalAddress>(ref this.personaPostalAddress, value);
-//
-//                    this.personaPostalAddress.OnChange += new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
-//                }
-//            }
-//        }
+  //    complex.PersonaPostalAddress PersonaPostalAddress
+  //        {
+  //            get { return this.personaPostalAddress; }
+  //            set
+  //            {
+  //                if (!this.personaPostalAddress.Equals(value))
+  //                {
+  //                    if (this.personaPostalAddress != null)
+  //                    {
+  //                        this.personaPostalAddress.OnChange -= new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
+  //                    }
+  //
+  //                    this.SetFieldValue<PersonaPostalAddress>(ref this.personaPostalAddress, value);
+  //
+  //                    this.personaPostalAddress.OnChange += new ComplexPropertyChangedDelegate(PersonaPostalAddress_OnChange);
+  //                }
+  //            }
+  //        }
 
   /// <summary>
   /// Writes elements to XML.
@@ -158,11 +156,17 @@ class EnhancedLocation extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.LocationDisplayName, this._displayName);
-    writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-        XmlElementNames.LocationAnnotation, this._annotation);
-    this._personaPostalAddress!.WriteToXmlElementName(writer);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.LocationDisplayName,
+      _displayName,
+    );
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.LocationAnnotation,
+      _annotation,
+    );
+    _personaPostalAddress!.WriteToXmlElementName(writer);
   }
 
   /// <summary>
@@ -171,10 +175,12 @@ class EnhancedLocation extends ComplexProperty {
   @override
   void InternalValidate() {
     super.InternalValidate();
-    EwsUtilities.ValidateParam(this._displayName, "DisplayName");
-    EwsUtilities.ValidateParamAllowNull(this._annotation, "Annotation");
+    EwsUtilities.ValidateParam(_displayName, "DisplayName");
+    EwsUtilities.ValidateParamAllowNull(_annotation, "Annotation");
     EwsUtilities.ValidateParamAllowNull(
-        this._personaPostalAddress, "PersonaPostalAddress");
+      _personaPostalAddress,
+      "PersonaPostalAddress",
+    );
   }
 
   /// <summary>
@@ -182,6 +188,6 @@ class EnhancedLocation extends ComplexProperty {
   /// </summary>
   /// <param name="complexProperty">ComplexProperty object.</param>
   void _PersonaPostalAddress_OnChange(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 }

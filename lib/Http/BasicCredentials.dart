@@ -16,6 +16,7 @@ class BasicCredentials extends ExchangeCredentials {
   /// <param name="domain">Account domain.</param>
   BasicCredentials(this.userName, this.password, this.domain);
 
+  @override
   void PrepareWebRequest(IEwsHttpWebRequest request) {
     final secret = "$userName:$password";
     final encodedSecret = base64Encode(utf8.encode(secret));

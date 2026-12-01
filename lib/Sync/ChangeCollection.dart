@@ -25,7 +25,6 @@
 
 import 'dart:collection';
 
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Sync/Change.dart';
 
 /// <summary>
@@ -35,7 +34,7 @@ import 'package:ews/Sync/Change.dart';
 class ChangeCollection<TChange extends Change>
     with IterableMixin<TChange>
     implements Iterable<TChange> {
-  List<TChange> _changes = <TChange>[];
+  final List<TChange> _changes = <TChange>[];
 
   String? _syncState;
 
@@ -44,22 +43,20 @@ class ChangeCollection<TChange extends Change>
   /// <summary>
   /// Initializes a new instance of the <see cref="ChangeCollection&lt;TChange&gt;"/> class.
   /// </summary>
-  ChangeCollection() {}
+  ChangeCollection();
 
   /// <summary>
   /// Adds the specified change.
   /// </summary>
   /// <param name="change">The change.</param>
   void Add(TChange change) {
-    EwsUtilities.Assert(change != null, "ChangeList.Add", "change is null");
-
-    this._changes.add(change);
+    _changes.add(change);
   }
 
   /// <summary>
   /// Gets the number of changes in the collection.
   /// </summary>
-  int get Count => this._changes.length;
+  int get Count => _changes.length;
 
   /// <summary>
   /// Gets an individual change from the change collection.
@@ -67,30 +64,35 @@ class ChangeCollection<TChange extends Change>
   /// <param name="index">Zero-based index.</param>
   /// <returns>An single change.</returns>
   TChange operator [](int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    return this._changes[index];
+    return _changes[index];
   }
 
   /// <summary>
   /// Gets the SyncState blob returned by a synchronization operation.
   /// </summary>
-  String? get SyncState => this._syncState;
+  String? get SyncState => _syncState;
 
   set SyncState(String? value) {
-    this._syncState = value;
+    _syncState = value;
   }
 
   /// <summary>
   /// Gets a value indicating whether the there are more changes to be synchronized from the server.
   /// </summary>
-  bool get MoreChangesAvailable => this._moreChangesAvailable;
+  bool get MoreChangesAvailable => _moreChangesAvailable;
 
   set MoreChangesAvailable(bool value) {
-    this._moreChangesAvailable = value;
+    _moreChangesAvailable = value;
   }
 
   /// <summary>
@@ -98,5 +100,5 @@ class ChangeCollection<TChange extends Change>
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<TChange> get iterator => this._changes.iterator;
+  Iterator<TChange> get iterator => _changes.iterator;
 }

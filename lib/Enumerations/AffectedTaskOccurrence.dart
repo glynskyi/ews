@@ -35,5 +35,5 @@ enum AffectedTaskOccurrence {
   /// <summary>
   /// Only the current occurrence of the recurring task will be deleted.
   /// </summary>
-  SpecifiedOccurrenceOnly
+  SpecifiedOccurrenceOnly,
 }

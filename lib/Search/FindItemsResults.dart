@@ -53,40 +53,40 @@ class FindItemsResults<TItem extends Item>
   /// <summary>
   /// Initializes a new instance of the <see cref="FindItemsResults&lt;T&gt;"/> class.
   /// </summary>
-  FindItemsResults() {}
+  FindItemsResults();
 
   /// <summary>
   /// Gets the total number of items matching the search criteria available in the searched folder.
   /// </summary>
-  int? get TotalCount => this.totalCount;
+  int? get TotalCount => totalCount;
 
-  set TotalCount(int? value) => this.totalCount = value;
+  set TotalCount(int? value) => totalCount = value;
 
   /// <summary>
   /// Gets the offset that should be used with ItemView to retrieve the next page of items in a FindItems operation.
   /// </summary>
-  int? get NextPageOffset => this.nextPageOffset;
+  int? get NextPageOffset => nextPageOffset;
 
-  set NextPageOffset(int? value) => this.nextPageOffset = value;
+  set NextPageOffset(int? value) => nextPageOffset = value;
 
   /// <summary>
   /// Gets a value indicating whether more items matching the search criteria
   /// are available in the searched folder.
   /// </summary>
-  bool get MoreAvailable => this.moreAvailable;
+  bool get MoreAvailable => moreAvailable;
 
-  set MoreAvailable(bool value) => this.moreAvailable = value;
+  set MoreAvailable(bool value) => moreAvailable = value;
 
   /// <summary>
   /// Gets a collection containing the items that were found by the search operation.
   /// </summary>
-  List<TItem> get Items => this.items;
+  List<TItem> get Items => items;
 
   /// <summary>
   /// Gets a collection containing the highlight terms that were found by the search operation.
   /// </summary>
-  List<HighlightTerm> get HighlightTerms => this.highlightTerms;
+  List<HighlightTerm> get HighlightTerms => highlightTerms;
 
   @override
-  Iterator<TItem> get iterator => this.items.iterator;
+  Iterator<TItem> get iterator => items.iterator;
 }

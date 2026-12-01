@@ -40,5 +40,5 @@ enum PhysicalAddressKey {
   /// <summary>
   /// An alternate address.
   /// </summary>
-  Other
+  Other,
 }

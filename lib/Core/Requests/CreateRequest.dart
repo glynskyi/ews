@@ -26,11 +26,9 @@
 import 'package:ews/ComplexProperties/FolderId.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/MultiResponseServiceRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 
 /// <summary>
@@ -38,10 +36,14 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// </summary>
 /// <typeparam name="TServiceObject">The type of the service object.</typeparam>
 /// <typeparam name="TResponse">The type of the response.</typeparam>
-abstract class CreateRequest<TServiceObject extends ServiceObject,
-        TResponse extends ServiceResponse>
-    extends MultiResponseServiceRequest<
-        TResponse> //        where TServiceObject : ServiceObject
+abstract class CreateRequest<
+  TServiceObject extends ServiceObject,
+  TResponse extends ServiceResponse
+>
+    extends
+        MultiResponseServiceRequest<
+          TResponse
+        > //        where TServiceObject : ServiceObject
 //        where TResponse : ServiceResponse
 {
   FolderId? _parentFolderId;
@@ -53,8 +55,7 @@ abstract class CreateRequest<TServiceObject extends ServiceObject,
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateRequest(ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  CreateRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -62,10 +63,8 @@ abstract class CreateRequest<TServiceObject extends ServiceObject,
   @override
   void Validate() {
     super.Validate();
-    if (this.ParentFolderId != null) {
-      this
-          .ParentFolderId!
-          .ValidateExchangeVersion(this.Service.RequestedServerVersion);
+    if (ParentFolderId != null) {
+      ParentFolderId!.ValidateExchangeVersion(Service.RequestedServerVersion);
     }
   }
 
@@ -75,7 +74,7 @@ abstract class CreateRequest<TServiceObject extends ServiceObject,
   /// <returns>Number of responses expected.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return EwsUtilities.GetEnumeratedObjectCount(this._objects!);
+    return EwsUtilities.GetEnumeratedObjectCount(_objects!);
   }
 
   /// <summary>
@@ -96,16 +95,20 @@ abstract class CreateRequest<TServiceObject extends ServiceObject,
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.ParentFolderId != null) {
+    if (ParentFolderId != null) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, this.GetParentFolderXmlElementName());
-      this.ParentFolderId!.WriteToXmlElemenetName(writer);
+        XmlNamespace.Messages,
+        GetParentFolderXmlElementName(),
+      );
+      ParentFolderId!.WriteToXmlElemenetName(writer);
       writer.WriteEndElement();
     }
 
     writer.WriteStartElement(
-        XmlNamespace.Messages, this.GetObjectCollectionXmlElementName());
-    for (ServiceObject obj in this._objects!) {
+      XmlNamespace.Messages,
+      GetObjectCollectionXmlElementName(),
+    );
+    for (ServiceObject obj in _objects!) {
       obj.WriteToXml(writer);
     }
     writer.WriteEndElement();
@@ -115,19 +118,19 @@ abstract class CreateRequest<TServiceObject extends ServiceObject,
   /// Gets or sets the service objects.
   /// </summary>
   /// <value>The objects.</value>
-  Iterable<TServiceObject>? get Objects => this._objects;
+  Iterable<TServiceObject>? get Objects => _objects;
 
   set Objects(Iterable<TServiceObject>? value) {
-    this._objects = value;
+    _objects = value;
   }
 
   /// <summary>
   /// Gets or sets the parent folder id.
   /// </summary>
   /// <value>The parent folder id.</value>
-  FolderId? get ParentFolderId => this._parentFolderId;
+  FolderId? get ParentFolderId => _parentFolderId;
 
   set ParentFolderId(FolderId? value) {
-    this._parentFolderId = value;
+    _parentFolderId = value;
   }
 }

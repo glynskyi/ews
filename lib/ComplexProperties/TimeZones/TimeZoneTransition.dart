@@ -63,50 +63,52 @@ class TimeZoneTransition extends ComplexProperty {
   /// <param name="xmlElementName">The XML element name.</param>
   /// <returns>A TimeZonePeriodTransition instance.</returns>
   static TimeZoneTransition Create(
-      TimeZoneDefinition? timeZoneDefinition, String xmlElementName) {
+    TimeZoneDefinition? timeZoneDefinition,
+    String xmlElementName,
+  ) {
     switch (xmlElementName) {
       case XmlElementNames.AbsoluteDateTransition:
-        return new AbsoluteDateTransition(timeZoneDefinition);
+        return AbsoluteDateTransition(timeZoneDefinition);
       case XmlElementNames.RecurringDayTransition:
-        return new RelativeDayOfMonthTransition(timeZoneDefinition);
+        return RelativeDayOfMonthTransition(timeZoneDefinition);
       case XmlElementNames.RecurringDateTransition:
-        return new AbsoluteDayOfMonthTransition(timeZoneDefinition);
+        return AbsoluteDayOfMonthTransition(timeZoneDefinition);
       case XmlElementNames.Transition:
-        return new TimeZoneTransition(timeZoneDefinition);
+        return TimeZoneTransition(timeZoneDefinition);
       default:
-        throw new ServiceLocalException("""string.Format(
+        throw ServiceLocalException("""string.Format(
                             Strings.UnknownTimeZonePeriodTransitionType,
                             xmlElementName)""");
     }
   }
 
-//        /// <summary>
-//        /// Creates a time zone transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="timeZoneDefinition">The time zone definition that will own the transition.</param>
-//        /// <param name="targetPeriod">The period the transition will target.</param>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//        /// <returns>A TimeZoneTransition.</returns>
-//        static TimeZoneTransition CreateTimeZoneTransition(
-//            TimeZoneDefinition timeZoneDefinition,
-//            TimeZonePeriod targetPeriod,
-//            TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//            TimeZoneTransition transition;
-//
-//            if (transitionTime.IsFixedDateRule)
-//            {
-//                transition = new AbsoluteDayOfMonthTransition(timeZoneDefinition, targetPeriod);
-//            }
-//            else
-//            {
-//                transition = new RelativeDayOfMonthTransition(timeZoneDefinition, targetPeriod);
-//            }
-//
-//            transition.InitializeFromTransitionTime(transitionTime);
-//
-//            return transition;
-//        }
+  //        /// <summary>
+  //        /// Creates a time zone transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="timeZoneDefinition">The time zone definition that will own the transition.</param>
+  //        /// <param name="targetPeriod">The period the transition will target.</param>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //        /// <returns>A TimeZoneTransition.</returns>
+  //        static TimeZoneTransition CreateTimeZoneTransition(
+  //            TimeZoneDefinition timeZoneDefinition,
+  //            TimeZonePeriod targetPeriod,
+  //            TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //            TimeZoneTransition transition;
+  //
+  //            if (transitionTime.IsFixedDateRule)
+  //            {
+  //                transition = new AbsoluteDayOfMonthTransition(timeZoneDefinition, targetPeriod);
+  //            }
+  //            else
+  //            {
+  //                transition = new RelativeDayOfMonthTransition(timeZoneDefinition, targetPeriod);
+  //            }
+  //
+  //            transition.InitializeFromTransitionTime(transitionTime);
+  //
+  //            return transition;
+  //        }
 
   /// <summary>
   /// Gets the XML element name associated with the transition.
@@ -116,22 +118,22 @@ class TimeZoneTransition extends ComplexProperty {
     return XmlElementNames.Transition;
   }
 
-//        /// <summary>
-//        /// Creates a time zone transition time.
-//        /// </summary>
-//        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
-//        TimeZoneInfo.TransitionTime CreateTransitionTime()
-//        {
-//            throw new ServiceLocalException("Strings.InvalidOrUnsupportedTimeZoneDefinition");
-//        }
+  //        /// <summary>
+  //        /// Creates a time zone transition time.
+  //        /// </summary>
+  //        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
+  //        TimeZoneInfo.TransitionTime CreateTransitionTime()
+  //        {
+  //            throw new ServiceLocalException("Strings.InvalidOrUnsupportedTimeZoneDefinition");
+  //        }
 
-//        /// <summary>
-//        /// Initializes this transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -147,27 +149,25 @@ class TimeZoneTransition extends ComplexProperty {
 
         switch (targetKind) {
           case TimeZoneTransition.PeriodTarget:
-            if (!this.timeZoneDefinition!.Periods.containsKey(targetId)) {
-              throw new ServiceLocalException("""string.Format(
+            if (!timeZoneDefinition!.Periods.containsKey(targetId)) {
+              throw ServiceLocalException("""string.Format(
                                         Strings.PeriodNotFound,
                                         targetId)""");
             }
 
             break;
           case TimeZoneTransition.GroupTarget:
-            if (!this
-                .timeZoneDefinition!
-                .TransitionGroups
-                .containsKey(targetId)) {
-              throw new ServiceLocalException("""string.Format(
+            if (!timeZoneDefinition!.TransitionGroups.containsKey(targetId)) {
+              throw ServiceLocalException("""string.Format(
                                         Strings.TransitionGroupNotFound,
                                         targetId)""");
             }
 
             break;
           default:
-            throw new ServiceLocalException(
-                "Strings.UnsupportedTimeZonePeriodTransitionTarget");
+            throw ServiceLocalException(
+              "Strings.UnsupportedTimeZonePeriodTransitionTarget",
+            );
         }
 
         return true;
@@ -184,12 +184,12 @@ class TimeZoneTransition extends ComplexProperty {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.To);
 
-    if (this.targetPeriod != null) {
+    if (targetPeriod != null) {
       writer.WriteAttributeValue(XmlAttributeNames.Kind, PeriodTarget);
-      writer.WriteValue(this.targetPeriod!.Id, XmlElementNames.To);
+      writer.WriteValue(targetPeriod!.Id, XmlElementNames.To);
     } else {
       writer.WriteAttributeValue(XmlAttributeNames.Kind, GroupTarget);
-      writer.WriteValue(this.targetGroup!.Id, XmlElementNames.To);
+      writer.WriteValue(targetGroup!.Id, XmlElementNames.To);
     }
 
     writer.WriteEndElement(); // To
@@ -200,7 +200,7 @@ class TimeZoneTransition extends ComplexProperty {
   /// </summary>
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXmlElementName(EwsServiceXmlReader reader) async {
-    await this.LoadFromXml(reader, this.GetXmlElementName());
+    await LoadFromXml(reader, GetXmlElementName());
   }
 
   /// <summary>
@@ -208,16 +208,14 @@ class TimeZoneTransition extends ComplexProperty {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlElementName(EwsServiceXmlWriter writer) {
-    this.WriteToXml(writer, this.GetXmlElementName());
+    WriteToXml(writer, GetXmlElementName());
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransition"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition the transition will belong to.</param>
-  TimeZoneTransition(TimeZoneDefinition? timeZoneDefinition) : super() {
-    this.timeZoneDefinition = timeZoneDefinition;
-  }
+  TimeZoneTransition(this.timeZoneDefinition) : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransition"/> class.
@@ -225,11 +223,9 @@ class TimeZoneTransition extends ComplexProperty {
   /// <param name="timeZoneDefinition">The time zone definition the transition will belong to.</param>
   /// <param name="targetGroup">The transition group the transition will target.</param>
   TimeZoneTransition.withTimeZoneTransitionGroup(
-      TimeZoneDefinition timeZoneDefinition,
-      TimeZoneTransitionGroup targetGroup) {
-    this.timeZoneDefinition = timeZoneDefinition;
-    this.targetGroup = targetGroup;
-  }
+    TimeZoneDefinition this.timeZoneDefinition,
+    TimeZoneTransitionGroup this.targetGroup,
+  );
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransition"/> class.
@@ -237,18 +233,17 @@ class TimeZoneTransition extends ComplexProperty {
   /// <param name="timeZoneDefinition">The time zone definition the transition will belong to.</param>
   /// <param name="targetPeriod">The period the transition will target.</param>
   TimeZoneTransition.withTimeZonePeriod(
-      TimeZoneDefinition timeZoneDefinition, TimeZonePeriod targetPeriod) {
-    this.timeZoneDefinition = timeZoneDefinition;
-    this.targetPeriod = targetPeriod;
-  }
+    TimeZoneDefinition this.timeZoneDefinition,
+    TimeZonePeriod this.targetPeriod,
+  );
 
   /// <summary>
   /// Gets the target period of the transition.
   /// </summary>
-  TimeZonePeriod? get TargetPeriod => this.targetPeriod;
+  TimeZonePeriod? get TargetPeriod => targetPeriod;
 
   /// <summary>
   /// Gets the target transition group of the transition.
   /// </summary>
-  TimeZoneTransitionGroup? get TargetGroup => this.targetGroup;
+  TimeZoneTransitionGroup? get TargetGroup => targetGroup;
 }

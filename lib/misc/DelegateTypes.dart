@@ -33,31 +33,36 @@ import 'package:ews/Xml/XmlWriter.dart';
 /// Defines a delegate that is used to allow applications to emit custom XML when SOAP requests are sent to Exchange.
 /// </summary>
 /// <param name="writer">The XmlWriter to use to emit the custom XML.</param>
-typedef void CustomXmlSerializationDelegate(XmlWriter? writer);
+typedef CustomXmlSerializationDelegate = void Function(XmlWriter? writer);
 
 /// <summary>
 /// Delegate method to handle capturing http response headers.
 /// </summary>
 /// <param name="responseHeaders">Http response headers.</param>
-typedef void ResponseHeadersCapturedHandler(
-    WebHeaderCollection responseHeaders);
+typedef ResponseHeadersCapturedHandler = void Function(
+  WebHeaderCollection responseHeaders,
+);
 
 /// <summary>
 /// Defines a delegate used to notify that a service object has been modified.
 /// </summary>
 /// <param name="serviceObject">The service object that has been modified.</param>
-typedef void ServiceObjectChangedDelegate(ServiceObject serviceObject);
+typedef ServiceObjectChangedDelegate = void Function(
+  ServiceObject serviceObject,
+);
 
 /// <summary>
 /// Indicates that a complex property changed.
 /// </summary>
 /// <param name="complexProperty">Complex property.</param>
-typedef void ComplexPropertyChangedDelegate(ComplexProperty complexProperty);
+typedef ComplexPropertyChangedDelegate = void Function(
+  ComplexProperty complexProperty,
+);
 
 /// <summary>
 /// Indicates that a property bag changed.
 /// </summary>
-typedef void PropertyBagChangedDelegate();
+typedef PropertyBagChangedDelegate = void Function();
 
 /// <summary>
 /// Used to produce an instance of a service object based on XML element name.
@@ -66,5 +71,7 @@ typedef void PropertyBagChangedDelegate();
 /// <param name="service">Exchange service instance.</param>
 /// <param name="xmlElementName">XML element name.</param>
 /// <returns>Service object instance.</returns>
-typedef T GetObjectInstanceDelegate<T extends ServiceObject>(
-    ExchangeService service, String xmlElementName);
+typedef GetObjectInstanceDelegate<T extends ServiceObject> = T Function(
+  ExchangeService service,
+  String xmlElementName,
+);

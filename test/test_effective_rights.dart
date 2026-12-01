@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 import '_shared.dart';
 
-main() {
+void main() {
   test('gets the item effective rights', () async {
     final exchangeService = prepareExchangeService(primaryUserCredential);
     final sourceMessage = EmailMessage(exchangeService);
@@ -16,10 +16,14 @@ main() {
       ItemSchema.EffectiveRights,
     ]);
     final message = await exchangeService.BindToItemGeneric<EmailMessage>(
-        sourceMessage.Id, propertySet);
+      sourceMessage.Id,
+      propertySet,
+    );
 
     expect(message.EffectiveRights, contains(EffectiveRights.Delete));
-    expect(message.EffectiveRights,
-        isNot(contains(EffectiveRights.CreateHierarchy)));
+    expect(
+      message.EffectiveRights,
+      isNot(contains(EffectiveRights.CreateHierarchy)),
+    );
   });
 }

@@ -50,5 +50,5 @@ enum DelegateFolderPermissionLevel {
   /// <summary>
   /// The delegate has custom permissions.
   /// </summary>
-  Custom
+  Custom,
 }

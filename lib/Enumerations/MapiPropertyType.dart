@@ -160,5 +160,5 @@ enum MapiPropertyType {
   /// <summary>
   /// The property is of type StringArray.
   /// </summary>
-  StringArray
+  StringArray,
 }

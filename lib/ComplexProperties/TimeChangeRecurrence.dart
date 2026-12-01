@@ -45,7 +45,7 @@ class TimeChangeRecurrence extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeChangeRecurrence"/> class.
   /// </summary>
-  TimeChangeRecurrence() : super() {}
+  TimeChangeRecurrence() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeChangeRecurrence"/> class.
@@ -54,49 +54,48 @@ class TimeChangeRecurrence extends ComplexProperty {
   /// <param name="dayOfTheWeek">The day of the week the time change occurs.</param>
   /// <param name="month">The month the time change occurs.</param>
   TimeChangeRecurrence.withDayOfTheWeek(
-      enumerations.DayOfTheWeekIndex dayOfTheWeekIndex,
-      enumerations.DayOfTheWeek dayOfTheWeek,
-      enumerations.Month month)
-      : super() {
-    this._dayOfTheWeekIndex = dayOfTheWeekIndex;
-    this._dayOfTheWeek = dayOfTheWeek;
-    this._month = month;
+    enumerations.DayOfTheWeekIndex dayOfTheWeekIndex,
+    enumerations.DayOfTheWeek dayOfTheWeek,
+    enumerations.Month month,
+  ) : super() {
+    _dayOfTheWeekIndex = dayOfTheWeekIndex;
+    _dayOfTheWeek = dayOfTheWeek;
+    _month = month;
   }
 
   /// <summary>
   /// Gets or sets the index of the day in the month at which the time change occurs.
   /// </summary>
-  enumerations.DayOfTheWeekIndex? get DayOfTheWeekIndex =>
-      this._dayOfTheWeekIndex;
+  enumerations.DayOfTheWeekIndex? get DayOfTheWeekIndex => _dayOfTheWeekIndex;
 
   set DayOfTheWeekIndex(enumerations.DayOfTheWeekIndex? value) {
-    if (this.CanSetFieldValue(this._dayOfTheWeekIndex, value)) {
-      this._dayOfTheWeekIndex = value;
-      this.Changed();
+    if (CanSetFieldValue(_dayOfTheWeekIndex, value)) {
+      _dayOfTheWeekIndex = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the day of the week the time change occurs.
   /// </summary>
-  enumerations.DayOfTheWeek? get DayOfTheWeek => this._dayOfTheWeek;
+  enumerations.DayOfTheWeek? get DayOfTheWeek => _dayOfTheWeek;
 
   set DayOfTheWeek(enumerations.DayOfTheWeek? value) {
-    if (this.CanSetFieldValue(this._dayOfTheWeek, value)) {
-      this._dayOfTheWeek = value;
-      this.Changed();
+    if (CanSetFieldValue(_dayOfTheWeek, value)) {
+      _dayOfTheWeek = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the month the time change occurs.
   /// </summary>
-  enumerations.Month? get Month => this._month;
+  enumerations.Month? get Month => _month;
 
   set Month(enumerations.Month? value) {
-    if (this.CanSetFieldValue(this._month, value)) {
-      this._month = value;
-      this.Changed();
+    if (CanSetFieldValue(_month, value)) {
+      _month = value;
+      Changed();
     }
   }
 
@@ -106,19 +105,28 @@ class TimeChangeRecurrence extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.DayOfTheWeek != null) {
+    if (DayOfTheWeek != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.DaysOfWeek, this.DayOfTheWeek);
+        XmlNamespace.Types,
+        XmlElementNames.DaysOfWeek,
+        DayOfTheWeek,
+      );
     }
 
-    if (this._dayOfTheWeekIndex != null) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.DayOfWeekIndex, this.DayOfTheWeekIndex);
+    if (_dayOfTheWeekIndex != null) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.DayOfWeekIndex,
+        DayOfTheWeekIndex,
+      );
     }
 
-    if (this.Month != null) {
+    if (Month != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Month, this.Month);
+        XmlNamespace.Types,
+        XmlElementNames.Month,
+        Month,
+      );
     }
   }
 
@@ -131,15 +139,15 @@ class TimeChangeRecurrence extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.DaysOfWeek:
-        this._dayOfTheWeek =
+        _dayOfTheWeek =
             await reader.ReadElementValue<enumerations.DayOfTheWeek>();
         return true;
       case XmlElementNames.DayOfWeekIndex:
-        this._dayOfTheWeekIndex =
+        _dayOfTheWeekIndex =
             await reader.ReadElementValue<enumerations.DayOfTheWeekIndex>();
         return true;
       case XmlElementNames.Month:
-        this._month = await reader.ReadElementValue<enumerations.Month>();
+        _month = await reader.ReadElementValue<enumerations.Month>();
         return true;
       default:
         return false;

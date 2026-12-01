@@ -40,7 +40,7 @@ abstract class ServiceId extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="ServiceId"/> class.
   /// </summary>
-  ServiceId() : super() {}
+  ServiceId() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ServiceId"/> class.
@@ -49,7 +49,7 @@ abstract class ServiceId extends ComplexProperty {
   ServiceId.fromUniqueId(String uniqueId) : super() {
     EwsUtilities.ValidateParam(uniqueId, "uniqueId");
 
-    this._uniqueId = uniqueId;
+    _uniqueId = uniqueId;
   }
 
   /// <summary>
@@ -58,8 +58,8 @@ abstract class ServiceId extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this._uniqueId = reader.ReadAttributeValue(XmlAttributeNames.Id);
-    this._changeKey = reader.ReadAttributeValue(XmlAttributeNames.ChangeKey);
+    _uniqueId = reader.ReadAttributeValue(XmlAttributeNames.Id);
+    _changeKey = reader.ReadAttributeValue(XmlAttributeNames.ChangeKey);
   }
 
   /// <summary>
@@ -68,8 +68,8 @@ abstract class ServiceId extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Id, this.UniqueId);
-    writer.WriteAttributeValue(XmlAttributeNames.ChangeKey, this.ChangeKey);
+    writer.WriteAttributeValue(XmlAttributeNames.Id, UniqueId);
+    writer.WriteAttributeValue(XmlAttributeNames.ChangeKey, ChangeKey);
   }
 
   /// <summary>
@@ -83,7 +83,7 @@ abstract class ServiceId extends ComplexProperty {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlElemenetName(EwsServiceXmlWriter writer) {
-    super.WriteToXml(writer, this.GetXmlElementName());
+    super.WriteToXml(writer, GetXmlElementName());
   }
 
   /// <summary>
@@ -91,30 +91,30 @@ abstract class ServiceId extends ComplexProperty {
   /// </summary>
   /// <param name="source">The source.</param>
   void Assign(ServiceId source) {
-    this._uniqueId = source.UniqueId;
-    this._changeKey = source.ChangeKey;
+    _uniqueId = source.UniqueId;
+    _changeKey = source.ChangeKey;
   }
 
   /// <summary>
   /// True if this instance is valid, false otherthise.
   /// </summary>
   /// <value><c>true</c> if this instance is valid; otherwise, <c>false</c>.</value>
-  bool get IsValid => this._uniqueId != null && this._uniqueId!.isNotEmpty;
+  bool get IsValid => _uniqueId != null && _uniqueId!.isNotEmpty;
 
   /// <summary>
   /// Gets the unique Id of the Exchange object.
   /// </summary>
-  String? get UniqueId => this._uniqueId;
+  String? get UniqueId => _uniqueId;
 
-  set UniqueId(String? value) => this._uniqueId = value;
+  set UniqueId(String? value) => _uniqueId = value;
 
   /// <summary>
   /// Gets the change key associated with the Exchange object. The change key represents the
   /// the version of the associated item or folder.
   /// </summary>
-  String? get ChangeKey => this._changeKey;
+  String? get ChangeKey => _changeKey;
 
-  set ChangeKey(String? value) => this._changeKey;
+  set ChangeKey(String? value) => _changeKey;
 
   /// <summary>
   /// Determines whether two ServiceId instances are equal (including ChangeKeys)
@@ -122,8 +122,8 @@ abstract class ServiceId extends ComplexProperty {
   /// <param name="other">The ServiceId to compare with the current ServiceId.</param>
   bool SameIdAndChangeKey(ServiceId other) {
     if (this == other) {
-      return ((this.ChangeKey == null) && (other.ChangeKey == null)) ||
-          this.ChangeKey == other.ChangeKey;
+      return ((ChangeKey == null) && (other.ChangeKey == null)) ||
+          ChangeKey == other.ChangeKey;
     } else {
       return false;
     }
@@ -148,10 +148,10 @@ abstract class ServiceId extends ComplexProperty {
 
       if (other == null) {
         return false;
-      } else if (!(this.IsValid && other.IsValid)) {
+      } else if (!(IsValid && other.IsValid)) {
         return false;
       } else {
-        return this.UniqueId == other.UniqueId;
+        return UniqueId == other.UniqueId;
       }
     }
   }
@@ -167,7 +167,7 @@ abstract class ServiceId extends ComplexProperty {
   /// </returns>
   @override
   int get hashCode {
-    return this.IsValid ? this.UniqueId.hashCode : super.hashCode;
+    return IsValid ? UniqueId.hashCode : super.hashCode;
   }
 
   /// <summary>
@@ -178,6 +178,6 @@ abstract class ServiceId extends ComplexProperty {
   /// </returns>
   @override
   String toString() {
-    return (this._uniqueId == null) ? "" : this._uniqueId!;
+    return (_uniqueId == null) ? "" : _uniqueId!;
   }
 }

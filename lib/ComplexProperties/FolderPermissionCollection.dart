@@ -38,14 +38,14 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 class FolderPermissionCollection
     extends ComplexPropertyCollection<FolderPermission> {
   bool _isCalendarFolder = false;
-  List<String?> _unknownEntries = <String?>[];
+  final List<String?> _unknownEntries = <String?>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderPermissionCollection"/> class.
   /// </summary>
   /// <param name="owner">The folder owner.</param>
   FolderPermissionCollection(Folder? owner) : super() {
-    this._isCalendarFolder = owner is CalendarFolder;
+    _isCalendarFolder = owner is CalendarFolder;
   }
 
   /// <summary>
@@ -53,7 +53,7 @@ class FolderPermissionCollection
   /// </summary>
   /// <value>XML element name.</value>
   /* private */
-  String get InnerCollectionXmlElementName => this._isCalendarFolder
+  String get InnerCollectionXmlElementName => _isCalendarFolder
       ? XmlElementNames.CalendarPermissions
       : XmlElementNames.Permissions;
 
@@ -62,7 +62,7 @@ class FolderPermissionCollection
   /// </summary>
   /// <value>XML element name.</value>
   /* private */
-  String get CollectionItemXmlElementName => this._isCalendarFolder
+  String get CollectionItemXmlElementName => _isCalendarFolder
       ? XmlElementNames.CalendarPermission
       : XmlElementNames.Permission;
 
@@ -73,7 +73,7 @@ class FolderPermissionCollection
   /// <returns>XML element name.</returns>
   @override
   String GetCollectionItemXmlElementName(FolderPermission complexProperty) {
-    return this.CollectionItemXmlElementName;
+    return CollectionItemXmlElementName;
   }
 
   /// <summary>
@@ -83,42 +83,61 @@ class FolderPermissionCollection
   /// <param name="localElementName">Name of the local element.</param>
   @override
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? localElementName) async {
+    EwsServiceXmlReader reader,
+    String? localElementName,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, localElementName);
+      XmlNamespace.Types,
+      localElementName,
+    );
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, this.InnerCollectionXmlElementName);
-    await super.LoadFromXml(reader, this.InnerCollectionXmlElementName);
+      XmlNamespace.Types,
+      InnerCollectionXmlElementName,
+    );
+    await super.LoadFromXml(reader, InnerCollectionXmlElementName);
     await reader.ReadEndElementIfNecessary(
-        XmlNamespace.Types, this.InnerCollectionXmlElementName);
+      XmlNamespace.Types,
+      InnerCollectionXmlElementName,
+    );
 
     await reader.Read();
 
     if (reader.IsStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.UnknownEntries)) {
+      XmlNamespace.Types,
+      XmlElementNames.UnknownEntries,
+    )) {
       do {
         await reader.Read();
 
         if (reader.IsStartElementWithNamespace(
-            XmlNamespace.Types, XmlElementNames.UnknownEntry)) {
-          this._unknownEntries.add(await reader.ReadElementValue<String>());
+          XmlNamespace.Types,
+          XmlElementNames.UnknownEntry,
+        )) {
+          _unknownEntries.add(await reader.ReadElementValue<String>());
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.UnknownEntries));
+        XmlNamespace.Types,
+        XmlElementNames.UnknownEntries,
+      ));
     }
   }
 
   /// <summary>
   /// Validates this instance.
   /// </summary>
+  @override
   void Validate() {
-    for (int permissionIndex = 0;
-        permissionIndex < this.Items.length;
-        permissionIndex++) {
-      FolderPermission permission = this.Items[permissionIndex];
+    for (
+      int permissionIndex = 0;
+      permissionIndex < Items.length;
+      permissionIndex++
+    ) {
+      FolderPermission permission = Items[permissionIndex];
       permission.ValidateWithPermissionIndex(
-          this._isCalendarFolder, permissionIndex);
+        _isCalendarFolder,
+        permissionIndex,
+      );
     }
   }
 
@@ -128,13 +147,13 @@ class FolderPermissionCollection
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteStartElement(
-        XmlNamespace.Types, this.InnerCollectionXmlElementName);
+    writer.WriteStartElement(XmlNamespace.Types, InnerCollectionXmlElementName);
     for (FolderPermission folderPermission in this) {
       folderPermission.WriteToXmlWithElementNameAndCalendar(
-          writer,
-          this.GetCollectionItemXmlElementName(folderPermission),
-          this._isCalendarFolder);
+        writer,
+        GetCollectionItemXmlElementName(folderPermission),
+        _isCalendarFolder,
+      );
     }
     writer.WriteEndElement(); // this.InnerCollectionXmlElementName
   }
@@ -146,7 +165,7 @@ class FolderPermissionCollection
   /// <returns>FolderPermission instance.</returns>
   @override
   FolderPermission CreateComplexProperty(String xmlElementName) {
-    return new FolderPermission();
+    return FolderPermission();
   }
 
   /// <summary>
@@ -154,7 +173,7 @@ class FolderPermissionCollection
   /// </summary>
   /// <param name="permission">The permission to add.</param>
   void Add(FolderPermission permission) {
-    this.InternalAdd(permission);
+    InternalAdd(permission);
   }
 
   /// <summary>
@@ -162,10 +181,10 @@ class FolderPermissionCollection
   /// </summary>
   /// <param name="permissions">The permissions to add.</param>
   void AddRange(Iterable<FolderPermission> permissions) {
-//            EwsUtilities.ValidateParam(permissions, "permissions");
+    //            EwsUtilities.ValidateParam(permissions, "permissions");
 
     for (FolderPermission permission in permissions) {
-      this.Add(permission);
+      Add(permission);
     }
   }
 
@@ -173,7 +192,7 @@ class FolderPermissionCollection
   /// Clears this collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -182,7 +201,7 @@ class FolderPermissionCollection
   /// <param name="permission">The permission to remove.</param>
   /// <returns>True if the folder permission was successfully removed from the collection, false otherwise.</returns>
   bool Remove(FolderPermission permission) {
-    return this.InternalRemove(permission);
+    return InternalRemove(permission);
   }
 
   /// <summary>
@@ -190,11 +209,11 @@ class FolderPermissionCollection
   /// </summary>
   /// <param name="index">The zero-based index of the permission to remove.</param>
   void RemoveAt(int index) {
-    this.InternalRemoveAt(index);
+    InternalRemoveAt(index);
   }
 
   /// <summary>
   /// Gets a list of unknown user Ids in the collection.
   /// </summary>
-  List<String?> get UnknownEntries => this._unknownEntries;
+  List<String?> get UnknownEntries => _unknownEntries;
 }

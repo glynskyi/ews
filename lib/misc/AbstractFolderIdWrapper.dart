@@ -42,7 +42,7 @@ abstract class AbstractFolderIdWrapper {
   /// <summary>
   /// Initializes a new instance of AbstractFolderIdWrapper.
   /// </summary>
-  AbstractFolderIdWrapper() {}
+  AbstractFolderIdWrapper();
 
   /// <summary>
   /// Writes the Id encapsulated in the wrapper to XML.

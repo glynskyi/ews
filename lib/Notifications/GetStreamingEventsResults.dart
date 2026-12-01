@@ -60,7 +60,7 @@ class GetStreamingEventsResults {
   /// <summary>
   /// Initializes a new instance of the <see cref="GetStreamingEventsResults"/> class.
   /// </summary>
-  GetStreamingEventsResults() {}
+  GetStreamingEventsResults();
 
   /// <summary>
   /// Loads from XML.
@@ -68,15 +68,19 @@ class GetStreamingEventsResults {
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Notification);
+      XmlNamespace.Messages,
+      XmlElementNames.Notification,
+    );
 
     do {
-      NotificationGroup notifications = new NotificationGroup();
+      NotificationGroup notifications = NotificationGroup();
       notifications.SubscriptionId = await reader.ReadElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.SubscriptionId);
+        XmlNamespace.Types,
+        XmlElementNames.SubscriptionId,
+      );
       notifications.Events = <NotificationEvent>[];
 
-      this.events.add(notifications);
+      events.add(notifications);
 
       do {
         await reader.Read();
@@ -84,28 +88,39 @@ class GetStreamingEventsResults {
         if (reader.IsStartElement()) {
           String eventElementName = reader.LocalName;
 
-          if (GetEventsResults.XmlElementNameToEventTypeMap!
-              .containsKey(eventElementName)) {
+          if (GetEventsResults.XmlElementNameToEventTypeMap!.containsKey(
+            eventElementName,
+          )) {
             EventType? eventType = GetEventsResults
                 .XmlElementNameToEventTypeMap![eventElementName];
             if (eventType == EventType.Status) {
               // We don't need to return status events
               await reader.ReadEndElementIfNecessary(
-                  XmlNamespace.Types, eventElementName);
+                XmlNamespace.Types,
+                eventElementName,
+              );
             } else {
-              await this.LoadNotificationEventFromXml(
-                  reader, eventElementName, eventType, notifications);
+              await LoadNotificationEventFromXml(
+                reader,
+                eventElementName,
+                eventType,
+                notifications,
+              );
             }
           } else {
             await reader.SkipCurrentElement();
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Messages, XmlElementNames.Notification));
+        XmlNamespace.Messages,
+        XmlElementNames.Notification,
+      ));
 
       await reader.Read();
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.Notifications));
+      XmlNamespace.Messages,
+      XmlElementNames.Notifications,
+    ));
   }
 
   /// <summary>
@@ -117,21 +132,24 @@ class GetStreamingEventsResults {
   /// <param name="notifications">Collection of notifications</param>
   /* private */
   Future<void> LoadNotificationEventFromXml(
-      EwsServiceXmlReader reader,
-      String eventElementName,
-      EventType? eventType,
-      NotificationGroup notifications) async {
+    EwsServiceXmlReader reader,
+    String eventElementName,
+    EventType? eventType,
+    NotificationGroup notifications,
+  ) async {
     DateTime? timestamp = await reader.ReadElementValueWithNamespace<DateTime>(
-        XmlNamespace.Types, XmlElementNames.TimeStamp);
+      XmlNamespace.Types,
+      XmlElementNames.TimeStamp,
+    );
 
     NotificationEvent notificationEvent;
 
     await reader.Read();
 
     if (reader.LocalName == XmlElementNames.FolderId) {
-      notificationEvent = new FolderEvent(eventType, timestamp);
+      notificationEvent = FolderEvent(eventType, timestamp);
     } else {
-      notificationEvent = new ItemEvent(eventType, timestamp);
+      notificationEvent = ItemEvent(eventType, timestamp);
     }
 
     await notificationEvent.LoadFromXml(reader, eventElementName);
@@ -142,5 +160,5 @@ class GetStreamingEventsResults {
   /// Gets the notification collection.
   /// </summary>
   /// <value>The notification collection.</value>
-  List<NotificationGroup> get Notifications => this.events;
+  List<NotificationGroup> get Notifications => events;
 }

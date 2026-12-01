@@ -24,8 +24,6 @@
  */
 
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 import 'package:ews/misc/TimeSpan.dart';
 
@@ -40,9 +38,12 @@ class TimeSpanPropertyDefinition extends GenericPropertyDefinition<TimeSpan> {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  TimeSpanPropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  TimeSpanPropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Parses the specified value.
@@ -54,14 +55,14 @@ class TimeSpanPropertyDefinition extends GenericPropertyDefinition<TimeSpan> {
     return EwsUtilities.XSDurationToTimeSpan(value!);
   }
 
-//        /// <summary>
-//        /// Converts instance to a string.
-//        /// </summary>
-//        /// <param name="value">The value.</param>
-//        /// <returns>TimeSpan value.</returns>
-//@override
-//        String toStringFr(Object value)
-//        {
-//            return EwsUtilities.TimeSpanToXSDuration(value);
-//        }
+  //        /// <summary>
+  //        /// Converts instance to a string.
+  //        /// </summary>
+  //        /// <param name="value">The value.</param>
+  //        /// <returns>TimeSpan value.</returns>
+  //@override
+  //        String toStringFr(Object value)
+  //        {
+  //            return EwsUtilities.TimeSpanToXSDuration(value);
+  //        }
 }

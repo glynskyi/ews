@@ -40,7 +40,7 @@ class EwsXmlReader {
   static const int _ReadWriteBufferSize = 4096;
 
   XmlNodeType? _prevNodeType;
-  XmlReader _xmlReader;
+  final XmlReader _xmlReader;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EwsXmlReader"/> class.
@@ -59,20 +59,20 @@ class EwsXmlReader {
     // set to an instance of XmlUrlResolver by default. We don't want XmlTextReader to try to resolve this DTD reference
     // so we disable the XmlResolver as well.
     // todo("restore xml settings")
-//            XmlReaderSettings settings = new XmlReaderSettings()
-//            {
-//                ConformanceLevel = ConformanceLevel.Auto,
-//                ProhibitDtd = true,
-//                IgnoreComments = true,
-//                IgnoreProcessingInstructions = true,
-//                IgnoreWhitespace = true,
-//                XmlResolver = null
-//            };
-//
-//            XmlTextReader xmlTextReader = SafeXmlFactory.CreateSafeXmlTextReader(stream);
-//            xmlTextReader.Normalization = false;
+    //            XmlReaderSettings settings = new XmlReaderSettings()
+    //            {
+    //                ConformanceLevel = ConformanceLevel.Auto,
+    //                ProhibitDtd = true,
+    //                IgnoreComments = true,
+    //                IgnoreProcessingInstructions = true,
+    //                IgnoreWhitespace = true,
+    //                XmlResolver = null
+    //            };
+    //
+    //            XmlTextReader xmlTextReader = SafeXmlFactory.CreateSafeXmlTextReader(stream);
+    //            xmlTextReader.Normalization = false;
 
-//            return XmlReader.Create(xmlTextReader, settings);
+    //            return XmlReader.Create(xmlTextReader, settings);
     return await XmlReader.Create(stream as Stream<List<int>>);
   }
 
@@ -84,10 +84,12 @@ class EwsXmlReader {
   /// <returns>Element name.</returns>
   /* private */
   static String FormatElementName(
-      String namespacePrefix, String localElementName) {
-    return namespacePrefix == null || namespacePrefix.isEmpty
+    String namespacePrefix,
+    String localElementName,
+  ) {
+    return namespacePrefix.isEmpty
         ? localElementName
-        : namespacePrefix + ":" + localElementName;
+        : "$namespacePrefix:$localElementName";
   }
 
   /// <summary>
@@ -97,23 +99,26 @@ class EwsXmlReader {
   /// <param name="localName">Name of the local.</param>
   /// <param name="nodeType">Type of the node.</param>
   /* private */
-  Future<void> InternalReadElementWithNamespace(XmlNamespace xmlNamespace,
-      String? localName, XmlNodeType nodeType) async {
+  Future<void> InternalReadElementWithNamespace(
+    XmlNamespace xmlNamespace,
+    String? localName,
+    XmlNodeType nodeType,
+  ) async {
     if (xmlNamespace == XmlNamespace.NotSpecified) {
-      await this._InternalReadElement("", localName, nodeType);
+      await _InternalReadElement("", localName, nodeType);
     } else {
-      await this.Read(nodeType: nodeType);
+      await Read(nodeType: nodeType);
 
-      if ((this.LocalName != localName) ||
-          (this.NamespaceUri != EwsUtilities.GetNamespaceUri(xmlNamespace))) {
-        print("---- ${this.NamespaceUri}");
-        throw new ServiceXmlDeserializationException("""string.Format(
+      if ((LocalName != localName) ||
+          (NamespaceUri != EwsUtilities.GetNamespaceUri(xmlNamespace))) {
+        print("---- $NamespaceUri");
+        throw ServiceXmlDeserializationException("""string.Format(
                             Strings.UnexpectedElement,
                             ${EwsUtilities.GetNamespacePrefix(xmlNamespace)},
                             $localName,
                             $nodeType,
-                            ${this._xmlReader.Name},
-                            ${this.NodeType})""");
+                            ${_xmlReader.Name},
+                            $NodeType)""");
       }
     }
   }
@@ -125,12 +130,14 @@ class EwsXmlReader {
   /// <param name="localName">Name of the local.</param>
   /// <param name="nodeType">Type of the node.</param>
   Future<void> _InternalReadElement(
-      String namespacePrefix, String? localName, XmlNodeType nodeType) async {
-    await this.Read(nodeType: nodeType);
+    String namespacePrefix,
+    String? localName,
+    XmlNodeType nodeType,
+  ) async {
+    await Read(nodeType: nodeType);
 
-    if ((this.LocalName != localName) ||
-        (this.NamespacePrefix != namespacePrefix)) {
-      throw new ServiceXmlDeserializationException("""string.Format(
+    if ((LocalName != localName) || (NamespacePrefix != namespacePrefix)) {
+      throw ServiceXmlDeserializationException("""string.Format(
                                     Strings.UnexpectedElement,
                                     namespacePrefix,
                                     localName,
@@ -143,24 +150,25 @@ class EwsXmlReader {
   /// <summary>
   /// Reads the next node.
   /// </summary>
-  Future<void> Read({XmlNodeType? nodeType = null}) async {
+  Future<void> Read({XmlNodeType? nodeType}) async {
     if (nodeType != XmlNodeType.XmlDeclaration) {
-      this._prevNodeType = this._xmlReader.NodeType;
+      _prevNodeType = _xmlReader.NodeType;
     }
 
     // XmlReader.Read returns true if the next node was read successfully; false if there
     // are no more nodes to read. The caller to EwsXmlReader.Read expects that there's another node to
     // read. Throw an exception if not true.
-    bool nodeRead = await this._xmlReader.Read();
+    bool nodeRead = await _xmlReader.Read();
     if (!nodeRead) {
-      throw new ServiceXmlDeserializationException(
-          "Strings.UnexpectedEndOfXmlDocument");
+      throw ServiceXmlDeserializationException(
+        "Strings.UnexpectedEndOfXmlDocument",
+      );
     }
-    if (nodeType != null && this.NodeType != nodeType) {
-      throw new ServiceXmlDeserializationException("""string.Format(
+    if (nodeType != null && NodeType != nodeType) {
+      throw ServiceXmlDeserializationException("""string.Format(
                         Strings.UnexpectedElementType,
                         $nodeType,
-                        ${this.NodeType})""");
+                        $NodeType)""");
     }
   }
 
@@ -171,12 +179,16 @@ class EwsXmlReader {
   /// <param name="attributeName">Name of the attribute.</param>
   /// <returns>Attribute value.</returns>
   String? ReadAttributeValueWithNamespace(
-      XmlNamespace xmlNamespace, String attributeName) {
+    XmlNamespace xmlNamespace,
+    String attributeName,
+  ) {
     if (xmlNamespace == XmlNamespace.NotSpecified) {
-      return this.ReadAttributeValue(attributeName);
+      return ReadAttributeValue(attributeName);
     } else {
-      return this._xmlReader.GetAttributeWithNamespace(
-          attributeName, EwsUtilities.GetNamespaceUri(xmlNamespace));
+      return _xmlReader.GetAttributeWithNamespace(
+        attributeName,
+        EwsUtilities.GetNamespaceUri(xmlNamespace),
+      );
     }
   }
 
@@ -186,7 +198,7 @@ class EwsXmlReader {
   /// <param name="attributeName">Name of the attribute.</param>
   /// <returns>Attribute value.</returns>
   String? ReadAttributeStringValue(String attributeName) {
-    return this._xmlReader.GetAttribute(attributeName);
+    return _xmlReader.GetAttribute(attributeName);
   }
 
   /// <summary>
@@ -196,7 +208,7 @@ class EwsXmlReader {
   /// <param name="attributeName">Name of the attribute.</param>
   /// <returns>Attribute value.</returns>
   T? ReadAttributeValue<T>(String attributeName) {
-    return EwsUtilities.Parse<T>(this.ReadAttributeStringValue(attributeName));
+    return EwsUtilities.Parse<T>(ReadAttributeStringValue(attributeName));
   }
 
   /// <summary>
@@ -206,7 +218,7 @@ class EwsXmlReader {
   /// <param name="attributeName">Name of the attribute.</param>
   /// <returns>Attribute value.</returns>
   T? ReadNullableAttributeValue<T>(String attributeName) {
-    String? attributeValue = this.ReadAttributeValue(attributeName);
+    String? attributeValue = ReadAttributeValue(attributeName);
     if (attributeValue == null) {
       return null;
     } else {
@@ -221,15 +233,17 @@ class EwsXmlReader {
   /// <param name="localName">Name of the local.</param>
   /// <returns>Element value.</returns>
   Future<String?> ReadElementStringValueWithPrefix(
-      String namespacePrefix, String localName) async {
-    if (!this.IsStartElementWithPrefix(namespacePrefix, localName)) {
-      await this.ReadStartElement(namespacePrefix, localName);
+    String namespacePrefix,
+    String localName,
+  ) async {
+    if (!IsStartElementWithPrefix(namespacePrefix, localName)) {
+      await ReadStartElement(namespacePrefix, localName);
     }
 
-    String? value = null;
+    String? value;
 
-    if (!this.IsEmptyElement) {
-      value = await this.ReadValue();
+    if (!IsEmptyElement) {
+      value = await ReadValue();
     }
 
     return value;
@@ -242,15 +256,17 @@ class EwsXmlReader {
   /// <param name="localName">Name of the local.</param>
   /// <returns>Element value.</returns>
   Future<String?> ReadElementStringValueWithNamespace(
-      XmlNamespace xmlNamespace, String localName) async {
-    if (!this.IsStartElementWithNamespace(xmlNamespace, localName)) {
-      await this.ReadStartElementWithNamespace(xmlNamespace, localName);
+    XmlNamespace xmlNamespace,
+    String localName,
+  ) async {
+    if (!IsStartElementWithNamespace(xmlNamespace, localName)) {
+      await ReadStartElementWithNamespace(xmlNamespace, localName);
     }
 
-    String? value = null;
+    String? value;
 
-    if (!this.IsEmptyElement) {
-      value = await this.ReadValue();
+    if (!IsEmptyElement) {
+      value = await ReadValue();
     }
 
     return value;
@@ -261,10 +277,9 @@ class EwsXmlReader {
   /// </summary>
   /// <returns>Element value.</returns>
   Future<String?> ReadElementStringValue() async {
-    this.EnsureCurrentNodeIsStartElement();
+    EnsureCurrentNodeIsStartElement();
 
-    return this
-        .ReadElementStringValueWithPrefix(this.NamespacePrefix, this.LocalName);
+    return ReadElementStringValueWithPrefix(NamespacePrefix, LocalName);
   }
 
   /// <summary>
@@ -275,15 +290,17 @@ class EwsXmlReader {
   /// <param name="localName">Name of the local.</param>
   /// <returns>Element value.</returns>
   Future<T?> ReadElementValueWithNamespace<T>(
-      XmlNamespace xmlNamespace, String? localName) async {
-    if (!this.IsStartElementWithNamespace(xmlNamespace, localName)) {
-      await this.ReadStartElementWithNamespace(xmlNamespace, localName);
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) async {
+    if (!IsStartElementWithNamespace(xmlNamespace, localName)) {
+      await ReadStartElementWithNamespace(xmlNamespace, localName);
     }
 
-    T? value = null;
+    T? value;
 
-    if (!this.IsEmptyElement) {
-      value = await this.ReadValue<T>();
+    if (!IsEmptyElement) {
+      value = await ReadValue<T>();
     }
 
     return value;
@@ -295,15 +312,15 @@ class EwsXmlReader {
   /// <typeparam name="T">Type of element value.</typeparam>
   /// <returns>Element value.</returns>
   Future<T?> ReadElementValue<T>() async {
-    this.EnsureCurrentNodeIsStartElement();
+    EnsureCurrentNodeIsStartElement();
 
-    String namespacePrefix = this.NamespacePrefix;
-    String localName = this.LocalName;
+    String namespacePrefix = NamespacePrefix;
+    String localName = LocalName;
 
-    T? value = null;
+    T? value;
 
-    if (!this.IsEmptyElement) {
-      value = await this.ReadValue<T>();
+    if (!IsEmptyElement) {
+      value = await ReadValue<T>();
     }
 
     return value;
@@ -314,7 +331,7 @@ class EwsXmlReader {
   /// </summary>
   /// <returns>Value</returns>
   Future<String> ReadStringValue() async {
-    return this._xmlReader.ReadString();
+    return _xmlReader.ReadString();
   }
 
   /// <summary>
@@ -323,11 +340,11 @@ class EwsXmlReader {
   /// <param name="value">The value.</param>
   /// <returns>True if value was read.</returns>
   Future<bool> TryReadValue(OutParam<String> value) async {
-    if (!this.IsEmptyElement) {
-      await this.Read();
+    if (!IsEmptyElement) {
+      await Read();
 
-      if (this.NodeType == XmlNodeType.Text) {
-        value.param = this._xmlReader.Value;
+      if (NodeType == XmlNodeType.Text) {
+        value.param = _xmlReader.Value;
         return true;
       } else {
         return false;
@@ -343,7 +360,7 @@ class EwsXmlReader {
   /// <typeparam name="T">Type of value.</typeparam>
   /// <returns>Value.</returns>
   Future<T?> ReadValue<T>() async {
-    return EwsUtilities.Parse<T>(await this.ReadStringValue());
+    return EwsUtilities.Parse<T>(await ReadStringValue());
   }
 
   /// <summary>
@@ -351,18 +368,18 @@ class EwsXmlReader {
   /// </summary>
   /// <returns>Byte array.</returns>
   Future<Uint8List> ReadBase64ElementValue() async {
-    this.EnsureCurrentNodeIsStartElement();
+    EnsureCurrentNodeIsStartElement();
 
-    final content = await this._xmlReader.ReadString();
+    final content = await _xmlReader.ReadString();
     return base64.decode(content);
 
     // todo : check base64 reading
 
-//          // Can use MemoryStream.GetBuffer() if the buffer's capacity and the number of bytes read
-//          // are identical. Otherwise need to convert to byte array that's the size of the number of bytes read.
-//          return (memoryStream.Length == memoryStream.Capacity) ? memoryStream.GetBuffer() : memoryStream.ToArray();
+    //          // Can use MemoryStream.GetBuffer() if the buffer's capacity and the number of bytes read
+    //          // are identical. Otherwise need to convert to byte array that's the size of the number of bytes read.
+    //          return (memoryStream.Length == memoryStream.Capacity) ? memoryStream.GetBuffer() : memoryStream.ToArray();
 
-//          memoryStream.Close();
+    //          memoryStream.Close();
   }
 
   /// <summary>
@@ -371,23 +388,23 @@ class EwsXmlReader {
   /// <param name="outputStream">The output stream.</param>
   void ReadBase64ElementValueWithStream(Stream? outputStream) {
     throw UnimplementedError("ReadBase64ElementValueWithStream");
-//            this.EnsureCurrentNodeIsStartElement();
-//
-//            Uint8List buffer = new byte[ReadWriteBufferSize];
-//            int bytesRead;
-//
-//            do
-//            {
-//                bytesRead = this.xmlReader.ReadElementContentAsBase64(buffer, 0, ReadWriteBufferSize);
-//
-//                if (bytesRead > 0)
-//                {
-//                    outputStream.Write(buffer, 0, bytesRead);
-//                }
-//            }
-//            while (bytesRead > 0);
-//
-//            outputStream.Flush();
+    //            this.EnsureCurrentNodeIsStartElement();
+    //
+    //            Uint8List buffer = new byte[ReadWriteBufferSize];
+    //            int bytesRead;
+    //
+    //            do
+    //            {
+    //                bytesRead = this.xmlReader.ReadElementContentAsBase64(buffer, 0, ReadWriteBufferSize);
+    //
+    //                if (bytesRead > 0)
+    //                {
+    //                    outputStream.Write(buffer, 0, bytesRead);
+    //                }
+    //            }
+    //            while (bytesRead > 0);
+    //
+    //            outputStream.Flush();
   }
 
   /// <summary>
@@ -396,9 +413,10 @@ class EwsXmlReader {
   /// <param name="namespacePrefix">The namespace prefix.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> ReadStartElement(
-      String namespacePrefix, String localName) async {
-    await this
-        ._InternalReadElement(namespacePrefix, localName, XmlNodeType.Element);
+    String namespacePrefix,
+    String localName,
+  ) async {
+    await _InternalReadElement(namespacePrefix, localName, XmlNodeType.Element);
   }
 
   /// <summary>
@@ -407,9 +425,14 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> ReadStartElementWithNamespace(
-      XmlNamespace xmlNamespace, String? localName) async {
-    await this.InternalReadElementWithNamespace(
-        xmlNamespace, localName, XmlNodeType.Element);
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) async {
+    await InternalReadElementWithNamespace(
+      xmlNamespace,
+      localName,
+      XmlNodeType.Element,
+    );
   }
 
   /// <summary>
@@ -418,9 +441,14 @@ class EwsXmlReader {
   /// <param name="namespacePrefix">The namespace prefix.</param>
   /// <param name="elementName">Name of the element.</param>
   Future<void> ReadEndElementWithPrefix(
-      String namespacePrefix, String elementName) async {
-    await this._InternalReadElement(
-        namespacePrefix, elementName, XmlNodeType.EndElement);
+    String namespacePrefix,
+    String elementName,
+  ) async {
+    await _InternalReadElement(
+      namespacePrefix,
+      elementName,
+      XmlNodeType.EndElement,
+    );
   }
 
   /// <summary>
@@ -429,9 +457,14 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> ReadEndElementWithNamespace(
-      XmlNamespace xmlNamespace, String? localName) async {
-    await this.InternalReadElementWithNamespace(
-        xmlNamespace, localName, XmlNodeType.EndElement);
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) async {
+    await InternalReadElementWithNamespace(
+      xmlNamespace,
+      localName,
+      XmlNodeType.EndElement,
+    );
   }
 
   /// <summary>
@@ -440,11 +473,13 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> ReadEndElementIfNecessary(
-      XmlNamespace xmlNamespace, String? localName) async {
-    if (!(this.IsStartElementWithNamespace(xmlNamespace, localName) &&
-        this.IsEmptyElement)) {
-      if (!this.IsEndElementWithNamespace(xmlNamespace, localName)) {
-        await this.ReadEndElementWithNamespace(xmlNamespace, localName);
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) async {
+    if (!(IsStartElementWithNamespace(xmlNamespace, localName) &&
+        IsEmptyElement)) {
+      if (!IsEndElementWithNamespace(xmlNamespace, localName)) {
+        await ReadEndElementWithNamespace(xmlNamespace, localName);
       }
     }
   }
@@ -460,8 +495,8 @@ class EwsXmlReader {
   bool IsStartElementWithPrefix(String namespacePrefix, String localName) {
     String fullyQualifiedName = FormatElementName(namespacePrefix, localName);
 
-    return this.NodeType == XmlNodeType.Element &&
-        this._xmlReader.Name == fullyQualifiedName;
+    return NodeType == XmlNodeType.Element &&
+        _xmlReader.Name == fullyQualifiedName;
   }
 
   /// <summary>
@@ -473,12 +508,13 @@ class EwsXmlReader {
   ///     <c>true</c> if current element is a start element; otherwise, <c>false</c>.
   /// </returns>
   bool IsStartElementWithNamespace(
-      XmlNamespace xmlNamespace, String? localName) {
-    return (this.LocalName == localName) &&
-        this.IsStartElement() &&
-        ((this.NamespacePrefix ==
-                EwsUtilities.GetNamespacePrefix(xmlNamespace)) ||
-            (this.NamespaceUri == EwsUtilities.GetNamespaceUri(xmlNamespace)));
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) {
+    return (LocalName == localName) &&
+        IsStartElement() &&
+        ((NamespacePrefix == EwsUtilities.GetNamespacePrefix(xmlNamespace)) ||
+            (NamespaceUri == EwsUtilities.GetNamespaceUri(xmlNamespace)));
   }
 
   /// <summary>
@@ -488,7 +524,7 @@ class EwsXmlReader {
   ///     <c>true</c> if current element is a start element; otherwise, <c>false</c>.
   /// </returns>
   bool IsStartElement() {
-    return this.NodeType == XmlNodeType.Element;
+    return NodeType == XmlNodeType.Element;
   }
 
   /// <summary>
@@ -502,8 +538,8 @@ class EwsXmlReader {
   bool IsEndElement(String namespacePrefix, String localName) {
     String fullyQualifiedName = FormatElementName(namespacePrefix, localName);
 
-    return this.NodeType == XmlNodeType.EndElement &&
-        this._xmlReader.Name == fullyQualifiedName;
+    return NodeType == XmlNodeType.EndElement &&
+        _xmlReader.Name == fullyQualifiedName;
   }
 
   /// <summary>
@@ -515,11 +551,10 @@ class EwsXmlReader {
   ///     <c>true</c> if current element is an end element; otherwise, <c>false</c>.
   /// </returns>
   bool IsEndElementWithNamespace(XmlNamespace xmlNamespace, String? localName) {
-    return (this.LocalName == localName) &&
-        (this.NodeType == XmlNodeType.EndElement) &&
-        ((this.NamespacePrefix ==
-                EwsUtilities.GetNamespacePrefix(xmlNamespace)) ||
-            (this.NamespaceUri == EwsUtilities.GetNamespaceUri(xmlNamespace)));
+    return (LocalName == localName) &&
+        (NodeType == XmlNodeType.EndElement) &&
+        ((NamespacePrefix == EwsUtilities.GetNamespacePrefix(xmlNamespace)) ||
+            (NamespaceUri == EwsUtilities.GetNamespaceUri(xmlNamespace)));
   }
 
   /// <summary>
@@ -528,15 +563,15 @@ class EwsXmlReader {
   /// <param name="namespacePrefix">The namespace prefix.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> SkipElement(String namespacePrefix, String localName) async {
-    if (!this.IsEndElement(namespacePrefix, localName)) {
-      if (!this.IsStartElementWithPrefix(namespacePrefix, localName)) {
-        await this.ReadStartElement(namespacePrefix, localName);
+    if (!IsEndElement(namespacePrefix, localName)) {
+      if (!IsStartElementWithPrefix(namespacePrefix, localName)) {
+        await ReadStartElement(namespacePrefix, localName);
       }
 
-      if (!this.IsEmptyElement) {
+      if (!IsEmptyElement) {
         do {
-          await this.Read();
-        } while (!this.IsEndElement(namespacePrefix, localName));
+          await Read();
+        } while (!IsEndElement(namespacePrefix, localName));
       }
     }
   }
@@ -547,16 +582,18 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   Future<void> SkipElementWithNamspace(
-      XmlNamespace xmlNamespace, String localName) async {
-    if (!this.IsEndElementWithNamespace(xmlNamespace, localName)) {
-      if (!this.IsStartElementWithNamespace(xmlNamespace, localName)) {
-        await this.ReadStartElementWithNamespace(xmlNamespace, localName);
+    XmlNamespace xmlNamespace,
+    String localName,
+  ) async {
+    if (!IsEndElementWithNamespace(xmlNamespace, localName)) {
+      if (!IsStartElementWithNamespace(xmlNamespace, localName)) {
+        await ReadStartElementWithNamespace(xmlNamespace, localName);
       }
 
-      if (!this.IsEmptyElement) {
+      if (!IsEmptyElement) {
         do {
-          await this.Read();
-        } while (!this.IsEndElementWithNamespace(xmlNamespace, localName));
+          await Read();
+        } while (!IsEndElementWithNamespace(xmlNamespace, localName));
       }
     }
   }
@@ -565,7 +602,7 @@ class EwsXmlReader {
   /// Skips the current element.
   /// </summary>
   Future<void> SkipCurrentElement() async {
-    await this.SkipElement(this.NamespacePrefix, this.LocalName);
+    await SkipElement(NamespacePrefix, LocalName);
   }
 
   /// <summary>
@@ -574,9 +611,11 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   void EnsureCurrentNodeIsStartElementWithNamespace(
-      XmlNamespace xmlNamespace, String? localName) {
-    if (!this.IsStartElementWithNamespace(xmlNamespace, localName)) {
-      throw new ServiceXmlDeserializationException("""string.Format(
+    XmlNamespace xmlNamespace,
+    String? localName,
+  ) {
+    if (!IsStartElementWithNamespace(xmlNamespace, localName)) {
+      throw ServiceXmlDeserializationException("""string.Format(
                         Strings.ElementNotFound,
                         localName,
                         xmlNamespace)""");
@@ -587,8 +626,8 @@ class EwsXmlReader {
   /// Ensures the current node is start element.
   /// </summary>
   void EnsureCurrentNodeIsStartElement() {
-    if (this.NodeType != XmlNodeType.Element) {
-      throw new ServiceXmlDeserializationException("""string.Format(
+    if (NodeType != XmlNodeType.Element) {
+      throw ServiceXmlDeserializationException("""string.Format(
                         Strings.ExpectedStartElement,
                         this.xmlReader.Name,
                         this.NodeType)""");
@@ -601,11 +640,13 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   void EnsureCurrentNodeIsEndElement(
-      XmlNamespace xmlNamespace, String localName) {
-    if (!this.IsEndElementWithNamespace(xmlNamespace, localName)) {
-      if (!(this.IsStartElementWithNamespace(xmlNamespace, localName) &&
-          this.IsEmptyElement)) {
-        throw new ServiceXmlDeserializationException("""string.Format(
+    XmlNamespace xmlNamespace,
+    String localName,
+  ) {
+    if (!IsEndElementWithNamespace(xmlNamespace, localName)) {
+      if (!(IsStartElementWithNamespace(xmlNamespace, localName) &&
+          IsEmptyElement)) {
+        throw ServiceXmlDeserializationException("""string.Format(
                             Strings.ElementNotFound,
                             localName,
                             xmlNamespace)""");
@@ -620,12 +661,13 @@ class EwsXmlReader {
   /// Outer XML as string.
   /// </returns>
   String ReadOuterXml() {
-    if (!this.IsStartElement()) {
-      throw new ServiceXmlDeserializationException(
-          "Strings.CurrentPositionNotElementStart");
+    if (!IsStartElement()) {
+      throw ServiceXmlDeserializationException(
+        "Strings.CurrentPositionNotElementStart",
+      );
     }
 
-    return this._xmlReader.ReadOuterXml();
+    return _xmlReader.ReadOuterXml();
   }
 
   /// <summary>
@@ -635,12 +677,13 @@ class EwsXmlReader {
   /// Inner XML as string.
   /// </returns>
   String ReadInnerXml() {
-    if (!this.IsStartElement()) {
-      throw new ServiceXmlDeserializationException(
-          "Strings.CurrentPositionNotElementStart");
+    if (!IsStartElement()) {
+      throw ServiceXmlDeserializationException(
+        "Strings.CurrentPositionNotElementStart",
+      );
     }
 
-    return this._xmlReader.ReadInnerXml();
+    return _xmlReader.ReadInnerXml();
   }
 
   /// <summary>
@@ -648,7 +691,7 @@ class EwsXmlReader {
   /// </summary>
   /// <returns></returns>
   XmlReader GetXmlReaderForNode() {
-    return this._xmlReader.ReadSubtree();
+    return _xmlReader.ReadSubtree();
   }
 
   /// <summary>
@@ -657,8 +700,10 @@ class EwsXmlReader {
   /// <param name="xmlNamespace">The namespace of the element you with to move to.</param>
   /// <param name="localName">The local name of the element you wish to move to.</param>
   void ReadToDescendant(XmlNamespace xmlNamespace, String localName) {
-    this._xmlReader.ReadToDescendant(
-        localName, EwsUtilities.GetNamespaceUri(xmlNamespace));
+    _xmlReader.ReadToDescendant(
+      localName,
+      EwsUtilities.GetNamespaceUri(xmlNamespace),
+    );
   }
 
   /// <summary>
@@ -667,7 +712,7 @@ class EwsXmlReader {
   /// <value>
   ///     <c>true</c> if this instance has attributes; otherwise, <c>false</c>.
   /// </value>
-  bool get HasAttributes => this._xmlReader.AttributeCount > 0;
+  bool get HasAttributes => _xmlReader.AttributeCount > 0;
 
   /// <summary>
   /// Gets a value indicating whether current element is empty.
@@ -675,35 +720,35 @@ class EwsXmlReader {
   /// <value>
   ///     <c>true</c> if current element is empty element; otherwise, <c>false</c>.
   /// </value>
-  bool get IsEmptyElement => this._xmlReader.IsEmptyElement;
+  bool get IsEmptyElement => _xmlReader.IsEmptyElement;
 
   /// <summary>
   /// Gets the local name of the current element.
   /// </summary>
   /// <value>The local name of the current element.</value>
-  String get LocalName => this._xmlReader.LocalName;
+  String get LocalName => _xmlReader.LocalName;
 
   /// <summary>
   /// Gets the namespace prefix.
   /// </summary>
   /// <value>The namespace prefix.</value>
-  String get NamespacePrefix => this._xmlReader.Prefix ?? "";
+  String get NamespacePrefix => _xmlReader.Prefix ?? "";
 
   /// <summary>
   /// Gets the namespace URI.
   /// </summary>
   /// <value>The namespace URI.</value>
-  String get NamespaceUri => this._xmlReader.NamespaceURI ?? "";
+  String get NamespaceUri => _xmlReader.NamespaceURI ?? "";
 
   /// <summary>
   /// Gets the type of the node.
   /// </summary>
   /// <value>The type of the node.</value>
-  XmlNodeType? get NodeType => this._xmlReader.NodeType;
+  XmlNodeType? get NodeType => _xmlReader.NodeType;
 
   /// <summary>
   /// Gets the type of the prev node.
   /// </summary>
   /// <value>The type of the prev node.</value>
-  XmlNodeType? get PrevNodeType => this._prevNodeType;
+  XmlNodeType? get PrevNodeType => _prevNodeType;
 }

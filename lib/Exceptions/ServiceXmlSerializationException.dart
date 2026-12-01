@@ -34,9 +34,11 @@ class ServiceXmlSerializationException extends ServiceLocalException {
   /// ServiceXmlSerializationException Constructor.
   /// </summary>
   /// <param name="message">Error message text.</param>
-  ServiceXmlSerializationException(message,
-      [Exception? innerException, StackTrace? stackTrace])
-      : super(message, innerException, stackTrace);
+  ServiceXmlSerializationException(
+    super.message, [
+    super.innerException,
+    super.innerStackTrace,
+  ]);
 
   @override
   String toString() {
@@ -48,18 +50,18 @@ class ServiceXmlSerializationException extends ServiceLocalException {
   /// </summary>
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
-// ServiceXmlSerializationException(String message, Exception innerException)
-//            : super(message, innerException)
-//        {
-//		}
+  // ServiceXmlSerializationException(String message, Exception innerException)
+  //            : super(message, innerException)
+  //        {
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.ServiceXmlSerializationException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected ServiceXmlSerializationException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		protected ServiceXmlSerializationException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

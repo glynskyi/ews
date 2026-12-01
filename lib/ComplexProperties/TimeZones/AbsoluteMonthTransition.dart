@@ -23,8 +23,6 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZonePeriod.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
@@ -37,23 +35,24 @@ import 'package:ews/misc/TimeSpan.dart';
 /// Represents the base class for all recurring time zone period transitions.
 /// </summary>
 abstract class AbsoluteMonthTransition extends TimeZoneTransition {
-  /* private */ TimeSpan? timeOffset;
+  /* private */
+  TimeSpan? timeOffset;
 
   /* private */
   int? month;
 
-//        /// <summary>
-//        /// Initializes this transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//@override
-//        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//            super.InitializeFromTransitionTime(transitionTime);
-//
-//            this.timeOffset = transitionTime.TimeOfDay.TimeOfDay;
-//            this.month = transitionTime.Month;
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //@override
+  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //            super.InitializeFromTransitionTime(transitionTime);
+  //
+  //            this.timeOffset = transitionTime.TimeOfDay.TimeOfDay;
+  //            this.month = transitionTime.Month;
+  //        }
 
   /// <summary>
   /// Tries to read element from XML.
@@ -67,16 +66,18 @@ abstract class AbsoluteMonthTransition extends TimeZoneTransition {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.TimeOffset:
-          this.timeOffset = EwsUtilities.XSDurationToTimeSpan(
-              (await reader.ReadElementValue<String>())!);
+          timeOffset = EwsUtilities.XSDurationToTimeSpan(
+            (await reader.ReadElementValue<String>())!,
+          );
           return true;
         case XmlElementNames.Month:
-          this.month = await reader.ReadElementValue<int>();
+          month = await reader.ReadElementValue<int>();
 
           EwsUtilities.Assert(
-              this.month! > 0 && this.month! <= 12,
-              "AbsoluteMonthTransition.TryReadElementFromXml",
-              "month is not in the valid 1 - 12 range.");
+            month! > 0 && month! <= 12,
+            "AbsoluteMonthTransition.TryReadElementFromXml",
+            "month is not in the valid 1 - 12 range.",
+          );
 
           return true;
         default:
@@ -94,20 +95,23 @@ abstract class AbsoluteMonthTransition extends TimeZoneTransition {
     super.WriteElementsToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types,
-        XmlElementNames.TimeOffset,
-        EwsUtilities.TimeSpanToXSDuration(this.timeOffset!));
+      XmlNamespace.Types,
+      XmlElementNames.TimeOffset,
+      EwsUtilities.TimeSpanToXSDuration(timeOffset!),
+    );
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Month, this.month);
+      XmlNamespace.Types,
+      XmlElementNames.Month,
+      month,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteMonthTransition"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
-  AbsoluteMonthTransition(TimeZoneDefinition? timeZoneDefinition)
-      : super(timeZoneDefinition) {}
+  AbsoluteMonthTransition(super.timeZoneDefinition);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteMonthTransition"/> class.
@@ -115,16 +119,17 @@ abstract class AbsoluteMonthTransition extends TimeZoneTransition {
   /// <param name="timeZoneDefinition">The time zone definition this transition belongs to.</param>
   /// <param name="targetPeriod">The period the transition will target.</param>
   AbsoluteMonthTransition.withTimeZonePeriod(
-      TimeZoneDefinition timeZoneDefinition, TimeZonePeriod targetPeriod)
-      : super.withTimeZonePeriod(timeZoneDefinition, targetPeriod) {}
+    super.timeZoneDefinition,
+    super.targetPeriod,
+  ) : super.withTimeZonePeriod();
 
   /// <summary>
   /// Gets the time offset from midnight when the transition occurs.
   /// </summary>
-  TimeSpan? get TimeOffset => this.timeOffset;
+  TimeSpan? get TimeOffset => timeOffset;
 
   /// <summary>
   /// Gets the month when the transition occurs.
   /// </summary>
-  int? get Month => this.month;
+  int? get Month => month;
 }

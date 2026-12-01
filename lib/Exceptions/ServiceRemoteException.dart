@@ -38,10 +38,11 @@ class ServiceRemoteException implements Exception {
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
   // ignore: avoid_init_to_null
-  ServiceRemoteException(
-      [this.message = "",
-      this.innerException = null,
-      this.innerStackTrace = null]);
+  ServiceRemoteException([
+    this.message = "",
+    this.innerException,
+    this.innerStackTrace,
+  ]);
 
   @override
   String toString() {
@@ -58,8 +59,8 @@ class ServiceRemoteException implements Exception {
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected ServiceRemoteException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		protected ServiceRemoteException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

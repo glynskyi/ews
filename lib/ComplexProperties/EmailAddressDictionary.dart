@@ -49,7 +49,7 @@ class EmailAddressDictionary
   /// <returns>New instance.</returns>
   @override
   EmailAddressEntry CreateEntryInstance() {
-    return new EmailAddressEntry();
+    return EmailAddressEntry();
   }
 
   /// <summary>
@@ -58,21 +58,20 @@ class EmailAddressDictionary
   /// <param name="key">The key of the e-mail address to get or set.</param>
   /// <returns>The e-mail address at the specified key.</returns>
   EmailAddress? operator [](EmailAddressKey key) {
-    return this.Entries[key]!.EmailAddress;
+    return Entries[key]!.EmailAddress;
   }
 
   operator []=(EmailAddressKey key, EmailAddress? value) {
     if (value == null) {
-      this.InternalRemove(key);
+      InternalRemove(key);
     } else {
-      if (this.Entries.containsKey(key)) {
-        EmailAddressEntry entry = this.Entries[key]!;
+      if (Entries.containsKey(key)) {
+        EmailAddressEntry entry = Entries[key]!;
         entry.EmailAddress = value;
-        this.Changed();
+        Changed();
       } else {
-        EmailAddressEntry entry =
-            new EmailAddressEntry.withKeyAndEmail(key, value);
-        this.InternalAdd(entry);
+        EmailAddressEntry entry = EmailAddressEntry.withKeyAndEmail(key, value);
+        InternalAdd(entry);
       }
     }
   }
@@ -89,9 +88,11 @@ class EmailAddressDictionary
   /// true if the Dictionary contains an e-mail address associated with the specified key; otherwise, false.
   /// </returns>
   bool TryGetValue(
-      EmailAddressKey key, OutParam<EmailAddress> emailAddressOutParam) {
-    if (this.Entries.containsKey(key)) {
-      emailAddressOutParam.param = this.Entries[key]!.EmailAddress;
+    EmailAddressKey key,
+    OutParam<EmailAddress> emailAddressOutParam,
+  ) {
+    if (Entries.containsKey(key)) {
+      emailAddressOutParam.param = Entries[key]!.EmailAddress;
       return true;
     } else {
       emailAddressOutParam.param = null;

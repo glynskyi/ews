@@ -35,5 +35,5 @@ enum SearchFolderTraversal {
   /// <summary>
   /// Items belonging to the root folder and its sub-folders are retrieved.
   /// </summary>
-  Deep
+  Deep,
 }

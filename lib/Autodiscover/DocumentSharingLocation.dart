@@ -81,24 +81,24 @@ class DocumentSharingLocation {
   /// Gets the URL of the web service to use to manipulate
   /// documents at the sharing location.
   /// </summary>
-  String? get ServiceUrl => this._serviceUrl;
+  String? get ServiceUrl => _serviceUrl;
 
-  set ServiceUrl(String? value) => this._serviceUrl = value;
+  set ServiceUrl(String? value) => _serviceUrl = value;
 
   /// <summary>
   /// Gets the URL of the sharing location (for viewing the
   /// contents in a web browser).
   /// </summary>
-  String? get LocationUrl => this._locationUrl;
+  String? get LocationUrl => _locationUrl;
 
-  set LocationUrl(String? value) => this._locationUrl = value;
+  set LocationUrl(String? value) => _locationUrl = value;
 
   /// <summary>
   /// Gets the display name of the location.
   /// </summary>
-  String? get DisplayName => this._displayName;
+  String? get DisplayName => _displayName;
 
-  set DisplayName(String? value) => this._displayName = value;
+  set DisplayName(String? value) => _displayName = value;
 
   /// <summary>
   /// Gets the space-separated list of file extensions that are
@@ -107,28 +107,26 @@ class DocumentSharingLocation {
   /// <remarks>
   /// Example:  "docx pptx xlsx"
   /// </remarks>
-  Iterable<String?>? get SupportedFileExtensions =>
-      this._supportedFileExtensions;
+  Iterable<String?>? get SupportedFileExtensions => _supportedFileExtensions;
 
   set SupportedFileExtensions(Iterable<String?>? value) =>
-      this._supportedFileExtensions = value;
+      _supportedFileExtensions = value;
 
   /// <summary>
   /// Gets a flag indicating whether external users (outside the
   /// enterprise/tenant) can view documents at the location.
   /// </summary>
-  bool? get ExternalAccessAllowed => this._externalAccessAllowed;
+  bool? get ExternalAccessAllowed => _externalAccessAllowed;
 
-  set ExternalAccessAllowed(bool? value) => this._externalAccessAllowed = value;
+  set ExternalAccessAllowed(bool? value) => _externalAccessAllowed = value;
 
   /// <summary>
   /// Gets a flag indicating whether anonymous users can view
   /// documents at the location.
   /// </summary>
-  bool? get AnonymousAccessAllowed => this._anonymousAccessAllowed;
+  bool? get AnonymousAccessAllowed => _anonymousAccessAllowed;
 
-  set AnonymousAccessAllowed(bool? value) =>
-      this._anonymousAccessAllowed = value;
+  set AnonymousAccessAllowed(bool? value) => _anonymousAccessAllowed = value;
 
   /// <summary>
   /// Gets a flag indicating whether the user can modify
@@ -142,22 +140,22 @@ class DocumentSharingLocation {
   /// to avoid surprises.  They should go to SharePoint to modify
   /// permissions for team and project sites.
   /// </remarks>
-  bool? get CanModifyPermissions => this._canModifyPermissions;
+  bool? get CanModifyPermissions => _canModifyPermissions;
 
-  set CanModifyPermissions(bool? value) => this._canModifyPermissions = value;
+  set CanModifyPermissions(bool? value) => _canModifyPermissions = value;
 
   /// <summary>
   /// Gets a flag indicating whether this location is the user's
   /// default location.  This will generally be their My Site.
   /// </summary>
-  bool? get IsDefault => this._isDefault;
+  bool? get IsDefault => _isDefault;
 
-  set IsDefault(bool? value) => this._isDefault = value;
+  set IsDefault(bool? value) => _isDefault = value;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DocumentSharingLocation"/> class.
   /// </summary>
-  DocumentSharingLocation._() {}
+  DocumentSharingLocation._();
 
   /// <summary>
   /// Loads DocumentSharingLocation instance from XML.
@@ -165,8 +163,9 @@ class DocumentSharingLocation {
   /// <param name="reader">The reader.</param>
   /// <returns>DocumentSharingLocation.</returns>
   static Future<DocumentSharingLocation> LoadFromXml(
-      EwsXmlReader reader) async {
-    DocumentSharingLocation location = new DocumentSharingLocation._();
+    EwsXmlReader reader,
+  ) async {
+    DocumentSharingLocation location = DocumentSharingLocation._();
 
     do {
       await reader.Read();
@@ -189,7 +188,9 @@ class DocumentSharingLocation {
             List<String?> fileExtensions = <String?>[];
             await reader.Read();
             while (reader.IsStartElementWithNamespace(
-                XmlNamespace.Autodiscover, XmlElementNames.FileExtension)) {
+              XmlNamespace.Autodiscover,
+              XmlElementNames.FileExtension,
+            )) {
               String? extension = await reader.ReadElementValue<String>();
               fileExtensions.add(extension);
               await reader.Read();
@@ -222,7 +223,9 @@ class DocumentSharingLocation {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.DocumentSharingLocation));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.DocumentSharingLocation,
+    ));
 
     return location;
   }

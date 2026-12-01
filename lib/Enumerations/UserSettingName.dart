@@ -528,5 +528,5 @@ enum UserSettingName {
   /// <summary>
   /// External OutlookService URL
   /// </summary>
-  ExternalOutlookServiceUrl
+  ExternalOutlookServiceUrl,
 }

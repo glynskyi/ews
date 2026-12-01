@@ -23,8 +23,6 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 
 /// <summary>
@@ -37,9 +35,8 @@ class IntPropertyDefinition extends GenericPropertyDefinition<int> {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
-  IntPropertyDefinition(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version);
+  IntPropertyDefinition(super.xmlElementName, super.uri, super.version)
+    : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IntPropertyDefinition"/> class.
@@ -48,9 +45,12 @@ class IntPropertyDefinition extends GenericPropertyDefinition<int> {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  IntPropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version);
+  IntPropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IntPropertyDefinition"/> class.
@@ -61,11 +61,10 @@ class IntPropertyDefinition extends GenericPropertyDefinition<int> {
   /// <param name="version">The version.</param>
   /// <param name="isNullable">Indicates that this property definition is for a nullable property.</param>
   IntPropertyDefinition.withFlagsAndNullable(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      bool isNullable)
-      : super.withFlagsAndNullable(
-            xmlElementName, uri, flags, version, isNullable);
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    super.isNullable,
+  ) : super.withFlagsAndNullable();
 }

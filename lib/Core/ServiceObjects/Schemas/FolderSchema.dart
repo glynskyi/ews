@@ -66,152 +66,161 @@ class FolderSchema extends ServiceObjectSchema {
   /// Defines the Id property.
   /// </summary>
   static PropertyDefinition Id =
-      new ComplexPropertyDefinition<FolderId>.withUriAndFlags(
-          XmlElementNames.FolderId,
-          FolderSchemaFieldUris.FolderId,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new FolderId();
-  });
+      ComplexPropertyDefinition<FolderId>.withUriAndFlags(
+        XmlElementNames.FolderId,
+        FolderSchemaFieldUris.FolderId,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return FolderId();
+        },
+      );
 
   /// <summary>
   /// Defines the FolderClass property.
   /// </summary>
-  static PropertyDefinition FolderClass = new StringPropertyDefinition(
-      XmlElementNames.FolderClass,
-      FolderSchemaFieldUris.FolderClass,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition FolderClass = StringPropertyDefinition(
+    XmlElementNames.FolderClass,
+    FolderSchemaFieldUris.FolderClass,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ParentFolderId property.
   /// </summary>
   static PropertyDefinition ParentFolderId =
       ComplexPropertyDefinition<FolderId>.withUriAndFlags(
-          XmlElementNames.ParentFolderId,
-          FolderSchemaFieldUris.ParentFolderId,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new FolderId();
-  });
+        XmlElementNames.ParentFolderId,
+        FolderSchemaFieldUris.ParentFolderId,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return FolderId();
+        },
+      );
 
   /// <summary>
   /// Defines the ChildFolderCount property.
   /// </summary>
   static PropertyDefinition ChildFolderCount =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.ChildFolderCount,
-          FolderSchemaFieldUris.ChildFolderCount,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      IntPropertyDefinition.withUriAndFlags(
+        XmlElementNames.ChildFolderCount,
+        FolderSchemaFieldUris.ChildFolderCount,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the DisplayName property.
   /// </summary>
-  static PropertyDefinition DisplayName = new StringPropertyDefinition(
-      XmlElementNames.DisplayName,
-      FolderSchemaFieldUris.DisplayName,
-      [
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.CanFind
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition DisplayName = StringPropertyDefinition(
+    XmlElementNames.DisplayName,
+    FolderSchemaFieldUris.DisplayName,
+    [
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.CanFind,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the UnreadCount property.
   /// </summary>
-  static PropertyDefinition UnreadCount =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.UnreadCount,
-          FolderSchemaFieldUris.UnreadCount,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition UnreadCount = IntPropertyDefinition.withUriAndFlags(
+    XmlElementNames.UnreadCount,
+    FolderSchemaFieldUris.UnreadCount,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the TotalCount property.
   /// </summary>
-  static PropertyDefinition TotalCount =
-      new IntPropertyDefinition.withUriAndFlags(
-          XmlElementNames.TotalCount,
-          FolderSchemaFieldUris.TotalCount,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition TotalCount = IntPropertyDefinition.withUriAndFlags(
+    XmlElementNames.TotalCount,
+    FolderSchemaFieldUris.TotalCount,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the ManagedFolderInformation property.
   /// </summary>
-// static PropertyDefinition ManagedFolderInformation =
-//            new ComplexPropertyDefinition<ManagedFolderInformation>(
-//                XmlElementNames.ManagedFolderInformation,
-//                FolderSchemaFieldUris.ManagedFolderInformation,
-//                PropertyDefinitionFlags.CanFind,
-//                ExchangeVersion.Exchange2007_SP1,
-//                () { return new ManagedFolderInformation(); });
+  // static PropertyDefinition ManagedFolderInformation =
+  //            new ComplexPropertyDefinition<ManagedFolderInformation>(
+  //                XmlElementNames.ManagedFolderInformation,
+  //                FolderSchemaFieldUris.ManagedFolderInformation,
+  //                PropertyDefinitionFlags.CanFind,
+  //                ExchangeVersion.Exchange2007_SP1,
+  //                () { return new ManagedFolderInformation(); });
 
   /// <summary>
   /// Defines the EffectiveRights property.
   /// </summary>
-  static PropertyDefinition EffectiveRights =
-      new EffectiveRightsPropertyDefinition(
-          XmlElementNames.EffectiveRights,
-          FolderSchemaFieldUris.EffectiveRights,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition EffectiveRights = EffectiveRightsPropertyDefinition(
+    XmlElementNames.EffectiveRights,
+    FolderSchemaFieldUris.EffectiveRights,
+    [PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the Permissions property.
   /// </summary>
-  static PropertyDefinition Permissions = new PermissionSetPropertyDefinition(
-      XmlElementNames.PermissionSet,
-      FolderSchemaFieldUris.PermissionSet,
-      [
-        PropertyDefinitionFlags.AutoInstantiateOnRead,
-        PropertyDefinitionFlags.CanSet,
-        PropertyDefinitionFlags.CanUpdate,
-        PropertyDefinitionFlags.CanDelete,
-        PropertyDefinitionFlags.MustBeExplicitlyLoaded
-      ],
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition Permissions = PermissionSetPropertyDefinition(
+    XmlElementNames.PermissionSet,
+    FolderSchemaFieldUris.PermissionSet,
+    [
+      PropertyDefinitionFlags.AutoInstantiateOnRead,
+      PropertyDefinitionFlags.CanSet,
+      PropertyDefinitionFlags.CanUpdate,
+      PropertyDefinitionFlags.CanDelete,
+      PropertyDefinitionFlags.MustBeExplicitlyLoaded,
+    ],
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the WellKnownFolderName property.
   /// </summary>
-  static PropertyDefinition WellKnownFolderName = new StringPropertyDefinition(
-      XmlElementNames.DistinguishedFolderId,
-      FolderSchemaFieldUris.DistinguishedFolderId,
-      [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanFind],
-      ExchangeVersion.Exchange2013);
+  static PropertyDefinition WellKnownFolderName = StringPropertyDefinition(
+    XmlElementNames.DistinguishedFolderId,
+    FolderSchemaFieldUris.DistinguishedFolderId,
+    [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanFind],
+    ExchangeVersion.Exchange2013,
+  );
 
   /// <summary>
   /// Defines the PolicyTag property.
   /// </summary>
-// static PropertyDefinition PolicyTag =
-//            new ComplexPropertyDefinition<PolicyTag>(
-//                XmlElementNames.PolicyTag,
-//                FolderSchemaFieldUris.PolicyTag,
-//                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
-//                ExchangeVersion.Exchange2013,
-//                () { return new PolicyTag(); });
+  // static PropertyDefinition PolicyTag =
+  //            new ComplexPropertyDefinition<PolicyTag>(
+  //                XmlElementNames.PolicyTag,
+  //                FolderSchemaFieldUris.PolicyTag,
+  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
+  //                ExchangeVersion.Exchange2013,
+  //                () { return new PolicyTag(); });
 
   /// <summary>
   /// Defines the ArchiveTag property.
   /// </summary>
-// static PropertyDefinition ArchiveTag =
-//            new ComplexPropertyDefinition<ArchiveTag>(
-//                XmlElementNames.ArchiveTag,
-//                FolderSchemaFieldUris.ArchiveTag,
-//                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
-//                ExchangeVersion.Exchange2013,
-//                () { return new ArchiveTag(); });
+  // static PropertyDefinition ArchiveTag =
+  //            new ComplexPropertyDefinition<ArchiveTag>(
+  //                XmlElementNames.ArchiveTag,
+  //                FolderSchemaFieldUris.ArchiveTag,
+  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
+  //                ExchangeVersion.Exchange2013,
+  //                () { return new ArchiveTag(); });
 
   // This must be declared after the property definitions
-  static FolderSchema Instance = new FolderSchema();
+  static FolderSchema Instance = FolderSchema();
 
   /// <summary>
   /// Registers properties.
@@ -223,20 +232,20 @@ class FolderSchema extends ServiceObjectSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(Id);
-    this.RegisterProperty(ParentFolderId);
-    this.RegisterProperty(FolderClass);
-    this.RegisterProperty(DisplayName);
-    this.RegisterProperty(TotalCount);
-    this.RegisterProperty(ChildFolderCount);
-    this.RegisterProperty(ServiceObjectSchema.ExtendedProperties);
+    RegisterProperty(Id);
+    RegisterProperty(ParentFolderId);
+    RegisterProperty(FolderClass);
+    RegisterProperty(DisplayName);
+    RegisterProperty(TotalCount);
+    RegisterProperty(ChildFolderCount);
+    RegisterProperty(ServiceObjectSchema.ExtendedProperties);
     // todo("fix property registering")
-//            this.RegisterProperty(ManagedFolderInformation);
-    this.RegisterProperty(EffectiveRights);
-    this.RegisterProperty(Permissions);
-    this.RegisterProperty(UnreadCount);
-    this.RegisterProperty(WellKnownFolderName);
-//            this.RegisterProperty(PolicyTag);
-//            this.RegisterProperty(ArchiveTag);
+    //            this.RegisterProperty(ManagedFolderInformation);
+    RegisterProperty(EffectiveRights);
+    RegisterProperty(Permissions);
+    RegisterProperty(UnreadCount);
+    RegisterProperty(WellKnownFolderName);
+    //            this.RegisterProperty(PolicyTag);
+    //            this.RegisterProperty(ArchiveTag);
   }
 }

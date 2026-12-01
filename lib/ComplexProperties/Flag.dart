@@ -36,7 +36,8 @@ import 'ComplexProperty.dart';
 /// Encapsulates information on the occurrence of a recurring appointment.
 /// </summary>
 class Flag extends ComplexProperty {
-  /* private */ ItemFlagStatus? flagStatus;
+  /* private */
+  ItemFlagStatus? flagStatus;
 
   /* private */
   DateTime? startDate;
@@ -50,7 +51,7 @@ class Flag extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="Flag"/> class.
   /// </summary>
-  Flag() {}
+  Flag();
 
   /// <summary>
   /// Tries to read element from XML.
@@ -61,16 +62,16 @@ class Flag extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.FlagStatus:
-        this.flagStatus = await reader.ReadElementValue<ItemFlagStatus>();
+        flagStatus = await reader.ReadElementValue<ItemFlagStatus>();
         return true;
       case XmlElementNames.StartDate:
-        this.startDate = await reader.ReadElementValueAsDateTime();
+        startDate = await reader.ReadElementValueAsDateTime();
         return true;
       case XmlElementNames.DueDate:
-        this.dueDate = await reader.ReadElementValueAsDateTime();
+        dueDate = await reader.ReadElementValueAsDateTime();
         return true;
       case XmlElementNames.CompleteDate:
-        this.completeDate = await reader.ReadElementValueAsDateTime();
+        completeDate = await reader.ReadElementValueAsDateTime();
         return true;
       default:
         return false;
@@ -84,71 +85,84 @@ class Flag extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.FlagStatus, this.FlagStatus);
+      XmlNamespace.Types,
+      XmlElementNames.FlagStatus,
+      FlagStatus,
+    );
 
-    if (this.FlagStatus == ItemFlagStatus.Flagged) {
+    if (FlagStatus == ItemFlagStatus.Flagged) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.StartDate, this.StartDate);
+        XmlNamespace.Types,
+        XmlElementNames.StartDate,
+        StartDate,
+      );
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.DueDate, this.DueDate);
-    } else if (this.FlagStatus == ItemFlagStatus.Complete) {
+        XmlNamespace.Types,
+        XmlElementNames.DueDate,
+        DueDate,
+      );
+    } else if (FlagStatus == ItemFlagStatus.Complete) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.CompleteDate, this.CompleteDate);
+        XmlNamespace.Types,
+        XmlElementNames.CompleteDate,
+        CompleteDate,
+      );
     }
   }
 
   /// <summary>
   /// Validates this instance.
   /// </summary>
+  @override
   void Validate() {
-    EwsUtilities.ValidateParam(this.flagStatus, "FlagStatus");
+    EwsUtilities.ValidateParam(flagStatus, "FlagStatus");
   }
 
   /// <summary>
   /// Gets or sets the flag status.
   /// </summary>
-  ItemFlagStatus? get FlagStatus => this.flagStatus;
+  ItemFlagStatus? get FlagStatus => flagStatus;
 
   set FlagStatus(ItemFlagStatus? value) {
-    if (this.CanSetFieldValue(this.flagStatus, value)) {
-      this.flagStatus = value;
-      this.Changed();
+    if (CanSetFieldValue(flagStatus, value)) {
+      flagStatus = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets the start date.
   /// </summary>
-  DateTime? get StartDate => this.startDate;
+  DateTime? get StartDate => startDate;
 
   set StartDate(DateTime? value) {
-    if (this.CanSetFieldValue(this.startDate, value)) {
-      this.startDate = value;
-      this.Changed();
+    if (CanSetFieldValue(startDate, value)) {
+      startDate = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets the due date.
   /// </summary>
-  DateTime? get DueDate => this.dueDate;
+  DateTime? get DueDate => dueDate;
 
   set DueDate(DateTime? value) {
-    if (this.CanSetFieldValue(this.dueDate, value)) {
-      this.dueDate = value;
-      this.Changed();
+    if (CanSetFieldValue(dueDate, value)) {
+      dueDate = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets the complete date.
   /// </summary>
-  DateTime? get CompleteDate => this.completeDate;
+  DateTime? get CompleteDate => completeDate;
 
   set CompleteDate(DateTime? value) {
-    if (this.CanSetFieldValue(this.completeDate, value)) {
-      this.completeDate = value;
-      this.Changed();
+    if (CanSetFieldValue(completeDate, value)) {
+      completeDate = value;
+      Changed();
     }
   }
 }

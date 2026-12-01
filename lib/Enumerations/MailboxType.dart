@@ -30,13 +30,13 @@ enum MailboxType {
   /// <summary>
   /// Unknown mailbox type (Exchange 2010 or later).
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
   Unknown,
 
   /// <summary>
   /// The EmailAddress represents a one-off contact (Exchange 2010 or later).
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2010)]
   OneOff,
 
   /// <summary>
@@ -47,19 +47,19 @@ enum MailboxType {
   /// <summary>
   /// The EmailAddress represents a public folder.
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2007_SP1)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2007_SP1)]
   PublicFolder,
 
   /// <summary>
   /// The EmailAddress represents a Public Group.
   /// </summary>
-//        [EwsEnumAttribute("PublicDL")]
+  //        [EwsEnumAttribute("PublicDL")]
   PublicGroup,
 
   /// <summary>
   /// The EmailAddress represents a Contact Group.
   /// </summary>
-//        [EwsEnumAttribute("PrivateDL")]
+  //        [EwsEnumAttribute("PrivateDL")]
   ContactGroup,
 
   /// <summary>
@@ -70,6 +70,6 @@ enum MailboxType {
   /// <summary>
   /// The EmailAddress represents a GroupMailbox
   /// </summary>
-//        [RequiredServerVersion(ExchangeVersion.Exchange2015)]
+  //        [RequiredServerVersion(ExchangeVersion.Exchange2015)]
   GroupMailbox,
 }

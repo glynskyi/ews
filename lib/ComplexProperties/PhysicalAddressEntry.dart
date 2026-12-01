@@ -47,16 +47,16 @@ class _PhysicalAddressSchema {
   /// <summary>
   /// List of XML element names.
   /// </summary>
-  static LazyMember<List<String>> _xmlElementNames =
-      new LazyMember<List<String>>(() {
-    List<String> result = <String>[];
-    result.add(Street);
-    result.add(City);
-    result.add(State);
-    result.add(CountryOrRegion);
-    result.add(PostalCode);
-    return result;
-  });
+  static final LazyMember<List<String>> _xmlElementNames =
+      LazyMember<List<String>>(() {
+        List<String> result = <String>[];
+        result.add(Street);
+        result.add(City);
+        result.add(State);
+        result.add(CountryOrRegion);
+        result.add(PostalCode);
+        return result;
+      });
 
   /// <summary>
   /// Gets the XML element names.
@@ -75,60 +75,57 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   /// Initializes a new instance of PhysicalAddressEntry
   /// </summary>
   PhysicalAddressEntry() : super() {
-    this._propertyBag = new SimplePropertyBag<String>();
-    this._propertyBag.addOnChangeEvent((bag) => this._PropertyBagChanged());
+    _propertyBag = SimplePropertyBag<String>();
+    _propertyBag.addOnChangeEvent((bag) => _PropertyBagChanged());
   }
 
   /// <summary>
   /// Gets or sets the street.
   /// </summary>
-  String? get Street =>
-      this._propertyBag[_PhysicalAddressSchema.Street] as String?;
+  String? get Street => _propertyBag[_PhysicalAddressSchema.Street] as String?;
 
   set Street(String? value) =>
-      this._propertyBag[_PhysicalAddressSchema.Street] = value;
+      _propertyBag[_PhysicalAddressSchema.Street] = value;
 
   /// <summary>
   /// Gets or sets the city.
   /// </summary>
-  String? get City => this._propertyBag[_PhysicalAddressSchema.City] as String?;
+  String? get City => _propertyBag[_PhysicalAddressSchema.City] as String?;
 
-  set City(String? value) =>
-      this._propertyBag[_PhysicalAddressSchema.City] = value;
+  set City(String? value) => _propertyBag[_PhysicalAddressSchema.City] = value;
 
   /// <summary>
   /// Gets or sets the state.
   /// </summary>
-  String? get State =>
-      this._propertyBag[_PhysicalAddressSchema.State] as String?;
+  String? get State => _propertyBag[_PhysicalAddressSchema.State] as String?;
 
   set State(String? value) =>
-      this._propertyBag[_PhysicalAddressSchema.State] = value;
+      _propertyBag[_PhysicalAddressSchema.State] = value;
 
   /// <summary>
   /// Gets or sets the country or region.
   /// </summary>
   String? get CountryOrRegion =>
-      this._propertyBag[_PhysicalAddressSchema.CountryOrRegion] as String?;
+      _propertyBag[_PhysicalAddressSchema.CountryOrRegion] as String?;
 
   set CountryOrRegion(String? value) =>
-      this._propertyBag[_PhysicalAddressSchema.CountryOrRegion] = value;
+      _propertyBag[_PhysicalAddressSchema.CountryOrRegion] = value;
 
   /// <summary>
   /// Gets or sets the postal code.
   /// </summary>
   String? get PostalCode =>
-      this._propertyBag[_PhysicalAddressSchema.PostalCode] as String?;
+      _propertyBag[_PhysicalAddressSchema.PostalCode] as String?;
 
   set PostalCode(String? value) =>
-      this._propertyBag[_PhysicalAddressSchema.PostalCode] = value;
+      _propertyBag[_PhysicalAddressSchema.PostalCode] = value;
 
   /// <summary>
   /// Clears the change log.
   /// </summary>
   @override
   void ClearChangeLog() {
-    this._propertyBag.ClearChangeLog();
+    _propertyBag.ClearChangeLog();
   }
 
   /// <summary>
@@ -139,8 +136,7 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     if (_PhysicalAddressSchema.XmlElementNames!.contains(reader.LocalName)) {
-      this._propertyBag[reader.LocalName] =
-          await reader.ReadElementValue<String>();
+      _propertyBag[reader.LocalName] = await reader.ReadElementValue<String>();
 
       return true;
     } else {
@@ -155,8 +151,11 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     for (String xmlElementName in _PhysicalAddressSchema.XmlElementNames!) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types, xmlElementName,
-          this._propertyBag[xmlElementName]);
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        xmlElementName,
+        _propertyBag[xmlElementName],
+      );
     }
   }
 
@@ -168,37 +167,53 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   /// <param name="ownerDictionaryXmlElementName">Name of the owner dictionary XML element.</param>
   /// <returns>True if update XML was written.</returns>
   @override
-  bool WriteSetUpdateToXml(EwsServiceXmlWriter writer, ServiceObject? ewsObject,
-      String? ownerDictionaryXmlElementName) {
+  bool WriteSetUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+    String? ownerDictionaryXmlElementName,
+  ) {
     List<String> fieldsToSet = <String>[];
 
-    for (String xmlElementName in this._propertyBag.AddedItems) {
+    for (String xmlElementName in _propertyBag.AddedItems) {
       fieldsToSet.add(xmlElementName);
     }
 
-    for (String xmlElementName in this._propertyBag.ModifiedItems) {
+    for (String xmlElementName in _propertyBag.ModifiedItems) {
       fieldsToSet.add(xmlElementName);
     }
 
     for (String xmlElementName in fieldsToSet) {
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject!.GetSetFieldXmlElementName());
+        XmlNamespace.Types,
+        ewsObject!.GetSetFieldXmlElementName(),
+      );
 
       writer.WriteStartElement(
-          XmlNamespace.Types, XmlElementNames.IndexedFieldURI);
+        XmlNamespace.Types,
+        XmlElementNames.IndexedFieldURI,
+      );
       writer.WriteAttributeValue(
-          XmlAttributeNames.FieldURI, _GetFieldUri(xmlElementName));
-      writer.WriteAttributeValue(XmlAttributeNames.FieldIndex, this.Key);
+        XmlAttributeNames.FieldURI,
+        _GetFieldUri(xmlElementName),
+      );
+      writer.WriteAttributeValue(XmlAttributeNames.FieldIndex, Key);
       writer.WriteEndElement(); // IndexedFieldURI
 
       writer.WriteStartElement(
-          XmlNamespace.Types, ewsObject.GetXmlElementName());
+        XmlNamespace.Types,
+        ewsObject.GetXmlElementName(),
+      );
       writer.WriteStartElement(
-          XmlNamespace.Types, ownerDictionaryXmlElementName);
+        XmlNamespace.Types,
+        ownerDictionaryXmlElementName,
+      );
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Entry);
-      this.WriteAttributesToXml(writer);
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types, xmlElementName,
-          this._propertyBag[xmlElementName]);
+      WriteAttributesToXml(writer);
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        xmlElementName,
+        _propertyBag[xmlElementName],
+      );
       writer.WriteEndElement(); // Entry
       writer.WriteEndElement(); // ownerDictionaryXmlElementName
       writer.WriteEndElement(); // ewsObject.GetXmlElementName()
@@ -206,8 +221,8 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
       writer.WriteEndElement(); // ewsObject.GetSetFieldXmlElementName()
     }
 
-    for (String xmlElementName in this._propertyBag.RemovedItems) {
-      this._InternalWriteDeleteFieldToXml(writer, ewsObject!, xmlElementName);
+    for (String xmlElementName in _propertyBag.RemovedItems) {
+      _InternalWriteDeleteFieldToXml(writer, ewsObject!, xmlElementName);
     }
 
     return true;
@@ -221,9 +236,11 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   /// <returns>True if update XML was written.</returns>
   @override
   bool WriteDeleteUpdateToXml(
-      EwsServiceXmlWriter writer, ServiceObject? ewsObject) {
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+  ) {
     for (String xmlElementName in _PhysicalAddressSchema.XmlElementNames!) {
-      this._InternalWriteDeleteFieldToXml(writer, ewsObject!, xmlElementName);
+      _InternalWriteDeleteFieldToXml(writer, ewsObject!, xmlElementName);
     }
 
     return true;
@@ -235,14 +252,14 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <returns>Field URI.</returns>
   static String _GetFieldUri(String xmlElementName) {
-    return "contacts:PhysicalAddress:" + xmlElementName;
+    return "contacts:PhysicalAddress:$xmlElementName";
   }
 
   /// <summary>
   /// Property bag was changed.
   /// </summary>
   void _PropertyBagChanged() {
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -251,16 +268,24 @@ class PhysicalAddressEntry extends DictionaryEntryProperty<PhysicalAddressKey> {
   /// <param name="writer">The writer.</param>
   /// <param name="ewsObject">The ews object.</param>
   /// <param name="fieldXmlElementName">Name of the field XML element.</param>
-  void _InternalWriteDeleteFieldToXml(EwsServiceXmlWriter writer,
-      ServiceObject ewsObject, String fieldXmlElementName) {
+  void _InternalWriteDeleteFieldToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject ewsObject,
+    String fieldXmlElementName,
+  ) {
     writer.WriteStartElement(
-        XmlNamespace.Types, ewsObject.GetDeleteFieldXmlElementName());
+      XmlNamespace.Types,
+      ewsObject.GetDeleteFieldXmlElementName(),
+    );
     writer.WriteStartElement(
-        XmlNamespace.Types, XmlElementNames.IndexedFieldURI);
+      XmlNamespace.Types,
+      XmlElementNames.IndexedFieldURI,
+    );
     writer.WriteAttributeValue(
-        XmlAttributeNames.FieldURI, _GetFieldUri(fieldXmlElementName));
-    writer.WriteAttributeValue(
-        XmlAttributeNames.FieldIndex, this.Key.toString());
+      XmlAttributeNames.FieldURI,
+      _GetFieldUri(fieldXmlElementName),
+    );
+    writer.WriteAttributeValue(XmlAttributeNames.FieldIndex, Key.toString());
     writer.WriteEndElement(); // IndexedFieldURI
     writer.WriteEndElement(); // ewsObject.GetDeleteFieldXmlElementName()
   }

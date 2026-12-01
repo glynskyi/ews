@@ -29,7 +29,6 @@ import 'package:ews/Core/Requests/ServiceRequestBase.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ItemTraversal.dart';
-import 'package:ews/Enumerations/OffsetBasePoint.dart';
 import 'package:ews/Enumerations/ServiceObjectType.dart';
 import 'package:ews/Search/Grouping.dart';
 import 'package:ews/Search/OrderByCollection.dart';
@@ -41,7 +40,7 @@ import 'package:ews/Search/PagedView.dart';
 class ItemView extends PagedView {
   ItemTraversal _traversal = ItemTraversal.Shallow;
 
-  OrderByCollection _orderBy = new OrderByCollection();
+  final OrderByCollection _orderBy = OrderByCollection();
 
   /// <summary>
   /// Gets the name of the view XML element.
@@ -69,7 +68,9 @@ class ItemView extends PagedView {
     super.InternalValidate(request);
 
     EwsUtilities.ValidateEnumVersionValue(
-        this._traversal, request.Service.RequestedServerVersion);
+      _traversal,
+      request.Service.RequestedServerVersion,
+    );
   }
 
   /// <summary>
@@ -78,7 +79,7 @@ class ItemView extends PagedView {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Traversal, this.Traversal);
+    writer.WriteAttributeValue(XmlAttributeNames.Traversal, Traversal);
   }
 
   /// <summary>
@@ -88,7 +89,9 @@ class ItemView extends PagedView {
   /// <param name="groupBy">The group by.</param>
   @override
   void InternalWriteSearchSettingsToXml(
-      EwsServiceXmlWriter writer, Grouping? groupBy) {
+    EwsServiceXmlWriter writer,
+    Grouping? groupBy,
+  ) {
     super.InternalWriteSearchSettingsToXml(writer, groupBy);
   }
 
@@ -98,14 +101,14 @@ class ItemView extends PagedView {
   /// <param name="writer">The writer</param>
   @override
   void WriteOrderByToXml(EwsServiceXmlWriter writer) {
-    this._orderBy.WriteToXml(writer, XmlElementNames.SortOrder);
+    _orderBy.WriteToXml(writer, XmlElementNames.SortOrder);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ItemView"/> class.
   /// </summary>
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
-  ItemView.withPageSize(int pageSize) : super.withPageSize(pageSize) {}
+  ItemView.withPageSize(super.pageSize) : super.withPageSize();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ItemView"/> class.
@@ -113,8 +116,8 @@ class ItemView extends PagedView {
   /// <param name="pageSize">The maximum number of elements the search operation should return.</param>
   /// <param name="offset">The offset of the view from the base point.</param>
   ItemView.withPageSizeAndOffset(int pageSize, int offset)
-      : super.withPageSizeAndOffset(pageSize, offset) {
-    this.Offset = offset;
+    : super.withPageSizeAndOffset(pageSize, offset) {
+    Offset = offset;
   }
 
   /// <summary>
@@ -124,19 +127,20 @@ class ItemView extends PagedView {
   /// <param name="offset">The offset of the view from the base point.</param>
   /// <param name="offsetBasePoint">The base point of the offset.</param>
   ItemView.withPageSizeAndOffsetAndBasePoint(
-      int pageSize, int offset, OffsetBasePoint offsetBasePoint)
-      : super.withPageSizeAndOffsetAndBasePoint(
-            pageSize, offset, offsetBasePoint) {}
+    super.pageSize,
+    super.offset,
+    super.offsetBasePoint,
+  ) : super.withPageSizeAndOffsetAndBasePoint();
 
   /// <summary>
   /// Gets or sets the search traversal mode. Defaults to ItemTraversal.Shallow.
   /// </summary>
-  ItemTraversal get Traversal => this._traversal;
+  ItemTraversal get Traversal => _traversal;
 
-  set Traversal(ItemTraversal value) => this._traversal = value;
+  set Traversal(ItemTraversal value) => _traversal = value;
 
   /// <summary>
   /// Gets the properties against which the returned items should be ordered.
   /// </summary>
-  OrderByCollection get OrderBy => this._orderBy;
+  OrderByCollection get OrderBy => _orderBy;
 }

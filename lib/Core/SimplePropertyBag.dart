@@ -31,7 +31,8 @@ import 'package:ews/misc/OutParam.dart';
 /// The Interface PropertyBagChangedDelegateInterface.
 /// </summary>
 typedef IPropertyBagChangedDelegate<TKey> = void Function(
-    SimplePropertyBag<TKey> simplePropertyBag);
+  SimplePropertyBag<TKey> simplePropertyBag,
+);
 
 /// <summary>
 /// Represents a simple property bag.
@@ -40,10 +41,10 @@ typedef IPropertyBagChangedDelegate<TKey> = void Function(
 class SimplePropertyBag<TKey>
     with IterableMixin<MapEntry<TKey, Object>>
     implements Iterable<MapEntry<TKey, Object>> {
-  Map<TKey, Object> _items = new Map<TKey, Object>();
-  List<TKey> _removedItems = <TKey>[];
-  List<TKey> _addedItems = <TKey>[];
-  List<TKey> _modifiedItems = <TKey>[];
+  final Map<TKey, Object> _items = <TKey, Object>{};
+  final List<TKey> _removedItems = <TKey>[];
+  final List<TKey> _addedItems = <TKey>[];
+  final List<TKey> _modifiedItems = <TKey>[];
 
   /// <summary>
   /// Add item to change list.
@@ -51,7 +52,9 @@ class SimplePropertyBag<TKey>
   /// <param name="key">The key.</param>
   /// <param name="changeList">The change list.</param>
   static void _InternalAddItemToChangeList<TKey>(
-      TKey key, List<TKey> changeList) {
+    TKey key,
+    List<TKey> changeList,
+  ) {
     if (!changeList.contains(key)) {
       changeList.add(key);
     }
@@ -61,7 +64,9 @@ class SimplePropertyBag<TKey>
   /// Triggers dispatch of the change event.
   /// </summary>
   void _Changed() {
-    this._onChange.forEach((delegate) => delegate(this));
+    for (var delegate in _onChange) {
+      delegate(this);
+    }
   }
 
   /// <summary>
@@ -71,10 +76,10 @@ class SimplePropertyBag<TKey>
   void _InternalRemoveItem(TKey key) {
     OutParam<Object> valueOutParam = OutParam();
 
-    if (this.TryGetValue(key, valueOutParam)) {
-      this._items.remove(key);
-      this._removedItems.add(key);
-      this._Changed();
+    if (TryGetValue(key, valueOutParam)) {
+      _items.remove(key);
+      _removedItems.add(key);
+      _Changed();
     }
   }
 
@@ -82,32 +87,32 @@ class SimplePropertyBag<TKey>
   /// Gets the added items.
   /// </summary>
   /// <value>The added items.</value>
-  Iterable<TKey> get AddedItems => this._addedItems;
+  Iterable<TKey> get AddedItems => _addedItems;
 
   /// <summary>
   /// Gets the removed items.
   /// </summary>
   /// <value>The removed items.</value>
-  Iterable<TKey> get RemovedItems => this._removedItems;
+  Iterable<TKey> get RemovedItems => _removedItems;
 
   /// <summary>
   /// Gets the modified items.
   /// </summary>
   /// <value>The modified items.</value>
-  Iterable<TKey> get ModifiedItems => this._modifiedItems;
+  Iterable<TKey> get ModifiedItems => _modifiedItems;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="SimplePropertyBag&lt;TKey&gt;"/> class.
   /// </summary>
-  SimplePropertyBag() {}
+  SimplePropertyBag();
 
   /// <summary>
   /// Clears the change log.
   /// </summary>
   void ClearChangeLog() {
-    this._removedItems.clear();
-    this._addedItems.clear();
-    this._modifiedItems.clear();
+    _removedItems.clear();
+    _addedItems.clear();
+    _modifiedItems.clear();
   }
 
   /// <summary>
@@ -118,7 +123,7 @@ class SimplePropertyBag<TKey>
   ///     <c>true</c> if the specified key exists; otherwise, <c>false</c>.
   /// </returns>
   bool ContainsKey(TKey key) {
-    return this._items.containsKey(key);
+    return _items.containsKey(key);
   }
 
   /// <summary>
@@ -128,8 +133,8 @@ class SimplePropertyBag<TKey>
   /// <param name="value">The value.</param>
   /// <returns>True if value exists in property bag.</returns>
   bool TryGetValue(TKey key, OutParam<Object> valueOutParam) {
-    if (this._items.containsKey(key)) {
-      valueOutParam.param = this._items[key];
+    if (_items.containsKey(key)) {
+      valueOutParam.param = _items[key];
       return true;
     } else {
       valueOutParam.param = null;
@@ -142,10 +147,10 @@ class SimplePropertyBag<TKey>
   /// </summary>
   /// <param name="key">Key.</param>
   /// <value>Value associated with key.</value>
-  operator [](TKey key) {
+  Object? operator [](TKey key) {
     OutParam<Object> valueOutParam = OutParam();
 
-    if (this.TryGetValue(key, valueOutParam)) {
+    if (TryGetValue(key, valueOutParam)) {
       return valueOutParam.param;
     } else {
       return null;
@@ -154,32 +159,32 @@ class SimplePropertyBag<TKey>
 
   operator []=(TKey key, Object? value) {
     if (value == null) {
-      this._InternalRemoveItem(key);
+      _InternalRemoveItem(key);
     } else {
       // If the item was to be deleted, the deletion becomes an update.
-      if (this._removedItems.remove(key)) {
-        _InternalAddItemToChangeList(key, this._modifiedItems);
+      if (_removedItems.remove(key)) {
+        _InternalAddItemToChangeList(key, _modifiedItems);
       } else {
         // If the property value was not set, we have a newly set property.
-        if (!this.ContainsKey(key)) {
-          _InternalAddItemToChangeList(key, this._addedItems);
+        if (!ContainsKey(key)) {
+          _InternalAddItemToChangeList(key, _addedItems);
         } else {
           // The last case is that we have a modified property.
-          if (!this._modifiedItems.contains(key)) {
-            _InternalAddItemToChangeList(key, this._modifiedItems);
+          if (!_modifiedItems.contains(key)) {
+            _InternalAddItemToChangeList(key, _modifiedItems);
           }
         }
       }
 
-      this._items[key] = value;
-      this._Changed();
+      _items[key] = value;
+      _Changed();
     }
   }
 
   /// <summary>
   /// Occurs when Changed.
   /// </summary>
-  List<IPropertyBagChangedDelegate<TKey>> _onChange = [];
+  final List<IPropertyBagChangedDelegate<TKey>> _onChange = [];
 
   void addOnChangeEvent(IPropertyBagChangedDelegate<TKey> change) {
     _onChange.add(change);
@@ -194,5 +199,5 @@ class SimplePropertyBag<TKey>
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<MapEntry<TKey, Object>> get iterator => this._items.entries.iterator;
+  Iterator<MapEntry<TKey, Object>> get iterator => _items.entries.iterator;
 }

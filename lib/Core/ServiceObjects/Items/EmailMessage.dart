@@ -29,7 +29,6 @@ import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/FolderId.dart';
-import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/Core/EwsUtilities.dart';
@@ -56,14 +55,13 @@ class EmailMessage extends Item {
   /// Initializes an unsaved local instance of <see cref="EmailMessage"/>. To bind to an existing e-mail message, use EmailMessage.Bind() instead.
   /// </summary>
   /// <param name="service">The ExchangeService object to which the e-mail message will be bound.</param>
-  EmailMessage(ExchangeService service) : super(service) {}
+  EmailMessage(super.service);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EmailMessage"/> class.
   /// </summary>
   /// <param name="parentAttachment">The parent attachment.</param>
-  EmailMessage.withAttachment(ItemAttachment parentAttachment)
-      : super.withAttachment(parentAttachment) {}
+  EmailMessage.withAttachment(super.parentAttachment) : super.withAttachment();
 
   /// <summary>
   /// Binds to an existing e-mail message and loads the specified set of properties.
@@ -74,7 +72,10 @@ class EmailMessage extends Item {
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>An EmailMessage instance representing the e-mail message corresponding to the specified Id.</returns>
   static Future<EmailMessage> Bind(
-      ExchangeService service, ItemId? id, PropertySet propertySet) {
+    ExchangeService service,
+    ItemId? id,
+    PropertySet propertySet,
+  ) {
     return service.BindToItemGeneric<EmailMessage>(id, propertySet);
   }
 
@@ -86,7 +87,9 @@ class EmailMessage extends Item {
   /// <param name="id">The Id of the e-mail message to bind to.</param>
   /// <returns>An EmailMessage instance representing the e-mail message corresponding to the specified Id.</returns>
   static Future<EmailMessage> BindWithItemId(
-      ExchangeService service, ItemId id) {
+    ExchangeService service,
+    ItemId id,
+  ) {
     return EmailMessage.Bind(service, id, PropertySet.FirstClassProperties);
   }
 
@@ -114,38 +117,45 @@ class EmailMessage extends Item {
   /// <param name="parentFolderId">The parent folder id.</param>
   /// <param name="messageDisposition">The message disposition.</param>
   Future<void> _InternalSend(
-      FolderId? parentFolderId, MessageDisposition messageDisposition) async {
-    this.ThrowIfThisIsAttachment();
+    FolderId? parentFolderId,
+    MessageDisposition messageDisposition,
+  ) async {
+    ThrowIfThisIsAttachment();
 
-    if (this.IsNew) {
-      if ((this.Attachments.Count == 0) ||
+    if (IsNew) {
+      if ((Attachments.Count == 0) ||
           (messageDisposition == MessageDisposition.SaveOnly)) {
-        await this.InternalCreate(parentFolderId, messageDisposition, null);
+        await InternalCreate(parentFolderId, messageDisposition, null);
       } else {
         // If the message has attachments, save as a draft (and add attachments) before sending.
-        await this.InternalCreate(
-            null,
-            // null means use the Drafts folder in the mailbox of the authenticated user.
-            MessageDisposition.SaveOnly,
-            null);
+        await InternalCreate(
+          null,
+          // null means use the Drafts folder in the mailbox of the authenticated user.
+          MessageDisposition.SaveOnly,
+          null,
+        );
 
-        await this.Service.SendItem(this, parentFolderId);
+        await Service.SendItem(this, parentFolderId);
       }
     } else {
       // Regardless of whether item is dirty or not, if it has unprocessed
       // attachment changes, process them now.
 
       // Validate and save attachments before sending.
-      if (this.HasUnprocessedAttachmentChanges()) {
-        this.Attachments.Validate();
-        await this.Attachments.Save();
+      if (HasUnprocessedAttachmentChanges()) {
+        Attachments.Validate();
+        await Attachments.Save();
       }
 
-      if (this.PropertyBag.GetIsUpdateCallNecessary()) {
-        await this.InternalUpdate(parentFolderId,
-            ConflictResolutionMode.AutoResolve, messageDisposition, null);
+      if (PropertyBag.GetIsUpdateCallNecessary()) {
+        await InternalUpdate(
+          parentFolderId,
+          ConflictResolutionMode.AutoResolve,
+          messageDisposition,
+          null,
+        );
       } else {
-        await this.Service.SendItem(this, parentFolderId);
+        await Service.SendItem(this, parentFolderId);
       }
     }
   }
@@ -156,10 +166,12 @@ class EmailMessage extends Item {
   /// <param name="replyAll">Indicates whether the reply should go to all of the original recipients of the message.</param>
   /// <returns>A ResponseMessage representing the reply response that can subsequently be modified and sent.</returns>
   ResponseMessage CreateReply(bool replyAll) {
-    this.ThrowIfThisIsNew();
+    ThrowIfThisIsNew();
 
-    return new ResponseMessage(this,
-        replyAll ? ResponseMessageType.ReplyAll : ResponseMessageType.Reply);
+    return ResponseMessage(
+      this,
+      replyAll ? ResponseMessageType.ReplyAll : ResponseMessageType.Reply,
+    );
   }
 
   /// <summary>
@@ -167,9 +179,9 @@ class EmailMessage extends Item {
   /// </summary>
   /// <returns>A ResponseMessage representing the forward response that can subsequently be modified and sent.</returns>
   ResponseMessage CreateForward() {
-    this.ThrowIfThisIsNew();
+    ThrowIfThisIsNew();
 
-    return new ResponseMessage(this, ResponseMessageType.Forward);
+    return ResponseMessage(this, ResponseMessageType.Forward);
   }
 
   /// <summary>
@@ -178,7 +190,7 @@ class EmailMessage extends Item {
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="replyAll">Indicates whether the reply should be sent to all of the original recipients of the message.</param>
   void Reply(MessageBody bodyPrefix, bool replyAll) {
-    ResponseMessage responseMessage = this.CreateReply(replyAll);
+    ResponseMessage responseMessage = CreateReply(replyAll);
 
     responseMessage.BodyPrefix = bodyPrefix;
 
@@ -190,31 +202,31 @@ class EmailMessage extends Item {
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="toRecipients">The recipients to forward the message to.</param>
-// void Forward(MessageBody bodyPrefix, List<EmailAddress> toRecipients)
-//        {
-//            this.Forward(bodyPrefix, (Iterable<EmailAddress>)toRecipients);
-//        }
+  // void Forward(MessageBody bodyPrefix, List<EmailAddress> toRecipients)
+  //        {
+  //            this.Forward(bodyPrefix, (Iterable<EmailAddress>)toRecipients);
+  //        }
 
   /// <summary>
   /// Forwards the message. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="toRecipients">The recipients to forward the message to.</param>
-// void Forward(MessageBody bodyPrefix, Iterable<EmailAddress> toRecipients)
-//        {
-//            ResponseMessage responseMessage = this.CreateForward();
-//
-//            responseMessage.BodyPrefix = bodyPrefix;
-//            responseMessage.ToRecipients.AddRange(toRecipients);
-//
-//            responseMessage.SendAndSaveCopy();
-//        }
+  // void Forward(MessageBody bodyPrefix, Iterable<EmailAddress> toRecipients)
+  //        {
+  //            ResponseMessage responseMessage = this.CreateForward();
+  //
+  //            responseMessage.BodyPrefix = bodyPrefix;
+  //            responseMessage.ToRecipients.AddRange(toRecipients);
+  //
+  //            responseMessage.SendAndSaveCopy();
+  //        }
 
   /// <summary>
   /// Sends this e-mail message. Calling this method results in at least one call to EWS.
   /// </summary>
   Future<void> Send() async {
-    await this._InternalSend(null, MessageDisposition.SendOnly);
+    await _InternalSend(null, MessageDisposition.SendOnly);
   }
 
   /// <summary>
@@ -226,7 +238,7 @@ class EmailMessage extends Item {
   void SendAndSaveCopyWithFolderId(FolderId destinationFolderId) {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    this._InternalSend(destinationFolderId, MessageDisposition.SendAndSaveCopy);
+    _InternalSend(destinationFolderId, MessageDisposition.SendAndSaveCopy);
   }
 
   /// <summary>
@@ -236,9 +248,12 @@ class EmailMessage extends Item {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to save the copy.</param>
   void SendAndSaveCopyWithWellKnownFolder(
-      WellKnownFolderName destinationFolderName) {
-    this._InternalSend(new FolderId.fromWellKnownFolder(destinationFolderName),
-        MessageDisposition.SendAndSaveCopy);
+    WellKnownFolderName destinationFolderName,
+  ) {
+    _InternalSend(
+      FolderId.fromWellKnownFolder(destinationFolderName),
+      MessageDisposition.SendAndSaveCopy,
+    );
   }
 
   /// <summary>
@@ -247,134 +262,131 @@ class EmailMessage extends Item {
   /// results in a call to EWS.
   /// </summary>
   Future<void> SendAndSaveCopy() {
-    return this._InternalSend(
-        new FolderId.fromWellKnownFolder(WellKnownFolderName.SentItems),
-        MessageDisposition.SendAndSaveCopy);
+    return _InternalSend(
+      FolderId.fromWellKnownFolder(WellKnownFolderName.SentItems),
+      MessageDisposition.SendAndSaveCopy,
+    );
   }
 
   /// <summary>
   /// Suppresses the read receipt on the message. Calling this method results in a call to EWS.
   /// </summary>
-// void SuppressReadReceipt()
-//        {
-//            this.ThrowIfThisIsNew();
-//
-//            new SuppressReadReceipt(this).InternalCreate(null, null);
-//        }
+  // void SuppressReadReceipt()
+  //        {
+  //            this.ThrowIfThisIsNew();
+  //
+  //            new SuppressReadReceipt(this).InternalCreate(null, null);
+  //        }
 
   /// <summary>
   /// Gets the list of To recipients for the e-mail message.
   /// </summary>
   EmailAddressCollection get ToRecipients =>
-      this.PropertyBag[EmailMessageSchema.ToRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.ToRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets the list of Bcc recipients for the e-mail message.
   /// </summary>
   EmailAddressCollection get BccRecipients =>
-      this.PropertyBag[EmailMessageSchema.BccRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.BccRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets the Likers associated with the message.
   /// </summary>
-// EmailAddressCollection get Likers =>this.PropertyBag[EmailMessageSchema.Likers];
+  // EmailAddressCollection get Likers =>this.PropertyBag[EmailMessageSchema.Likers];
 
   /// <summary>
   /// Gets the list of Cc recipients for the e-mail message.
   /// </summary>
   EmailAddressCollection get CcRecipients =>
-      this.PropertyBag[EmailMessageSchema.CcRecipients]
-          as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.CcRecipients] as EmailAddressCollection;
 
   /// <summary>
   /// Gets the conversation topic of the e-mail message.
   /// </summary>
   String? get ConversationTopic =>
-      this.PropertyBag[EmailMessageSchema.ConversationTopic] as String?;
+      PropertyBag[EmailMessageSchema.ConversationTopic] as String?;
 
   /// <summary>
   /// Gets the conversation index of the e-mail message.
   /// </summary>
   Uint8List? get ConversationIndex =>
-      this.PropertyBag[EmailMessageSchema.ConversationIndex] as Uint8List?;
+      PropertyBag[EmailMessageSchema.ConversationIndex] as Uint8List?;
 
   /// <summary>
   /// Gets or sets the "on behalf" sender of the e-mail message.
   /// </summary>
   EmailAddress? get From =>
-      this.PropertyBag[EmailMessageSchema.From] as EmailAddress?;
+      PropertyBag[EmailMessageSchema.From] as EmailAddress?;
 
-  set From(EmailAddress? value) =>
-      this.PropertyBag[EmailMessageSchema.From] = value;
+  set From(EmailAddress? value) => PropertyBag[EmailMessageSchema.From] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether this is an associated message.
   /// </summary>
+  @override
   bool? get IsAssociated => super.IsAssociated;
 
   // The "new" keyword is used to expose the setter only on Message types, because
   // EWS only supports creation of FAI Message types.  IsAssociated is a readonly
   // property of the Item type but it is used by the CreateItem web method for creating
   // associated messages.
-//        set IsAssociated(bool value) => this.PropertyBag[EmailMessageSchema.IsAssociated] = value;
+  //        set IsAssociated(bool value) => this.PropertyBag[EmailMessageSchema.IsAssociated] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether a read receipt is requested for the e-mail message.
   /// </summary>
   bool? get IsDeliveryReceiptRequested =>
-      this.PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] as bool?;
+      PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] as bool?;
 
   set IsDeliveryReceiptRequested(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] = value;
+      PropertyBag[EmailMessageSchema.IsDeliveryReceiptRequested] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether the e-mail message is read.
   /// </summary>
-  bool? get IsRead => this.PropertyBag[EmailMessageSchema.IsRead] as bool?;
+  bool? get IsRead => PropertyBag[EmailMessageSchema.IsRead] as bool?;
 
-  set IsRead(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsRead] = value;
+  set IsRead(bool? value) => PropertyBag[EmailMessageSchema.IsRead] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether a read receipt is requested for the e-mail message.
   /// </summary>
   bool? get IsReadReceiptRequested =>
-      this.PropertyBag[EmailMessageSchema.IsReadReceiptRequested] as bool?;
+      PropertyBag[EmailMessageSchema.IsReadReceiptRequested] as bool?;
 
   set IsReadReceiptRequested(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsReadReceiptRequested] = value;
+      PropertyBag[EmailMessageSchema.IsReadReceiptRequested] = value;
 
   /// <summary>
   /// Gets or sets a value indicating whether a response is requested for the e-mail message.
   /// </summary>
   bool? get IsResponseRequested =>
-      this.PropertyBag[EmailMessageSchema.IsResponseRequested] as bool?;
+      PropertyBag[EmailMessageSchema.IsResponseRequested] as bool?;
 
   set IsResponseRequested(bool? value) =>
-      this.PropertyBag[EmailMessageSchema.IsResponseRequested] = value;
+      PropertyBag[EmailMessageSchema.IsResponseRequested] = value;
 
   /// <summary>
   /// Gets the Internet Message Id of the e-mail message.
   /// </summary>
   String? get InternetMessageId =>
-      this.PropertyBag[EmailMessageSchema.InternetMessageId] as String?;
+      PropertyBag[EmailMessageSchema.InternetMessageId] as String?;
 
   /// <summary>
   /// Gets or sets the references of the e-mail message.
   /// </summary>
   String? get References =>
-      this.PropertyBag[EmailMessageSchema.References] as String?;
+      PropertyBag[EmailMessageSchema.References] as String?;
 
   set References(String? value) =>
-      this.PropertyBag[EmailMessageSchema.References] = value;
+      PropertyBag[EmailMessageSchema.References] = value;
 
   /// <summary>
   /// Gets a list of e-mail addresses to which replies should be addressed.
   /// </summary>
   EmailAddressCollection get ReplyTo =>
-      this.PropertyBag[EmailMessageSchema.ReplyTo] as EmailAddressCollection;
+      PropertyBag[EmailMessageSchema.ReplyTo] as EmailAddressCollection;
 
   @override
   ServiceObjectDefinitionAttribute getServiceObjectDefinitionAttribute() {
@@ -385,28 +397,28 @@ class EmailMessage extends Item {
   /// Gets or sets the sender of the e-mail message.
   /// </summary>
   EmailAddress? get Sender =>
-      this.PropertyBag[EmailMessageSchema.Sender] as EmailAddress?;
+      PropertyBag[EmailMessageSchema.Sender] as EmailAddress?;
 
   set Sender(EmailAddress? value) =>
-      this.PropertyBag[EmailMessageSchema.Sender] = value;
+      PropertyBag[EmailMessageSchema.Sender] = value;
 
   /// <summary>
   /// Gets the ReceivedBy property of the e-mail message.
   /// </summary>
-// EmailAddress get ReceivedBy => this.PropertyBag[EmailMessageSchema.ReceivedBy];
+  // EmailAddress get ReceivedBy => this.PropertyBag[EmailMessageSchema.ReceivedBy];
 
   /// <summary>
   /// Gets the ReceivedRepresenting property of the e-mail message.
   /// </summary>
-//        EmailAddress get ReceivedRepresenting => this.PropertyBag[EmailMessageSchema.ReceivedRepresenting];
+  //        EmailAddress get ReceivedRepresenting => this.PropertyBag[EmailMessageSchema.ReceivedRepresenting];
 
   /// <summary>
   /// Gets the ApprovalRequestData property of the e-mail message.
   /// </summary>
-// complex.ApprovalRequestData get ApprovalRequestData => this.PropertyBag[EmailMessageSchema.ApprovalRequestData];
+  // complex.ApprovalRequestData get ApprovalRequestData => this.PropertyBag[EmailMessageSchema.ApprovalRequestData];
 
   /// <summary>
   /// Gets the VotingInformation property of the e-mail message.
   /// </summary>
-// VotingInformation get VotingInformation => this.PropertyBag[EmailMessageSchema.VotingInformation];
+  // VotingInformation get VotingInformation => this.PropertyBag[EmailMessageSchema.VotingInformation];
 }

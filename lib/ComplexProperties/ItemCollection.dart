@@ -54,71 +54,75 @@ class ItemCollection<TItem extends Item> extends ComplexProperty
   /// <param name="localElementName">Name of the local element.</param>
   @override
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? localElementName) async {
+    EwsServiceXmlReader reader,
+    String? localElementName,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, localElementName);
+      XmlNamespace.Types,
+      localElementName,
+    );
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.NodeType == XmlNodeType.Element) {
           TItem item = EwsUtilities.CreateEwsObjectFromXmlElementName<Item>(
-              reader.Service, reader.LocalName) as TItem;
+            reader.Service,
+            reader.LocalName,
+          ) as TItem;
 
-          if (item == null) {
-            await reader.SkipCurrentElement();
-          } else {
-            await item.LoadFromXml(reader, true /* clearPropertyBag */);
+          await item.LoadFromXml(reader, true /* clearPropertyBag */);
 
-            this.items.add(item);
-          }
+          items.add(item);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, localElementName));
+        XmlNamespace.Types,
+        localElementName,
+      ));
     }
   }
 
   /// <summary>
   /// Gets the total number of items in the collection.
   /// </summary>
-  int get Count => this.items.length;
+  int get Count => items.length;
 
   /// <summary>
   /// Gets the item at the specified index.
   /// </summary>
   /// <param name="index">The zero-based index of the item to get.</param>
   /// <returns>The item at the specified index.</returns>
-// TItem this[int index]
-//        {
-//            get
-//            {
-//                if (index < 0 || index >= this.Count)
-//                {
-//                    throw new ArgumentOutOfRangeException("index", Strings.IndexIsOutOfRange);
-//                }
-//
-//                return this.items[index];
-//            }
-//        }
+  // TItem this[int index]
+  //        {
+  //            get
+  //            {
+  //                if (index < 0 || index >= this.Count)
+  //                {
+  //                    throw new ArgumentOutOfRangeException("index", Strings.IndexIsOutOfRange);
+  //                }
+  //
+  //                return this.items[index];
+  //            }
+  //        }
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<TItem> get iterator => this.items.iterator;
+  Iterator<TItem> get iterator => items.iterator;
 
-// IEnumerator<TItem> GetEnumerator()
-//        {
-//            return this.items.GetEnumerator();
-//        }
+  // IEnumerator<TItem> GetEnumerator()
+  //        {
+  //            return this.items.GetEnumerator();
+  //        }
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
-//        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
-//        {
-//            return this.items.GetEnumerator();
-//        }
+  //        System.Collections.IEnumerator System.Collections.Iterable.GetEnumerator()
+  //        {
+  //            return this.items.GetEnumerator();
+  //        }
 }

@@ -26,7 +26,6 @@
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/GetFolderRequestBase.dart';
 import 'package:ews/Core/Responses/GetFolderResponse.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a GetFolder request.
@@ -37,9 +36,7 @@ class GetFolderRequest extends GetFolderRequestBase<GetFolderResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  GetFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Creates the service response.
@@ -49,8 +46,9 @@ class GetFolderRequest extends GetFolderRequestBase<GetFolderResponse> {
   /// <returns>Service response.</returns>
   @override
   GetFolderResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new GetFolderResponse(
-        this.FolderIds[responseIndex].GetFolder(), this.PropertySet);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return GetFolderResponse(FolderIds[responseIndex].GetFolder(), PropertySet);
   }
 }

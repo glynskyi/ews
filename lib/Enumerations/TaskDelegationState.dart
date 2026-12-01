@@ -36,22 +36,18 @@ enum TaskDelegationState {
   /// The task is not delegated
   /// </summary>
   NoDelegation, // Maps to NoMatch
-
   /// <summary>
   /// The task's delegation state is unknown.
   /// </summary>
   Unknown, // Maps to OwnNew
-
   /// <summary>
   /// The task was delegated and the delegation was accepted.
   /// </summary>
   Accepted, // Maps to Owned
-
   /// <summary>
   /// The task was delegated but the delegation was declined.
   /// </summary>
-  Declined // Maps to Accepted
-
+  Declined, // Maps to Accepted
   // The original Declined value has no mapping
   // The original Max value has no mapping
 }

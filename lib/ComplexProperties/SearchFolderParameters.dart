@@ -38,10 +38,11 @@ import 'package:ews/Search/Filters/SearchFilter.dart' as search;
 /// Represents the parameters associated with a search folder.
 /// </summary>
 class SearchFolderParameters extends ComplexProperty {
-  /* private */ SearchFolderTraversal? traversal;
+  /* private */
+  SearchFolderTraversal? traversal;
 
   /* private */
-  FolderIdCollection rootFolderIds = new FolderIdCollection();
+  FolderIdCollection rootFolderIds = FolderIdCollection();
 
   /* private */
   search.SearchFilter? searchFilter;
@@ -50,7 +51,7 @@ class SearchFolderParameters extends ComplexProperty {
   /// Initializes a new instance of the <see cref="SearchFolderParameters"/> class.
   /// </summary>
   SearchFolderParameters() : super() {
-    this.rootFolderIds.addOnChangeEvent(this.PropertyChanged);
+    rootFolderIds.addOnChangeEvent(PropertyChanged);
   }
 
   /// <summary>
@@ -59,7 +60,7 @@ class SearchFolderParameters extends ComplexProperty {
   /// <param name="complexProperty">The complex property.</param>
   /* private */
   void PropertyChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -71,12 +72,12 @@ class SearchFolderParameters extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.BaseFolderIds:
-        this.RootFolderIds.InternalClear();
-        await this.RootFolderIds.LoadFromXml(reader, reader.LocalName);
+        RootFolderIds.InternalClear();
+        await RootFolderIds.LoadFromXml(reader, reader.LocalName);
         return true;
       case XmlElementNames.Restriction:
         await reader.Read();
-        this.searchFilter = search.SearchFilter.LoadFromXmlWithReader(reader);
+        searchFilter = search.SearchFilter.LoadFromXmlWithReader(reader);
         return true;
       default:
         return false;
@@ -89,8 +90,9 @@ class SearchFolderParameters extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.Traversal = reader.ReadAttributeValue<SearchFolderTraversal>(
-        XmlAttributeNames.Traversal);
+    Traversal = reader.ReadAttributeValue<SearchFolderTraversal>(
+      XmlAttributeNames.Traversal,
+    );
   }
 
   /// <summary>
@@ -99,7 +101,7 @@ class SearchFolderParameters extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Traversal, this.Traversal);
+    writer.WriteAttributeValue(XmlAttributeNames.Traversal, Traversal);
   }
 
   /// <summary>
@@ -108,59 +110,61 @@ class SearchFolderParameters extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.SearchFilter != null) {
+    if (SearchFilter != null) {
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Restriction);
-      this.SearchFilter!.WriteToXmlWithWriter(writer);
+      SearchFilter!.WriteToXmlWithWriter(writer);
       writer.WriteEndElement(); // Restriction
     }
 
-    this.RootFolderIds.WriteToXml(writer, XmlElementNames.BaseFolderIds);
+    RootFolderIds.WriteToXml(writer, XmlElementNames.BaseFolderIds);
   }
 
   /// <summary>
   /// Validates this instance.
   /// </summary>
+  @override
   void Validate() {
     // Search folder must have at least one root folder id.
-    if (this.RootFolderIds.Count == 0) {
-      throw new ServiceValidationException(
-          "Strings.SearchParametersRootFolderIdsEmpty");
+    if (RootFolderIds.Count == 0) {
+      throw ServiceValidationException(
+        "Strings.SearchParametersRootFolderIdsEmpty",
+      );
     }
 
     // Validate the search filter
-    if (this.SearchFilter != null) {
-      this.SearchFilter!.InternalValidate();
+    if (SearchFilter != null) {
+      SearchFilter!.InternalValidate();
     }
   }
 
   /// <summary>
   /// Gets or sets the traversal mode for the search folder.
   /// </summary>
-  SearchFolderTraversal? get Traversal => this.traversal;
+  SearchFolderTraversal? get Traversal => traversal;
 
-  set Traversal(SearchFolderTraversal? value) => this.traversal = value;
+  set Traversal(SearchFolderTraversal? value) => traversal = value;
 
   /// <summary>
   /// Gets the list of root folders the search folder searches in.
   /// </summary>
 
-  FolderIdCollection get RootFolderIds => this.rootFolderIds;
+  FolderIdCollection get RootFolderIds => rootFolderIds;
 
   /// <summary>
   /// Gets or sets the search filter associated with the search folder. Available search filter classes include
   /// SearchFilter.IsEqualTo, SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection.
   /// </summary>
-  search.SearchFilter? get SearchFilter => this.searchFilter;
+  search.SearchFilter? get SearchFilter => searchFilter;
 
   set SearchFilter(search.SearchFilter? value) {
-    if (this.searchFilter != null) {
-      this.searchFilter!.removeChangeEvent(this.PropertyChanged);
+    if (searchFilter != null) {
+      searchFilter!.removeChangeEvent(PropertyChanged);
     }
 
-    this.searchFilter = value;
+    searchFilter = value;
 
-    if (this.searchFilter != null) {
-      this.searchFilter!.addOnChangeEvent(this.PropertyChanged);
+    if (searchFilter != null) {
+      searchFilter!.addOnChangeEvent(PropertyChanged);
     }
   }
 }

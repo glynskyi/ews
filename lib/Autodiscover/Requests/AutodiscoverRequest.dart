@@ -60,8 +60,8 @@ import 'package:ews/misc/UriHelper.dart';
 /// Represents the base class for all requested made to the Autodiscover service.
 /// </summary>
 abstract class AutodiscoverRequest {
-  AutodiscoverService _service;
-  Uri? _url;
+  final AutodiscoverService _service;
+  final Uri? _url;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AutodiscoverRequest"/> class.
@@ -86,7 +86,7 @@ abstract class AutodiscoverRequest {
   /// Validates the request.
   /// </summary>
   void Validate() {
-    this.Service.Validate();
+    Service.Validate();
   }
 
   /// <summary>
@@ -94,43 +94,47 @@ abstract class AutodiscoverRequest {
   /// </summary>
   /// <returns></returns>
   Future<AutodiscoverResponse> InternalExecute() async {
-    this.Validate();
+    Validate();
 
     try {
-      IEwsHttpWebRequest request = await this
-          .Service
-          .PrepareHttpWebRequestForUrl(this.Url!, false, false);
+      IEwsHttpWebRequest request = await Service.PrepareHttpWebRequestForUrl(
+        Url!,
+        false,
+        false,
+      );
 
-      this.Service.TraceHttpRequestHeaders(
-          TraceFlags.AutodiscoverRequestHttpHeaders, request);
+      Service.TraceHttpRequestHeaders(
+        TraceFlags.AutodiscoverRequestHttpHeaders,
+        request,
+      );
 
-      bool needSignature = this.Service.Credentials != null &&
-          this.Service.Credentials!.NeedSignature;
-      bool needTrace =
-          this.Service.IsTraceEnabledFor(TraceFlags.AutodiscoverRequest);
+      bool needSignature =
+          Service.Credentials != null && Service.Credentials!.NeedSignature;
+      bool needTrace = Service.IsTraceEnabledFor(
+        TraceFlags.AutodiscoverRequest,
+      );
 
-//                using (Stream requestStream = request.GetRequestStream())
-//                {
+      //                using (Stream requestStream = request.GetRequestStream())
+      //                {
       StreamConsumer<List<int>> requestStream =
           await request.GetRequestStream();
-      MemoryStream memoryStream = new MemoryStream();
-//                    using (MemoryStream memoryStream = new MemoryStream())
-//                    {
-      EwsServiceXmlWriter writer =
-          new EwsServiceXmlWriter(this.Service, memoryStream);
+      MemoryStream memoryStream = MemoryStream();
+      //                    using (MemoryStream memoryStream = new MemoryStream())
+      //                    {
+      EwsServiceXmlWriter writer = EwsServiceXmlWriter(Service, memoryStream);
       writer.RequireWSSecurityUtilityNamespace = needSignature;
-      this.WriteSoapRequest(this.Url, writer);
+      WriteSoapRequest(Url, writer);
 
-//                            await writer.Flush();
+      //                            await writer.Flush();
       await writer.Dispose();
 
       if (needSignature) {
-        this._service.Credentials!.Sign(memoryStream);
+        _service.Credentials!.Sign(memoryStream);
       }
 
       if (needTrace) {
         memoryStream.Position = 0;
-        this.Service.TraceXml(TraceFlags.AutodiscoverRequest, memoryStream);
+        Service.TraceXml(TraceFlags.AutodiscoverRequest, memoryStream);
       }
 
       await EwsUtilities.CopyStream(memoryStream, requestStream);
@@ -142,107 +146,133 @@ abstract class AutodiscoverRequest {
 
       try {
         if (AutodiscoverRequest.IsRedirectionResponse(webResponse)) {
-          AutodiscoverResponse? response =
-              this.CreateRedirectionResponse(webResponse);
+          AutodiscoverResponse? response = CreateRedirectionResponse(
+            webResponse,
+          );
           if (response != null) {
             return response;
           } else {
-            throw new ServiceRemoteException(
-                "Strings.InvalidRedirectionResponseReturned");
+            throw ServiceRemoteException(
+              "Strings.InvalidRedirectionResponseReturned",
+            );
           }
         }
 
-        Stream responseStream =
-            AutodiscoverRequest.GetResponseStream(webResponse);
+        Stream responseStream = AutodiscoverRequest.GetResponseStream(
+          webResponse,
+        );
 
-        MemoryStream memoryStream2 = new MemoryStream();
+        MemoryStream memoryStream2 = MemoryStream();
 
         try {
           // Copy response stream to in-memory stream and reset to start
           await EwsUtilities.CopyStream(
-              responseStream as Stream<List<int>>, memoryStream2);
+            responseStream as Stream<List<int>>,
+            memoryStream2,
+          );
           memoryStream2.Position = 0;
 
-          this.Service.TraceResponse(webResponse, memoryStream2);
+          Service.TraceResponse(webResponse, memoryStream2);
 
-//                            EwsXmlReader ewsXmlReader = new EwsXmlReader(memoryStream2);
-          EwsServiceXmlReader ewsXmlReader =
-              await EwsServiceXmlReader.Create(memoryStream2, this.Service);
+          //                            EwsXmlReader ewsXmlReader = new EwsXmlReader(memoryStream2);
+          EwsServiceXmlReader ewsXmlReader = await EwsServiceXmlReader.Create(
+            memoryStream2,
+            Service,
+          );
 
           // WCF may not generate an XML declaration.
           await ewsXmlReader.Read();
           if (ewsXmlReader.NodeType == XmlNodeType.XmlDeclaration) {
             await ewsXmlReader.ReadStartElementWithNamespace(
-                XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
+              XmlNamespace.Soap,
+              XmlElementNames.SOAPEnvelopeElementName,
+            );
           } else if ((ewsXmlReader.NodeType != XmlNodeType.Element) ||
               (ewsXmlReader.LocalName !=
                   XmlElementNames.SOAPEnvelopeElementName) ||
               (ewsXmlReader.NamespaceUri !=
                   EwsUtilities.GetNamespaceUri(XmlNamespace.Soap))) {
-            throw new ServiceXmlDeserializationException(
-                "Strings.InvalidAutodiscoverServiceResponse");
+            throw ServiceXmlDeserializationException(
+              "Strings.InvalidAutodiscoverServiceResponse",
+            );
           }
 
-          await this.ReadSoapHeaders(ewsXmlReader);
+          await ReadSoapHeaders(ewsXmlReader);
 
-          AutodiscoverResponse response = await this.ReadSoapBody(ewsXmlReader);
+          AutodiscoverResponse response = await ReadSoapBody(ewsXmlReader);
 
           await ewsXmlReader.ReadEndElementWithNamespace(
-              XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
+            XmlNamespace.Soap,
+            XmlElementNames.SOAPEnvelopeElementName,
+          );
 
           if (response.ErrorCode == AutodiscoverErrorCode.NoError) {
             return response;
           } else {
-            throw new AutodiscoverResponseException(
-                response.ErrorCode, response.ErrorMessage!);
+            throw AutodiscoverResponseException(
+              response.ErrorCode,
+              response.ErrorMessage!,
+            );
           }
         } finally {
           await memoryStream2.close();
         }
-//                        await responseStream.close();
+        //                        await responseStream.close();
       } finally {
         webResponse.Close();
       }
     } on WebException catch (ex, stacktrace) {
-      if (ex.Status == WebExceptionStatus.ProtocolError &&
-          ex.Response != null) {
+      if (ex.Status == WebExceptionStatus.ProtocolError) {
         IEwsHttpWebResponse httpWebResponse =
-            this.Service.HttpWebRequestFactory.CreateExceptionResponse(ex);
+            Service.HttpWebRequestFactory.CreateExceptionResponse(ex);
 
         if (AutodiscoverRequest.IsRedirectionResponse(httpWebResponse)) {
-          this.Service.ProcessHttpResponseHeaders(
-              TraceFlags.AutodiscoverResponseHttpHeaders, httpWebResponse);
+          Service.ProcessHttpResponseHeaders(
+            TraceFlags.AutodiscoverResponseHttpHeaders,
+            httpWebResponse,
+          );
 
-          AutodiscoverResponse? response =
-              this.CreateRedirectionResponse(httpWebResponse);
+          AutodiscoverResponse? response = CreateRedirectionResponse(
+            httpWebResponse,
+          );
           if (response != null) {
             return response;
           }
         } else {
-          await this.ProcessWebException(ex);
+          await ProcessWebException(ex);
         }
       }
 
       // Wrap exception if the above code block didn't throw
-      throw new ServiceRequestException(
-          "ServiceRequestFailed(${ex.message})", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed(${ex.message})",
+        ex,
+        stacktrace,
+      );
     } on XmlException catch (ex, stacktrace) {
-      this.Service.TraceMessage(
-            TraceFlags.AutodiscoverConfiguration,
-            "XML parsing error: $ex",
-          );
+      Service.TraceMessage(
+        TraceFlags.AutodiscoverConfiguration,
+        "XML parsing error: $ex",
+      );
 
       // Wrap exception
-      throw new ServiceRequestException(
-          "ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     } on IOException catch (ex, stacktrace) {
-      this
-          .Service
-          .TraceMessage(TraceFlags.AutodiscoverConfiguration, "I/O error: $ex");
+      Service.TraceMessage(
+        TraceFlags.AutodiscoverConfiguration,
+        "I/O error: $ex",
+      );
 
       // Wrap exception
-      throw new ServiceRequestException(
-          "ServiceRequestFailed($ex)", ex, stacktrace);
+      throw ServiceRequestException(
+        "ServiceRequestFailed($ex)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -252,47 +282,49 @@ abstract class AutodiscoverRequest {
   /// <param name="webException">The web exception.</param>
   /* private */
   Future<void> ProcessWebException(WebException webException) async {
-    if (webException.Response != null) {
-      IEwsHttpWebResponse httpWebResponse = this
-          .Service
-          .HttpWebRequestFactory
-          .CreateExceptionResponse(webException);
-      SoapFaultDetails? soapFaultDetails;
+    IEwsHttpWebResponse httpWebResponse =
+        Service.HttpWebRequestFactory.CreateExceptionResponse(webException);
+    SoapFaultDetails? soapFaultDetails;
 
-      if (httpWebResponse.StatusCode == HttpStatusCode.InternalServerError) {
-        // If tracing is enabled, we read the entire response into a MemoryStream so that we
-        // can pass it along to the ITraceListener. Then we parse the response from the
-        // MemoryStream.
-        if (this.Service.IsTraceEnabledFor(TraceFlags.AutodiscoverRequest)) {
-          MemoryStream memoryStream = new MemoryStream();
-          Stream serviceResponseStream =
-              ServiceRequestBase.GetResponseStream(httpWebResponse);
-          // Copy response to in-memory stream and reset position to start.
-          await EwsUtilities.CopyStream(
-              serviceResponseStream as Stream<List<int>>, memoryStream);
-          memoryStream.Position = 0;
+    if (httpWebResponse.StatusCode == HttpStatusCode.InternalServerError) {
+      // If tracing is enabled, we read the entire response into a MemoryStream so that we
+      // can pass it along to the ITraceListener. Then we parse the response from the
+      // MemoryStream.
+      if (Service.IsTraceEnabledFor(TraceFlags.AutodiscoverRequest)) {
+        MemoryStream memoryStream = MemoryStream();
+        Stream serviceResponseStream = ServiceRequestBase.GetResponseStream(
+          httpWebResponse,
+        );
+        // Copy response to in-memory stream and reset position to start.
+        await EwsUtilities.CopyStream(
+          serviceResponseStream as Stream<List<int>>,
+          memoryStream,
+        );
+        memoryStream.Position = 0;
 
-          this.Service.TraceResponse(httpWebResponse, memoryStream);
+        Service.TraceResponse(httpWebResponse, memoryStream);
 
-          EwsXmlReader reader =
-              await EwsServiceXmlReader.Create(memoryStream, this.Service);
-          soapFaultDetails = await this.ReadSoapFault(reader);
-        } else {
-          Stream<List<int>> stream =
-              ServiceRequestBase.GetResponseStream(httpWebResponse);
-
-          EwsXmlReader reader =
-              await EwsServiceXmlReader.Create(stream, this.Service);
-          soapFaultDetails = await this.ReadSoapFault(reader);
-        }
-
-        if (soapFaultDetails != null) {
-          throw new ServiceResponseException(
-              new ServiceResponse.withSoapFault(soapFaultDetails));
-        }
+        EwsXmlReader reader = await EwsServiceXmlReader.Create(
+          memoryStream,
+          Service,
+        );
+        soapFaultDetails = await ReadSoapFault(reader);
       } else {
-        this.Service.ProcessHttpErrorResponse(httpWebResponse, webException);
+        Stream<List<int>> stream = ServiceRequestBase.GetResponseStream(
+          httpWebResponse,
+        );
+
+        EwsXmlReader reader = await EwsServiceXmlReader.Create(stream, Service);
+        soapFaultDetails = await ReadSoapFault(reader);
       }
+
+      if (soapFaultDetails != null) {
+        throw ServiceResponseException(
+          ServiceResponse.withSoapFault(soapFaultDetails),
+        );
+      }
+    } else {
+      Service.ProcessHttpErrorResponse(httpWebResponse, webException);
     }
   }
 
@@ -302,28 +334,35 @@ abstract class AutodiscoverRequest {
   /// <param name="httpWebResponse">The HTTP web response.</param>
   /* private */
   AutodiscoverResponse? CreateRedirectionResponse(
-      IEwsHttpWebResponse httpWebResponse) {
+    IEwsHttpWebResponse httpWebResponse,
+  ) {
     String? location = httpWebResponse.Headers["Location"];
     if (!StringUtils.IsNullOrEmpty(location)) {
       try {
-        Uri redirectionUri = UriHelper.concat(this.Url, location!);
+        Uri redirectionUri = UriHelper.concat(Url, location!);
         if ((redirectionUri.scheme == "http") ||
             (redirectionUri.scheme == "https")) {
-          AutodiscoverResponse response = this.CreateServiceResponse();
+          AutodiscoverResponse response = CreateServiceResponse();
           response.ErrorCode = AutodiscoverErrorCode.RedirectUrl;
           response.RedirectionUrl = redirectionUri;
           return response;
         }
 
-        this.Service.TraceMessage(TraceFlags.AutodiscoverConfiguration,
-            "Invalid redirection URL '$redirectionUri' returned by Autodiscover service.");
+        Service.TraceMessage(
+          TraceFlags.AutodiscoverConfiguration,
+          "Invalid redirection URL '$redirectionUri' returned by Autodiscover service.",
+        );
       } catch (UriFormatException) {
-        this.Service.TraceMessage(TraceFlags.AutodiscoverConfiguration,
-            "Invalid redirection location '$location' returned by Autodiscover service.");
+        Service.TraceMessage(
+          TraceFlags.AutodiscoverConfiguration,
+          "Invalid redirection location '$location' returned by Autodiscover service.",
+        );
       }
     } else {
-      this.Service.TraceMessage(TraceFlags.AutodiscoverConfiguration,
-          "Redirection response returned by Autodiscover service without redirection location.");
+      Service.TraceMessage(
+        TraceFlags.AutodiscoverConfiguration,
+        "Redirection response returned by Autodiscover service without redirection location.",
+      );
     }
 
     return null;
@@ -336,7 +375,7 @@ abstract class AutodiscoverRequest {
   /// <returns>SOAP fault details.</returns>
   /* private */
   Future<SoapFaultDetails?> ReadSoapFault(EwsXmlReader reader) async {
-    SoapFaultDetails? soapFaultDetails = null;
+    SoapFaultDetails? soapFaultDetails;
 
     try {
       // WCF may not generate an XML declaration.
@@ -352,8 +391,9 @@ abstract class AutodiscoverRequest {
 
       // Get the namespace URI from the envelope element and use it for the rest of the parsing.
       // If it's not 1.1 or 1.2, we can't continue.
-      XmlNamespace soapNamespace =
-          EwsUtilities.GetNamespaceFromUri(reader.NamespaceUri);
+      XmlNamespace soapNamespace = EwsUtilities.GetNamespaceFromUri(
+        reader.NamespaceUri,
+      );
       if (soapNamespace == XmlNamespace.NotSpecified) {
         return soapFaultDetails;
       }
@@ -362,11 +402,15 @@ abstract class AutodiscoverRequest {
 
       // Skip SOAP header.
       if (reader.IsStartElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPHeaderElementName)) {
+        soapNamespace,
+        XmlElementNames.SOAPHeaderElementName,
+      )) {
         do {
           await reader.Read();
         } while (!reader.IsEndElementWithNamespace(
-            soapNamespace, XmlElementNames.SOAPHeaderElementName));
+          soapNamespace,
+          XmlElementNames.SOAPHeaderElementName,
+        ));
 
         // Queue up the next read
         await reader.Read();
@@ -374,23 +418,33 @@ abstract class AutodiscoverRequest {
 
       // Parse the fault element contained within the SOAP body.
       if (reader.IsStartElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPBodyElementName)) {
+        soapNamespace,
+        XmlElementNames.SOAPBodyElementName,
+      )) {
         do {
           await reader.Read();
 
           // Parse Fault element
           if (reader.IsStartElementWithNamespace(
-              soapNamespace, XmlElementNames.SOAPFaultElementName)) {
-            soapFaultDetails =
-                await SoapFaultDetails.Parse(reader, soapNamespace);
+            soapNamespace,
+            XmlElementNames.SOAPFaultElementName,
+          )) {
+            soapFaultDetails = await SoapFaultDetails.Parse(
+              reader,
+              soapNamespace,
+            );
           }
         } while (!reader.IsEndElementWithNamespace(
-            soapNamespace, XmlElementNames.SOAPBodyElementName));
+          soapNamespace,
+          XmlElementNames.SOAPBodyElementName,
+        ));
       }
 
       await reader.ReadEndElementWithNamespace(
-          soapNamespace, XmlElementNames.SOAPEnvelopeElementName);
-    } catch (XmlException) {
+        soapNamespace,
+        XmlElementNames.SOAPEnvelopeElementName,
+      );
+    } catch (_) {
       // If response doesn't contain a valid SOAP fault, just ignore exception and
       // return null for SOAP fault details.
     }
@@ -405,64 +459,77 @@ abstract class AutodiscoverRequest {
   /// <param name="writer">The writer.</param>
   void WriteSoapRequest(Uri? requestUrl, EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPEnvelopeElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPEnvelopeElementName,
+    );
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.AutodiscoverSoapNamespacePrefix,
-        EwsUtilities.AutodiscoverSoapNamespace);
+      "xmlns",
+      EwsUtilities.AutodiscoverSoapNamespacePrefix,
+      EwsUtilities.AutodiscoverSoapNamespace,
+    );
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.WSAddressingNamespacePrefix,
-        EwsUtilities.WSAddressingNamespace);
+      "xmlns",
+      EwsUtilities.WSAddressingNamespacePrefix,
+      EwsUtilities.WSAddressingNamespace,
+    );
     writer.WriteAttributeValueWithPrefix(
-        "xmlns",
-        EwsUtilities.EwsXmlSchemaInstanceNamespacePrefix,
-        EwsUtilities.EwsXmlSchemaInstanceNamespace);
+      "xmlns",
+      EwsUtilities.EwsXmlSchemaInstanceNamespacePrefix,
+      EwsUtilities.EwsXmlSchemaInstanceNamespace,
+    );
     if (writer.RequireWSSecurityUtilityNamespace) {
       writer.WriteAttributeValueWithPrefix(
-          "xmlns",
-          EwsUtilities.WSSecurityUtilityNamespacePrefix,
-          EwsUtilities.WSSecurityUtilityNamespace);
+        "xmlns",
+        EwsUtilities.WSSecurityUtilityNamespacePrefix,
+        EwsUtilities.WSSecurityUtilityNamespace,
+      );
     }
 
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    );
 
-    if (this.Service.Credentials != null) {
-      this
-          .Service
-          .Credentials!
-          .EmitExtraSoapHeaderNamespaceAliases(writer.InternalWriter);
+    if (Service.Credentials != null) {
+      Service.Credentials!.EmitExtraSoapHeaderNamespaceAliases(
+        writer.InternalWriter,
+      );
     }
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Autodiscover,
-        XmlElementNames.RequestedServerVersion,
-        this.Service.RequestedServerVersion);
-
-    writer.WriteElementValueWithNamespace(XmlNamespace.WSAddressing,
-        XmlElementNames.Action, this.GetWsAddressingActionName());
+      XmlNamespace.Autodiscover,
+      XmlElementNames.RequestedServerVersion,
+      Service.RequestedServerVersion,
+    );
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.WSAddressing, XmlElementNames.To, requestUrl.toString());
+      XmlNamespace.WSAddressing,
+      XmlElementNames.Action,
+      GetWsAddressingActionName(),
+    );
 
-    this.WriteExtraCustomSoapHeadersToXml(writer);
+    writer.WriteElementValueWithNamespace(
+      XmlNamespace.WSAddressing,
+      XmlElementNames.To,
+      requestUrl.toString(),
+    );
 
-    if (this.Service.Credentials != null) {
-      this
-          .Service
-          .Credentials!
-          .SerializeWSSecurityHeaders(writer.InternalWriter);
+    WriteExtraCustomSoapHeadersToXml(writer);
+
+    if (Service.Credentials != null) {
+      Service.Credentials!.SerializeWSSecurityHeaders(writer.InternalWriter);
     }
 
-    this.Service.DoOnSerializeCustomSoapHeaders(writer.InternalWriter);
+    Service.DoOnSerializeCustomSoapHeaders(writer.InternalWriter);
 
     writer.WriteEndElement(); // soap:Header
 
     writer.WriteStartElement(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
 
-    this.WriteBodyToXml(writer);
+    WriteBodyToXml(writer);
 
     writer.WriteEndElement(); // soap:Body
     writer.WriteEndElement(); // soap:Envelope
@@ -484,9 +551,11 @@ abstract class AutodiscoverRequest {
   /// <param name="writer">The writer.</param>
   void WriteBodyToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Autodiscover, this.GetRequestXmlElementName());
-    this.WriteAttributesToXml(writer);
-    this.WriteElementsToXml(writer);
+      XmlNamespace.Autodiscover,
+      GetRequestXmlElementName(),
+    );
+    WriteAttributesToXml(writer);
+    WriteElementsToXml(writer);
 
     writer.WriteEndElement(); // m:this.GetXmlElementName()
   }
@@ -503,11 +572,11 @@ abstract class AutodiscoverRequest {
     if (contentEncoding.toLowerCase().contains("gzip")) {
       return GZipCodec().decoder.bind(responseStream);
       return responseStream;
-//                return responseStream.transform(gzip.decoder);
-//                return new GZipStream(responseStream, CompressionMode.Decompress);
+      //                return responseStream.transform(gzip.decoder);
+      //                return new GZipStream(responseStream, CompressionMode.Decompress);
     } else if (contentEncoding.toLowerCase().contains("deflate")) {
       return ZLibDecoder().bind(responseStream);
-//                return new DeflateStream(responseStream, CompressionMode.Decompress);
+      //                return new DeflateStream(responseStream, CompressionMode.Decompress);
     } else {
       return responseStream;
     }
@@ -519,13 +588,17 @@ abstract class AutodiscoverRequest {
   /// <param name="reader">EwsXmlReader</param>
   Future<void> ReadSoapHeaders(EwsXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    );
     do {
       await reader.Read();
 
-      await this.ReadSoapHeader(reader);
+      await ReadSoapHeader(reader);
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPHeaderElementName));
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPHeaderElementName,
+    ));
   }
 
   /// <summary>
@@ -535,8 +608,10 @@ abstract class AutodiscoverRequest {
   Future<void> ReadSoapHeader(EwsXmlReader reader) async {
     // Is this the ServerVersionInfo?
     if (reader.IsStartElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.ServerVersionInfo)) {
-      this._service.ServerInfo = await this.ReadServerVersionInfo(reader);
+      XmlNamespace.Autodiscover,
+      XmlElementNames.ServerVersionInfo,
+    )) {
+      _service.ServerInfo = await ReadServerVersionInfo(reader);
     }
   }
 
@@ -546,7 +621,7 @@ abstract class AutodiscoverRequest {
   /// <param name="reader">EwsXmlReader</param>
   /* private */
   Future<ExchangeServerInfo> ReadServerVersionInfo(EwsXmlReader reader) async {
-    ExchangeServerInfo serverInfo = new ExchangeServerInfo();
+    ExchangeServerInfo serverInfo = ExchangeServerInfo();
     do {
       await reader.Read();
 
@@ -572,7 +647,9 @@ abstract class AutodiscoverRequest {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.ServerVersionInfo));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.ServerVersionInfo,
+    ));
 
     return serverInfo;
   }
@@ -583,10 +660,14 @@ abstract class AutodiscoverRequest {
   /// <param name="reader">EwsXmlReader</param>
   Future<AutodiscoverResponse> ReadSoapBody(EwsXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
-    AutodiscoverResponse responses = await this.LoadFromXml(reader);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
+    AutodiscoverResponse responses = await LoadFromXml(reader);
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.Soap, XmlElementNames.SOAPBodyElementName);
+      XmlNamespace.Soap,
+      XmlElementNames.SOAPBodyElementName,
+    );
     return responses;
   }
 
@@ -596,10 +677,12 @@ abstract class AutodiscoverRequest {
   /// <param name="reader">The reader.</param>
   /// <returns></returns>
   Future<AutodiscoverResponse> LoadFromXml(EwsXmlReader reader) async {
-    String elementName = this.GetResponseXmlElementName();
+    String elementName = GetResponseXmlElementName();
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Autodiscover, elementName);
-    AutodiscoverResponse response = this.CreateServiceResponse();
+      XmlNamespace.Autodiscover,
+      elementName,
+    );
+    AutodiscoverResponse response = CreateServiceResponse();
     await response.LoadFromXml(reader, elementName);
     return response;
   }
@@ -643,10 +726,10 @@ abstract class AutodiscoverRequest {
   /// <summary>
   /// Gets the service.
   /// </summary>
-  AutodiscoverService get Service => this._service;
+  AutodiscoverService get Service => _service;
 
   /// <summary>
   /// Gets the URL.
   /// </summary>
-  Uri? get Url => this._url;
+  Uri? get Url => _url;
 }

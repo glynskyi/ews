@@ -45,7 +45,7 @@ enum ComparisonMode {
   /// <summary>
   /// The comparison ignores casing and spacing characters.
   /// </summary>
-  IgnoreCaseAndNonSpacingCharacters
+  IgnoreCaseAndNonSpacingCharacters,
 
   // Although the following four values are defined in the EWS schema, they are useless
   // as they are all technically equivalent to Loose. We are not exposing those values

@@ -37,7 +37,7 @@ class ItemChange extends Change {
   /// <summary>
   /// Initializes a new instance of ItemChange.
   /// </summary>
-  ItemChange() : super() {}
+  ItemChange() : super();
 
   /// <summary>
   /// Creates an ItemId instance.
@@ -45,7 +45,7 @@ class ItemChange extends Change {
   /// <returns>A ItemId.</returns>
   @override
   ServiceId CreateId() {
-    return new complex.ItemId();
+    return complex.ItemId();
   }
 
   /// <summary>
@@ -54,20 +54,20 @@ class ItemChange extends Change {
   /// ItemId property to retrieve the Id of the item that was deleted or whose IsRead
   /// property changed.
   /// </summary>
-  core.Item? get Item => this.ServiceObject as core.Item?;
+  core.Item? get Item => ServiceObject as core.Item?;
 
   /// <summary>
   /// Gets the IsRead property for the item that the change applies to. IsRead is
   /// only valid when ChangeType is equal to ChangeType.ReadFlagChange.
   /// </summary>
-  bool? get IsRead => this._isRead;
+  bool? get IsRead => _isRead;
 
   set IsRead(bool? value) {
-    this._isRead = value;
+    _isRead = value;
   }
 
   /// <summary>
   /// Gets the Id of the item the change applies to.
   /// </summary>
-  complex.ItemId? get ItemId => this.Id as complex.ItemId?;
+  complex.ItemId? get ItemId => Id as complex.ItemId?;
 }

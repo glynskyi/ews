@@ -35,5 +35,5 @@ enum StandardUser {
   /// <summary>
   /// The Anonymous delegate user, used to define delegate permissions for unauthenticated users.
   /// </summary>
-  Anonymous
+  Anonymous,
 }

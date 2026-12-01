@@ -52,7 +52,7 @@ class CalendarView extends ViewBase {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Traversal, this.Traversal);
+    writer.WriteAttributeValue(XmlAttributeNames.Traversal, Traversal);
   }
 
   /// <summary>
@@ -62,7 +62,9 @@ class CalendarView extends ViewBase {
   /// <param name="groupBy">The group by clause.</param>
   @override
   void InternalWriteSearchSettingsToXml(
-      EwsServiceXmlWriter writer, Grouping? groupBy) {
+    EwsServiceXmlWriter writer,
+    Grouping? groupBy,
+  ) {
     // No search settings for calendar views.
   }
 
@@ -90,8 +92,8 @@ class CalendarView extends ViewBase {
   /// <param name="startDate">The start date.</param>
   /// <param name="endDate">The end date.</param>
   CalendarView(DateTime startDate, DateTime endDate) : super() {
-    this._startDate = startDate;
-    this._endDate = endDate;
+    _startDate = startDate;
+    _endDate = endDate;
   }
 
   /// <summary>
@@ -101,11 +103,13 @@ class CalendarView extends ViewBase {
   /// <param name="endDate">The end date.</param>
   /// <param name="maxItemsReturned">The maximum number of items the search operation should return.</param>
   CalendarView.withMaxItemsReturned(
-      DateTime startDate, DateTime endDate, int maxItemsReturned)
-      : super() {
-    this._startDate = startDate;
-    this._endDate = endDate;
-    this.MaxItemsReturned = maxItemsReturned;
+    DateTime startDate,
+    DateTime endDate,
+    int maxItemsReturned,
+  ) : super() {
+    _startDate = startDate;
+    _endDate = endDate;
+    MaxItemsReturned = maxItemsReturned;
   }
 
   /// <summary>
@@ -116,10 +120,10 @@ class CalendarView extends ViewBase {
     super.InternalValidate(request);
 
     // todo : review time comparision
-    if (this._endDate!.millisecondsSinceEpoch <
-        this.StartDate!.millisecondsSinceEpoch) {
-      throw new ServiceValidationException(
-          "Strings.EndDateMustBeGreaterThanStartDate");
+    if (_endDate!.millisecondsSinceEpoch < StartDate!.millisecondsSinceEpoch) {
+      throw ServiceValidationException(
+        "Strings.EndDateMustBeGreaterThanStartDate",
+      );
     }
   }
 
@@ -131,8 +135,8 @@ class CalendarView extends ViewBase {
   void InternalWriteViewToXml(EwsServiceXmlWriter writer) {
     super.InternalWriteViewToXml(writer);
 
-    writer.WriteAttributeValue(XmlAttributeNames.StartDate, this.StartDate);
-    writer.WriteAttributeValue(XmlAttributeNames.EndDate, this.EndDate);
+    writer.WriteAttributeValue(XmlAttributeNames.StartDate, StartDate);
+    writer.WriteAttributeValue(XmlAttributeNames.EndDate, EndDate);
   }
 
   /// <summary>
@@ -151,42 +155,42 @@ class CalendarView extends ViewBase {
   /// </returns>
   @override
   int? GetMaxEntriesReturned() {
-    return this.MaxItemsReturned;
+    return MaxItemsReturned;
   }
 
   /// <summary>
   /// Gets or sets the start date.
   /// </summary>
-  DateTime? get StartDate => this._startDate;
+  DateTime? get StartDate => _startDate;
 
-  set StartDate(DateTime? value) => this._startDate = value;
+  set StartDate(DateTime? value) => _startDate = value;
 
   /// <summary>
   /// Gets or sets the end date.
   /// </summary>
-  DateTime? get EndDate => this._endDate;
+  DateTime? get EndDate => _endDate;
 
-  set EndDate(DateTime? value) => this._endDate = value;
+  set EndDate(DateTime? value) => _endDate = value;
 
   /// <summary>
   /// The maximum number of items the search operation should return.
   /// </summary>
-  int? get MaxItemsReturned => this._maxItemsReturned;
+  int? get MaxItemsReturned => _maxItemsReturned;
 
   set MaxItemsReturned(int? value) {
     if (value != null) {
       if (value <= 0) {
-        throw new ArgumentException("Strings.ValueMustBeGreaterThanZero");
+        throw ArgumentException("Strings.ValueMustBeGreaterThanZero");
       }
     }
 
-    this._maxItemsReturned = value;
+    _maxItemsReturned = value;
   }
 
   /// <summary>
   /// Gets or sets the search traversal mode. Defaults to ItemTraversal.Shallow.
   /// </summary>
-  ItemTraversal get Traversal => this._traversal;
+  ItemTraversal get Traversal => _traversal;
 
-  set Traversal(ItemTraversal value) => this._traversal = value;
+  set Traversal(ItemTraversal value) => _traversal = value;
 }

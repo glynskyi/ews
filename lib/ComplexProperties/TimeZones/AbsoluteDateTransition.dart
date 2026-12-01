@@ -26,9 +26,7 @@
 import 'dart:core';
 import 'dart:core' as core;
 
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransitionGroup.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -40,15 +38,15 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 class AbsoluteDateTransition extends TimeZoneTransition {
   core.DateTime? _dateTime;
 
-//        /// <summary>
-//        /// Initializes this transition based on the specified transition time.
-//        /// </summary>
-//        /// <param name="transitionTime">The transition time to initialize from.</param>
-//@override
-//        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-//        {
-//            throw new ServiceLocalException("Strings.UnsupportedTimeZonePeriodTransitionTarget");
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition based on the specified transition time.
+  //        /// </summary>
+  //        /// <param name="transitionTime">The transition time to initialize from.</param>
+  //@override
+  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
+  //        {
+  //            throw new ServiceLocalException("Strings.UnsupportedTimeZonePeriodTransitionTarget");
+  //        }
 
   /// <summary>
   /// Gets the XML element name associated with the transition.
@@ -70,8 +68,9 @@ class AbsoluteDateTransition extends TimeZoneTransition {
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.DateTime) {
-        this._dateTime =
-            core.DateTime.parse((await reader.ReadElementValue<String>())!);
+        _dateTime = core.DateTime.parse(
+          (await reader.ReadElementValue<String>())!,
+        );
 
         result = true;
       }
@@ -89,15 +88,17 @@ class AbsoluteDateTransition extends TimeZoneTransition {
     super.WriteElementsToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.DateTime, this._dateTime);
+      XmlNamespace.Types,
+      XmlElementNames.DateTime,
+      _dateTime,
+    );
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteDateTransition"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition the transition will belong to.</param>
-  AbsoluteDateTransition(TimeZoneDefinition? timeZoneDefinition)
-      : super(timeZoneDefinition) {}
+  AbsoluteDateTransition(super.timeZoneDefinition);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="AbsoluteDateTransition"/> class.
@@ -105,14 +106,14 @@ class AbsoluteDateTransition extends TimeZoneTransition {
   /// <param name="timeZoneDefinition">The time zone definition the transition will belong to.</param>
   /// <param name="targetGroup">The transition group the transition will target.</param>
   AbsoluteDateTransition.withTimeZoneTransitionGroup(
-      TimeZoneDefinition timeZoneDefinition,
-      TimeZoneTransitionGroup targetGroup)
-      : super.withTimeZoneTransitionGroup(timeZoneDefinition, targetGroup) {}
+    super.timeZoneDefinition,
+    super.targetGroup,
+  ) : super.withTimeZoneTransitionGroup();
 
   /// <summary>
   /// Gets or sets the absolute date and time when the transition occurs.
   /// </summary>
-  core.DateTime? get DateTime => this._dateTime;
+  core.DateTime? get DateTime => _dateTime;
 
-  set DateTime(core.DateTime? value) => this._dateTime = value;
+  set DateTime(core.DateTime? value) => _dateTime = value;
 }

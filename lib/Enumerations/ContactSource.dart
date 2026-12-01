@@ -35,5 +35,5 @@ enum ContactSource {
   /// <summary>
   /// The contact or group is stored in Exchange.
   /// </summary>
-  Store
+  Store,
 }

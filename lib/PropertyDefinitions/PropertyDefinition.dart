@@ -50,11 +50,13 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
   PropertyDefinition.withUri(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(uri) {
-    this._xmlElementName = xmlElementName;
-    this._flags = [PropertyDefinitionFlags.None];
-    this._version = version;
+    String xmlElementName,
+    String uri,
+    ExchangeVersion version,
+  ) : super.withUri(uri) {
+    _xmlElementName = xmlElementName;
+    _flags = [PropertyDefinitionFlags.None];
+    _version = version;
   }
 
   /// <summary>
@@ -63,12 +65,14 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  PropertyDefinition.withFlags(String xmlElementName,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super() {
-    this._xmlElementName = xmlElementName;
-    this._flags = flags;
-    this._version = version;
+  PropertyDefinition.withFlags(
+    String xmlElementName,
+    List<PropertyDefinitionFlags> flags,
+    ExchangeVersion version,
+  ) : super() {
+    _xmlElementName = xmlElementName;
+    _flags = flags;
+    _version = version;
   }
 
   /// <summary>
@@ -78,12 +82,15 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  PropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUri(uri) {
-    this._xmlElementName = xmlElementName;
-    this._flags = flags;
-    this._version = version;
+  PropertyDefinition.withUriAndFlags(
+    String xmlElementName,
+    String uri,
+    List<PropertyDefinitionFlags> flags,
+    ExchangeVersion version,
+  ) : super.withUri(uri) {
+    _xmlElementName = xmlElementName;
+    _flags = flags;
+    _version = version;
   }
 
   /// <summary>
@@ -95,7 +102,7 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   ///     <c>true</c> if the specified flag is set; otherwise, <c>false</c>.
   /// </returns>
   bool HasFlag(PropertyDefinitionFlags flag, ExchangeVersion version) {
-    return this._flags.contains(flag);
+    return _flags.contains(flag);
   }
 
   /// <summary>
@@ -106,7 +113,7 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   ///     <c>true</c> if the specified flag is set; otherwise, <c>false</c>.
   /// </returns>
   bool HasFlagWithoutExchangeVersion(PropertyDefinitionFlags flag) {
-    return this._flags.contains(flag);
+    return _flags.contains(flag);
   }
 
   /// <summary>
@@ -114,7 +121,8 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// </summary>
   /// <param name="properties">The list in which to add the associated properties.</param>
   void RegisterAssociatedInternalProperties(
-      List<PropertyDefinition> properties) {}
+    List<PropertyDefinition> properties,
+  ) {}
 
   /// <summary>
   /// Gets a list of associated properties.
@@ -127,7 +135,7 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   List<PropertyDefinition> GetAssociatedInternalProperties() {
     List<PropertyDefinition> properties = <PropertyDefinition>[];
 
-    this.RegisterAssociatedInternalProperties(properties);
+    RegisterAssociatedInternalProperties(properties);
 
     return properties;
   }
@@ -137,7 +145,7 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// </summary>
   /// <value>The version.</value>
   @override
-  ExchangeVersion? get Version => this._version;
+  ExchangeVersion? get Version => _version;
 
   /// <summary>
   /// Gets a value indicating whether this property definition is for a nullable type (ref, int?, bool?...).
@@ -150,7 +158,9 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// <param name="reader">The reader.</param>
   /// <param name="propertyBag">The property bag.</param>
   Future<void> LoadPropertyValueFromXml(
-      EwsServiceXmlReader reader, PropertyBag propertyBag);
+    EwsServiceXmlReader reader,
+    PropertyBag propertyBag,
+  );
 
   /// <summary>
   /// Writes the property value to XML.
@@ -158,28 +168,31 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// <param name="writer">The writer.</param>
   /// <param name="propertyBag">The property bag.</param>
   /// <param name="isUpdateOperation">Indicates whether the context is an update operation.</param>
-  void WritePropertyValueToXml(EwsServiceXmlWriter writer,
-      PropertyBag propertyBag, bool isUpdateOperation);
+  void WritePropertyValueToXml(
+    EwsServiceXmlWriter writer,
+    PropertyBag propertyBag,
+    bool isUpdateOperation,
+  );
 
   /// <summary>
   /// Gets the name of the XML element.
   /// </summary>
   /// <value>The name of the XML element.</value>
-  String? get XmlElementName => this._xmlElementName;
+  String? get XmlElementName => _xmlElementName;
 
   /// <summary>
   /// Gets the name of the property.
   /// </summary>
   String? get Name {
-    if (this._name == null || this._name!.isEmpty) {
+    if (_name == null || _name!.isEmpty) {
       ServiceObjectSchema.InitializeSchemaPropertyNames();
     }
 
-    return this._name;
+    return _name;
   }
 
-  void set Name(String? value) {
-    this._name = value;
+  set Name(String? value) {
+    _name = value;
   }
 
   /// <summary>
@@ -190,6 +203,6 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// </returns>
   @override
   String? GetPrintableName() {
-    return this.Name;
+    return Name;
   }
 }

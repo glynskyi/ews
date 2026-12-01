@@ -45,21 +45,22 @@ abstract class IntervalPattern extends Recurrence {
   /// <summary>
   /// Initializes a new instance of the <see cref="IntervalPattern"/> class.
   /// </summary>
-  IntervalPattern() {}
+  IntervalPattern();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="IntervalPattern"/> class.
   /// </summary>
   /// <param name="startDate">The start date.</param>
   /// <param name="interval">The interval.</param>
-  IntervalPattern.withStartDateAndInterval(TZDateTime startDate, int interval)
-      : super.withStartDate(startDate) {
+  IntervalPattern.withStartDateAndInterval(
+    TZDateTime super.startDate,
+    int interval,
+  ) : super.withStartDate() {
     if (interval < 1) {
-      throw new RangeError(
-          "interval is Strings.IntervalMustBeGreaterOrEqualToOne");
+      throw RangeError("interval is Strings.IntervalMustBeGreaterOrEqualToOne");
     }
 
-    this.Interval = interval;
+    Interval = interval;
   }
 
   /// <summary>
@@ -71,7 +72,10 @@ abstract class IntervalPattern extends Recurrence {
     super.InternalWritePropertiesToXml(writer);
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Interval, this.Interval);
+      XmlNamespace.Types,
+      XmlElementNames.Interval,
+      Interval,
+    );
   }
 
   /// <summary>
@@ -86,7 +90,7 @@ abstract class IntervalPattern extends Recurrence {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.Interval:
-          this._interval = await reader.ReadElementValue<int>();
+          _interval = await reader.ReadElementValue<int>();
           return true;
         default:
           return false;
@@ -97,15 +101,15 @@ abstract class IntervalPattern extends Recurrence {
   /// <summary>
   /// Gets or sets the interval between occurrences.
   /// </summary>
-  int get Interval => this._interval!;
+  int get Interval => _interval!;
 
   set Interval(int value) {
     if (value < 1) {
-      throw new ArgumentException("IntervalMustBeGreaterOrEqualToOne");
+      throw ArgumentException("IntervalMustBeGreaterOrEqualToOne");
     }
-    if (this.CanSetFieldValue(this._interval, value)) {
-      this._interval = value;
-      this.Changed();
+    if (CanSetFieldValue(_interval, value)) {
+      _interval = value;
+      Changed();
     }
   }
 
@@ -117,7 +121,7 @@ abstract class IntervalPattern extends Recurrence {
   @override
   bool IsSame(Recurrence otherRecurrence) {
     return super.IsSame(otherRecurrence) &&
-        this._interval == (otherRecurrence as IntervalPattern)._interval;
+        _interval == (otherRecurrence as IntervalPattern)._interval;
   }
 }
 //    }

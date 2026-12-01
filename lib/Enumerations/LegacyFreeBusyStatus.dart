@@ -55,5 +55,5 @@ enum LegacyFreeBusyStatus {
   /// <summary>
   /// No free/busy status is associated with the appointment.
   /// </summary>
-  NoData
+  NoData,
 }

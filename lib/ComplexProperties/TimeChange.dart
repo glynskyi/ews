@@ -47,14 +47,14 @@ class TimeChange extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeChange"/> class.
   /// </summary>
-  TimeChange() : super() {}
+  TimeChange() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeChange"/> class.
   /// </summary>
   /// <param name="offset">The offset since the beginning of the year when the change occurs.</param>
   TimeChange.withOffset(TimeSpan offset) : super() {
-    this._offset = offset;
+    _offset = offset;
   }
 
   /// <summary>
@@ -63,57 +63,57 @@ class TimeChange extends ComplexProperty {
   /// <param name="offset">The offset since the beginning of the year when the change occurs.</param>
   /// <param name="time">The time at which the change occurs.</param>
   TimeChange.withOffsetAndTime(TimeSpan offset, misc.Time time) : super() {
-    this._offset = offset;
-    this._time = time;
+    _offset = offset;
+    _time = time;
   }
 
   /// <summary>
   /// Gets or sets the name of the associated time zone.
   /// </summary>
-  String? get TimeZoneName => this._timeZoneName;
+  String? get TimeZoneName => _timeZoneName;
 
   set TimeZoneName(String? value) {
-    if (this.CanSetFieldValue(this._timeZoneName, value)) {
-      this._timeZoneName = value;
-      this.Changed();
+    if (CanSetFieldValue(_timeZoneName, value)) {
+      _timeZoneName = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the offset since the beginning of the year when the change occurs.
   /// </summary>
-  TimeSpan? get Offset => this._offset;
+  TimeSpan? get Offset => _offset;
 
   set Offset(TimeSpan? value) {
-    if (this.CanSetFieldValue(this._offset, value)) {
-      this._offset = value;
-      this.Changed();
+    if (CanSetFieldValue(_offset, value)) {
+      _offset = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the time at which the change occurs.
   /// </summary>
-  misc.Time? get Time => this._time;
+  misc.Time? get Time => _time;
 
   set Time(misc.Time? value) {
-    if (this.CanSetFieldValue(this._time, value)) {
-      this._time = value;
-      this.Changed();
+    if (CanSetFieldValue(_time, value)) {
+      _time = value;
+      Changed();
     }
   }
 
   /// <summary>
   /// Gets or sets the absolute date at which the change occurs. AbsoluteDate and Recurrence are mutually exclusive; setting one resets the other.
   /// </summary>
-  DateTime? get AbsoluteDate => this._absoluteDate;
+  DateTime? get AbsoluteDate => _absoluteDate;
 
   set AbsoluteDate(DateTime? value) {
-    if (this.CanSetFieldValue(this._absoluteDate, value)) {
-      this._absoluteDate = value;
-      this.Changed();
-      if (this._absoluteDate != null) {
-        this._recurrence = null;
+    if (CanSetFieldValue(_absoluteDate, value)) {
+      _absoluteDate = value;
+      Changed();
+      if (_absoluteDate != null) {
+        _recurrence = null;
       }
     }
   }
@@ -121,14 +121,14 @@ class TimeChange extends ComplexProperty {
   /// <summary>
   /// Gets or sets the recurrence pattern defining when the change occurs. Recurrence and AbsoluteDate are mutually exclusive; setting one resets the other.
   /// </summary>
-  TimeChangeRecurrence? get Recurrence => this._recurrence;
+  TimeChangeRecurrence? get Recurrence => _recurrence;
 
   set Recurrence(TimeChangeRecurrence? value) {
-    if (this.CanSetFieldValue(this._recurrence, value)) {
-      this._recurrence = value;
-      this.Changed();
-      if (this._recurrence != null) {
-        this._absoluteDate = null;
+    if (CanSetFieldValue(_recurrence, value)) {
+      _recurrence = value;
+      Changed();
+      if (_recurrence != null) {
+        _absoluteDate = null;
       }
     }
   }
@@ -142,25 +142,28 @@ class TimeChange extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Offset:
-        this._offset = EwsUtilities.XSDurationToTimeSpan(
-            (await reader.ReadElementValue<String>())!);
+        _offset = EwsUtilities.XSDurationToTimeSpan(
+          (await reader.ReadElementValue<String>())!,
+        );
         return true;
       case XmlElementNames.RelativeYearlyRecurrence:
         throw UnimplementedError("XmlElementNames.RelativeYearlyRecurrence");
-//                    this.Recurrence = new TimeChangeRecurrence();
-//                    this.Recurrence.LoadFromXml(reader, reader.LocalName);
-//        return true;
+      //                    this.Recurrence = new TimeChangeRecurrence();
+      //                    this.Recurrence.LoadFromXml(reader, reader.LocalName);
+      //        return true;
       case XmlElementNames.AbsoluteDate:
-        DateTime dateTime =
-            DateTime.parse((await reader.ReadElementValue<String>())!);
+        DateTime dateTime = DateTime.parse(
+          (await reader.ReadElementValue<String>())!,
+        );
 
         // TODO: BUG
-        this._absoluteDate = dateTime;
-//                    this.absoluteDate = new DateTime(dateTime.ToUniversalTime().Ticks, DateTimeKind.Unspecified);
+        _absoluteDate = dateTime;
+        //                    this.absoluteDate = new DateTime(dateTime.ToUniversalTime().Ticks, DateTimeKind.Unspecified);
         return true;
       case XmlElementNames.Time:
-        this._time = new misc.Time.fromDateTime(
-            DateTime.parse((await reader.ReadElementValue<String>())!));
+        _time = misc.Time.fromDateTime(
+          DateTime.parse((await reader.ReadElementValue<String>())!),
+        );
         return true;
       default:
         return false;
@@ -173,8 +176,7 @@ class TimeChange extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this._timeZoneName =
-        reader.ReadAttributeValue(XmlAttributeNames.TimeZoneName);
+    _timeZoneName = reader.ReadAttributeValue(XmlAttributeNames.TimeZoneName);
   }
 
   /// <summary>
@@ -183,8 +185,7 @@ class TimeChange extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(
-        XmlAttributeNames.TimeZoneName, this.TimeZoneName);
+    writer.WriteAttributeValue(XmlAttributeNames.TimeZoneName, TimeZoneName);
   }
 
   /// <summary>
@@ -193,31 +194,34 @@ class TimeChange extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (this.Offset != null) {
+    if (Offset != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types,
-          XmlElementNames.Offset,
-          EwsUtilities.TimeSpanToXSDuration(this.Offset!));
+        XmlNamespace.Types,
+        XmlElementNames.Offset,
+        EwsUtilities.TimeSpanToXSDuration(Offset!),
+      );
     }
 
-    if (this.Recurrence != null) {
-      this
-          .Recurrence!
-          .WriteToXml(writer, XmlElementNames.RelativeYearlyRecurrence);
+    if (Recurrence != null) {
+      Recurrence!.WriteToXml(writer, XmlElementNames.RelativeYearlyRecurrence);
     }
 
-    if (this.AbsoluteDate != null) {
+    if (AbsoluteDate != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types,
-          XmlElementNames.AbsoluteDate,
-          EwsUtilities.DateTimeToXSDate(this.AbsoluteDate!));
+        XmlNamespace.Types,
+        XmlElementNames.AbsoluteDate,
+        EwsUtilities.DateTimeToXSDate(AbsoluteDate!),
+      );
       // todo : review absolute date conversation
-//                    EwsUtilities.DateTimeToXSDate(new DateTime(this.AbsoluteDate.Value.Ticks, DateTimeKind.Unspecified)));
+      //                    EwsUtilities.DateTimeToXSDate(new DateTime(this.AbsoluteDate.Value.Ticks, DateTimeKind.Unspecified)));
     }
 
-    if (this.Time != null) {
+    if (Time != null) {
       writer.WriteElementValueWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Time, this.Time!.ToXSTime());
+        XmlNamespace.Types,
+        XmlElementNames.Time,
+        Time!.ToXSTime(),
+      );
     }
   }
 }

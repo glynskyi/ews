@@ -38,29 +38,28 @@ import 'package:ews/Core/XmlAttributeNames.dart';
 /// </remarks>
 /// <typeparam name="TKey">The type of the key used by this dictionary.</typeparam>
 abstract class DictionaryEntryProperty<TKey> extends ComplexProperty {
-  /* private */ TKey? key;
+  /* private */
+  TKey? key;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DictionaryEntryProperty&lt;TKey&gt;"/> class.
   /// </summary>
-  DictionaryEntryProperty() {}
+  DictionaryEntryProperty();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DictionaryEntryProperty&lt;TKey&gt;"/> class.
   /// </summary>
   /// <param name="key">The key.</param>
-  DictionaryEntryProperty.withKey(TKey key) : super() {
-    this.key = key;
-  }
+  DictionaryEntryProperty.withKey(TKey this.key) : super();
 
   /// <summary>
   /// Gets or sets the key.
   /// </summary>
   /// <value>The key.</value>
-  TKey? get Key => this.key;
+  TKey? get Key => key;
 
   set Key(TKey? value) {
-    this.key = value;
+    key = value;
   }
 
   /// <summary>
@@ -69,7 +68,7 @@ abstract class DictionaryEntryProperty<TKey> extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.key = reader.ReadAttributeValue<TKey>(XmlAttributeNames.Key);
+    key = reader.ReadAttributeValue<TKey>(XmlAttributeNames.Key);
   }
 
   /// <summary>
@@ -78,7 +77,7 @@ abstract class DictionaryEntryProperty<TKey> extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Key, this.Key);
+    writer.WriteAttributeValue(XmlAttributeNames.Key, Key);
   }
 
   /// <summary>
@@ -88,8 +87,11 @@ abstract class DictionaryEntryProperty<TKey> extends ComplexProperty {
   /// <param name="ewsObject">The ews object.</param>
   /// <param name="ownerDictionaryXmlElementName">Name of the owner dictionary XML element.</param>
   /// <returns>True if update XML was written.</returns>
-  bool WriteSetUpdateToXml(EwsServiceXmlWriter writer, ServiceObject? ewsObject,
-      String? ownerDictionaryXmlElementName) {
+  bool WriteSetUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+    String? ownerDictionaryXmlElementName,
+  ) {
     return false;
   }
 
@@ -100,7 +102,9 @@ abstract class DictionaryEntryProperty<TKey> extends ComplexProperty {
   /// <param name="ewsObject">The ews object.</param>
   /// <returns>True if update XML was written.</returns>
   bool WriteDeleteUpdateToXml(
-      EwsServiceXmlWriter writer, ServiceObject? ewsObject) {
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+  ) {
     return false;
   }
 }

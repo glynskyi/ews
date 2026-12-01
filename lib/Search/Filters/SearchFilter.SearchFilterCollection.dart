@@ -48,7 +48,7 @@ import 'package:ews/misc/Std/EnumToString.dart';
 class SearchFilterCollection extends SearchFilter
     with IterableMixin<SearchFilter>
     implements Iterable<SearchFilter> {
-  List<SearchFilter> _searchFilters = <SearchFilter>[];
+  final List<SearchFilter> _searchFilters = <SearchFilter>[];
 
   enumerations.LogicalOperator _logicalOperator =
       enumerations.LogicalOperator.And;
@@ -57,16 +57,16 @@ class SearchFilterCollection extends SearchFilter
   /// Initializes a new instance of the <see cref="SearchFilterCollection"/> class.
   /// The LogicalOperator property is initialized to LogicalOperator.And.
   /// </summary>
-  SearchFilterCollection() : super() {}
+  SearchFilterCollection() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="SearchFilterCollection"/> class.
   /// </summary>
   /// <param name="logicalOperator">The logical operator used to initialize the collection.</param>
   SearchFilterCollection.withOperator(
-      enumerations.LogicalOperator logicalOperator)
-      : super() {
-    this._logicalOperator = logicalOperator;
+    enumerations.LogicalOperator logicalOperator,
+  ) : super() {
+    _logicalOperator = logicalOperator;
   }
 
   /// <summary>
@@ -75,11 +75,11 @@ class SearchFilterCollection extends SearchFilter
   /// <param name="logicalOperator">The logical operator used to initialize the collection.</param>
   /// <param name="searchFilters">The search filters to add to the collection.</param>
   SearchFilterCollection.withOperatorAndSearchFilters(
-      enumerations.LogicalOperator logicalOperator,
-      List<SearchFilter> searchFilters)
-      : super() {
-    this._logicalOperator = logicalOperator;
-    this.AddRange(searchFilters);
+    enumerations.LogicalOperator logicalOperator,
+    List<SearchFilter> searchFilters,
+  ) : super() {
+    _logicalOperator = logicalOperator;
+    AddRange(searchFilters);
   }
 
   /// <summary>
@@ -87,12 +87,15 @@ class SearchFilterCollection extends SearchFilter
   /// </summary>
   @override
   void InternalValidate() {
-    for (int i = 0; i < this.length; i++) {
+    for (int i = 0; i < length; i++) {
       try {
         this[i].InternalValidate();
       } on ServiceValidationException catch (ex, stacktrace) {
-        throw new ServiceValidationException(
-            "SearchFilterAtIndexIsInvalid($i)", ex, stacktrace);
+        throw ServiceValidationException(
+          "SearchFilterAtIndexIsInvalid($i)",
+          ex,
+          stacktrace,
+        );
       }
     }
   }
@@ -103,7 +106,7 @@ class SearchFilterCollection extends SearchFilter
   /// <param name="complexProperty">The complex property.</param>
   /* private */
   void SearchFilterChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -112,7 +115,7 @@ class SearchFilterCollection extends SearchFilter
   /// <returns>XML element name.</returns>
   @override
   String? GetXmlElementName() {
-    return EnumToString.parse(this.LogicalOperator);
+    return EnumToString.parse(LogicalOperator);
   }
 
   /// <summary>
@@ -122,7 +125,7 @@ class SearchFilterCollection extends SearchFilter
   /// <returns>True if element was read.</returns>
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
-    this.Add(SearchFilter.LoadFromXmlWithReader(reader));
+    Add(SearchFilter.LoadFromXmlWithReader(reader));
     return true;
   }
 
@@ -147,7 +150,7 @@ class SearchFilterCollection extends SearchFilter
     // we need to not emit the collection and instead only emit the one filter within
     // the collection. This is to work around the fact that EWS does not allow filter
     // collections that have less than two elements.
-    if (this.Count == 1) {
+    if (Count == 1) {
       this[0].WriteToXmlWithWriter(writer);
     } else {
       super.WriteToXmlWithWriter(writer);
@@ -160,12 +163,12 @@ class SearchFilterCollection extends SearchFilter
   /// <param name="searchFilter">The search filter to add. Available search filter classes include SearchFilter.IsEqualTo, SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection.</param>
   void Add(SearchFilter? searchFilter) {
     if (searchFilter == null) {
-      throw new ArgumentNullException("searchFilter");
+      throw ArgumentNullException("searchFilter");
     }
 
-    searchFilter.addOnChangeEvent(this.SearchFilterChanged);
-    this._searchFilters.add(searchFilter);
-    this.Changed();
+    searchFilter.addOnChangeEvent(SearchFilterChanged);
+    _searchFilters.add(searchFilter);
+    Changed();
   }
 
   /// <summary>
@@ -173,27 +176,23 @@ class SearchFilterCollection extends SearchFilter
   /// </summary>
   /// <param name="searchFilters">The search filters to add. Available search filter classes include SearchFilter.IsEqualTo, SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection.</param>
   void AddRange(Iterable<SearchFilter> searchFilters) {
-    if (searchFilters == null) {
-      throw new ArgumentNullException("searchFilters");
-    }
-
     for (SearchFilter searchFilter in searchFilters) {
-      searchFilter.addOnChangeEvent(this.SearchFilterChanged);
+      searchFilter.addOnChangeEvent(SearchFilterChanged);
     }
-    this._searchFilters.addAll(searchFilters);
-    this.Changed();
+    _searchFilters.addAll(searchFilters);
+    Changed();
   }
 
   /// <summary>
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    if (this.Count > 0) {
+    if (Count > 0) {
       for (SearchFilter searchFilter in this) {
-        searchFilter.removeChangeEvent(this.SearchFilterChanged);
+        searchFilter.removeChangeEvent(SearchFilterChanged);
       }
-      this._searchFilters.clear();
-      this.Changed();
+      _searchFilters.clear();
+      Changed();
     }
   }
 
@@ -203,7 +202,7 @@ class SearchFilterCollection extends SearchFilter
   /// <param name="searchFilter">The search filter to locate in the collection.</param>
   /// <returns>True is the search filter was found in the collection, false otherwise.</returns>
   bool Contains(SearchFilter searchFilter) {
-    return this._searchFilters.contains(searchFilter);
+    return _searchFilters.contains(searchFilter);
   }
 
   /// <summary>
@@ -211,10 +210,10 @@ class SearchFilterCollection extends SearchFilter
   /// </summary>
   /// <param name="searchFilter">The search filter to remove.</param>
   void Remove(SearchFilter searchFilter) {
-    if (this.Contains(searchFilter)) {
-      searchFilter.removeChangeEvent(this.SearchFilterChanged);
-      this._searchFilters.remove(searchFilter);
-      this.Changed();
+    if (Contains(searchFilter)) {
+      searchFilter.removeChangeEvent(SearchFilterChanged);
+      _searchFilters.remove(searchFilter);
+      Changed();
     }
   }
 
@@ -223,20 +222,25 @@ class SearchFilterCollection extends SearchFilter
   /// </summary>
   /// <param name="index">The zero-based index of the search filter to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this[index].removeChangeEvent(this.SearchFilterChanged);
-    this._searchFilters.removeAt(index);
-    this.Changed();
+    this[index].removeChangeEvent(SearchFilterChanged);
+    _searchFilters.removeAt(index);
+    Changed();
   }
 
   /// <summary>
   /// Gets the total number of search filters in the collection.
   /// </summary>
-  int get Count => this._searchFilters.length;
+  int get Count => _searchFilters.length;
 
   /// <summary>
   /// Gets or sets the search filter at the specified index.
@@ -244,36 +248,46 @@ class SearchFilterCollection extends SearchFilter
   /// <param name="index">The zero-based index of the search filter to get or set.</param>
   /// <returns>The search filter at the specified index.</returns>
   SearchFilter operator [](int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    return this._searchFilters[index];
+    return _searchFilters[index];
   }
 
   operator []=(int index, SearchFilter value) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this._searchFilters[index] = value;
+    _searchFilters[index] = value;
   }
 
   /// <summary>
   /// Gets or sets the logical operator that links the serach filters in this collection.
   /// </summary>
-  enumerations.LogicalOperator get LogicalOperator => this._logicalOperator;
+  enumerations.LogicalOperator get LogicalOperator => _logicalOperator;
 
   set LogicalOperator(enumerations.LogicalOperator value) =>
-      this._logicalOperator = value;
+      _logicalOperator = value;
 
   /// <summary>
   /// Gets an enumerator that iterates through the elements of the collection.
   /// </summary>
   /// <returns>An IEnumerator for the collection.</returns>
   @override
-  Iterator<SearchFilter> get iterator => this._searchFilters.iterator;
+  Iterator<SearchFilter> get iterator => _searchFilters.iterator;
 }
 //    }

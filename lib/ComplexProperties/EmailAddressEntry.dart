@@ -43,14 +43,15 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   /// <summary>
   /// The email address.
   /// </summary>
-  /* private */ complex.EmailAddress? emailAddress;
+  /* private */
+  complex.EmailAddress? emailAddress;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="EmailAddressEntry"/> class.
   /// </summary>
   EmailAddressEntry() : super() {
-    this.emailAddress = new complex.EmailAddress();
-    this.emailAddress!.addOnChangeEvent(this.EmailAddressChanged);
+    emailAddress = complex.EmailAddress();
+    emailAddress!.addOnChangeEvent(EmailAddressChanged);
   }
 
   /// <summary>
@@ -59,12 +60,11 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   /// <param name="key">The key.</param>
   /// <param name="emailAddress">The email address.</param>
   EmailAddressEntry.withKeyAndEmail(
-      EmailAddressKey key, complex.EmailAddress emailAddress)
-      : super.withKey(key) {
-    this.emailAddress = emailAddress;
-
-    if (this.emailAddress != null) {
-      this.emailAddress!.addOnChangeEvent(this.EmailAddressChanged);
+    super.key,
+    complex.EmailAddress this.emailAddress,
+  ) : super.withKey() {
+    if (emailAddress != null) {
+      emailAddress!.addOnChangeEvent(EmailAddressChanged);
     }
   }
 
@@ -76,18 +76,22 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
     super.ReadAttributesFromXml(reader);
 
-    this.EmailAddress!.Name =
-        reader.ReadAttributeValue<String>(XmlAttributeNames.Name);
-    this.EmailAddress!.RoutingType =
-        reader.ReadAttributeValue<String>(XmlAttributeNames.RoutingType);
+    EmailAddress!.Name = reader.ReadAttributeValue<String>(
+      XmlAttributeNames.Name,
+    );
+    EmailAddress!.RoutingType = reader.ReadAttributeValue<String>(
+      XmlAttributeNames.RoutingType,
+    );
 
-    String? mailboxTypeString =
-        reader.ReadAttributeValue(XmlAttributeNames.MailboxType);
+    String? mailboxTypeString = reader.ReadAttributeValue(
+      XmlAttributeNames.MailboxType,
+    );
     if (!StringUtils.IsNullOrEmpty(mailboxTypeString)) {
-      this.EmailAddress!.MailboxType =
-          EwsUtilities.Parse<MailboxType>(mailboxTypeString);
+      EmailAddress!.MailboxType = EwsUtilities.Parse<MailboxType>(
+        mailboxTypeString,
+      );
     } else {
-      this.EmailAddress!.MailboxType = null;
+      EmailAddress!.MailboxType = null;
     }
   }
 
@@ -97,7 +101,7 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this.EmailAddress!.Address = await reader.ReadValue();
+    EmailAddress!.Address = await reader.ReadValue();
   }
 
   /// <summary>
@@ -110,13 +114,16 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
 
     if (writer.Service.RequestedServerVersion.index >
         ExchangeVersion.Exchange2007_SP1.index) {
+      writer.WriteAttributeValue(XmlAttributeNames.Name, EmailAddress!.Name);
       writer.WriteAttributeValue(
-          XmlAttributeNames.Name, this.EmailAddress!.Name);
-      writer.WriteAttributeValue(
-          XmlAttributeNames.RoutingType, this.EmailAddress!.RoutingType);
-      if (this.EmailAddress!.MailboxType != MailboxType.Unknown) {
+        XmlAttributeNames.RoutingType,
+        EmailAddress!.RoutingType,
+      );
+      if (EmailAddress!.MailboxType != MailboxType.Unknown) {
         writer.WriteAttributeValue(
-            XmlAttributeNames.MailboxType, this.EmailAddress!.MailboxType);
+          XmlAttributeNames.MailboxType,
+          EmailAddress!.MailboxType,
+        );
       }
     }
   }
@@ -127,21 +134,21 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteValue(this.EmailAddress!.Address, XmlElementNames.EmailAddress);
+    writer.WriteValue(EmailAddress!.Address, XmlElementNames.EmailAddress);
   }
 
   /// <summary>
   /// Gets or sets the e-mail address of the entry.
   /// </summary>
-  complex.EmailAddress? get EmailAddress => this.emailAddress;
+  complex.EmailAddress? get EmailAddress => emailAddress;
 
   set EmailAddress(complex.EmailAddress? value) {
-    if (this.CanSetFieldValue(this.emailAddress, value)) {
-      this.emailAddress = value;
+    if (CanSetFieldValue(emailAddress, value)) {
+      emailAddress = value;
     }
 
-    if (this.emailAddress != null) {
-      this.emailAddress!.addOnChangeEvent(this.EmailAddressChanged);
+    if (emailAddress != null) {
+      emailAddress!.addOnChangeEvent(EmailAddressChanged);
     }
   }
 
@@ -151,6 +158,6 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
   /// <param name="complexProperty">Property that changed.</param>
   /* private */
   void EmailAddressChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 }

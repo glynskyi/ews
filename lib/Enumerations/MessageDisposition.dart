@@ -40,5 +40,5 @@ enum MessageDisposition {
   /// <summary>
   /// Messages are sent but no copy is saved.
   /// </summary>
-  SendOnly
+  SendOnly,
 }

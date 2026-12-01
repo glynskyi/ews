@@ -31,7 +31,6 @@ import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 
 /// <summary>
 /// Represents a CreateFolder request.
@@ -42,9 +41,7 @@ class CreateFolderRequest extends CreateRequest<Folder, ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  CreateFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  CreateFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -52,10 +49,10 @@ class CreateFolderRequest extends CreateRequest<Folder, ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-//            EwsUtilities.ValidateParam(this.Folders, "Folders");
+    //            EwsUtilities.ValidateParam(this.Folders, "Folders");
 
     // Validate each folder.
-    for (Folder folder in this.Folders!) {
+    for (Folder folder in Folders!) {
       folder.Validate();
     }
   }
@@ -68,9 +65,12 @@ class CreateFolderRequest extends CreateRequest<Folder, ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new CreateFolderResponse(
-        EwsUtilities.GetEnumeratedObjectAt(this.Folders!, responseIndex) as Folder);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return CreateFolderResponse(
+      EwsUtilities.GetEnumeratedObjectAt(Folders!, responseIndex) as Folder,
+    );
   }
 
   /// <summary>
@@ -131,9 +131,9 @@ class CreateFolderRequest extends CreateRequest<Folder, ServiceResponse> {
   /// Gets or sets the folders.
   /// </summary>
   /// <value>The folders.</value>
-  List<Folder>? get Folders => this.Objects as List<Folder>?;
+  List<Folder>? get Folders => Objects as List<Folder>?;
 
   set Folders(List<Folder>? value) {
-    this.Objects = value;
+    Objects = value;
   }
 }

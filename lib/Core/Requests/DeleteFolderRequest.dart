@@ -30,7 +30,6 @@ import 'package:ews/Core/Requests/DeleteRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
 
@@ -39,16 +38,14 @@ import 'package:ews/misc/FolderIdWrapperList.dart';
 /// </summary>
 class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   /* private */
-  FolderIdWrapperList folderIds = new FolderIdWrapperList();
+  FolderIdWrapperList folderIds = FolderIdWrapperList();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DeleteFolderRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  DeleteFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  DeleteFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -56,8 +53,8 @@ class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.FolderIds, "FolderIds");
-    this.FolderIds.Validate(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParam(FolderIds, "FolderIds");
+    FolderIds.Validate(Service.RequestedServerVersion);
   }
 
   /// <summary>
@@ -66,7 +63,7 @@ class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.FolderIds.Count;
+    return FolderIds.Count;
   }
 
   /// <summary>
@@ -77,8 +74,10 @@ class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Service object.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ServiceResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ServiceResponse();
   }
 
   /// <summary>
@@ -114,9 +113,11 @@ class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this
-        .FolderIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.FolderIds);
+    FolderIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.FolderIds,
+    );
   }
 
   /// <summary>
@@ -132,5 +133,5 @@ class DeleteFolderRequest extends DeleteRequest<ServiceResponse> {
   /// Gets the folder ids.
   /// </summary>
   /// <value>The folder ids.</value>
-  FolderIdWrapperList get FolderIds => this.folderIds;
+  FolderIdWrapperList get FolderIds => folderIds;
 }

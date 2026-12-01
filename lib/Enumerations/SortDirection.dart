@@ -35,5 +35,5 @@ enum SortDirection {
   /// <summary>
   /// The sort is performed in descending order.
   /// </summary>
-  Descending
+  Descending,
 }

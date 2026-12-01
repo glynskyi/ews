@@ -72,9 +72,9 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// Initializes a new instance of the <see cref="ExtendedPropertyDefinition"/> class.
   /// </summary>
   /// <param name="mapiType">The MAPI type of the extended property.</param>
-  ExtendedPropertyDefinition(
-      [MapiPropertyType mapiType = MapiPropertyType.String])
-      : this._mapiType = mapiType;
+  ExtendedPropertyDefinition([
+    MapiPropertyType mapiType = MapiPropertyType.String,
+  ]) : _mapiType = mapiType;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExtendedPropertyDefinition"/> class.
@@ -83,10 +83,15 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="mapiType">The MAPI type of the extended property.</param>
   ExtendedPropertyDefinition.withTag(int tag, this._mapiType) {
     if (tag < 0x00 || tag > 0xFFFF) {
-      throw new RangeError.range(
-          tag, 0x00, 0xFFFF, "tag", "Strings.TagValueIsOutOfRange");
+      throw RangeError.range(
+        tag,
+        0x00,
+        0xFFFF,
+        "tag",
+        "Strings.TagValueIsOutOfRange",
+      );
     }
-    this._tag = tag;
+    _tag = tag;
   }
 
   /// <summary>
@@ -96,7 +101,10 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="name">The name of the extended property.</param>
   /// <param name="mapiType">The MAPI type of the extended property.</param>
   ExtendedPropertyDefinition.withDefaultPropertySetAndName(
-      this._propertySet, this._name, this._mapiType) {
+    this._propertySet,
+    this._name,
+    this._mapiType,
+  ) {
     EwsUtilities.ValidateParam(_name, "name");
   }
 
@@ -107,7 +115,10 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="id">The Id of the extended property.</param>
   /// <param name="mapiType">The MAPI type of the extended property.</param>
   ExtendedPropertyDefinition.withDefaultPropertySetAndId(
-      this._propertySet, this._id, this._mapiType);
+    this._propertySet,
+    this._id,
+    this._mapiType,
+  );
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExtendedPropertyDefinition"/> class.
@@ -116,10 +127,13 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="name">The name of the extended property.</param>
   /// <param name="mapiType">The MAPI type of the extended property.</param>
   ExtendedPropertyDefinition.withPropertySetIdAndName(
-      this._propertySetId, this._name, this._mapiType) {
+    this._propertySetId,
+    this._name,
+    this._mapiType,
+  ) {
     EwsUtilities.ValidateParam(_name, "name");
 
-    this._propertySetId = _propertySetId;
+    _propertySetId = _propertySetId;
   }
 
   /// <summary>
@@ -129,7 +143,10 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="id">The Id of the extended property.</param>
   /// <param name="mapiType">The MAPI type of the extended property.</param>
   ExtendedPropertyDefinition.withPropertySetIdAndId(
-      this._propertySetId, this._id, this._mapiType);
+    this._propertySetId,
+    this._id,
+    this._mapiType,
+  );
 
   /// <summary>
   /// Determines whether two specified instances of ExtendedPropertyDefinition are equal.
@@ -137,12 +154,12 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="extPropDef1">First extended property definition.</param>
   /// <param name="extPropDef2">Second extended property definition.</param>
   /// <returns>True if extended property definitions are equal.</returns>
-  static bool IsEqualTo(ExtendedPropertyDefinition extPropDef1,
-      ExtendedPropertyDefinition extPropDef2) {
+  static bool IsEqualTo(
+    ExtendedPropertyDefinition extPropDef1,
+    ExtendedPropertyDefinition extPropDef2,
+  ) {
     return identical(extPropDef1, extPropDef2) ||
-        (extPropDef1 != null &&
-            extPropDef2 != null &&
-            extPropDef1.Id == extPropDef2.Id &&
+        (extPropDef1.Id == extPropDef2.Id &&
             extPropDef1.MapiType == extPropDef2.MapiType &&
             extPropDef1.Tag == extPropDef2.Tag &&
             extPropDef1.Name == extPropDef2.Name &&
@@ -172,24 +189,28 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    if (this._propertySet != null) {
+    if (_propertySet != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.DistinguishedPropertySetId, this._propertySet);
+        XmlAttributeNames.DistinguishedPropertySetId,
+        _propertySet,
+      );
     }
-    if (this._propertySetId != null) {
+    if (_propertySetId != null) {
       writer.WriteAttributeValue(
-          XmlAttributeNames.PropertySetId, this._propertySetId.toString());
+        XmlAttributeNames.PropertySetId,
+        _propertySetId.toString(),
+      );
     }
-    if (this._tag != null) {
-      writer.WriteAttributeValue(XmlAttributeNames.PropertyTag, this._tag);
+    if (_tag != null) {
+      writer.WriteAttributeValue(XmlAttributeNames.PropertyTag, _tag);
     }
-    if (!StringUtils.IsNullOrEmpty(this._name)) {
-      writer.WriteAttributeValue(XmlAttributeNames.PropertyName, this._name);
+    if (!StringUtils.IsNullOrEmpty(_name)) {
+      writer.WriteAttributeValue(XmlAttributeNames.PropertyName, _name);
     }
-    if (this._id != null) {
-      writer.WriteAttributeValue(XmlAttributeNames.PropertyId, this._id);
+    if (_id != null) {
+      writer.WriteAttributeValue(XmlAttributeNames.PropertyId, _id);
     }
-    writer.WriteAttributeValue(XmlAttributeNames.PropertyType, this._mapiType);
+    writer.WriteAttributeValue(XmlAttributeNames.PropertyType, _mapiType);
   }
 
   /// <summary>
@@ -199,32 +220,36 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
     String? attributeValue;
 
-    attributeValue =
-        reader.ReadAttributeValue(XmlAttributeNames.DistinguishedPropertySetId);
+    attributeValue = reader.ReadAttributeValue(
+      XmlAttributeNames.DistinguishedPropertySetId,
+    );
     if (!StringUtils.IsNullOrEmpty(attributeValue)) {
-      this._propertySet = EnumToString.fromString(
-          DefaultExtendedPropertySet.values, attributeValue);
+      _propertySet = EnumToString.fromString(
+        DefaultExtendedPropertySet.values,
+        attributeValue,
+      );
     }
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertySetId);
     if (!StringUtils.IsNullOrEmpty(attributeValue)) {
-      this._propertySetId = Uuid(attributeValue);
+      _propertySetId = Uuid(attributeValue);
     }
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertyTag);
     if (!StringUtils.IsNullOrEmpty(attributeValue)) {
-      this._tag = int.parse(attributeValue!);
+      _tag = int.parse(attributeValue!);
     }
 
-    this._name = reader.ReadAttributeValue(XmlAttributeNames.PropertyName);
+    _name = reader.ReadAttributeValue(XmlAttributeNames.PropertyName);
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertyId);
     if (!StringUtils.IsNullOrEmpty(attributeValue)) {
-      this._id = int.parse(attributeValue!);
+      _id = int.parse(attributeValue!);
     }
 
-    this._mapiType = reader.ReadAttributeValue<MapiPropertyType>(
-        XmlAttributeNames.PropertyType);
+    _mapiType = reader.ReadAttributeValue<MapiPropertyType>(
+      XmlAttributeNames.PropertyType,
+    );
   }
 
   /// <summary>
@@ -248,7 +273,7 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
 
   @override
   int get hashCode {
-    return this.GetPrintableName().hashCode;
+    return GetPrintableName().hashCode;
   }
 
   /// <summary>
@@ -259,15 +284,19 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// </returns>
   @override
   String GetPrintableName() {
-    StringBuffer sb = new StringBuffer();
+    StringBuffer sb = StringBuffer();
     sb.write("{");
-    sb.write(FormatField<String?>(_NameFieldName, this.Name));
-    sb.write(FormatField<MapiPropertyType?>(_MapiTypeFieldName, this.MapiType));
-    sb.write(FormatField<int?>(_IdFieldName, this.Id));
-    sb.write(FormatField<DefaultExtendedPropertySet?>(
-        _PropertySetFieldName, this.PropertySet));
-    sb.write(FormatField<Uuid?>(_PropertySetIdFieldName, this.PropertySetId));
-    sb.write(FormatField<int?>(_TagFieldName, this.Tag));
+    sb.write(FormatField<String?>(_NameFieldName, Name));
+    sb.write(FormatField<MapiPropertyType?>(_MapiTypeFieldName, MapiType));
+    sb.write(FormatField<int?>(_IdFieldName, Id));
+    sb.write(
+      FormatField<DefaultExtendedPropertySet?>(
+        _PropertySetFieldName,
+        PropertySet,
+      ),
+    );
+    sb.write(FormatField<Uuid?>(_PropertySetIdFieldName, PropertySetId));
+    sb.write(FormatField<int?>(_TagFieldName, Tag));
     sb.write("}");
     return sb.toString();
   }
@@ -286,37 +315,37 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// <summary>
   /// Gets the property set of the extended property.
   /// </summary>
-  DefaultExtendedPropertySet? get PropertySet => this._propertySet;
+  DefaultExtendedPropertySet? get PropertySet => _propertySet;
 
   /// <summary>
   /// Gets the property set Id or the extended property.
   /// </summary>
-  Uuid? get PropertySetId => this._propertySetId;
+  Uuid? get PropertySetId => _propertySetId;
 
   /// <summary>
   /// Gets the extended property's tag.
   /// </summary>
-  int? get Tag => this._tag;
+  int? get Tag => _tag;
 
   /// <summary>
   /// Gets the name of the extended property.
   /// </summary>
-  String? get Name => this._name;
+  String? get Name => _name;
 
   /// <summary>
   /// Gets the Id of the extended property.
   /// </summary>
-  int? get Id => this._id;
+  int? get Id => _id;
 
   /// <summary>
   /// Gets the MAPI type of the extended property.
   /// </summary>
-  MapiPropertyType? get MapiType => this._mapiType;
+  MapiPropertyType? get MapiType => _mapiType;
 
   /// <summary>
   /// Gets the property type.
   /// </summary>
   @override
   core.Type? get Type =>
-      MapiTypeConverter.MapiTypeConverterMap.Member![this.MapiType!]!.Type;
+      MapiTypeConverter.MapiTypeConverterMap.Member![MapiType!]!.Type;
 }

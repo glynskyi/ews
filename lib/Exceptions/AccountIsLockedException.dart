@@ -42,9 +42,11 @@ class AccountIsLockedException extends ServiceRemoteException {
   /// <param name="accountUnlockUrl">URL for client to visit to unlock account.</param>
   /// <param name="innerException">Inner exception.</param>
   AccountIsLockedException(
-      String message, Uri accountUnlockUrl, Exception innerException)
-      : super(message, innerException) {
-    this.AccountUnlockUrl = accountUnlockUrl;
+    String message,
+    Uri accountUnlockUrl,
+    Exception innerException,
+  ) : super(message, innerException) {
+    AccountUnlockUrl = accountUnlockUrl;
   }
 
   @override
@@ -57,23 +59,23 @@ class AccountIsLockedException extends ServiceRemoteException {
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected AccountIsLockedException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//			this.AccountUnlockUrl = (Uri)info.GetValue("AccountUnlockUrl", typeof(Uri));
-//		}
+  //		protected AccountIsLockedException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //			this.AccountUnlockUrl = (Uri)info.GetValue("AccountUnlockUrl", typeof(Uri));
+  //		}
 
   /// <summary>Sets the <see cref="T:System.Runtime.Serialization.SerializationInfo" /> object with the parameter name and additional exception information.</summary>
   /// <param name="info">The object that holds the serialized object data. </param>
   /// <param name="context">The contextual information about the source or destination. </param>
   /// <exception cref="T:System.ArgumentNullException">The <paramref name="info" /> object is a null reference (Nothing in Visual Basic). </exception>
-//@override
-// void GetObjectData(SerializationInfo info, StreamingContext context)
-//		{
-//			EwsUtilities.Assert(info != null, "AccountIsLockedException.GetObjectData", "info is null");
-//
-//			super.GetObjectData(info, context);
-//
-//			info.AddValue("AccountUnlockUrl", this.AccountUnlockUrl, typeof(Uri));
-//		}
+  //@override
+  // void GetObjectData(SerializationInfo info, StreamingContext context)
+  //		{
+  //			EwsUtilities.Assert(info != null, "AccountIsLockedException.GetObjectData", "info is null");
+  //
+  //			super.GetObjectData(info, context);
+  //
+  //			info.AddValue("AccountUnlockUrl", this.AccountUnlockUrl, typeof(Uri));
+  //		}
 }

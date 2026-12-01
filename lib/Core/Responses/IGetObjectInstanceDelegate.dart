@@ -2,5 +2,7 @@ import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 
 import '../ExchangeService.dart';
 
-typedef T IGetObjectInstanceDelegate<T extends ServiceObject>(
-    ExchangeService? service, String xmlElementName);
+typedef IGetObjectInstanceDelegate<T extends ServiceObject> = T Function(
+  ExchangeService? service,
+  String xmlElementName,
+);

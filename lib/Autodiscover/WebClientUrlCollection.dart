@@ -40,7 +40,7 @@ class WebClientUrlCollection {
   /// Initializes a new instance of the <see cref="WebClientUrlCollection"/> class.
   /// </summary>
   WebClientUrlCollection() {
-    this._urls = <WebClientUrl>[];
+    _urls = <WebClientUrl>[];
   }
 
   /// <summary>
@@ -48,7 +48,7 @@ class WebClientUrlCollection {
   /// </summary>
   /// <param name="reader">The reader.</param>
   static Future<WebClientUrlCollection> LoadFromXml(EwsXmlReader reader) async {
-    WebClientUrlCollection instance = new WebClientUrlCollection();
+    WebClientUrlCollection instance = WebClientUrlCollection();
 
     do {
       await reader.Read();
@@ -58,7 +58,9 @@ class WebClientUrlCollection {
         instance.Urls!.add(await WebClientUrl.LoadFromXml(reader));
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.WebClientUrls));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.WebClientUrls,
+    ));
 
     return instance;
   }
@@ -66,5 +68,5 @@ class WebClientUrlCollection {
   /// <summary>
   /// Gets the URLs.
   /// </summary>
-  List<WebClientUrl>? get Urls => this._urls;
+  List<WebClientUrl>? get Urls => _urls;
 }

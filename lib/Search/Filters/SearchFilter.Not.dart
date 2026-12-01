@@ -41,20 +41,19 @@ import 'package:ews/Search/Filters/SearchFilter.dart' as search;
 /// conditions such as "NOT(other filter)".
 /// </summary>
 class Not extends SearchFilter {
-  /* private */ search.SearchFilter? searchFilter;
+  /* private */
+  search.SearchFilter? searchFilter;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Not"/> class.
   /// </summary>
-  Not() : super() {}
+  Not() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Not"/> class.
   /// </summary>
   /// <param name="searchFilter">The search filter to negate. Available search filter classes include SearchFilter.IsEqualTo, SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection.</param>
-  Not.withSearchFilter(search.SearchFilter searchFilter) : super() {
-    this.searchFilter = searchFilter;
-  }
+  Not.withSearchFilter(search.SearchFilter this.searchFilter) : super();
 
   /// <summary>
   /// A search filter has changed.
@@ -62,7 +61,7 @@ class Not extends SearchFilter {
   /// <param name="complexProperty">The complex property.</param>
   /* private */
   void SearchFilterChanged(ComplexProperty complexProperty) {
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -70,8 +69,8 @@ class Not extends SearchFilter {
   /// </summary>
   @override
   void InternalValidate() {
-    if (this.searchFilter == null) {
-      throw new ServiceValidationException("Strings.SearchFilterMustBeSet");
+    if (searchFilter == null) {
+      throw ServiceValidationException("Strings.SearchFilterMustBeSet");
     }
   }
 
@@ -91,7 +90,7 @@ class Not extends SearchFilter {
   /// <returns>True if element was read.</returns>
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
-    this.searchFilter = search.SearchFilter.LoadFromXmlWithReader(reader);
+    searchFilter = search.SearchFilter.LoadFromXmlWithReader(reader);
     return true;
   }
 
@@ -101,27 +100,27 @@ class Not extends SearchFilter {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.SearchFilter!.WriteToXmlWithWriter(writer);
+    SearchFilter!.WriteToXmlWithWriter(writer);
   }
 
   /// <summary>
   /// Gets or sets the search filter to negate. Available search filter classes include
   /// SearchFilter.IsEqualTo, SearchFilter.ContainsSubString and SearchFilter.SearchFilterCollection.
   /// </summary>
-  search.SearchFilter? get SearchFilter => this.searchFilter;
+  search.SearchFilter? get SearchFilter => searchFilter;
 
   set SearchFilter(search.SearchFilter? value) {
-    if (this.searchFilter != null) {
-      this.searchFilter!.removeChangeEvent(this.SearchFilterChanged);
+    if (searchFilter != null) {
+      searchFilter!.removeChangeEvent(SearchFilterChanged);
     }
 
-    if (this.CanSetFieldValue(this.searchFilter, searchFilter)) {
-      this.searchFilter = searchFilter;
-      this.Changed();
+    if (CanSetFieldValue(searchFilter, searchFilter)) {
+      searchFilter = searchFilter;
+      Changed();
     }
 
-    if (this.searchFilter != null) {
-      this.searchFilter!.addOnChangeEvent(this.SearchFilterChanged);
+    if (searchFilter != null) {
+      searchFilter!.addOnChangeEvent(SearchFilterChanged);
     }
   }
 }

@@ -27,10 +27,7 @@ import 'dart:core';
 import 'dart:core' as core;
 
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
-import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Interfaces/IOwnedProperty.dart';
 import 'package:ews/PropertyDefinitions/ComplexPropertyDefinitionBase.dart';
 import 'package:ews/PropertyDefinitions/ICreateComplexPropertyDelegate.dart';
@@ -47,10 +44,12 @@ import 'package:ews/PropertyDefinitions/ICreateComplexPropertyDelegate.dart';
 /// </summary>
 /// <typeparam name="TComplexProperty">The type of the complex property.</typeparam>
 class ComplexPropertyDefinition<TComplexProperty extends ComplexProperty>
-    extends ComplexPropertyDefinitionBase //        where TComplexProperty : ComplexProperty
-{
+    extends
+        ComplexPropertyDefinitionBase //        where TComplexProperty : ComplexProperty
+        {
   /* private */
-  late ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate;
+  late ICreateComplexPropertyDelegate<TComplexProperty>
+  propertyCreationDelegate;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexPropertyDefinition&lt;TComplexProperty&gt;"/> class.
@@ -60,18 +59,11 @@ class ComplexPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="version">The version.</param>
   /// <param name="propertyCreationDelegate">Delegate used to create instances of ComplexProperty.</param>
   ComplexPropertyDefinition.withFlags(
-      String xmlElementName,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate)
-      : super.withFlags(xmlElementName, flags, version) {
-    EwsUtilities.Assert(
-        propertyCreationDelegate != null,
-        "ComplexPropertyDefinition ctor",
-        "CreateComplexPropertyDelegate cannot be null");
-
-    this.propertyCreationDelegate = propertyCreationDelegate;
-  }
+    super.xmlElementName,
+    super.flags,
+    super.version,
+    this.propertyCreationDelegate,
+  ) : super.withFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexPropertyDefinition&lt;TComplexProperty&gt;"/> class.
@@ -81,13 +73,11 @@ class ComplexPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="version">The version.</param>
   /// <param name="propertyCreationDelegate">Delegate used to create instances of ComplexProperty.</param>
   ComplexPropertyDefinition.withUri(
-      String xmlElementName,
-      String uri,
-      ExchangeVersion version,
-      ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate)
-      : super.withUri(xmlElementName, uri, version) {
-    this.propertyCreationDelegate = propertyCreationDelegate;
-  }
+    super.xmlElementName,
+    super.uri,
+    super.version,
+    this.propertyCreationDelegate,
+  ) : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ComplexPropertyDefinition&lt;TComplexProperty&gt;"/> class.
@@ -98,14 +88,12 @@ class ComplexPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <param name="version">The version.</param>
   /// <param name="propertyCreationDelegate">Delegate used to create instances of ComplexProperty.</param>
   ComplexPropertyDefinition.withUriAndFlags(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      ICreateComplexPropertyDelegate<TComplexProperty> propertyCreationDelegate)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {
-    this.propertyCreationDelegate = propertyCreationDelegate;
-  }
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    this.propertyCreationDelegate,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Creates the property instance.
@@ -114,7 +102,7 @@ class ComplexPropertyDefinition<TComplexProperty extends ComplexProperty>
   /// <returns>ComplexProperty instance.</returns>
   @override
   ComplexProperty CreatePropertyInstance(ServiceObject? owner) {
-    TComplexProperty complexProperty = this.propertyCreationDelegate();
+    TComplexProperty complexProperty = propertyCreationDelegate();
 
     if (complexProperty is IOwnedProperty) {
       IOwnedProperty ownedProperty = complexProperty as IOwnedProperty;

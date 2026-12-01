@@ -34,7 +34,8 @@ class HighlightTerm extends ComplexProperty {
   /// <summary>
   /// Term scope.
   /// </summary>
-  /* private */ String? scope;
+  /* private */
+  String? scope;
 
   /// <summary>
   /// Term value.
@@ -45,17 +46,17 @@ class HighlightTerm extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="HighlightTerm"/> class.
   /// </summary>
-  HighlightTerm() : super() {}
+  HighlightTerm() : super();
 
   /// <summary>
   /// Gets term scope.
   /// </summary>
-  String? get Scope => this.scope;
+  String? get Scope => scope;
 
   /// <summary>
   /// Gets term value.
   /// </summary>
-  String? get Value => this.value;
+  String? get Value => value;
 
   /// <summary>
   /// Tries to read element from XML.
@@ -66,10 +67,10 @@ class HighlightTerm extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.HighlightTermScope:
-        this.scope = await reader.ReadElementValue<String>();
+        scope = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.HighlightTermValue:
-        this.value = await reader.ReadElementValue<String>();
+        value = await reader.ReadElementValue<String>();
         return true;
       default:
         return false;

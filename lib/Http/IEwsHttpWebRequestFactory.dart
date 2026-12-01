@@ -7,7 +7,9 @@ abstract class IEwsHttpWebRequestFactory {
   IEwsHttpWebRequest CreateRequest();
 
   IEwsHttpWebRequest CreateRequestWithExchangeServiceAndUrl(
-      ExchangeServiceBase exchangeService, Uri url);
+    ExchangeServiceBase exchangeService,
+    Uri url,
+  );
 
   IEwsHttpWebRequest CreateRequestWithUrl(Uri url);
 

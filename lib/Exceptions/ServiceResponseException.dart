@@ -62,63 +62,61 @@ class ServiceResponseException extends ServiceRemoteException {
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		protected ServiceResponseException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//		{
-//			this.response = (ServiceResponse)info.GetValue("Response", typeof(ServiceResponse));
-//		}
+  //		protected ServiceResponseException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //		{
+  //			this.response = (ServiceResponse)info.GetValue("Response", typeof(ServiceResponse));
+  //		}
 
   /// <summary>Sets the <see cref="T:System.Runtime.Serialization.SerializationInfo" /> object with the parameter name and additional exception information.</summary>
   /// <param name="info">The object that holds the serialized object data. </param>
   /// <param name="context">The contextual information about the source or destination. </param>
   /// <exception cref="T:System.ArgumentNullException">The <paramref name="info" /> object is a null reference (Nothing in Visual Basic). </exception>
-//@override
-// void GetObjectData(SerializationInfo info, StreamingContext context)
-//		{
-////			EwsUtilities.Assert(info != null, "ServiceResponseException.GetObjectData", "info is null");
-//
-//			super.GetObjectData(info, context);
-//
-//			info.AddValue("Response", this.response, typeof(ServiceResponse));
-//		}
+  //@override
+  // void GetObjectData(SerializationInfo info, StreamingContext context)
+  //		{
+  ////			EwsUtilities.Assert(info != null, "ServiceResponseException.GetObjectData", "info is null");
+  //
+  //			super.GetObjectData(info, context);
+  //
+  //			info.AddValue("Response", this.response, typeof(ServiceResponse));
+  //		}
 
   /// <summary>
   /// Gets the ServiceResponse for the exception.
   /// </summary>
-  ServiceResponse get Response => this._response;
+  ServiceResponse get Response => _response;
 
   /// <summary>
   /// Gets the service error code.
   /// </summary>
-  ServiceError? get ErrorCode => this._response.ErrorCode;
+  ServiceError? get ErrorCode => _response.ErrorCode;
 
   /// <summary>
   /// Gets a message that describes the current exception.
   /// </summary>
   /// <returns>The error message that explains the reason for the exception.</returns>
-  @override
   String? get Message {
     // Special case for Server Error. If the server returned
     // stack trace information, include it in the exception message.
-    if (this.Response.ErrorCode == ServiceError.ErrorInternalServerError) {
-      if (this.Response.ErrorDetails!.containsKey(_ExceptionClassKey) &&
-          this.Response.ErrorDetails!.containsKey(_ExceptionMessageKey) &&
-          this.Response.ErrorDetails!.containsKey(_StackTraceKey)) {
-        String? exceptionClass = this.Response.ErrorDetails![_ExceptionClassKey];
-        String? exceptionMessage =
-            this.Response.ErrorDetails![_ExceptionMessageKey];
-        String? stackTrace = this.Response.ErrorDetails![_StackTraceKey];
+    if (Response.ErrorCode == ServiceError.ErrorInternalServerError) {
+      if (Response.ErrorDetails!.containsKey(_ExceptionClassKey) &&
+          Response.ErrorDetails!.containsKey(_ExceptionMessageKey) &&
+          Response.ErrorDetails!.containsKey(_StackTraceKey)) {
+        String? exceptionClass = Response.ErrorDetails![_ExceptionClassKey];
+        String? exceptionMessage = Response.ErrorDetails![_ExceptionMessageKey];
+        String? stackTrace = Response.ErrorDetails![_StackTraceKey];
 
-//                        return StringUtils.Format(
-//                            Strings.ServerErrorAndStackTraceDetails,
-//                            this.Response.ErrorMessage,
-//                            exceptionClass,
-//                            exceptionMessage,
-//                            stackTrace);
-        return "${this._response.ErrorMessage} -- Server Error: $exceptionClass: $exceptionMessage $stackTrace";
+        //                        return StringUtils.Format(
+        //                            Strings.ServerErrorAndStackTraceDetails,
+        //                            this.Response.ErrorMessage,
+        //                            exceptionClass,
+        //                            exceptionMessage,
+        //                            stackTrace);
+        return "${_response.ErrorMessage} -- Server Error: $exceptionClass: $exceptionMessage $stackTrace";
       }
     }
 
-    return this.Response.ErrorMessage;
+    return Response.ErrorMessage;
   }
 }

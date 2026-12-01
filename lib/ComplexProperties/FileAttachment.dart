@@ -29,8 +29,6 @@ import 'package:ews/ComplexProperties/Attachment.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
@@ -55,14 +53,14 @@ class FileAttachment extends Attachment {
   /// Initializes a new instance of the <see cref="FileAttachment"/> class.
   /// </summary>
   /// <param name="owner">The owner.</param>
-  FileAttachment.withOwner(Item owner) : super.withOwner(owner);
+  FileAttachment.withOwner(super.owner) : super.withOwner();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FileAttachment"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
-  FileAttachment.withExchangeService(ExchangeService service)
-      : super.withExchangeService(service);
+  FileAttachment.withExchangeService(super.service)
+    : super.withExchangeService();
 
   /// <summary>
   /// Gets the name of the XML element.
@@ -79,11 +77,12 @@ class FileAttachment extends Attachment {
   /// <param name="attachmentIndex">Index of this attachment.</param>
   @override
   void ValidateWithIndex(int attachmentIndex) {
-    if (StringUtils.IsNullOrEmpty(this._fileName) &&
-        (this._content == null) &&
-        (this._contentStream == null)) {
-      throw new ServiceValidationException(
-          "FileAttachmentContentIsNotSet($attachmentIndex)");
+    if (StringUtils.IsNullOrEmpty(_fileName) &&
+        (_content == null) &&
+        (_contentStream == null)) {
+      throw ServiceValidationException(
+        "FileAttachmentContentIsNotSet($attachmentIndex)",
+      );
     }
   }
 
@@ -98,25 +97,21 @@ class FileAttachment extends Attachment {
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.IsContactPhoto) {
-        this._isContactPhoto = await reader.ReadElementValue<bool>();
+        _isContactPhoto = await reader.ReadElementValue<bool>();
       } else if (reader.LocalName == XmlElementNames.Content) {
-        if (this._loadToStream != null) {
-          reader.ReadBase64ElementValueWithStream(this._loadToStream);
+        if (_loadToStream != null) {
+          reader.ReadBase64ElementValueWithStream(_loadToStream);
         } else {
           // If there's a file attachment content handler, use it. Otherwise
           // load the content into a byte array.
           // TODO: Should we mark the attachment to indicate that content is stored elsewhere?
           if (reader.Service.FileAttachmentContentHandler != null) {
             Stream outputStream = reader.Service.FileAttachmentContentHandler!
-                .GetOutputStream(this.Id);
+                .GetOutputStream(Id);
 
-            if (outputStream != null) {
-              reader.ReadBase64ElementValueWithStream(outputStream);
-            } else {
-              this._content = await reader.ReadBase64ElementValue();
-            }
+            reader.ReadBase64ElementValueWithStream(outputStream);
           } else {
-            this._content = await reader.ReadBase64ElementValue();
+            _content = await reader.ReadBase64ElementValue();
           }
         }
 
@@ -147,25 +142,31 @@ class FileAttachment extends Attachment {
 
     if (writer.Service.RequestedServerVersion.index >
         ExchangeVersion.Exchange2007_SP1.index) {
-      writer.WriteElementValueWithNamespace(XmlNamespace.Types,
-          XmlElementNames.IsContactPhoto, this._isContactPhoto);
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.IsContactPhoto,
+        _isContactPhoto,
+      );
     }
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Content);
 
-    if (!StringUtils.IsNullOrEmpty(this.FileName)) {
+    if (!StringUtils.IsNullOrEmpty(FileName)) {
       throw UnsupportedError("Can't send attachment with a file");
-//                {
-//                    writer.WriteBase64ElementValue(fileStream);
-//                }
-    } else if (this.ContentStream != null) {
+      //                {
+      //                    writer.WriteBase64ElementValue(fileStream);
+      //                }
+    } else if (ContentStream != null) {
       throw UnsupportedError("Can't send attachment with a stream");
-//                writer.WriteBase64ElementValue(this.ContentStream);
-    } else if (this.Content != null) {
-      writer.WriteBase64ElementValue(this.Content!);
+      //                writer.WriteBase64ElementValue(this.ContentStream);
+    } else if (Content != null) {
+      writer.WriteBase64ElementValue(Content!);
     } else {
-      EwsUtilities.Assert(false, "FileAttachment.WriteElementsToXml",
-          "The attachment's content is not set.");
+      EwsUtilities.Assert(
+        false,
+        "FileAttachment.WriteElementsToXml",
+        "The attachment's content is not set.",
+      );
     }
 
     writer.WriteEndElement();
@@ -176,12 +177,12 @@ class FileAttachment extends Attachment {
   /// </summary>
   /// <param name="stream">The stream to load the content of the attachment into.</param>
   Future<void> LoadWithStream(Stream stream) {
-    this._loadToStream = stream as Stream<Uint8List>?;
+    _loadToStream = stream as Stream<Uint8List>?;
 
     try {
-      return this.Load();
+      return Load();
     } finally {
-      this._loadToStream = null;
+      _loadToStream = null;
     }
   }
 
@@ -189,64 +190,63 @@ class FileAttachment extends Attachment {
   /// Loads the content of the file attachment into the specified file. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="fileName">The name of the file to load the content of the attachment into. If the file already exists, it is overwritten.</param>
-// void LoadWithFileName(String fileName)
-//        {
-//            this.loadToStream = new FileStream(fileName, FileMode.Create);
-//
-//            try
-//            {
-//                this.Load();
-//            }
-//            finally
-//            {
-//                this.loadToStream.Dispose();
-//                this.loadToStream = null;
-//            }
-//
-//            this.fileName = fileName;
-//            this.content = null;
-//            this.contentStream = null;
-//        }
+  // void LoadWithFileName(String fileName)
+  //        {
+  //            this.loadToStream = new FileStream(fileName, FileMode.Create);
+  //
+  //            try
+  //            {
+  //                this.Load();
+  //            }
+  //            finally
+  //            {
+  //                this.loadToStream.Dispose();
+  //                this.loadToStream = null;
+  //            }
+  //
+  //            this.fileName = fileName;
+  //            this.content = null;
+  //            this.contentStream = null;
+  //        }
 
   /// <summary>
   /// Gets the name of the file the attachment is linked to.
   /// </summary>
-  String? get FileName => this._fileName;
+  String? get FileName => _fileName;
 
   set FileName(String? value) {
-    this.ThrowIfThisIsNotNew();
+    ThrowIfThisIsNotNew();
 
-    this._fileName = value;
-    this._content = null;
-    this._contentStream = null;
+    _fileName = value;
+    _content = null;
+    _contentStream = null;
   }
 
   /// <summary>
   /// Gets or sets the content stream.
   /// </summary>
   /// <value>The content stream.</value>
-  Stream<List<int>>? get ContentStream =>
-      this._contentStream as Stream<List<int>>?;
+  Stream<List<int>>? get ContentStream => _contentStream as Stream<List<int>>?;
 
   set ContentStream(Stream<List<int>>? value) {
-    this.ThrowIfThisIsNotNew();
+    ThrowIfThisIsNotNew();
 
-    this._contentStream = value;
-    this._content = null;
-    this._fileName = null;
+    _contentStream = value;
+    _content = null;
+    _fileName = null;
   }
 
   /// <summary>
   /// Gets the content of the attachment into memory. Content is set only when Load() is called.
   /// </summary>
-  Uint8List? get Content => this._content;
+  Uint8List? get Content => _content;
 
   set Content(Uint8List? value) {
-    this.ThrowIfThisIsNotNew();
+    ThrowIfThisIsNotNew();
 
-    this._content = value;
-    this._fileName = null;
-    this._contentStream = null;
+    _content = value;
+    _fileName = null;
+    _contentStream = null;
   }
 
   /// <summary>
@@ -254,14 +254,20 @@ class FileAttachment extends Attachment {
   /// </summary>
   bool? get IsContactPhoto {
     EwsUtilities.ValidatePropertyVersion(
-        this.Service, ExchangeVersion.Exchange2010, "IsContactPhoto");
-    return this._isContactPhoto;
+      Service,
+      ExchangeVersion.Exchange2010,
+      "IsContactPhoto",
+    );
+    return _isContactPhoto;
   }
 
   set IsContactPhoto(bool? value) {
     EwsUtilities.ValidatePropertyVersion(
-        this.Service, ExchangeVersion.Exchange2010, "IsContactPhoto");
-    this.ThrowIfThisIsNotNew();
-    this._isContactPhoto = value;
+      Service,
+      ExchangeVersion.Exchange2010,
+      "IsContactPhoto",
+    );
+    ThrowIfThisIsNotNew();
+    _isContactPhoto = value;
   }
 }

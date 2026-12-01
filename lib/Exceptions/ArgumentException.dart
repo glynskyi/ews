@@ -3,8 +3,11 @@ class ArgumentException implements Exception {
   final Exception? innerException;
   final StackTrace? innerStackTrace;
 
-  const ArgumentException(this.message,
-      [this.innerException, this.innerStackTrace]);
+  const ArgumentException(
+    this.message, [
+    this.innerException,
+    this.innerStackTrace,
+  ]);
 
   @override
   String toString() {

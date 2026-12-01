@@ -52,7 +52,7 @@ class SyncFolderHierarchyRequest
   /// </summary>
   /// <param name="service">The service.</param>
   SyncFolderHierarchyRequest(ExchangeService service)
-      : super(service, ServiceErrorHandling.ThrowOnError) {}
+    : super(service, ServiceErrorHandling.ThrowOnError);
 
   /// <summary>
   /// Creates the service response.
@@ -62,8 +62,10 @@ class SyncFolderHierarchyRequest
   /// <returns>Service response.</returns>
   @override
   SyncFolderHierarchyResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new SyncFolderHierarchyResponse(this.PropertySet);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return SyncFolderHierarchyResponse(PropertySet);
   }
 
   /// <summary>
@@ -108,14 +110,12 @@ class SyncFolderHierarchyRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.PropertySet, "PropertySet");
-    if (this.SyncFolderId != null) {
-      this
-          .SyncFolderId!
-          .ValidateExchangeVersion(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParam(PropertySet, "PropertySet");
+    if (SyncFolderId != null) {
+      SyncFolderId!.ValidateExchangeVersion(Service.RequestedServerVersion);
     }
 
-    this.PropertySet!.ValidateForRequest(this, false /*summaryPropertiesOnly*/);
+    PropertySet!.ValidateForRequest(this, false /*summaryPropertiesOnly*/);
   }
 
   /// <summary>
@@ -124,17 +124,22 @@ class SyncFolderHierarchyRequest
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this.PropertySet!.WriteToXml(writer, ServiceObjectType.Folder);
+    PropertySet!.WriteToXml(writer, ServiceObjectType.Folder);
 
-    if (this.SyncFolderId != null) {
+    if (SyncFolderId != null) {
       writer.WriteStartElement(
-          XmlNamespace.Messages, XmlElementNames.SyncFolderId);
-      this.SyncFolderId!.WriteToXmlElemenetName(writer);
+        XmlNamespace.Messages,
+        XmlElementNames.SyncFolderId,
+      );
+      SyncFolderId!.WriteToXmlElemenetName(writer);
       writer.WriteEndElement();
     }
 
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.SyncState, this.SyncState);
+      XmlNamespace.Messages,
+      XmlElementNames.SyncState,
+      SyncState,
+    );
   }
 
   /// <summary>
@@ -150,29 +155,29 @@ class SyncFolderHierarchyRequest
   /// Gets or sets the property set.
   /// </summary>
   /// <value>The property set.</value>
-  core.PropertySet? get PropertySet => this._propertySet;
+  core.PropertySet? get PropertySet => _propertySet;
 
   set PropertySet(core.PropertySet? value) {
-    this._propertySet = value;
+    _propertySet = value;
   }
 
   /// <summary>
   /// Gets or sets the sync folder id.
   /// </summary>
   /// <value>The sync folder id.</value>
-  FolderId? get SyncFolderId => this._syncFolderId;
+  FolderId? get SyncFolderId => _syncFolderId;
 
   set SyncFolderId(FolderId? value) {
-    this._syncFolderId = value;
+    _syncFolderId = value;
   }
 
   /// <summary>
   /// Gets or sets the state of the sync.
   /// </summary>
   /// <value>The state of the sync.</value>
-  String? get SyncState => this._syncState;
+  String? get SyncState => _syncState;
 
   set SyncState(String? value) {
-    this._syncState = value;
+    _syncState = value;
   }
 }

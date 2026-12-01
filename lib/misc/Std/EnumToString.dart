@@ -9,7 +9,8 @@ class EnumToString {
   static T? fromString<T>(List<T> enumValues, String? value) {
     if (value == null) return null;
 
-    return enumValues
-        .singleWhereOrNull((enumItem) => EnumToString.parse(enumItem) == value);
+    return enumValues.singleWhereOrNull(
+      (enumItem) => EnumToString.parse(enumItem) == value,
+    );
   }
 }

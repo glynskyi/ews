@@ -56,52 +56,52 @@ class CompleteName extends ComplexProperty {
   /// <summary>
   /// Gets the contact's title.
   /// </summary>
-  String? get Title => this._title;
+  String? get Title => _title;
 
   /// <summary>
   /// Gets the given name (first name) of the contact.
   /// </summary>
-  String? get GivenName => this._givenName;
+  String? get GivenName => _givenName;
 
   /// <summary>
   /// Gets the middle name of the contact.
   /// </summary>
-  String? get MiddleName => this._middleName;
+  String? get MiddleName => _middleName;
 
   /// <summary>
   /// Gets the surname (last name) of the contact.
   /// </summary>
-  String? get Surname => this._surname;
+  String? get Surname => _surname;
 
   /// <summary>
   /// Gets the suffix of the contact.
   /// </summary>
-  String? get Suffix => this._suffix;
+  String? get Suffix => _suffix;
 
   /// <summary>
   /// Gets the initials of the contact.
   /// </summary>
-  String? get Initials => this._initials;
+  String? get Initials => _initials;
 
   /// <summary>
   /// Gets the full name of the contact.
   /// </summary>
-  String? get FullName => this._fullName;
+  String? get FullName => _fullName;
 
   /// <summary>
   /// Gets the nickname of the contact.
   /// </summary>
-  String? get NickName => this._nickname;
+  String? get NickName => _nickname;
 
   /// <summary>
   /// Gets the Yomi given name (first name) of the contact.
   /// </summary>
-  String? get YomiGivenName => this._yomiGivenName;
+  String? get YomiGivenName => _yomiGivenName;
 
   /// <summary>
   /// Gets the Yomi surname (last name) of the contact.
   /// </summary>
-  String? get YomiSurname => this._yomiSurname;
+  String? get YomiSurname => _yomiSurname;
 
   /// <summary>
   /// Tries to read element from XML.
@@ -112,34 +112,34 @@ class CompleteName extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.Title:
-        this._title = await reader.ReadElementValue<String>();
+        _title = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.FirstName:
-        this._givenName = await reader.ReadElementValue<String>();
+        _givenName = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.MiddleName:
-        this._middleName = await reader.ReadElementValue<String>();
+        _middleName = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.LastName:
-        this._surname = await reader.ReadElementValue<String>();
+        _surname = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.Suffix:
-        this._suffix = await reader.ReadElementValue<String>();
+        _suffix = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.Initials:
-        this._initials = await reader.ReadElementValue<String>();
+        _initials = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.FullName:
-        this._fullName = await reader.ReadElementValue<String>();
+        _fullName = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.NickName:
-        this._nickname = await reader.ReadElementValue<String>();
+        _nickname = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.YomiFirstName:
-        this._yomiGivenName = await reader.ReadElementValue<String>();
+        _yomiGivenName = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.YomiLastName:
-        this._yomiSurname = await reader.ReadElementValue<String>();
+        _yomiSurname = await reader.ReadElementValue<String>();
         return true;
       default:
         return false;
@@ -153,24 +153,54 @@ class CompleteName extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Title, this.Title);
+      XmlNamespace.Types,
+      XmlElementNames.Title,
+      Title,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.FirstName, this.GivenName);
+      XmlNamespace.Types,
+      XmlElementNames.FirstName,
+      GivenName,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.MiddleName, this.MiddleName);
+      XmlNamespace.Types,
+      XmlElementNames.MiddleName,
+      MiddleName,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.LastName, this.Surname);
+      XmlNamespace.Types,
+      XmlElementNames.LastName,
+      Surname,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Suffix, this.Suffix);
+      XmlNamespace.Types,
+      XmlElementNames.Suffix,
+      Suffix,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Initials, this.Initials);
+      XmlNamespace.Types,
+      XmlElementNames.Initials,
+      Initials,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.FullName, this.FullName);
+      XmlNamespace.Types,
+      XmlElementNames.FullName,
+      FullName,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.NickName, this.NickName);
+      XmlNamespace.Types,
+      XmlElementNames.NickName,
+      NickName,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.YomiFirstName, this.YomiGivenName);
+      XmlNamespace.Types,
+      XmlElementNames.YomiFirstName,
+      YomiGivenName,
+    );
     writer.WriteElementValueWithNamespace(
-        XmlNamespace.Types, XmlElementNames.YomiLastName, this.YomiSurname);
+      XmlNamespace.Types,
+      XmlElementNames.YomiLastName,
+      YomiSurname,
+    );
   }
 }

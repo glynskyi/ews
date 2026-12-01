@@ -14,17 +14,25 @@ class MemoryStream extends Stream<List<int>>
   }
 
   List<int> get AllElements => elements.expand((portion) {
-        return portion;
-      }).toList();
+    return portion;
+  }).toList();
 
   @override
   Future close() async {}
 
   @override
-  StreamSubscription<List<int>> listen(void Function(List<int> event)? onData,
-      {Function? onError, void Function()? onDone, bool? cancelOnError}) {
-    return Stream.fromIterable(elements).listen(onData,
-        onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    return Stream.fromIterable(elements).listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
   }
 
   void Write(Uint8List buffer, int offset, int size) {

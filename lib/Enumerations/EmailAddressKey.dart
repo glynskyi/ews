@@ -40,5 +40,5 @@ enum EmailAddressKey {
   /// <summary>
   /// The third e-mail address.
   /// </summary>
-  EmailAddress3
+  EmailAddress3,
 }

@@ -24,7 +24,6 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
-import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/CalendarResponseMessage.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -40,7 +39,7 @@ class DeclineMeetingInvitationMessage
   /// Initializes a new instance of the <see cref="DeclineMeetingInvitationMessage"/> class.
   /// </summary>
   /// <param name="referenceItem">The reference item.</param>
-  DeclineMeetingInvitationMessage(Item referenceItem) : super(referenceItem) {}
+  DeclineMeetingInvitationMessage(super.referenceItem);
 
   /// <summary>
   /// Gets the minimum required server version.

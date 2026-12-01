@@ -40,7 +40,7 @@ abstract class ConfigurationSettingsBase {
   /// <summary>
   /// Initializes a new instance of the <see cref="ConfigurationSettingsBase"/> class.
   /// </summary>
-  ConfigurationSettingsBase() {}
+  ConfigurationSettingsBase();
 
   /// <summary>
   /// Tries to read the current XML element.
@@ -49,7 +49,7 @@ abstract class ConfigurationSettingsBase {
   /// <returns>True is the current element was read, false otherwise.</returns>
   Future<bool> TryReadCurrentXmlElement(EwsXmlReader reader) async {
     if (reader.LocalName == XmlElementNames.Error) {
-      this._error = await AutodiscoverError.Parse(reader);
+      _error = await AutodiscoverError.Parse(reader);
 
       return true;
     } else {
@@ -63,23 +63,31 @@ abstract class ConfigurationSettingsBase {
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Autodiscover);
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Autodiscover,
+    );
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Response);
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Response,
+    );
 
     do {
       await reader.Read();
 
       if (reader.IsStartElement()) {
-        if (!await this.TryReadCurrentXmlElement(reader)) {
+        if (!await TryReadCurrentXmlElement(reader)) {
           await reader.SkipCurrentElement();
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Response));
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Response,
+    ));
 
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.Autodiscover);
+      XmlNamespace.NotSpecified,
+      XmlElementNames.Autodiscover,
+    );
   }
 
   /// <summary>
@@ -113,11 +121,13 @@ abstract class ConfigurationSettingsBase {
   /// <param name="requestedSettings">The requested settings.</param>
   /// <returns>GetUserSettingsResponse</returns>
   GetUserSettingsResponse ConvertSettings(
-      String smtpAddress, List<UserSettingName> requestedSettings);
+    String smtpAddress,
+    List<UserSettingName> requestedSettings,
+  );
 
   /// <summary>
   /// Gets the error.
   /// </summary>
   /// <value>The error.</value>
-  AutodiscoverError? get Error => this._error;
+  AutodiscoverError? get Error => _error;
 }

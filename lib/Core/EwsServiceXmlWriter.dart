@@ -51,10 +51,10 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <summary>
   /// UTF-8 encoding that does not create leading Byte order marks
   /// </summary>
-  static Encoding? _utf8Encoding = Encoding.getByName("utf8");
+  static final Encoding? _utf8Encoding = Encoding.getByName("utf8");
 
   bool _isDisposed = false;
-  ExchangeServiceBase _service;
+  final ExchangeServiceBase _service;
   XmlWriter? _xmlWriter;
   bool _isTimeZoneHeaderEmitted = false;
   bool _requireWSSecurityUtilityNamespace = false;
@@ -65,14 +65,14 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="service">The service.</param>
   /// <param name="stream">The stream.</param>
   EwsServiceXmlWriter(this._service, StreamConsumer<List<int>>? stream) {
-//            XmlWriterSettings settings = new XmlWriterSettings();
-//            settings.Indent = true;
-//
-//            settings.Encoding = EwsServiceXmlWriter.utf8Encoding;
-//
-//            this.xmlWriter = XmlWriter.Create(stream, settings);
+    //            XmlWriterSettings settings = new XmlWriterSettings();
+    //            settings.Indent = true;
+    //
+    //            settings.Encoding = EwsServiceXmlWriter.utf8Encoding;
+    //
+    //            this.xmlWriter = XmlWriter.Create(stream, settings);
     // todo("implement constructor with arguments")
-    this._xmlWriter = XmlWriter(stream);
+    _xmlWriter = XmlWriter(stream);
   }
 
   /// <summary>
@@ -83,34 +83,35 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <returns>True if object was converted, false otherwise.</returns>
   /// <remarks>A null object will be "successfully" converted to a null string.</remarks>
   bool TryConvertObjectToString(Object? value, OutParam<String> strValueOut) {
-//          print("TryConvertObjectToString(${value.runtimeType} $value)");
+    //          print("TryConvertObjectToString(${value.runtimeType} $value)");
     bool converted = true;
     strValueOut.param = null;
     if (value != null) {
       if (EwsUtilities.TrySerializeEnum(value, strValueOut)) {
       }
-//            if (value.getClass().isEnum()) {
-//              str.setParam(EwsUtilities.serializeEnum(value));
-//            } else if (value.getClass().equals(Boolean.class)) {
-//              str.setParam(EwsUtilities.boolToXSBool((Boolean) value));
-//            } else if (value instanceof Date) {
-//              str
-//                  .setParam(this.service
-//                  .convertDateTimeToUniversalDateTimeString(
-//                  (Date) value));
-//            } else if (value.getClass().isPrimitive()) {
-//              str.setParam(value.toString());
-//            } else if (value instanceof String) {
-//              str.setParam(value.toString());
-//            } else if (value instanceof ISearchStringProvider) {
-//              ISearchStringProvider searchStringProvider =
-//              (ISearchStringProvider) value;
-//              str.setParam(searchStringProvider.getSearchString());
-//            } else if (value instanceof Number) {
-//              str.setParam(value.toString());
+      //            if (value.getClass().isEnum()) {
+      //              str.setParam(EwsUtilities.serializeEnum(value));
+      //            } else if (value.getClass().equals(Boolean.class)) {
+      //              str.setParam(EwsUtilities.boolToXSBool((Boolean) value));
+      //            } else if (value instanceof Date) {
+      //              str
+      //                  .setParam(this.service
+      //                  .convertDateTimeToUniversalDateTimeString(
+      //                  (Date) value));
+      //            } else if (value.getClass().isPrimitive()) {
+      //              str.setParam(value.toString());
+      //            } else if (value instanceof String) {
+      //              str.setParam(value.toString());
+      //            } else if (value instanceof ISearchStringProvider) {
+      //              ISearchStringProvider searchStringProvider =
+      //              (ISearchStringProvider) value;
+      //              str.setParam(searchStringProvider.getSearchString());
+      //            } else if (value instanceof Number) {
+      //              str.setParam(value.toString());
       else if (value is DateTime) {
-        strValueOut.param =
-            this.Service.ConvertDateTimeToUniversalDateTimeString(value);
+        strValueOut.param = Service.ConvertDateTimeToUniversalDateTimeString(
+          value,
+        );
       } else if (value is int) {
         strValueOut.param = value.toString();
       } else if (value is bool) {
@@ -119,85 +120,87 @@ class EwsServiceXmlWriter implements IDisposable {
         strValueOut.param = value.toString();
       } else {
         converted = false;
-        throw new NotImplementedException(
-            "!!! TryConvertObjectToString ${value} of type ${value.runtimeType}");
+        throw NotImplementedException(
+          "!!! TryConvertObjectToString $value of type ${value.runtimeType}",
+        );
       }
     }
     return converted;
 
-//            strValueOut.param = null;
-//            bool converted = true;
-//
-//            if (value != null)
-//            {
-//                // All value types should implement IConvertible. There are a couple of special cases
-//                // that need to be handled directly. Otherwise use IConvertible.ToString()
+    //            strValueOut.param = null;
+    //            bool converted = true;
+    //
+    //            if (value != null)
+    //            {
+    //                // All value types should implement IConvertible. There are a couple of special cases
+    //                // that need to be handled directly. Otherwise use IConvertible.ToString()
 
-//                IConvertible convertible = value as IConvertible;
-//                if (value.GetType().IsEnum)
-//                {
-//                    strValue = EwsUtilities.SerializeEnum((Enum)value);
-//                }
-//                else if (convertible != null)
-//                {
-//                    switch (convertible.GetTypeCode())
-//                    {
-//                        case TypeCode.Boolean:
-//                            strValue = EwsUtilities.BoolToXSBool((bool)value);
-//                            break;
-//
-//                        case TypeCode.DateTime:
-//                            strValue = this.Service.ConvertDateTimeToUniversalDateTimeString((DateTime)value);
-//                            break;
-//
-//                        default:
-//                            strValue = convertible.ToString(CultureInfo.InvariantCulture);
-//                            break;
-//                    }
-//                }
-//                else
-//                {
-//                    // If the value type doesn't implement IConvertible but implements IFormattable, use its
-//                    // toString()(format,formatProvider) method to convert to a string.
-//                    IFormattable formattable = value as IFormattable;
-//                    if (formattable != null)
-//                    {
-//                        // Null arguments mean that we use default format and default locale.
-//                        strValue = formattable.ToString(null, null);
-//                    }
-//                    else if (value is ISearchStringProvider)
-//                    {
-//                        // If the value type doesn't implement IConvertible or IFormattable but implements
-//                        // ISearchStringProvider convert to a string.
-//                        // Note: if a value type implements IConvertible or IFormattable we will *not* check
-//                        // to see if it also implements ISearchStringProvider. We'll always use its IConvertible.ToString
-//                        // or IFormattable.ToString method.
-//                        ISearchStringProvider searchStringProvider = value as ISearchStringProvider;
-//                        strValue = searchStringProvider.GetSearchString();
-//                    }
-//                    else if (value is Uint8List)
-//                    {
-//                        // Special case for byte arrays. Convert to Base64-encoded string.
-//                        strValue = Convert.ToBase64String((Uint8List)value);
-//                    }
-//                    else
-//                    {
-//                        converted = false;
-//                    }
-//                }
-//            }
-//
-//            return converted;
+    //                IConvertible convertible = value as IConvertible;
+    //                if (value.GetType().IsEnum)
+    //                {
+    //                    strValue = EwsUtilities.SerializeEnum((Enum)value);
+    //                }
+    //                else if (convertible != null)
+    //                {
+    //                    switch (convertible.GetTypeCode())
+    //                    {
+    //                        case TypeCode.Boolean:
+    //                            strValue = EwsUtilities.BoolToXSBool((bool)value);
+    //                            break;
+    //
+    //                        case TypeCode.DateTime:
+    //                            strValue = this.Service.ConvertDateTimeToUniversalDateTimeString((DateTime)value);
+    //                            break;
+    //
+    //                        default:
+    //                            strValue = convertible.ToString(CultureInfo.InvariantCulture);
+    //                            break;
+    //                    }
+    //                }
+    //                else
+    //                {
+    //                    // If the value type doesn't implement IConvertible but implements IFormattable, use its
+    //                    // toString()(format,formatProvider) method to convert to a string.
+    //                    IFormattable formattable = value as IFormattable;
+    //                    if (formattable != null)
+    //                    {
+    //                        // Null arguments mean that we use default format and default locale.
+    //                        strValue = formattable.ToString(null, null);
+    //                    }
+    //                    else if (value is ISearchStringProvider)
+    //                    {
+    //                        // If the value type doesn't implement IConvertible or IFormattable but implements
+    //                        // ISearchStringProvider convert to a string.
+    //                        // Note: if a value type implements IConvertible or IFormattable we will *not* check
+    //                        // to see if it also implements ISearchStringProvider. We'll always use its IConvertible.ToString
+    //                        // or IFormattable.ToString method.
+    //                        ISearchStringProvider searchStringProvider = value as ISearchStringProvider;
+    //                        strValue = searchStringProvider.GetSearchString();
+    //                    }
+    //                    else if (value is Uint8List)
+    //                    {
+    //                        // Special case for byte arrays. Convert to Base64-encoded string.
+    //                        strValue = Convert.ToBase64String((Uint8List)value);
+    //                    }
+    //                    else
+    //                    {
+    //                        converted = false;
+    //                    }
+    //                }
+    //            }
+    //
+    //            return converted;
   }
 
   /// <summary>
   /// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
   /// </summary>
+  @override
   Future<void> Dispose() async {
-    if (!this._isDisposed) {
-      await this._xmlWriter!.Close();
+    if (!_isDisposed) {
+      await _xmlWriter!.Close();
 
-      this._isDisposed = true;
+      _isDisposed = true;
     }
   }
 
@@ -205,7 +208,7 @@ class EwsServiceXmlWriter implements IDisposable {
   /// Flushes this instance.
   /// </summary>
   Future<void> Flush() {
-    return this._xmlWriter!.Flush();
+    return _xmlWriter!.Flush();
   }
 
   /// <summary>
@@ -214,28 +217,29 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">The local name of the element.</param>
   void WriteStartElement(XmlNamespace xmlNamespace, String? localName) {
-    this._xmlWriter!.WriteStartElement(
-        prefix: EwsUtilities.GetNamespacePrefix(xmlNamespace),
-        localName: localName,
-        ns: EwsUtilities.GetNamespaceUri(xmlNamespace));
+    _xmlWriter!.WriteStartElement(
+      prefix: EwsUtilities.GetNamespacePrefix(xmlNamespace),
+      localName: localName,
+      ns: EwsUtilities.GetNamespaceUri(xmlNamespace),
+    );
   }
 
   /// <summary>
   /// Writes the end element.
   /// </summary>
   void WriteEndElement() {
-    this._xmlWriter!.WriteEndElement();
+    _xmlWriter!.WriteEndElement();
   }
 
   /// <summary>
   /// Writes the attribute value.  Does not emit empty String values.
   /// </summary>
   /// <param name="localName">The local name of the attribute.</param>
-//        /// <param name="value">The value.</param>
-// void WriteAttributeValue(String localName, Object value)
-//        {
-//            this.WriteAttributeStringValue(localName, false /* alwaysWriteEmptyString */, value);
-//        }
+  //        /// <param name="value">The value.</param>
+  // void WriteAttributeValue(String localName, Object value)
+  //        {
+  //            this.WriteAttributeStringValue(localName, false /* alwaysWriteEmptyString */, value);
+  //        }
 
   /// <summary>
   /// Writes the attribute value.  Optionally emits empty String values.
@@ -243,17 +247,21 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="localName">The local name of the attribute.</param>
   /// <param name="alwaysWriteEmptyString">Always emit the empty String as the value.</param>
   /// <param name="value">The value.</param>
-  void WriteAttributeValue(String localName, Object? value,
-      [bool alwaysWriteEmptyString = false]) {
-    OutParam<String> stringValue = new OutParam();
-    if (this.TryConvertObjectToString(value, stringValue)) {
+  void WriteAttributeValue(
+    String localName,
+    Object? value, [
+    bool alwaysWriteEmptyString = false,
+  ]) {
+    OutParam<String> stringValue = OutParam();
+    if (TryConvertObjectToString(value, stringValue)) {
       if ((stringValue.param != null) &&
-          (alwaysWriteEmptyString || (stringValue.param!.length != 0))) {
-        this.WriteAttributeString(localName, stringValue.param);
+          (alwaysWriteEmptyString || (stringValue.param!.isNotEmpty))) {
+        WriteAttributeString(localName, stringValue.param);
       }
     } else {
-      throw new ServiceXmlSerializationException(
-          "AttributeValueCannotBeSerialized(${value.runtimeType}, $localName)");
+      throw ServiceXmlSerializationException(
+        "AttributeValueCannotBeSerialized(${value.runtimeType}, $localName)",
+      );
     }
   }
 
@@ -264,16 +272,23 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="localName">The local name of the attribute.</param>
   /// <param name="value">The value.</param>
   void WriteAttributeValueWithPrefix(
-      String namespacePrefix, String localName, Object value) {
-    OutParam<String> stringValue = new OutParam();
-    if (this.TryConvertObjectToString(value, stringValue)) {
+    String namespacePrefix,
+    String localName,
+    Object value,
+  ) {
+    OutParam<String> stringValue = OutParam();
+    if (TryConvertObjectToString(value, stringValue)) {
       if (!StringUtils.IsNullOrEmpty(stringValue.param)) {
-        this.WriteAttributeStringWithPrefix(
-            namespacePrefix, localName, stringValue.param);
+        WriteAttributeStringWithPrefix(
+          namespacePrefix,
+          localName,
+          stringValue.param,
+        );
       }
     } else {
-      throw new ServiceXmlSerializationException(
-          "AttributeValueCannotBeSerialized(${value.runtimeType}, $localName)");
+      throw ServiceXmlSerializationException(
+        "AttributeValueCannotBeSerialized(${value.runtimeType}, $localName)",
+      );
     }
   }
 
@@ -285,11 +300,14 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <exception cref="ServiceXmlSerializationException">Thrown if String value isn't valid for XML.</exception>
   void WriteAttributeString(String localName, String? stringValue) {
     try {
-      this._xmlWriter!.WriteAttributeStringJust(localName, stringValue);
+      _xmlWriter!.WriteAttributeStringJust(localName, stringValue);
     } on ArgumentException catch (ex, stacktrace) {
       // XmlTextWriter will throw ArgumentException if String includes invalid characters.
-      throw new ServiceXmlSerializationException(
-          "InvalidAttributeValue($stringValue, $localName)", ex, stacktrace);
+      throw ServiceXmlSerializationException(
+        "InvalidAttributeValue($stringValue, $localName)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -301,17 +319,24 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="stringValue">The String value.</param>
   /// <exception cref="ServiceXmlSerializationException">Thrown if String value isn't valid for XML.</exception>
   void WriteAttributeStringWithPrefix(
-      String namespacePrefix, String localName, String? stringValue) {
+    String namespacePrefix,
+    String localName,
+    String? stringValue,
+  ) {
     try {
-      this._xmlWriter!.WriteAttributeString(
-          prefix: namespacePrefix,
-          localName: localName,
-          ns: null,
-          value: stringValue);
+      _xmlWriter!.WriteAttributeString(
+        prefix: namespacePrefix,
+        localName: localName,
+        ns: null,
+        value: stringValue,
+      );
     } on ArgumentException catch (ex, stacktrace) {
       // XmlTextWriter will throw ArgumentException if String includes invalid characters.
-      throw new ServiceXmlSerializationException(
-          "InvalidAttributeValue($stringValue, $localName)", ex, stacktrace);
+      throw ServiceXmlSerializationException(
+        "InvalidAttributeValue($stringValue, $localName)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -323,11 +348,14 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <exception cref="ServiceXmlSerializationException">Thrown if String value isn't valid for XML.</exception>
   void WriteValue(String? value, String? name) {
     try {
-      this._xmlWriter!.WriteValue(value);
+      _xmlWriter!.WriteValue(value);
     } on ArgumentException catch (ex, stacktrace) {
       // XmlTextWriter will throw ArgumentException if String includes invalid characters.
-      throw new ServiceXmlSerializationException(
-          "InvalidElementStringValue($value, $name)", ex, stacktrace);
+      throw ServiceXmlSerializationException(
+        "InvalidElementStringValue($value, $name)",
+        ex,
+        stacktrace,
+      );
     }
   }
 
@@ -338,11 +366,15 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="localName">The local name of the element.</param>
   /// <param name="displayName">The name that should appear in the exception message when the value can not be serialized.</param>
   /// <param name="value">The value.</param>
-  void WriteElementValue(XmlNamespace xmlNamespace, String? localName,
-      String? displayName, Object? value) {
+  void WriteElementValue(
+    XmlNamespace xmlNamespace,
+    String? localName,
+    String? displayName,
+    Object? value,
+  ) {
     String? stringValue;
-    OutParam<String> strOut = new OutParam<String>();
-    if (this.TryConvertObjectToString(value, strOut)) {
+    OutParam<String> strOut = OutParam<String>();
+    if (TryConvertObjectToString(value, strOut)) {
       stringValue = strOut.param;
       //  PS # 205106: The code here used to check IsNullOrEmpty on stringValue instead of just null.
       //  Unfortunately, that meant that if someone really needed to update a String property to be the
@@ -354,13 +386,14 @@ class EwsServiceXmlWriter implements IDisposable {
       //  successful (for instance, converting an integer to a String won't return an empty String - it'll
       //  always return the stringized integer).
       if (stringValue != null) {
-        this.WriteStartElement(xmlNamespace, localName);
-        this.WriteValue(stringValue, displayName);
-        this.WriteEndElement();
+        WriteStartElement(xmlNamespace, localName);
+        WriteValue(stringValue, displayName);
+        WriteEndElement();
       }
     } else {
-      throw new ServiceXmlSerializationException(
-          "ElementValueCannotBeSerialized(${value.runtimeType}, $localName)");
+      throw ServiceXmlSerializationException(
+        "ElementValueCannotBeSerialized(${value.runtimeType}, $localName)",
+      );
     }
   }
 
@@ -369,9 +402,7 @@ class EwsServiceXmlWriter implements IDisposable {
   /// </summary>
   /// <param name="xmlNode">The XML node.</param>
   void WriteNode(XmlNode xmlNode) {
-    if (xmlNode != null) {
-      xmlNode.WriteTo(this._xmlWriter);
-    }
+    xmlNode.WriteTo(_xmlWriter);
   }
 
   /// <summary>
@@ -381,8 +412,11 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <param name="localName">The local name of the element.</param>
   /// <param name="value">The value.</param>
   void WriteElementValueWithNamespace(
-      XmlNamespace xmlNamespace, String localName, Object? value) {
-    this.WriteElementValue(xmlNamespace, localName, localName, value);
+    XmlNamespace xmlNamespace,
+    String localName,
+    Object? value,
+  ) {
+    WriteElementValue(xmlNamespace, localName, localName, value);
   }
 
   /// <summary>
@@ -390,44 +424,44 @@ class EwsServiceXmlWriter implements IDisposable {
   /// </summary>
   /// <param name="buffer">The buffer.</param>
   void WriteBase64ElementValue(Uint8List buffer) {
-    this._xmlWriter!.WriteValue(base64.encode(buffer));
+    _xmlWriter!.WriteValue(base64.encode(buffer));
   }
 
   /// <summary>
   /// Writes the base64-encoded element value.
   /// </summary>
   /// <param name="stream">The stream.</param>
-// void WriteBase64ElementValue(Stream stream)
-//        {
-//            Uint8List buffer = new byte[BufferSize];
-//            int bytesRead;
-//
-//
-//            {
-//                do
-//                {
-//                    bytesRead = reader.Read(buffer, 0, BufferSize);
-//
-//                    if (bytesRead > 0)
-//                    {
-//                        this.xmlWriter.WriteBase64(buffer, 0, bytesRead);
-//                    }
-//                }
-//                while (bytesRead > 0);
-//            }
-//        }
+  // void WriteBase64ElementValue(Stream stream)
+  //        {
+  //            Uint8List buffer = new byte[BufferSize];
+  //            int bytesRead;
+  //
+  //
+  //            {
+  //                do
+  //                {
+  //                    bytesRead = reader.Read(buffer, 0, BufferSize);
+  //
+  //                    if (bytesRead > 0)
+  //                    {
+  //                        this.xmlWriter.WriteBase64(buffer, 0, bytesRead);
+  //                    }
+  //                }
+  //                while (bytesRead > 0);
+  //            }
+  //        }
 
   /// <summary>
   /// Gets the XML writer.
   /// </summary>
   /// <value>The writer.</value>
-  XmlWriter? get InternalWriter => this._xmlWriter;
+  XmlWriter? get InternalWriter => _xmlWriter;
 
   /// <summary>
   /// Gets the service.
   /// </summary>
   /// <value>The service.</value>
-  ExchangeServiceBase get Service => this._service;
+  ExchangeServiceBase get Service => _service;
 
   /// <summary>
   /// Gets or sets a value indicating whether the time zone SOAP header was emitted through this writer.
@@ -435,19 +469,19 @@ class EwsServiceXmlWriter implements IDisposable {
   /// <value>
   ///     <c>true</c> if the time zone SOAP header was emitted; otherwise, <c>false</c>.
   /// </value>
-  bool get IsTimeZoneHeaderEmitted => this._isTimeZoneHeaderEmitted;
+  bool get IsTimeZoneHeaderEmitted => _isTimeZoneHeaderEmitted;
 
   set IsTimeZoneHeaderEmitted(bool value) {
-    this._isTimeZoneHeaderEmitted = value;
+    _isTimeZoneHeaderEmitted = value;
   }
 
   /// <summary>
   /// Gets or sets a value indicating whether the SOAP message need WSSecurity Utility namespace.
   /// </summary>
   bool get RequireWSSecurityUtilityNamespace =>
-      this._requireWSSecurityUtilityNamespace;
+      _requireWSSecurityUtilityNamespace;
 
   set RequireWSSecurityUtilityNamespace(bool value) {
-    this._requireWSSecurityUtilityNamespace = value;
+    _requireWSSecurityUtilityNamespace = value;
   }
 }

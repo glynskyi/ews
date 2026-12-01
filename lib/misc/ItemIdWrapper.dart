@@ -44,7 +44,7 @@ class ItemIdWrapper extends AbstractItemIdWrapper {
   ItemIdWrapper(ItemId? itemId) {
     EwsUtilities.Assert(itemId != null, "ItemIdWrapper.ctor", "itemId is null");
 
-    this._itemId = itemId;
+    _itemId = itemId;
   }
 
   /// <summary>
@@ -53,6 +53,6 @@ class ItemIdWrapper extends AbstractItemIdWrapper {
   /// <param name="writer">The writer to write the Id to.</param>
   @override
   void WriteToXml(EwsServiceXmlWriter writer) {
-    this._itemId!.WriteToXmlElemenetName(writer);
+    _itemId!.WriteToXmlElemenetName(writer);
   }
 }

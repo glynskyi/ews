@@ -39,16 +39,19 @@ import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 /// </summary>
 /// <typeparam name="TKey">The type of key.</typeparam>
 /// <typeparam name="TEntry">The type of entry.</typeparam>
-abstract class DictionaryProperty<TKey,
-        TEntry extends DictionaryEntryProperty<TKey>> extends ComplexProperty
+abstract class DictionaryProperty<
+  TKey,
+  TEntry extends DictionaryEntryProperty<TKey>
+>
+    extends ComplexProperty
     implements ICustomUpdateSerializer {
-  Map<TKey?, TEntry> _entries = new Map<TKey, TEntry>();
+  final Map<TKey?, TEntry> _entries = <TKey, TEntry>{};
 
-  Map<TKey, TEntry> _removedEntries = new Map<TKey, TEntry>();
+  final Map<TKey, TEntry> _removedEntries = <TKey, TEntry>{};
 
-  List<TKey?> _addedEntries = <TKey>[];
+  final List<TKey?> _addedEntries = <TKey>[];
 
-  List<TKey?> _modifiedEntries = <TKey>[];
+  final List<TKey?> _modifiedEntries = <TKey>[];
 
   /// <summary>
   /// Entry was changed.
@@ -57,10 +60,9 @@ abstract class DictionaryProperty<TKey,
   void _EntryChanged(ComplexProperty complexProperty) {
     TKey? key = (complexProperty as TEntry).Key;
 
-    if (!this._addedEntries.contains(key) &&
-        !this._modifiedEntries.contains(key)) {
-      this._modifiedEntries.add(key);
-      this.Changed();
+    if (!_addedEntries.contains(key) && !_modifiedEntries.contains(key)) {
+      _modifiedEntries.add(key);
+      Changed();
     }
   }
 
@@ -71,10 +73,14 @@ abstract class DictionaryProperty<TKey,
   /// <param name="key">The key.</param>
   void _WriteUriToXml(EwsServiceXmlWriter writer, TKey? key) {
     writer.WriteStartElement(
-        XmlNamespace.Types, XmlElementNames.IndexedFieldURI);
-    writer.WriteAttributeValue(XmlAttributeNames.FieldURI, this.GetFieldURI());
+      XmlNamespace.Types,
+      XmlElementNames.IndexedFieldURI,
+    );
+    writer.WriteAttributeValue(XmlAttributeNames.FieldURI, GetFieldURI());
     writer.WriteAttributeValue(
-        XmlAttributeNames.FieldIndex, this.GetFieldIndex(key));
+      XmlAttributeNames.FieldIndex,
+      GetFieldIndex(key),
+    );
     writer.WriteEndElement();
   }
 
@@ -102,7 +108,7 @@ abstract class DictionaryProperty<TKey,
   /// <returns>Dictionary entry.</returns>
   TEntry? CreateEntry(EwsServiceXmlReader reader) {
     if (reader.LocalName == XmlElementNames.Entry) {
-      return this.CreateEntryInstance();
+      return CreateEntryInstance();
     } else {
       return null;
     }
@@ -128,11 +134,11 @@ abstract class DictionaryProperty<TKey,
   /// </summary>
   @override
   void ClearChangeLog() {
-    this._addedEntries.clear();
-    this._removedEntries.clear();
-    this._modifiedEntries.clear();
+    _addedEntries.clear();
+    _removedEntries.clear();
+    _modifiedEntries.clear();
 
-    for (TEntry entry in this._entries.values) {
+    for (TEntry entry in _entries.values) {
       entry.ClearChangeLog();
     }
   }
@@ -142,13 +148,13 @@ abstract class DictionaryProperty<TKey,
   /// </summary>
   /// <param name="entry">The entry.</param>
   void InternalAdd(TEntry entry) {
-    entry.addOnChangeEvent(this._EntryChanged);
+    entry.addOnChangeEvent(_EntryChanged);
 
-    this._entries[entry.Key] = entry;
-    this._addedEntries.add(entry.Key);
-    this._removedEntries.remove(entry.Key);
+    _entries[entry.Key] = entry;
+    _addedEntries.add(entry.Key);
+    _removedEntries.remove(entry.Key);
 
-    this.Changed();
+    Changed();
   }
 
   /// <summary>
@@ -156,21 +162,21 @@ abstract class DictionaryProperty<TKey,
   /// </summary>
   /// <param name="entry">The entry.</param>
   void InternalAddOrReplace(TEntry entry) {
-    if (this._entries.containsKey(entry.Key)) {
-      TEntry oldEntry = this._entries[entry.Key]!;
-      oldEntry.removeChangeEvent(this._EntryChanged);
+    if (_entries.containsKey(entry.Key)) {
+      TEntry oldEntry = _entries[entry.Key]!;
+      oldEntry.removeChangeEvent(_EntryChanged);
 
-      entry.addOnChangeEvent(this._EntryChanged);
+      entry.addOnChangeEvent(_EntryChanged);
 
-      if (!this._addedEntries.contains(entry.Key)) {
-        if (!this._modifiedEntries.contains(entry.Key)) {
-          this._modifiedEntries.add(entry.Key);
+      if (!_addedEntries.contains(entry.Key)) {
+        if (!_modifiedEntries.contains(entry.Key)) {
+          _modifiedEntries.add(entry.Key);
         }
       }
 
-      this.Changed();
+      Changed();
     } else {
-      this.InternalAdd(entry);
+      InternalAdd(entry);
     }
   }
 
@@ -179,20 +185,20 @@ abstract class DictionaryProperty<TKey,
   /// </summary>
   /// <param name="key">The key.</param>
   void InternalRemove(TKey key) {
-//            TEntry entry;
+    //            TEntry entry;
 
-    if (this._entries.containsKey(key)) {
-      TEntry entry = this._entries[key]!;
-      entry.removeChangeEvent(this._EntryChanged);
+    if (_entries.containsKey(key)) {
+      TEntry entry = _entries[key]!;
+      entry.removeChangeEvent(_EntryChanged);
 
-      this._entries.remove(key);
-      this._removedEntries[key] = entry;
+      _entries.remove(key);
+      _removedEntries[key] = entry;
 
-      this.Changed();
+      Changed();
     }
 
-    this._addedEntries.remove(key);
-    this._modifiedEntries.remove(key);
+    _addedEntries.remove(key);
+    _modifiedEntries.remove(key);
   }
 
   /// <summary>
@@ -202,26 +208,32 @@ abstract class DictionaryProperty<TKey,
   /// <param name="localElementName">Name of the local element.</param>
   @override
   Future<void> LoadFromXml(
-      EwsServiceXmlReader reader, String? localElementName) async {
+    EwsServiceXmlReader reader,
+    String? localElementName,
+  ) async {
     reader.EnsureCurrentNodeIsStartElementWithNamespace(
-        XmlNamespace.Types, localElementName);
+      XmlNamespace.Types,
+      localElementName,
+    );
 
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
 
         if (reader.IsStartElement()) {
-          TEntry? entry = this.CreateEntry(reader);
+          TEntry? entry = CreateEntry(reader);
 
           if (entry != null) {
             await entry.LoadFromXml(reader, reader.LocalName);
-            this.InternalAdd(entry);
+            InternalAdd(entry);
           } else {
             await reader.SkipCurrentElement();
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, localElementName));
+        XmlNamespace.Types,
+        localElementName,
+      ));
     }
   }
 
@@ -232,10 +244,13 @@ abstract class DictionaryProperty<TKey,
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="xmlElementName">Name of the XML element.</param>
   @override
-  void WriteToXmlWithNamespace(EwsServiceXmlWriter writer,
-      XmlNamespace xmlNamespace, String? xmlElementName) {
+  void WriteToXmlWithNamespace(
+    EwsServiceXmlWriter writer,
+    XmlNamespace xmlNamespace,
+    String? xmlElementName,
+  ) {
     // Only write collection if it has at least one element.
-    if (this._entries.length > 0) {
+    if (_entries.isNotEmpty) {
       super.WriteToXmlWithNamespace(writer, xmlNamespace, xmlElementName);
     }
   }
@@ -246,9 +261,11 @@ abstract class DictionaryProperty<TKey,
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    for (MapEntry<TKey?, TEntry> keyValuePair in this._entries.entries) {
-      keyValuePair.value
-          .WriteToXml(writer, this.GetEntryXmlElementName(keyValuePair.value));
+    for (MapEntry<TKey?, TEntry> keyValuePair in _entries.entries) {
+      keyValuePair.value.WriteToXml(
+        writer,
+        GetEntryXmlElementName(keyValuePair.value),
+      );
     }
   }
 
@@ -256,7 +273,7 @@ abstract class DictionaryProperty<TKey,
   /// Gets the entries.
   /// </summary>
   /// <value>The entries.</value>
-  Map<TKey?, TEntry> get Entries => this._entries;
+  Map<TKey?, TEntry> get Entries => _entries;
 
   /// <summary>
   /// Determines whether this instance contains the specified key.
@@ -266,7 +283,7 @@ abstract class DictionaryProperty<TKey,
   ///     <c>true</c> if this instance contains the specified key; otherwise, <c>false</c>.
   /// </returns>
   bool Contains(TKey key) {
-    return this.Entries.containsKey(key);
+    return Entries.containsKey(key);
   }
 
   /// <summary>
@@ -278,29 +295,42 @@ abstract class DictionaryProperty<TKey,
   /// <returns>
   /// True if property generated serialization.
   /// </returns>
-  bool WriteSetUpdateToXml(EwsServiceXmlWriter writer, ServiceObject? ewsObject,
-      PropertyDefinition propertyDefinition) {
+  @override
+  bool WriteSetUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+    PropertyDefinition propertyDefinition,
+  ) {
     List<TEntry?> tempEntries = <TEntry?>[];
 
-    for (TKey? key in this._addedEntries) {
-      tempEntries.add(this._entries[key]);
+    for (TKey? key in _addedEntries) {
+      tempEntries.add(_entries[key]);
     }
-    for (TKey? key in this._modifiedEntries) {
-      tempEntries.add(this._entries[key]);
+    for (TKey? key in _modifiedEntries) {
+      tempEntries.add(_entries[key]);
     }
 
     for (TEntry? entry in tempEntries) {
       if (!entry!.WriteSetUpdateToXml(
-          writer, ewsObject, propertyDefinition.XmlElementName)) {
+        writer,
+        ewsObject,
+        propertyDefinition.XmlElementName,
+      )) {
         writer.WriteStartElement(
-            XmlNamespace.Types, ewsObject!.GetSetFieldXmlElementName());
-        this._WriteUriToXml(writer, entry.Key);
+          XmlNamespace.Types,
+          ewsObject!.GetSetFieldXmlElementName(),
+        );
+        _WriteUriToXml(writer, entry.Key);
 
         writer.WriteStartElement(
-            XmlNamespace.Types, ewsObject.GetXmlElementName());
+          XmlNamespace.Types,
+          ewsObject.GetXmlElementName(),
+        );
         writer.WriteStartElement(
-            XmlNamespace.Types, propertyDefinition.XmlElementName);
-        entry.WriteToXml(writer, this.GetEntryXmlElementName(entry));
+          XmlNamespace.Types,
+          propertyDefinition.XmlElementName,
+        );
+        entry.WriteToXml(writer, GetEntryXmlElementName(entry));
         writer.WriteEndElement();
         writer.WriteEndElement();
 
@@ -308,11 +338,13 @@ abstract class DictionaryProperty<TKey,
       }
     }
 
-    for (TEntry entry in this._removedEntries.values) {
+    for (TEntry entry in _removedEntries.values) {
       if (!entry.WriteDeleteUpdateToXml(writer, ewsObject)) {
         writer.WriteStartElement(
-            XmlNamespace.Types, ewsObject!.GetDeleteFieldXmlElementName());
-        this._WriteUriToXml(writer, entry.Key);
+          XmlNamespace.Types,
+          ewsObject!.GetDeleteFieldXmlElementName(),
+        );
+        _WriteUriToXml(writer, entry.Key);
         writer.WriteEndElement();
       }
     }
@@ -328,8 +360,11 @@ abstract class DictionaryProperty<TKey,
   /// <returns>
   /// True if property generated serialization.
   /// </returns>
+  @override
   bool WriteDeleteUpdateToXml(
-      EwsServiceXmlWriter writer, ServiceObject? ewsObject) {
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+  ) {
     return false;
   }
 }

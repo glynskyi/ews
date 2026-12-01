@@ -31,7 +31,8 @@ import 'package:ews/Core/XmlElementNames.dart';
 /// Represents approval request information.
 /// </summary>
 class ApprovalRequestData extends ComplexProperty {
-  /* private */ bool? isUndecidedApprovalRequest;
+  /* private */
+  bool? isUndecidedApprovalRequest;
 
   /* private */
   int? approvalDecision;
@@ -45,7 +46,7 @@ class ApprovalRequestData extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="ApprovalRequestData"/> class.
   /// </summary>
-  ApprovalRequestData() {}
+  ApprovalRequestData();
 
   /// <summary>
   /// Tries to read element from XML.
@@ -56,16 +57,16 @@ class ApprovalRequestData extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     switch (reader.LocalName) {
       case XmlElementNames.IsUndecidedApprovalRequest:
-        this.isUndecidedApprovalRequest = await reader.ReadElementValue<bool>();
+        isUndecidedApprovalRequest = await reader.ReadElementValue<bool>();
         return true;
       case XmlElementNames.ApprovalDecision:
-        this.approvalDecision = await reader.ReadElementValue<int>();
+        approvalDecision = await reader.ReadElementValue<int>();
         return true;
       case XmlElementNames.ApprovalDecisionMaker:
-        this.approvalDecisionMaker = await reader.ReadElementValue<String>();
+        approvalDecisionMaker = await reader.ReadElementValue<String>();
         return true;
       case XmlElementNames.ApprovalDecisionTime:
-        this.approvalDecisionTime = await reader.ReadElementValueAsDateTime();
+        approvalDecisionTime = await reader.ReadElementValueAsDateTime();
         return true;
       default:
         return false;
@@ -75,20 +76,20 @@ class ApprovalRequestData extends ComplexProperty {
   /// <summary>
   /// Gets a value indicating whether this is an undecided approval request.
   /// </summary>
-  bool? get IsUndecidedApprovalRequest => this.isUndecidedApprovalRequest;
+  bool? get IsUndecidedApprovalRequest => isUndecidedApprovalRequest;
 
   /// <summary>
   /// Gets the approval decision on the request.
   /// </summary>
-  int? get ApprovalDecision => this.approvalDecision;
+  int? get ApprovalDecision => approvalDecision;
 
   /// <summary>
   /// Gets the name of the user who made the decision.
   /// </summary>
-  String? get ApprovalDecisionMaker => this.approvalDecisionMaker;
+  String? get ApprovalDecisionMaker => approvalDecisionMaker;
 
   /// <summary>
   /// Gets the time at which the decision was made.
   /// </summary>
-  DateTime? get ApprovalDecisionTime => this.approvalDecisionTime;
+  DateTime? get ApprovalDecisionTime => approvalDecisionTime;
 }

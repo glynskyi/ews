@@ -41,18 +41,18 @@ class OutlookUser {
   /// Converters to translate Outlook user settings.
   /// Each entry maps to a lambda expression used to get the matching property from the OutlookUser instance.
   /// </summary>
-  static LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>
-      _converterDictionary =
-      new LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>(() {
-    Map<UserSettingName, String? Function(OutlookUser)> results =
-        new Map<UserSettingName, Func<OutlookUser, String>>();
-    results[UserSettingName.UserDisplayName] = (u) => u._displayName;
-    results[UserSettingName.UserDN] = (u) => u._legacyDN;
-    results[UserSettingName.UserDeploymentId] = (u) => u._deploymentId;
-    results[UserSettingName.AutoDiscoverSMTPAddress] =
-        (u) => u._autodiscoverAMTPAddress;
-    return results;
-  });
+  static final LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>
+  _converterDictionary =
+      LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>(() {
+        Map<UserSettingName, String? Function(OutlookUser)> results =
+            <UserSettingName, Func<OutlookUser, String>>{};
+        results[UserSettingName.UserDisplayName] = (u) => u._displayName;
+        results[UserSettingName.UserDN] = (u) => u._legacyDN;
+        results[UserSettingName.UserDeploymentId] = (u) => u._deploymentId;
+        results[UserSettingName.AutoDiscoverSMTPAddress] = (u) =>
+            u._autodiscoverAMTPAddress;
+        return results;
+      });
 
   String? _displayName;
   String? _legacyDN;
@@ -62,7 +62,7 @@ class OutlookUser {
   /// <summary>
   /// Initializes a new instance of the <see cref="OutlookUser"/> class.
   /// </summary>
-  OutlookUser() {}
+  OutlookUser();
 
   /// <summary>
   /// Load from XML.
@@ -75,17 +75,16 @@ class OutlookUser {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.DisplayName:
-            this._displayName = await reader.ReadElementValue<String>();
+            _displayName = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.LegacyDN:
-            this._legacyDN = await reader.ReadElementValue<String>();
+            _legacyDN = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.DeploymentId:
-            this._deploymentId = await reader.ReadElementValue<String>();
+            _deploymentId = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.AutoDiscoverSMTPAddress:
-            this._autodiscoverAMTPAddress =
-                await reader.ReadElementValue<String>();
+            _autodiscoverAMTPAddress = await reader.ReadElementValue<String>();
             break;
           default:
             await reader.SkipCurrentElement();
@@ -93,7 +92,9 @@ class OutlookUser {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.User));
+      XmlNamespace.NotSpecified,
+      XmlElementNames.User,
+    ));
   }
 
   /// <summary>
@@ -101,15 +102,18 @@ class OutlookUser {
   /// </summary>
   /// <param name="requestedSettings">The requested settings.</param>
   /// <param name="response">The response.</param>
-  void ConvertToUserSettings(List<UserSettingName> requestedSettings,
-      GetUserSettingsResponse response) {
+  void ConvertToUserSettings(
+    List<UserSettingName> requestedSettings,
+    GetUserSettingsResponse response,
+  ) {
     // In English: collect converters that are contained in the requested settings.
 
-    var converterQuery = _converterDictionary.Member!.entries
-        .where((converter) => requestedSettings.contains(converter.key));
-//            var converterQuery = from converter in _converterDictionary.Member
-//                                 where requestedSettings.Contains(converter.Key)
-//                                 select converter;
+    var converterQuery = _converterDictionary.Member!.entries.where(
+      (converter) => requestedSettings.contains(converter.key),
+    );
+    //            var converterQuery = from converter in _converterDictionary.Member
+    //                                 where requestedSettings.Contains(converter.Key)
+    //                                 select converter;
 
     for (MapEntry<UserSettingName, Func<OutlookUser, String?>> kv
         in converterQuery) {

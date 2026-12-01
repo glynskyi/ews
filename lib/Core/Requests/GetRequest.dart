@@ -25,12 +25,10 @@
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart' as core;
 import 'package:ews/Core/Requests/MultiResponseServiceRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/ServiceObjectType.dart';
 
 /// <summary>
@@ -38,8 +36,10 @@ import 'package:ews/Enumerations/ServiceObjectType.dart';
 /// </summary>
 /// <typeparam name="TServiceObject">The type of the service object.</typeparam>
 /// <typeparam name="TResponse">The type of the response.</typeparam>
-abstract class GetRequest<TServiceObject extends ServiceObject,
-        TResponse extends ServiceResponse>
+abstract class GetRequest<
+  TServiceObject extends ServiceObject,
+  TResponse extends ServiceResponse
+>
     extends MultiResponseServiceRequest<TResponse> {
   core.PropertySet? _propertySet;
 
@@ -48,8 +48,7 @@ abstract class GetRequest<TServiceObject extends ServiceObject,
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetRequest(ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  GetRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -57,8 +56,8 @@ abstract class GetRequest<TServiceObject extends ServiceObject,
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.PropertySet, "PropertySet");
-    this.PropertySet!.ValidateForRequest(this, false /*summaryPropertiesOnly*/);
+    EwsUtilities.ValidateParam(PropertySet, "PropertySet");
+    PropertySet!.ValidateForRequest(this, false /*summaryPropertiesOnly*/);
   }
 
   /// <summary>
@@ -73,16 +72,16 @@ abstract class GetRequest<TServiceObject extends ServiceObject,
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this._propertySet!.WriteToXml(writer, this.GetServiceObjectType());
+    _propertySet!.WriteToXml(writer, GetServiceObjectType());
   }
 
   /// <summary>
   /// Gets or sets the property set.
   /// </summary>
   /// <value>The property set.</value>
-  core.PropertySet? get PropertySet => this._propertySet;
+  core.PropertySet? get PropertySet => _propertySet;
 
   set PropertySet(core.PropertySet? value) {
-    this._propertySet = value;
+    _propertySet = value;
   }
 }

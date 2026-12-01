@@ -42,7 +42,7 @@ class DomainSettingError {
   /// <summary>
   /// Initializes a new instance of the <see cref="DomainSettingError"/> class.
   /// </summary>
-  DomainSettingError() {}
+  DomainSettingError();
 
   /// <summary>
   /// Loads from XML.
@@ -55,36 +55,37 @@ class DomainSettingError {
       if (reader.NodeType == XmlNodeType.Element) {
         switch (reader.LocalName) {
           case XmlElementNames.ErrorCode:
-            this._errorCode =
-                await reader.ReadElementValue<AutodiscoverErrorCode>();
+            _errorCode = await reader.ReadElementValue<AutodiscoverErrorCode>();
             break;
           case XmlElementNames.ErrorMessage:
-            this._errorMessage = await reader.ReadElementValue<String>();
+            _errorMessage = await reader.ReadElementValue<String>();
             break;
           case XmlElementNames.SettingName:
-            this._settingName = await reader.ReadElementValue<String>();
+            _settingName = await reader.ReadElementValue<String>();
             break;
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.Autodiscover, XmlElementNames.DomainSettingError));
+      XmlNamespace.Autodiscover,
+      XmlElementNames.DomainSettingError,
+    ));
   }
 
   /// <summary>
   /// Gets the error code.
   /// </summary>
   /// <value>The error code.</value>
-  AutodiscoverErrorCode? get ErrorCode => this._errorCode;
+  AutodiscoverErrorCode? get ErrorCode => _errorCode;
 
   /// <summary>
   /// Gets the error message.
   /// </summary>
   /// <value>The error message.</value>
-  String? get ErrorMessage => this._errorMessage;
+  String? get ErrorMessage => _errorMessage;
 
   /// <summary>
   /// Gets the name of the setting.
   /// </summary>
   /// <value>The name of the setting.</value>
-  String? get SettingName => this._settingName;
+  String? get SettingName => _settingName;
 }

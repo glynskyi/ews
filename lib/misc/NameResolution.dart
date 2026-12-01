@@ -35,8 +35,8 @@ import 'package:ews/misc/NameResolutionCollection.dart';
 /// Represents a suggested name resolution.
 /// </summary>
 class NameResolution {
-  NameResolutionCollection _owner;
-  EmailAddress _mailbox = new EmailAddress();
+  final NameResolutionCollection _owner;
+  final EmailAddress _mailbox = EmailAddress();
   items.Contact? _contact;
 
   /// <summary>
@@ -51,41 +51,52 @@ class NameResolution {
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Resolution);
+      XmlNamespace.Types,
+      XmlElementNames.Resolution,
+    );
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Mailbox);
-    await this._mailbox.LoadFromXml(reader, XmlElementNames.Mailbox);
+      XmlNamespace.Types,
+      XmlElementNames.Mailbox,
+    );
+    await _mailbox.LoadFromXml(reader, XmlElementNames.Mailbox);
 
     await reader.Read();
     if (reader.IsStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Contact)) {
-      this._contact = new items.Contact(this._owner.Session!);
+      XmlNamespace.Types,
+      XmlElementNames.Contact,
+    )) {
+      _contact = items.Contact(_owner.Session!);
 
       // Contacts returned by ResolveNames should behave like Contact.Load with FirstClassPropertySet specified.
-      await this._contact!.LoadFromXmlWithPropertySet(
-          reader,
-          true,
-          /* clearPropertyBag */
-          PropertySet.FirstClassProperties,
-          false); /* summaryPropertiesOnly */
+      await _contact!.LoadFromXmlWithPropertySet(
+        reader,
+        true,
+        /* clearPropertyBag */
+        PropertySet.FirstClassProperties,
+        false,
+      ); /* summaryPropertiesOnly */
 
       await reader.ReadEndElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Resolution);
+        XmlNamespace.Types,
+        XmlElementNames.Resolution,
+      );
     } else {
       reader.EnsureCurrentNodeIsEndElement(
-          XmlNamespace.Types, XmlElementNames.Resolution);
+        XmlNamespace.Types,
+        XmlElementNames.Resolution,
+      );
     }
   }
 
   /// <summary>
   /// Gets the mailbox of the suggested resolved name.
   /// </summary>
-  EmailAddress get Mailbox => this._mailbox;
+  EmailAddress get Mailbox => _mailbox;
 
   /// <summary>
   /// Gets the contact information of the suggested resolved name. This property is only available when
   /// ResolveName is called with returnContactDetails = true.
   /// </summary>
-  items.Contact? get Contact => this._contact;
+  items.Contact? get Contact => _contact;
 }

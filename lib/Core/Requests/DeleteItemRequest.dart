@@ -33,7 +33,6 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/AffectedTaskOccurrence.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/SendCancellationsMode.dart' as enumerations;
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceVersionException.dart';
 import 'package:ews/misc/ItemIdWrapperList.dart';
@@ -42,7 +41,7 @@ import 'package:ews/misc/ItemIdWrapperList.dart';
 /// Represents a DeleteItem request.
 /// </summary>
 class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
-  ItemIdWrapperList _itemIds = new ItemIdWrapperList();
+  final ItemIdWrapperList _itemIds = ItemIdWrapperList();
 
   enumerations.AffectedTaskOccurrence? _affectedTaskOccurrences;
 
@@ -53,9 +52,7 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  DeleteItemRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  DeleteItemRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -63,12 +60,12 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParam(this.ItemIds, "ItemIds");
+    EwsUtilities.ValidateParam(ItemIds, "ItemIds");
 
-    if (this.SuppressReadReceipts &&
-        this.Service.RequestedServerVersion.index <
+    if (SuppressReadReceipts &&
+        Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index) {
-      throw new ServiceVersionException("""string.Format(
+      throw ServiceVersionException("""string.Format(
                         Strings.ParameterIncompatibleWithRequestVersion,
                         "SuppressReadReceipts",
                         ExchangeVersion.Exchange2013)""");
@@ -81,7 +78,7 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this._itemIds.Count;
+    return _itemIds.Count;
   }
 
   /// <summary>
@@ -92,8 +89,10 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new ServiceResponse();
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return ServiceResponse();
   }
 
   /// <summary>
@@ -131,17 +130,21 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
     super.WriteAttributesToXml(writer);
 
-    if (this.AffectedTaskOccurrences != null) {
-      writer.WriteAttributeValue(XmlAttributeNames.AffectedTaskOccurrences,
-          this.AffectedTaskOccurrences);
+    if (AffectedTaskOccurrences != null) {
+      writer.WriteAttributeValue(
+        XmlAttributeNames.AffectedTaskOccurrences,
+        AffectedTaskOccurrences,
+      );
     }
 
-    if (this.SendCancellationsMode != null) {
-      writer.WriteAttributeValue(XmlAttributeNames.SendMeetingCancellations,
-          this.SendCancellationsMode);
+    if (SendCancellationsMode != null) {
+      writer.WriteAttributeValue(
+        XmlAttributeNames.SendMeetingCancellations,
+        SendCancellationsMode,
+      );
     }
 
-    if (this.SuppressReadReceipts) {
+    if (SuppressReadReceipts) {
       writer.WriteAttributeValue(XmlAttributeNames.SuppressReadReceipts, true);
     }
   }
@@ -152,9 +155,7 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    this
-        ._itemIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.ItemIds);
+    _itemIds.WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.ItemIds);
   }
 
   /// <summary>
@@ -170,17 +171,17 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// Gets the item ids.
   /// </summary>
   /// <value>The item ids.</value>
-  ItemIdWrapperList get ItemIds => this._itemIds;
+  ItemIdWrapperList get ItemIds => _itemIds;
 
   /// <summary>
   /// Gets or sets the affected task occurrences.
   /// </summary>
   /// <value>The affected task occurrences.</value>
   enumerations.AffectedTaskOccurrence? get AffectedTaskOccurrences =>
-      this._affectedTaskOccurrences;
+      _affectedTaskOccurrences;
 
   set AffectedTaskOccurrences(enumerations.AffectedTaskOccurrence? value) {
-    this._affectedTaskOccurrences = value;
+    _affectedTaskOccurrences = value;
   }
 
   /// <summary>
@@ -188,10 +189,10 @@ class DeleteItemRequest extends DeleteRequest<ServiceResponse> {
   /// </summary>
   /// <value>The send cancellations.</value>
   enumerations.SendCancellationsMode? get SendCancellationsMode =>
-      this._sendCancellationsMode;
+      _sendCancellationsMode;
 
   set SendCancellationsMode(enumerations.SendCancellationsMode? value) {
-    this._sendCancellationsMode = value;
+    _sendCancellationsMode = value;
   }
 
   /// <summary>

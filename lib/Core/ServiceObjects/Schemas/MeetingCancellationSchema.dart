@@ -35,14 +35,14 @@ class MeetingCancellationSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the Start property.
   /// </summary>
-// static PropertyDefinition Start =
-//            AppointmentSchema.Start;
+  // static PropertyDefinition Start =
+  //            AppointmentSchema.Start;
 
   /// <summary>
   /// Defines the End property.
   /// </summary>
-// static PropertyDefinition End =
-//            AppointmentSchema.End;
+  // static PropertyDefinition End =
+  //            AppointmentSchema.End;
 
   /// <summary>
   /// Defines the Location property.
@@ -66,7 +66,7 @@ class MeetingCancellationSchema extends MeetingMessageSchema {
       AppointmentSchema.EnhancedLocation;
 
   // This must be after the declaration of property definitions
-  static MeetingCancellationSchema Instance = new MeetingCancellationSchema();
+  static MeetingCancellationSchema Instance = MeetingCancellationSchema();
 
   /// <summary>
   /// Registers properties.
@@ -78,16 +78,16 @@ class MeetingCancellationSchema extends MeetingMessageSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-//            this.RegisterProperty(Start);
-//            this.RegisterProperty(End);
-    this.RegisterProperty(Location);
-    this.RegisterProperty(Recurrence);
-    this.RegisterProperty(AppointmentType);
-    this.RegisterProperty(EnhancedLocation);
+    //            this.RegisterProperty(Start);
+    //            this.RegisterProperty(End);
+    RegisterProperty(Location);
+    RegisterProperty(Recurrence);
+    RegisterProperty(AppointmentType);
+    RegisterProperty(EnhancedLocation);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingMessageSchema"/> class.
   /// </summary>
-  MeetingCancellationSchema() : super() {}
+  MeetingCancellationSchema() : super();
 }

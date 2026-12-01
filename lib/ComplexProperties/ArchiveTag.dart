@@ -34,7 +34,7 @@ class ArchiveTag extends RetentionTagBase {
   /// <summary>
   /// Initializes a new instance of the <see cref="ArchiveTag"/> class.
   /// </summary>
-  ArchiveTag() : super(XmlElementNames.ArchiveTag) {}
+  ArchiveTag() : super(XmlElementNames.ArchiveTag);
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ArchiveTag"/> class.
@@ -42,8 +42,8 @@ class ArchiveTag extends RetentionTagBase {
   /// <param name="isExplicit">Is explicit.</param>
   /// <param name="retentionId">Retention id.</param>
   ArchiveTag.withExplicitAndRetentionId(bool isExplicit, Uuid retentionId)
-      : super(XmlElementNames.ArchiveTag) {
-    this.IsExplicit = isExplicit;
-    this.RetentionId = retentionId;
+    : super(XmlElementNames.ArchiveTag) {
+    IsExplicit = isExplicit;
+    RetentionId = retentionId;
   }
 }

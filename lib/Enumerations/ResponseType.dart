@@ -55,5 +55,5 @@ enum MeetingResponseType {
   /// <summary>
   /// No response was received for the meeting.
   /// </summary>
-  NoResponseReceived
+  NoResponseReceived,
 }

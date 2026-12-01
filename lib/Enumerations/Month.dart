@@ -85,5 +85,5 @@ enum Month {
   /// <summary>
   /// December.
   /// </summary>
-  December
+  December,
 }

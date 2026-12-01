@@ -14,7 +14,9 @@ class EwsHttpWebRequestFactory implements IEwsHttpWebRequestFactory {
 
   @override
   IEwsHttpWebRequest CreateRequestWithExchangeServiceAndUrl(
-      ExchangeServiceBase exchangeService, Uri url) {
+    ExchangeServiceBase exchangeService,
+    Uri url,
+  ) {
     return EwsHttpWebRequest()
       ..Credentials = exchangeService.Credentials
       ..RequestUri = url;
@@ -27,6 +29,6 @@ class EwsHttpWebRequestFactory implements IEwsHttpWebRequestFactory {
 
   @override
   IEwsHttpWebResponse CreateExceptionResponse(WebException e) {
-    return new EwsHttpWebExceptionResponse(e);
+    return EwsHttpWebExceptionResponse(e);
   }
 }

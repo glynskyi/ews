@@ -38,27 +38,26 @@ class ImAddressEntry extends DictionaryEntryProperty<ImAddressKey> {
   /// <summary>
   /// Initializes a new instance of the <see cref="ImAddressEntry"/> class.
   /// </summary>
-  ImAddressEntry() : super() {}
+  ImAddressEntry() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ImAddressEntry"/> class.
   /// </summary>
   /// <param name="key">The key.</param>
   /// <param name="imAddress">The im address.</param>
-  ImAddressEntry.withKey(ImAddressKey key, String imAddress)
-      : super.withKey(key) {
-    this._imAddress = imAddress;
+  ImAddressEntry.withKey(super.key, String imAddress) : super.withKey() {
+    _imAddress = imAddress;
   }
 
   /// <summary>
   /// Gets or sets the Instant Messaging address of the entry.
   /// </summary>
-  String? get ImAddress => this._imAddress;
+  String? get ImAddress => _imAddress;
 
   set ImAddress(String? value) {
-    if (this.CanSetFieldValue(this._imAddress, value)) {
-      this._imAddress = value;
-      this.Changed();
+    if (CanSetFieldValue(_imAddress, value)) {
+      _imAddress = value;
+      Changed();
     }
   }
 
@@ -68,7 +67,7 @@ class ImAddressEntry extends DictionaryEntryProperty<ImAddressKey> {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this._imAddress = await reader.ReadValue();
+    _imAddress = await reader.ReadValue();
   }
 
   /// <summary>
@@ -77,6 +76,6 @@ class ImAddressEntry extends DictionaryEntryProperty<ImAddressKey> {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    writer.WriteValue(this.ImAddress, XmlElementNames.ImAddress);
+    writer.WriteValue(ImAddress, XmlElementNames.ImAddress);
   }
 }

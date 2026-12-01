@@ -32,7 +32,6 @@ import 'package:ews/Core/Responses/DeleteAttachmentResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 
 /// <summary>
@@ -40,16 +39,14 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 /// </summary>
 class DeleteAttachmentRequest
     extends MultiResponseServiceRequest<DeleteAttachmentResponse> {
-  List<Attachment?> _attachments = <Attachment?>[];
+  final List<Attachment?> _attachments = <Attachment?>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="DeleteAttachmentRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  DeleteAttachmentRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode);
+  DeleteAttachmentRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -57,9 +54,9 @@ class DeleteAttachmentRequest
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParamCollection(this.Attachments, "Attachments");
-    for (int i = 0; i < this.Attachments.length; i++) {
-      EwsUtilities.ValidateParam(this.Attachments[i]!.Id, "Attachment[$i].Id");
+    EwsUtilities.ValidateParamCollection(Attachments, "Attachments");
+    for (int i = 0; i < Attachments.length; i++) {
+      EwsUtilities.ValidateParam(Attachments[i]!.Id, "Attachment[$i].Id");
     }
   }
 
@@ -71,8 +68,10 @@ class DeleteAttachmentRequest
   /// <returns>Service object.</returns>
   @override
   DeleteAttachmentResponse CreateServiceResponse(
-      ExchangeService service, int responseIndex) {
-    return new DeleteAttachmentResponse(this.Attachments[responseIndex]);
+    ExchangeService service,
+    int responseIndex,
+  ) {
+    return DeleteAttachmentResponse(Attachments[responseIndex]);
   }
 
   /// <summary>
@@ -81,7 +80,7 @@ class DeleteAttachmentRequest
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.Attachments.length;
+    return Attachments.length;
   }
 
   /// <summary>
@@ -118,11 +117,15 @@ class DeleteAttachmentRequest
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.AttachmentIds);
+      XmlNamespace.Messages,
+      XmlElementNames.AttachmentIds,
+    );
 
-    for (Attachment? attachment in this.Attachments) {
+    for (Attachment? attachment in Attachments) {
       writer.WriteStartElement(
-          XmlNamespace.Types, XmlElementNames.AttachmentId);
+        XmlNamespace.Types,
+        XmlElementNames.AttachmentId,
+      );
       writer.WriteAttributeValue(XmlAttributeNames.Id, attachment!.Id);
       writer.WriteEndElement();
     }
@@ -143,5 +146,5 @@ class DeleteAttachmentRequest
   /// Gets the attachments.
   /// </summary>
   /// <value>The attachments.</value>
-  List<Attachment?> get Attachments => this._attachments;
+  List<Attachment?> get Attachments => _attachments;
 }

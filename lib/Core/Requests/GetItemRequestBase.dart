@@ -25,13 +25,11 @@
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/GetRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/ServiceObjectType.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/ItemIdWrapperList.dart';
@@ -42,16 +40,14 @@ import 'package:ews/misc/ItemIdWrapperList.dart';
 /// <typeparam name="TResponse">The type of ServiceResponse.</typeparam>
 abstract class GetItemRequestBase<TResponse extends ServiceResponse>
     extends GetRequest<Item, TResponse> {
-  ItemIdWrapperList _itemIds = new ItemIdWrapperList();
+  final ItemIdWrapperList _itemIds = ItemIdWrapperList();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GetItemRequestBase&lt;TResponse&gt;"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetItemRequestBase(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  GetItemRequestBase(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -59,7 +55,7 @@ abstract class GetItemRequestBase<TResponse extends ServiceResponse>
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParamCollection(this.ItemIds, "ItemIds");
+    EwsUtilities.ValidateParamCollection(ItemIds, "ItemIds");
   }
 
   /// <summary>
@@ -68,7 +64,7 @@ abstract class GetItemRequestBase<TResponse extends ServiceResponse>
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.ItemIds.Count;
+    return ItemIds.Count;
   }
 
   /// <summary>
@@ -88,9 +84,7 @@ abstract class GetItemRequestBase<TResponse extends ServiceResponse>
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    this
-        .ItemIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.ItemIds);
+    ItemIds.WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.ItemIds);
   }
 
   /// <summary>
@@ -133,7 +127,7 @@ abstract class GetItemRequestBase<TResponse extends ServiceResponse>
   /// Gets the item ids.
   /// </summary>
   /// <value>The item ids.</value>
-  ItemIdWrapperList get ItemIds => this._itemIds;
+  ItemIdWrapperList get ItemIds => _itemIds;
 
   /// <summary>
   /// Gets a value indicating whether the TimeZoneContext SOAP header should be emitted.
@@ -141,14 +135,14 @@ abstract class GetItemRequestBase<TResponse extends ServiceResponse>
   /// <value>
   ///     <c>true</c> if the time zone should be emitted; otherwise, <c>false</c>.
   /// </value>
-//@override
-//        bool EmitTimeZoneHeader
-//        {
-//            get
-//            {
-//                // currently we do not emit "ItemResponseShapeType.IncludeMimeContent".
-//                //
-//                return this.PropertySet.Contains(ItemSchema.MimeContent);
-//            }
-//        }
+  //@override
+  //        bool EmitTimeZoneHeader
+  //        {
+  //            get
+  //            {
+  //                // currently we do not emit "ItemResponseShapeType.IncludeMimeContent".
+  //                //
+  //                return this.PropertySet.Contains(ItemSchema.MimeContent);
+  //            }
+  //        }
 }

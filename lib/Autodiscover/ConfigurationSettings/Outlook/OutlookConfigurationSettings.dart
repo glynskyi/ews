@@ -44,14 +44,14 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <summary>
   /// All user settings that are available from the Outlook provider.
   /// </summary>
-  static LazyMember<List<UserSettingName>> _allOutlookProviderSettings =
-      new LazyMember<List<UserSettingName>>(() {
-    List<UserSettingName> results = <UserSettingName>[];
-    results.addAll(OutlookUser.AvailableUserSettings);
-    results.addAll(OutlookProtocol.AvailableUserSettings!);
-    results.add(UserSettingName.AlternateMailboxes);
-    return results;
-  });
+  static final LazyMember<List<UserSettingName>> _allOutlookProviderSettings =
+      LazyMember<List<UserSettingName>>(() {
+        List<UserSettingName> results = <UserSettingName>[];
+        results.addAll(OutlookUser.AvailableUserSettings);
+        results.addAll(OutlookProtocol.AvailableUserSettings!);
+        results.add(UserSettingName.AlternateMailboxes);
+        return results;
+      });
 
   late OutlookUser _user;
   OutlookAccount? _account;
@@ -60,8 +60,8 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// Initializes a new instance of the <see cref="OutlookConfigurationSettings"/> class.
   /// </summary>
   OutlookConfigurationSettings() {
-    this._user = new OutlookUser();
-    this._account = new OutlookAccount();
+    _user = OutlookUser();
+    _account = OutlookAccount();
   }
 
   /// <summary>
@@ -89,7 +89,7 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <param name="redirectUrl">The redirect URL.</param>
   @override
   void MakeRedirectionResponse(Uri redirectUrl) {
-    this._account = new OutlookAccount()
+    _account = OutlookAccount()
       ..RedirectTarget = redirectUrl.toString()
       ..ResponseType = AutodiscoverResponseType.RedirectUrl;
   }
@@ -104,10 +104,10 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
     if (!await super.TryReadCurrentXmlElement(reader)) {
       switch (reader.LocalName) {
         case XmlElementNames.User:
-          await this._user.LoadFromXml(reader);
+          await _user.LoadFromXml(reader);
           return true;
         case XmlElementNames.Account:
-          await this._account!.LoadFromXml(reader);
+          await _account!.LoadFromXml(reader);
           return true;
         default:
           await reader.SkipCurrentElement();
@@ -126,21 +126,23 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <returns>GetUserSettingsResponse</returns>
   @override
   GetUserSettingsResponse ConvertSettings(
-      String smtpAddress, List<UserSettingName> requestedSettings) {
-    GetUserSettingsResponse response = new GetUserSettingsResponse();
+    String smtpAddress,
+    List<UserSettingName> requestedSettings,
+  ) {
+    GetUserSettingsResponse response = GetUserSettingsResponse();
     response.SmtpAddress = smtpAddress;
 
     if (this.Error != null) {
       response.ErrorCode = AutodiscoverErrorCode.InternalServerError;
       response.ErrorMessage = this.Error!.Message;
     } else {
-      switch (this.ResponseType) {
+      switch (ResponseType) {
         case AutodiscoverResponseType.Success:
           response.ErrorCode = AutodiscoverErrorCode.NoError;
           response.ErrorMessage = "";
-          this._user.ConvertToUserSettings(requestedSettings, response);
-          this._account!.ConvertToUserSettings(requestedSettings, response);
-          this._ReportUnsupportedSettings(requestedSettings, response);
+          _user.ConvertToUserSettings(requestedSettings, response);
+          _account!.ConvertToUserSettings(requestedSettings, response);
+          _ReportUnsupportedSettings(requestedSettings, response);
           break;
         case AutodiscoverResponseType.Error:
           response.ErrorCode = AutodiscoverErrorCode.InternalServerError;
@@ -149,18 +151,19 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
         case AutodiscoverResponseType.RedirectAddress:
           response.ErrorCode = AutodiscoverErrorCode.RedirectAddress;
           response.ErrorMessage = "";
-          response.RedirectTarget = this.RedirectTarget;
+          response.RedirectTarget = RedirectTarget;
           break;
         case AutodiscoverResponseType.RedirectUrl:
           response.ErrorCode = AutodiscoverErrorCode.RedirectUrl;
           response.ErrorMessage = "";
-          response.RedirectTarget = this.RedirectTarget;
+          response.RedirectTarget = RedirectTarget;
           break;
         default:
           EwsUtilities.Assert(
-              false,
-              "OutlookConfigurationSettings.ConvertSettings",
-              "An unexpected error has occured. This code path should never be reached.");
+            false,
+            "OutlookConfigurationSettings.ConvertSettings",
+            "An unexpected error has occured. This code path should never be reached.",
+          );
           break;
       }
     }
@@ -172,19 +175,22 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// </summary>
   /// <param name="requestedSettings">The requested settings.</param>
   /// <param name="response">The response.</param>
-  void _ReportUnsupportedSettings(List<UserSettingName> requestedSettings,
-      GetUserSettingsResponse response) {
+  void _ReportUnsupportedSettings(
+    List<UserSettingName> requestedSettings,
+    GetUserSettingsResponse response,
+  ) {
     // In English: find settings listed in requestedSettings that are not supported by the Legacy provider.
     Iterable<UserSettingName> invalidSettingQuery = requestedSettings.where(
-        (setting) =>
-            !OutlookConfigurationSettings.IsAvailableUserSetting(setting));
-//          Iterable<UserSettingName> invalidSettingQuery = from setting in requestedSettings
-//                                                               where
-//                                                               select setting;
+      (setting) =>
+          !OutlookConfigurationSettings.IsAvailableUserSetting(setting),
+    );
+    //          Iterable<UserSettingName> invalidSettingQuery = from setting in requestedSettings
+    //                                                               where
+    //                                                               select setting;
 
     // Add any unsupported settings to the UserSettingsError collection.
     for (UserSettingName invalidSetting in invalidSettingQuery) {
-      UserSettingError settingError = new UserSettingError()
+      UserSettingError settingError = UserSettingError()
         ..ErrorCode = AutodiscoverErrorCode.InvalidSetting
         ..SettingName = invalidSetting.toString()
         ..ErrorMessage =
@@ -199,8 +205,8 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <value>The type of the response.</value>
   @override
   AutodiscoverResponseType? get ResponseType {
-    if (this._account != null) {
-      return this._account!.ResponseType;
+    if (_account != null) {
+      return _account!.ResponseType;
     } else {
       return AutodiscoverResponseType.Error;
     }
@@ -210,5 +216,5 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// Gets the redirect target.
   /// </summary>
   @override
-  String? get RedirectTarget => this._account!.RedirectTarget;
+  String? get RedirectTarget => _account!.RedirectTarget;
 }

@@ -28,7 +28,7 @@
 /// </summary>
 /// <typeparam name="T">Wrapped lazy member type</typeparam>
 /// <returns>Newly instantiated and initialized member</returns>
-typedef T InitializeLazyMember<T>();
+typedef InitializeLazyMember<T> = T Function();
 
 /// <summary>
 /// Wrapper class for lazy members.  Does lazy initialization of member on first access.
@@ -50,17 +50,17 @@ class LazyMember<T> {
   /// <param name="initializationDelegate">The initialization delegate to call for the item on first access
   /// </param>
   LazyMember(InitializeLazyMember<T> initializationDelegate) {
-    this._initializationDelegate = initializationDelegate;
+    _initializationDelegate = initializationDelegate;
   }
 
   /// <summary>
   /// Public accessor for the lazy member.  Lazy initializes the member on first access
   /// </summary>
   T? get Member {
-    if (!this._initialized) {
-      this._lazyMember = this._initializationDelegate();
-      this._initialized = true;
+    if (!_initialized) {
+      _lazyMember = _initializationDelegate();
+      _initialized = true;
     }
-    return this._lazyMember;
+    return _lazyMember;
   }
 }

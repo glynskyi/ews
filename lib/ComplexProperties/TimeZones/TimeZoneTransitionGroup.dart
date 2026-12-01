@@ -47,28 +47,28 @@ class CustomTimeZoneCreateParams {
   /// <summary>
   /// Initializes a new instance of the <see cref="CustomTimeZoneCreateParams"/> class.
   /// </summary>
-  CustomTimeZoneCreateParams() {}
+  CustomTimeZoneCreateParams();
 
   /// <summary>
   /// Gets or sets the base offset to UTC.
   /// </summary>
-  TimeSpan? get BaseOffsetToUtc => this._baseOffsetToUtc;
+  TimeSpan? get BaseOffsetToUtc => _baseOffsetToUtc;
 
-  set BaseOffsetToUtc(TimeSpan? value) => this._baseOffsetToUtc = value;
+  set BaseOffsetToUtc(TimeSpan? value) => _baseOffsetToUtc = value;
 
   /// <summary>
   /// Gets or sets the display name of the standard period.
   /// </summary>
-  String? get StandardDisplayName => this._standardDisplayName;
+  String? get StandardDisplayName => _standardDisplayName;
 
-  set StandardDisplayName(String? value) => this._standardDisplayName = value;
+  set StandardDisplayName(String? value) => _standardDisplayName = value;
 
   /// <summary>
   /// Gets or sets the display name of the daylight period.
   /// </summary>
-  String? get DaylightDisplayName => this._standardDisplayName;
+  String? get DaylightDisplayName => _standardDisplayName;
 
-  set DaylightDisplayName(String? value) => this._standardDisplayName = value;
+  set DaylightDisplayName(String? value) => _standardDisplayName = value;
 
   /// <summary>
   /// Gets a value indicating whether the custom time zone should have a daylight period.
@@ -77,14 +77,15 @@ class CustomTimeZoneCreateParams {
   ///     <c>true</c> if the custom time zone should have a daylight period; otherwise, <c>false</c>.
   /// </value>
   bool get HasDaylightPeriod =>
-      !StringUtils.IsNullOrEmpty(this._daylightDisplayName);
+      !StringUtils.IsNullOrEmpty(_daylightDisplayName);
 }
 
 /// <summary>
 /// Represents a group of time zone period transitions.
 /// </summary>
 class TimeZoneTransitionGroup extends ComplexProperty {
-  /* private */ TimeZoneDefinition? timeZoneDefinition;
+  /* private */
+  TimeZoneDefinition? timeZoneDefinition;
 
   /* private */
   String? id;
@@ -103,7 +104,7 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /// <param name="reader">The reader.</param>
   Future<void> LoadFromXmlElementName(EwsServiceXmlReader reader) async {
-    await this.LoadFromXml(reader, XmlElementNames.TransitionsGroup);
+    await LoadFromXml(reader, XmlElementNames.TransitionsGroup);
   }
 
   /// <summary>
@@ -111,7 +112,7 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXmlElementName(EwsServiceXmlWriter writer) {
-    this.WriteToXml(writer, XmlElementNames.TransitionsGroup);
+    WriteToXml(writer, XmlElementNames.TransitionsGroup);
   }
 
   /// <summary>
@@ -120,7 +121,7 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.id = reader.ReadAttributeValue(XmlAttributeNames.Id);
+    id = reader.ReadAttributeValue(XmlAttributeNames.Id);
   }
 
   /// <summary>
@@ -129,7 +130,7 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.Id, this.id);
+    writer.WriteAttributeValue(XmlAttributeNames.Id, id);
   }
 
   /// <summary>
@@ -141,17 +142,20 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
     reader.EnsureCurrentNodeIsStartElement();
 
-    TimeZoneTransition transition =
-        TimeZoneTransition.Create(this.timeZoneDefinition, reader.LocalName);
+    TimeZoneTransition transition = TimeZoneTransition.Create(
+      timeZoneDefinition,
+      reader.LocalName,
+    );
 
     await transition.LoadFromXmlElementName(reader);
 
     EwsUtilities.Assert(
-        transition.TargetPeriod != null,
-        "TimeZoneTransitionGroup.TryReadElementFromXml",
-        "The transition's target period is null.");
+      transition.TargetPeriod != null,
+      "TimeZoneTransitionGroup.TryReadElementFromXml",
+      "The transition's target period is null.",
+    );
 
-    this.transitions.add(transition);
+    transitions.add(transition);
 
     return true;
   }
@@ -162,102 +166,107 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    for (TimeZoneTransition transition in this.transitions) {
+    for (TimeZoneTransition transition in transitions) {
       transition.WriteToXmlElementName(writer);
     }
   }
 
-//        /// <summary>
-//        /// Initializes this transition group based on the specified asjustment rule.
-//        /// </summary>
-//        /// <param name="adjustmentRule">The adjustment rule to initialize from.</param>
-//        /// <param name="standardPeriod">A reference to the pre-created standard period.</param>
-//        void InitializeFromAdjustmentRule(TimeZoneInfo.AdjustmentRule adjustmentRule, TimeZonePeriod standardPeriod)
-//        {
-//            if (adjustmentRule.DaylightDelta.TotalSeconds == 0)
-//            {
-//                // If the time zone info doesn't support Daylight Saving Time, we just need to
-//                // create one transition to one group with one transition to the standard period.
-//                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
-//                standardPeriodToSet.Id = string.Format(
-//                    "{0}/{1}",
-//                    standardPeriod.Id,
-//                    adjustmentRule.DateStart.Year);
-//                standardPeriodToSet.Name = standardPeriod.Name;
-//                standardPeriodToSet.Bias = standardPeriod.Bias;
-//                this.timeZoneDefinition.Periods.Add(standardPeriodToSet.Id, standardPeriodToSet);
-//
-//                this.transitionToStandard = new TimeZoneTransition(this.timeZoneDefinition, standardPeriodToSet);
-//                this.transitions.Add(this.transitionToStandard);
-//            }
-//            else
-//            {
-//                TimeZonePeriod daylightPeriod = new TimeZonePeriod();
-//
-//                // Generate an Id of the form "Daylight/2008"
-//                daylightPeriod.Id = string.Format(
-//                    "{0}/{1}",
-//                    TimeZonePeriod.DaylightPeriodId,
-//                    adjustmentRule.DateStart.Year);
-//                daylightPeriod.Name = TimeZonePeriod.DaylightPeriodName;
-//                daylightPeriod.Bias = standardPeriod.Bias - adjustmentRule.DaylightDelta;
-//
-//                this.timeZoneDefinition.Periods.Add(daylightPeriod.Id, daylightPeriod);
-//
-//                this.transitionToDaylight = TimeZoneTransition.CreateTimeZoneTransition(
-//                    this.timeZoneDefinition,
-//                    daylightPeriod,
-//                    adjustmentRule.DaylightTransitionStart);
-//
-//                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
-//                standardPeriodToSet.Id =
-//                    "${standardPeriod.Id}/${adjustmentRule.DateStart.Year}";
-//                standardPeriodToSet.Name = standardPeriod.Name;
-//                standardPeriodToSet.Bias = standardPeriod.Bias;
-//                this.timeZoneDefinition.Periods[standardPeriodToSet.Id] = standardPeriodToSet;
-//
-//                this.transitionToStandard = TimeZoneTransition.CreateTimeZoneTransition(
-//                    this.timeZoneDefinition,
-//                    standardPeriodToSet,
-//                    adjustmentRule.DaylightTransitionEnd);
-//
-//                this.transitions.add(this.transitionToDaylight);
-//                this.transitions.add(this.transitionToStandard);
-//            }
-//        }
+  //        /// <summary>
+  //        /// Initializes this transition group based on the specified asjustment rule.
+  //        /// </summary>
+  //        /// <param name="adjustmentRule">The adjustment rule to initialize from.</param>
+  //        /// <param name="standardPeriod">A reference to the pre-created standard period.</param>
+  //        void InitializeFromAdjustmentRule(TimeZoneInfo.AdjustmentRule adjustmentRule, TimeZonePeriod standardPeriod)
+  //        {
+  //            if (adjustmentRule.DaylightDelta.TotalSeconds == 0)
+  //            {
+  //                // If the time zone info doesn't support Daylight Saving Time, we just need to
+  //                // create one transition to one group with one transition to the standard period.
+  //                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
+  //                standardPeriodToSet.Id = string.Format(
+  //                    "{0}/{1}",
+  //                    standardPeriod.Id,
+  //                    adjustmentRule.DateStart.Year);
+  //                standardPeriodToSet.Name = standardPeriod.Name;
+  //                standardPeriodToSet.Bias = standardPeriod.Bias;
+  //                this.timeZoneDefinition.Periods.Add(standardPeriodToSet.Id, standardPeriodToSet);
+  //
+  //                this.transitionToStandard = new TimeZoneTransition(this.timeZoneDefinition, standardPeriodToSet);
+  //                this.transitions.Add(this.transitionToStandard);
+  //            }
+  //            else
+  //            {
+  //                TimeZonePeriod daylightPeriod = new TimeZonePeriod();
+  //
+  //                // Generate an Id of the form "Daylight/2008"
+  //                daylightPeriod.Id = string.Format(
+  //                    "{0}/{1}",
+  //                    TimeZonePeriod.DaylightPeriodId,
+  //                    adjustmentRule.DateStart.Year);
+  //                daylightPeriod.Name = TimeZonePeriod.DaylightPeriodName;
+  //                daylightPeriod.Bias = standardPeriod.Bias - adjustmentRule.DaylightDelta;
+  //
+  //                this.timeZoneDefinition.Periods.Add(daylightPeriod.Id, daylightPeriod);
+  //
+  //                this.transitionToDaylight = TimeZoneTransition.CreateTimeZoneTransition(
+  //                    this.timeZoneDefinition,
+  //                    daylightPeriod,
+  //                    adjustmentRule.DaylightTransitionStart);
+  //
+  //                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
+  //                standardPeriodToSet.Id =
+  //                    "${standardPeriod.Id}/${adjustmentRule.DateStart.Year}";
+  //                standardPeriodToSet.Name = standardPeriod.Name;
+  //                standardPeriodToSet.Bias = standardPeriod.Bias;
+  //                this.timeZoneDefinition.Periods[standardPeriodToSet.Id] = standardPeriodToSet;
+  //
+  //                this.transitionToStandard = TimeZoneTransition.CreateTimeZoneTransition(
+  //                    this.timeZoneDefinition,
+  //                    standardPeriodToSet,
+  //                    adjustmentRule.DaylightTransitionEnd);
+  //
+  //                this.transitions.add(this.transitionToDaylight);
+  //                this.transitions.add(this.transitionToStandard);
+  //            }
+  //        }
 
   /// <summary>
   /// Validates this transition group.
   /// </summary>
+  @override
   void Validate() {
     // There must be exactly one or two transitions in the group.
-    if (this.transitions.length < 1 || this.transitions.length > 2) {
-      throw new ServiceLocalException(
-          "Strings.InvalidOrUnsupportedTimeZoneDefinition");
+    if (transitions.isEmpty || transitions.length > 2) {
+      throw ServiceLocalException(
+        "Strings.InvalidOrUnsupportedTimeZoneDefinition",
+      );
     }
 
     // If there is only one transition, it must be of type TimeZoneTransition
-    if (this.transitions.length == 1 &&
-        !(this.transitions[0].runtimeType == TimeZoneTransition)) {
-      throw new ServiceLocalException(
-          "Strings.InvalidOrUnsupportedTimeZoneDefinition");
+    if (transitions.length == 1 &&
+        !(transitions[0].runtimeType == TimeZoneTransition)) {
+      throw ServiceLocalException(
+        "Strings.InvalidOrUnsupportedTimeZoneDefinition",
+      );
     }
 
     // If there are two transitions, none of them should be of type TimeZoneTransition
-    if (this.transitions.length == 2) {
-      for (TimeZoneTransition transition in this.transitions) {
+    if (transitions.length == 2) {
+      for (TimeZoneTransition transition in transitions) {
         if (transition.runtimeType == TimeZoneTransition) {
-          throw new ServiceLocalException(
-              "Strings.InvalidOrUnsupportedTimeZoneDefinition");
+          throw ServiceLocalException(
+            "Strings.InvalidOrUnsupportedTimeZoneDefinition",
+          );
         }
       }
     }
 
     // All the transitions in the group must be to a period.
-    for (TimeZoneTransition transition in this.transitions) {
+    for (TimeZoneTransition transition in transitions) {
       if (transition.TargetPeriod == null) {
-        throw new ServiceLocalException(
-            "Strings.InvalidOrUnsupportedTimeZoneDefinition");
+        throw ServiceLocalException(
+          "Strings.InvalidOrUnsupportedTimeZoneDefinition",
+        );
       }
     }
   }
@@ -266,7 +275,7 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// Gets a value indicating whether this group contains a transition to the Daylight period.
   /// </summary>
   /// <value><c>true</c> if this group contains a transition to daylight; otherwise, <c>false</c>.</value>
-  bool get SupportsDaylight => this.transitions.length == 2;
+  bool get SupportsDaylight => transitions.length == 2;
 
   /// <summary>
   /// Initializes the /* private */ members holding references to the transitions to the Daylight
@@ -274,21 +283,22 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /* private */
   void InitializeTransitions() {
-    if (this.transitionToStandard == null) {
-      for (TimeZoneTransition transition in this.transitions) {
+    if (transitionToStandard == null) {
+      for (TimeZoneTransition transition in transitions) {
         if (transition.TargetPeriod!.IsStandardPeriod ||
-            (this.transitions.length == 1)) {
-          this.transitionToStandard = transition;
+            (transitions.length == 1)) {
+          transitionToStandard = transition;
         } else {
-          this.transitionToDaylight = transition;
+          transitionToDaylight = transition;
         }
       }
     }
 
     // If we didn't find a Standard period, this is an invalid time zone group.
-    if (this.transitionToStandard == null) {
-      throw new ServiceLocalException(
-          "Strings.InvalidOrUnsupportedTimeZoneDefinition");
+    if (transitionToStandard == null) {
+      throw ServiceLocalException(
+        "Strings.InvalidOrUnsupportedTimeZoneDefinition",
+      );
     }
   }
 
@@ -297,9 +307,9 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /* private */
   TimeZoneTransition? get TransitionToDaylight {
-    this.InitializeTransitions();
+    InitializeTransitions();
 
-    return this.transitionToDaylight;
+    return transitionToDaylight;
   }
 
   /// <summary>
@@ -307,33 +317,33 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /* private */
   TimeZoneTransition? get TransitionToStandard {
-    this.InitializeTransitions();
+    InitializeTransitions();
 
-    return this.transitionToStandard;
+    return transitionToStandard;
   }
 
   /// <summary>
   /// Gets the offset to UTC based on this group's transitions.
   /// </summary>
   CustomTimeZoneCreateParams GetCustomTimeZoneCreationParams() {
-    CustomTimeZoneCreateParams result = new CustomTimeZoneCreateParams();
+    CustomTimeZoneCreateParams result = CustomTimeZoneCreateParams();
 
-    if (this.TransitionToDaylight != null) {
-      result.DaylightDisplayName =
-          this.TransitionToDaylight!.TargetPeriod!.Name;
+    if (TransitionToDaylight != null) {
+      result.DaylightDisplayName = TransitionToDaylight!.TargetPeriod!.Name;
     }
 
-    result.StandardDisplayName = this.TransitionToStandard!.TargetPeriod!.Name;
+    result.StandardDisplayName = TransitionToStandard!.TargetPeriod!.Name;
 
     // Assume that the standard period's offset is the base offset to UTC.
     // EWS returns a positive offset for time zones that are behind UTC, and
     // a negative one for time zones ahead of UTC. TimeZoneInfo does it the other
     // way around.
     throw NotImplementedException(
-        "-this.TransitionToStandard.TargetPeriod.Bias");
-//            result.BaseOffsetToUtc = -this.TransitionToStandard.TargetPeriod.Bias;
+      "-this.TransitionToStandard.TargetPeriod.Bias",
+    );
+    //            result.BaseOffsetToUtc = -this.TransitionToStandard.TargetPeriod.Bias;
 
-//            return result;
+    //            return result;
   }
 
   /// <summary>
@@ -341,48 +351,47 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// </summary>
   /// <returns></returns>
   TimeSpan GetDaylightDelta() {
-    if (this.SupportsDaylight) {
+    if (SupportsDaylight) {
       // EWS returns a positive offset for time zones that are behind UTC, and
       // a negative one for time zones ahead of UTC. TimeZoneInfo does it the other
       // way around.
       throw NotImplementedException(
-          "- this.TransitionToDaylight.TargetPeriod.Bias");
-//                return this.TransitionToStandard.TargetPeriod.Bias - this.TransitionToDaylight.TargetPeriod.Bias;
+        "- this.TransitionToDaylight.TargetPeriod.Bias",
+      );
+      //                return this.TransitionToStandard.TargetPeriod.Bias - this.TransitionToDaylight.TargetPeriod.Bias;
     } else {
       return TimeSpan.ZERO;
     }
   }
 
-//        /// <summary>
-//        /// Creates a time zone adjustment rule.
-//        /// </summary>
-//        /// <param name="startDate">The start date of the adjustment rule.</param>
-//        /// <param name="endDate">The end date of the adjustment rule.</param>
-//        /// <returns>An TimeZoneInfo.AdjustmentRule.</returns>
-//        TimeZoneInfo.AdjustmentRule CreateAdjustmentRule(DateTime startDate, DateTime endDate)
-//        {
-//            // If there is only one transition, we can't create an adjustment rule. We have to assume
-//            // that the base offset to UTC is unchanged.
-//            if (this.transitions.Count == 1)
-//            {
-//                return null;
-//            }
-//
-//            return TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
-//                startDate.Date,
-//                endDate.Date,
-//                this.GetDaylightDelta(),
-//                this.TransitionToDaylight.CreateTransitionTime(),
-//                this.TransitionToStandard.CreateTransitionTime());
-//        }
+  //        /// <summary>
+  //        /// Creates a time zone adjustment rule.
+  //        /// </summary>
+  //        /// <param name="startDate">The start date of the adjustment rule.</param>
+  //        /// <param name="endDate">The end date of the adjustment rule.</param>
+  //        /// <returns>An TimeZoneInfo.AdjustmentRule.</returns>
+  //        TimeZoneInfo.AdjustmentRule CreateAdjustmentRule(DateTime startDate, DateTime endDate)
+  //        {
+  //            // If there is only one transition, we can't create an adjustment rule. We have to assume
+  //            // that the base offset to UTC is unchanged.
+  //            if (this.transitions.Count == 1)
+  //            {
+  //                return null;
+  //            }
+  //
+  //            return TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
+  //                startDate.Date,
+  //                endDate.Date,
+  //                this.GetDaylightDelta(),
+  //                this.TransitionToDaylight.CreateTransitionTime(),
+  //                this.TransitionToStandard.CreateTransitionTime());
+  //        }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransitionGroup"/> class.
   /// </summary>
   /// <param name="timeZoneDefinition">The time zone definition.</param>
-  TimeZoneTransitionGroup(TimeZoneDefinition timeZoneDefinition) : super() {
-    this.timeZoneDefinition = timeZoneDefinition;
-  }
+  TimeZoneTransitionGroup(TimeZoneDefinition this.timeZoneDefinition) : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransitionGroup"/> class.
@@ -390,21 +399,19 @@ class TimeZoneTransitionGroup extends ComplexProperty {
   /// <param name="timeZoneDefinition">The time zone definition.</param>
   /// <param name="id">The Id of the new transition group.</param>
   TimeZoneTransitionGroup.withId(
-      TimeZoneDefinition timeZoneDefinition, String id)
-      : super() {
-    this.timeZoneDefinition = timeZoneDefinition;
-    this.id = id;
-  }
+    TimeZoneDefinition this.timeZoneDefinition,
+    String this.id,
+  ) : super();
 
   /// <summary>
   /// Gets or sets the id of this group.
   /// </summary>
-  String? get Id => this.id;
+  String? get Id => id;
 
-  set Id(String? value) => this.id = value;
+  set Id(String? value) => id = value;
 
   /// <summary>
   /// Gets the transitions in this group.
   /// </summary>
-  List<TimeZoneTransition> get Transitions => this.transitions;
+  List<TimeZoneTransition> get Transitions => transitions;
 }

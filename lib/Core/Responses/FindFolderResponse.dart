@@ -39,7 +39,7 @@ import 'package:ews/Xml/XmlNodeType.dart';
 /// Represents the response to a folder search operation.
 /// </summary>
 class FindFolderResponse extends ServiceResponse {
-  FindFoldersResults _results = new FindFoldersResults();
+  final FindFoldersResults _results = FindFoldersResults();
 
   PropertySet? _propertySet;
 
@@ -50,21 +50,28 @@ class FindFolderResponse extends ServiceResponse {
   @override
   Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.RootFolder);
+      XmlNamespace.Messages,
+      XmlElementNames.RootFolder,
+    );
 
-    this._results.TotalCount =
-        reader.ReadAttributeValue<int>(XmlAttributeNames.TotalItemsInView);
-    this._results.MoreAvailable = !reader.ReadAttributeValue<bool>(
-        XmlAttributeNames.IncludesLastItemInRange)!;
+    _results.TotalCount = reader.ReadAttributeValue<int>(
+      XmlAttributeNames.TotalItemsInView,
+    );
+    _results.MoreAvailable = !reader.ReadAttributeValue<bool>(
+      XmlAttributeNames.IncludesLastItemInRange,
+    )!;
 
     // Ignore IndexedPagingOffset attribute if MoreAvailable is false.
-    this._results.NextPageOffset = _results.MoreAvailable
+    _results.NextPageOffset = _results.MoreAvailable
         ? reader.ReadNullableAttributeValue<int>(
-            XmlAttributeNames.IndexedPagingOffset)
+            XmlAttributeNames.IndexedPagingOffset,
+          )
         : null;
 
     await reader.ReadStartElementWithNamespace(
-        XmlNamespace.Types, XmlElementNames.Folders);
+      XmlNamespace.Types,
+      XmlElementNames.Folders,
+    );
     if (!reader.IsEmptyElement) {
       do {
         await reader.Read();
@@ -72,27 +79,30 @@ class FindFolderResponse extends ServiceResponse {
         if (reader.NodeType == XmlNodeType.Element) {
           Folder folder =
               EwsUtilities.CreateEwsObjectFromXmlElementName<Folder>(
-                  reader.Service, reader.LocalName);
+                reader.Service,
+                reader.LocalName,
+              );
 
-          if (folder == null) {
-            await reader.SkipCurrentElement();
-          } else {
-            await folder.LoadFromXmlWithPropertySet(
-                reader,
-                true,
-                /* clearPropertyBag */
-                this._propertySet,
-                true /* summaryPropertiesOnly */);
+          await folder.LoadFromXmlWithPropertySet(
+            reader,
+            true,
+            /* clearPropertyBag */
+            _propertySet,
+            true /* summaryPropertiesOnly */,
+          );
 
-            this._results.Folders.add(folder);
-          }
+          _results.Folders.add(folder);
         }
       } while (!reader.IsEndElementWithNamespace(
-          XmlNamespace.Types, XmlElementNames.Folders));
+        XmlNamespace.Types,
+        XmlElementNames.Folders,
+      ));
     }
 
     await reader.ReadEndElementWithNamespace(
-        XmlNamespace.Messages, XmlElementNames.RootFolder);
+      XmlNamespace.Messages,
+      XmlElementNames.RootFolder,
+    );
   }
 
   /// <summary>
@@ -104,7 +114,9 @@ class FindFolderResponse extends ServiceResponse {
   /* private */
   Folder CreateFolderInstance(ExchangeService service, String xmlElementName) {
     return EwsUtilities.CreateEwsObjectFromXmlElementName<Folder>(
-        service, xmlElementName);
+      service,
+      xmlElementName,
+    );
   }
 
   /// <summary>
@@ -112,14 +124,17 @@ class FindFolderResponse extends ServiceResponse {
   /// </summary>
   /// <param name="propertySet">The property set from, the request.</param>
   FindFolderResponse(PropertySet propertySet) : super() {
-    this._propertySet = propertySet;
+    _propertySet = propertySet;
 
-    EwsUtilities.Assert(this._propertySet != null, "FindFolderResponse.ctor",
-        "PropertySet should not be null");
+    EwsUtilities.Assert(
+      _propertySet != null,
+      "FindFolderResponse.ctor",
+      "PropertySet should not be null",
+    );
   }
 
   /// <summary>
   /// Gets the results of the search operation.
   /// </summary>
-  FindFoldersResults get Results => this._results;
+  FindFoldersResults get Results => _results;
 }

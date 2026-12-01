@@ -13,20 +13,16 @@ class EwsHttpWebResponse implements IEwsHttpWebResponse {
 
   @override
   void Close() {
-//    throw NotImplementedException("Close");
+    //    throw NotImplementedException("Close");
   }
 
   @override
   String get ContentEncoding =>
-      this
-          .httpClientResponse
-          .headers[HttpHeaders.contentEncodingHeader]
-          ?.first ??
+      httpClientResponse.headers[HttpHeaders.contentEncodingHeader]?.first ??
       "";
 
   @override
-  String get ContentType =>
-      this.httpClientResponse.headers.contentType?.value ?? "";
+  String get ContentType => httpClientResponse.headers.contentType?.value ?? "";
 
   @override
   Dispose() {
@@ -35,13 +31,13 @@ class EwsHttpWebResponse implements IEwsHttpWebResponse {
 
   @override
   Stream<List<int>> GetResponseStream() {
-    return this.httpClientResponse;
+    return httpClientResponse;
   }
 
   @override
   WebHeaderCollection get Headers {
     final headers = WebHeaderCollection();
-    this.httpClientResponse.headers.forEach((header, values) {
+    httpClientResponse.headers.forEach((header, values) {
       headers[header] = values.join(",");
     });
     return headers;

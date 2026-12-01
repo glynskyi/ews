@@ -35,7 +35,8 @@ import 'package:ews/Xml/XmlNodeType.dart';
 /// Represents SoapFault details.
 /// </summary>
 class SoapFaultDetails {
-  /* private */ String? faultCode;
+  /* private */
+  String? faultCode;
 
   /* private */
   String? faultString;
@@ -92,7 +93,7 @@ class SoapFaultDetails {
   /// Initializes a new instance of the <see cref="SoapFaultDetails"/> class.
   /// </summary>
   /* private */
-  SoapFaultDetails() {}
+  SoapFaultDetails();
 
   /// <summary>
   /// Parses the soap:Fault content.
@@ -101,8 +102,10 @@ class SoapFaultDetails {
   /// <param name="soapNamespace">The SOAP namespace to use.</param>
   /// <returns>SOAP fault details.</returns>
   static Future<SoapFaultDetails> Parse(
-      EwsXmlReader reader, XmlNamespace soapNamespace) async {
-    SoapFaultDetails soapFaultDetails = new SoapFaultDetails();
+    EwsXmlReader reader,
+    XmlNamespace soapNamespace,
+  ) async {
+    SoapFaultDetails soapFaultDetails = SoapFaultDetails();
 
     do {
       await reader.Read();
@@ -132,7 +135,9 @@ class SoapFaultDetails {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        soapNamespace, XmlElementNames.SOAPFaultElementName));
+      soapNamespace,
+      XmlElementNames.SOAPFaultElementName,
+    ));
 
     return soapFaultDetails;
   }
@@ -149,42 +154,42 @@ class SoapFaultDetails {
         switch (reader.LocalName) {
           case XmlElementNames.EwsResponseCodeElementName:
             try {
-              this.ResponseCode = await reader.ReadElementValue<ServiceError>();
+              ResponseCode = await reader.ReadElementValue<ServiceError>();
             } catch (ArgumentException) {
               // ServiceError couldn't be mapped to enum value, treat as an ISE
-              this.ResponseCode = ServiceError.ErrorInternalServerError;
+              ResponseCode = ServiceError.ErrorInternalServerError;
             }
 
             break;
 
           case XmlElementNames.EwsMessageElementName:
-            this.Message = await reader.ReadElementValue<String>();
+            Message = await reader.ReadElementValue<String>();
             break;
 
           case XmlElementNames.EwsLineElementName:
-            this.LineNumber = await reader.ReadElementValue<int>();
+            LineNumber = await reader.ReadElementValue<int>();
             break;
 
           case XmlElementNames.EwsPositionElementName:
-            this.PositionWithinLine = await reader.ReadElementValue<int>();
+            PositionWithinLine = await reader.ReadElementValue<int>();
             break;
 
           case XmlElementNames.EwsErrorCodeElementName:
             try {
-              this.ErrorCode = await reader.ReadElementValue<ServiceError>();
+              ErrorCode = await reader.ReadElementValue<ServiceError>();
             } catch (ArgumentException) {
               // ServiceError couldn't be mapped to enum value, treat as an ISE
-              this.ErrorCode = ServiceError.ErrorInternalServerError;
+              ErrorCode = ServiceError.ErrorInternalServerError;
             }
 
             break;
 
           case XmlElementNames.EwsExceptionTypeElementName:
-            this.ExceptionType = await reader.ReadElementValue<String>();
+            ExceptionType = await reader.ReadElementValue<String>();
             break;
 
           case XmlElementNames.MessageXml:
-            await this.ParseMessageXml(reader);
+            await ParseMessageXml(reader);
             break;
 
           default:
@@ -193,7 +198,9 @@ class SoapFaultDetails {
         }
       }
     } while (!reader.IsEndElementWithNamespace(
-        XmlNamespace.NotSpecified, XmlElementNames.SOAPDetailElementName));
+      XmlNamespace.NotSpecified,
+      XmlElementNames.SOAPDetailElementName,
+    ));
   }
 
   /// <summary>
@@ -206,8 +213,9 @@ class SoapFaultDetails {
     // namespaces (types namespace for E12, errors namespace in E14). To
     // avoid this problem, the parser will match the namespace from the
     // start and end elements.
-    XmlNamespace elementNS =
-        EwsUtilities.GetNamespaceFromUri(reader.NamespaceUri);
+    XmlNamespace elementNS = EwsUtilities.GetNamespaceFromUri(
+      reader.NamespaceUri,
+    );
 
     if (!reader.IsEmptyElement) {
       do {
@@ -216,8 +224,7 @@ class SoapFaultDetails {
         if (reader.IsStartElement() && !reader.IsEmptyElement) {
           switch (reader.LocalName) {
             case XmlElementNames.Value:
-              this.errorDetails[
-                      reader.ReadAttributeValue(XmlAttributeNames.Name)] =
+              errorDetails[reader.ReadAttributeValue(XmlAttributeNames.Name)] =
                   await reader.ReadElementValue<String>();
               break;
 
@@ -226,7 +233,9 @@ class SoapFaultDetails {
           }
         }
       } while (!reader.IsEndElementWithNamespace(
-          elementNS, XmlElementNames.MessageXml));
+        elementNS,
+        XmlElementNames.MessageXml,
+      ));
     }
   }
 
@@ -234,99 +243,99 @@ class SoapFaultDetails {
   /// Gets or sets the SOAP fault code.
   /// </summary>
   /// <value>The SOAP fault code.</value>
-  String? get FaultCode => this.faultCode;
+  String? get FaultCode => faultCode;
 
   set FaultCode(String? value) {
-    this.faultCode = value;
+    faultCode = value;
   }
 
   /// <summary>
   /// Gets or sets the SOAP fault string.
   /// </summary>
   /// <value>The fault string.</value>
-  String? get FaultString => this.faultString;
+  String? get FaultString => faultString;
 
   set FaultString(String? value) {
-    this.faultString = value;
+    faultString = value;
   }
 
   /// <summary>
   /// Gets or sets the SOAP fault actor.
   /// </summary>
   /// <value>The fault actor.</value>
-  String? get FaultActor => this.faultActor;
+  String? get FaultActor => faultActor;
 
   set FaultActor(String? value) {
-    this.faultActor = value;
+    faultActor = value;
   }
 
   /// <summary>
   /// Gets or sets the response code.
   /// </summary>
   /// <value>The response code.</value>
-  ServiceError? get ResponseCode => this.responseCode;
+  ServiceError? get ResponseCode => responseCode;
 
   set ResponseCode(ServiceError? value) {
-    this.responseCode = value;
+    responseCode = value;
   }
 
   /// <summary>
   /// Gets or sets the message.
   /// </summary>
   /// <value>The message.</value>
-  String? get Message => this.message;
+  String? get Message => message;
 
   set Message(String? value) {
-    this.message = value;
+    message = value;
   }
 
   /// <summary>
   /// Gets or sets the error code.
   /// </summary>
   /// <value>The error code.</value>
-  ServiceError? get ErrorCode => this.errorCode;
+  ServiceError? get ErrorCode => errorCode;
 
   set ErrorCode(ServiceError? value) {
-    this.errorCode = value;
+    errorCode = value;
   }
 
   /// <summary>
   /// Gets or sets the type of the exception.
   /// </summary>
   /// <value>The type of the exception.</value>
-  String? get ExceptionType => this.exceptionType;
+  String? get ExceptionType => exceptionType;
 
   set ExceptionType(String? value) {
-    this.exceptionType = value;
+    exceptionType = value;
   }
 
   /// <summary>
   /// Gets or sets the line number.
   /// </summary>
   /// <value>The line number.</value>
-  int? get LineNumber => this.lineNumber;
+  int? get LineNumber => lineNumber;
 
   set LineNumber(int? value) {
-    this.lineNumber = value;
+    lineNumber = value;
   }
 
   /// <summary>
   /// Gets or sets the position within line.
   /// </summary>
   /// <value>The position within line.</value>
-  int? get PositionWithinLine => this.positionWithinLine;
+  int? get PositionWithinLine => positionWithinLine;
 
   set PositionWithinLine(int? value) {
-    this.positionWithinLine = value;
+    positionWithinLine = value;
   }
 
   /// <summary>
   /// Gets or sets the error details dictionary.
   /// </summary>
   /// <value>The error details dictionary.</value>
-  Map<String?, String?> get ErrorDetails => this.errorDetails;
+  Map<String?, String?> get ErrorDetails => errorDetails;
 
   set ErrorDetails(Map<String?, String?> value) {
-    this.errorDetails = value;
+    errorDetails = value;
   }
 }

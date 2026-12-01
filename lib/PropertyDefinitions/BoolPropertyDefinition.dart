@@ -24,8 +24,6 @@
  */
 
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 
 /// <summary>
@@ -38,9 +36,8 @@ class BoolPropertyDefinition extends GenericPropertyDefinition<bool> {
   /// <param name="xmlElementName">Name of the XML element.</param>
   /// <param name="uri">The URI.</param>
   /// <param name="version">The version.</param>
-  BoolPropertyDefinition(
-      String xmlElementName, String uri, ExchangeVersion version)
-      : super.withUri(xmlElementName, uri, version) {}
+  BoolPropertyDefinition(super.xmlElementName, super.uri, super.version)
+    : super.withUri();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="BoolPropertyDefinition"/> class.
@@ -49,9 +46,12 @@ class BoolPropertyDefinition extends GenericPropertyDefinition<bool> {
   /// <param name="uri">The URI.</param>
   /// <param name="flags">The flags.</param>
   /// <param name="version">The version.</param>
-  BoolPropertyDefinition.withUriAndFlags(String xmlElementName, String uri,
-      List<PropertyDefinitionFlags> flags, ExchangeVersion version)
-      : super.withUriAndFlags(xmlElementName, uri, flags, version) {}
+  BoolPropertyDefinition.withUriAndFlags(
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+  ) : super.withUriAndFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="BoolPropertyDefinition"/> class.
@@ -62,13 +62,12 @@ class BoolPropertyDefinition extends GenericPropertyDefinition<bool> {
   /// <param name="version">The version.</param>
   /// <param name="isNullable">Indicates that this property definition is for a nullable property.</param>
   BoolPropertyDefinition.withFlagsAndNullable(
-      String xmlElementName,
-      String uri,
-      List<PropertyDefinitionFlags> flags,
-      ExchangeVersion version,
-      bool isNullable)
-      : super.withFlagsAndNullable(
-            xmlElementName, uri, flags, version, isNullable) {}
+    super.xmlElementName,
+    super.uri,
+    super.flags,
+    super.version,
+    super.isNullable,
+  ) : super.withFlagsAndNullable();
 
   /// <summary>
   /// Convert instance to string.

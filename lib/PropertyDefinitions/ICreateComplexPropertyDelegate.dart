@@ -1,4 +1,5 @@
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
 
-typedef TComplexProperty ICreateComplexPropertyDelegate<
-    TComplexProperty extends ComplexProperty>();
+typedef ICreateComplexPropertyDelegate<
+  TComplexProperty extends ComplexProperty
+> = TComplexProperty Function();

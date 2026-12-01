@@ -34,7 +34,7 @@ class ServiceXmlDeserializationException extends ServiceLocalException {
   /// ServiceXmlDeserializationException Constructor.
   /// </summary>
   /// <param name="message">Error message text.</param>
-  ServiceXmlDeserializationException([String message = ""]) : super(message);
+  ServiceXmlDeserializationException([String super.message = ""]);
 
   @override
   String toString() {
@@ -46,18 +46,18 @@ class ServiceXmlDeserializationException extends ServiceLocalException {
   /// </summary>
   /// <param name="message">Error message text.</param>
   /// <param name="innerException">Inner exception.</param>
-// ServiceXmlDeserializationException(String message, Exception innerException)
-//            : super(message, innerException)
-//        {
-//		}
+  // ServiceXmlDeserializationException(String message, Exception innerException)
+  //            : super(message, innerException)
+  //        {
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.ServiceXmlDeserializationException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		/* private */ ServiceXmlDeserializationException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		/* private */ ServiceXmlDeserializationException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

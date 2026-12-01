@@ -1,3 +1,38 @@
+## 3.0.0
+
+**Breaking changes**
+
+* Requires Dart SDK `^3.14.0` (Flutter 3.50+).
+* Updated dependencies: `xml` 7.x, `uuid` 4.x, `timezone` 0.11.x, `intl` 0.20.x,
+  `async`, `collection` and `synchronized` to their latest versions.
+* Stricter static types (previously implicit `dynamic`):
+  `ServiceResponseCollection.operator []` returns the response type,
+  `SimplePropertyBag.operator []` returns `Object?`, and
+  `ComplexProperty.Changed()` / `ItemAttachment.set()` return `void`.
+* `FolderIdCollection.AddWithWellKnownFolder` now throws `ArgumentException`
+  when the folder is already in the collection (matches the EWS Managed API).
+
+**Fixes**
+
+* `MailboxType.PublicGroup` is now serialized as `PublicDL` (a duplicate map
+  key dropped the mapping).
+* `OrderByCollection.TryGetValue` now finds properties (it compared the sort
+  direction with the property definition and always returned `false`).
+* Fixed the type comparison used to sort time zone transitions in
+  `TimeZoneDefinition`.
+* Exceptions from Autodiscover redirections are now handled by the caller's
+  `try` block (the redirected call was returned without `await`).
+* Replaced deprecated `xml` APIs and imports of `xml` implementation files.
+
+**Maintenance**
+
+* Replaced `pedantic` with `package:lints` (recommended set) and applied
+  `dart fix` and the Dart 3 formatter across the code base.
+* Added offline tests that exercise the SOAP pipeline against a local fake
+  EWS endpoint.
+* Replaced Travis CI with GitHub Actions (format, analyze, offline tests,
+  publish dry-run).
+
 ## 2.3.0
 
 * Updated `xml` to 6.3.0

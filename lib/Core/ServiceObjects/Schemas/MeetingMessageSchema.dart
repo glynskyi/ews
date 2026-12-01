@@ -59,50 +59,56 @@ class MeetingMessageSchema extends EmailMessageSchema {
   /// Defines the AssociatedAppointmentId property.
   /// </summary>
   static PropertyDefinition AssociatedAppointmentId =
-      new ComplexPropertyDefinition<ItemId>.withUri(
-          XmlElementNames.AssociatedCalendarItemId,
-          MeetingMessageSchemaFieldUris.AssociatedCalendarItemId,
-          ExchangeVersion.Exchange2007_SP1, () {
-    return new ItemId();
-  });
+      ComplexPropertyDefinition<ItemId>.withUri(
+        XmlElementNames.AssociatedCalendarItemId,
+        MeetingMessageSchemaFieldUris.AssociatedCalendarItemId,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return ItemId();
+        },
+      );
 
   /// <summary>
   /// Defines the IsDelegated property.
   /// </summary>
   static PropertyDefinition IsDelegated =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.IsDelegated,
-          MeetingMessageSchemaFieldUris.IsDelegated,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.IsDelegated,
+        MeetingMessageSchemaFieldUris.IsDelegated,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the IsOutOfDate property.
   /// </summary>
-  static PropertyDefinition IsOutOfDate = new BoolPropertyDefinition(
-      XmlElementNames.IsOutOfDate,
-      MeetingMessageSchemaFieldUris.IsOutOfDate,
-      ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition IsOutOfDate = BoolPropertyDefinition(
+    XmlElementNames.IsOutOfDate,
+    MeetingMessageSchemaFieldUris.IsOutOfDate,
+    ExchangeVersion.Exchange2007_SP1,
+  );
 
   /// <summary>
   /// Defines the HasBeenProcessed property.
   /// </summary>
   static PropertyDefinition HasBeenProcessed =
-      new BoolPropertyDefinition.withUriAndFlags(
-          XmlElementNames.HasBeenProcessed,
-          MeetingMessageSchemaFieldUris.HasBeenProcessed,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      BoolPropertyDefinition.withUriAndFlags(
+        XmlElementNames.HasBeenProcessed,
+        MeetingMessageSchemaFieldUris.HasBeenProcessed,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the ResponseType property.
   /// </summary>
   static PropertyDefinition ResponseType =
-      new GenericPropertyDefinition<MeetingResponseType>.withUriAndFlags(
-          XmlElementNames.ResponseType,
-          MeetingMessageSchemaFieldUris.ResponseType,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2007_SP1);
+      GenericPropertyDefinition<MeetingResponseType>.withUriAndFlags(
+        XmlElementNames.ResponseType,
+        MeetingMessageSchemaFieldUris.ResponseType,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the iCalendar Uid property.
@@ -125,14 +131,15 @@ class MeetingMessageSchema extends EmailMessageSchema {
   /// Defines the IsOrganizer property.
   /// </summary>
   static PropertyDefinition IsOrganizer =
-      new GenericPropertyDefinition<bool>.withUriAndFlags(
-          XmlElementNames.IsOrganizer,
-          MeetingMessageSchemaFieldUris.IsOrganizer,
-          [PropertyDefinitionFlags.CanFind],
-          ExchangeVersion.Exchange2013);
+      GenericPropertyDefinition<bool>.withUriAndFlags(
+        XmlElementNames.IsOrganizer,
+        MeetingMessageSchemaFieldUris.IsOrganizer,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2013,
+      );
 
   // This must be after the declaration of property definitions
-  static MeetingMessageSchema Instance = new MeetingMessageSchema();
+  static MeetingMessageSchema Instance = MeetingMessageSchema();
 
   /// <summary>
   /// Registers properties.
@@ -144,19 +151,19 @@ class MeetingMessageSchema extends EmailMessageSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(AssociatedAppointmentId);
-    this.RegisterProperty(IsDelegated);
-    this.RegisterProperty(IsOutOfDate);
-    this.RegisterProperty(HasBeenProcessed);
-    this.RegisterProperty(ResponseType);
-    this.RegisterProperty(ICalUid);
-    this.RegisterProperty(ICalRecurrenceId);
-    this.RegisterProperty(ICalDateTimeStamp);
-    this.RegisterProperty(IsOrganizer);
+    RegisterProperty(AssociatedAppointmentId);
+    RegisterProperty(IsDelegated);
+    RegisterProperty(IsOutOfDate);
+    RegisterProperty(HasBeenProcessed);
+    RegisterProperty(ResponseType);
+    RegisterProperty(ICalUid);
+    RegisterProperty(ICalRecurrenceId);
+    RegisterProperty(ICalDateTimeStamp);
+    RegisterProperty(IsOrganizer);
   }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="MeetingMessageSchema"/> class.
   /// </summary>
-  MeetingMessageSchema() : super() {}
+  MeetingMessageSchema() : super();
 }

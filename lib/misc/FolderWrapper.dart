@@ -34,24 +34,14 @@ class FolderWrapper extends AbstractFolderIdWrapper {
   /// <summary>
   /// The Folder object providing the Id.
   /// </summary>
-  /* private */ Folder? folder;
+  /* private */
+  Folder? folder;
 
   /// <summary>
   /// Initializes a new instance of FolderWrapper.
   /// </summary>
   /// <param name="folder">The Folder object provinding the Id.</param>
-  FolderWrapper(Folder folder) {
-//            EwsUtilities.Assert(
-//                folder != null,
-//                "FolderWrapper.ctor",
-//                "folder is null");
-//            EwsUtilities.Assert(
-//                !folder.IsNew,
-//                "FolderWrapper.ctor",
-//                "folder does not have an Id");
-
-    this.folder = folder;
-  }
+  FolderWrapper(Folder this.folder);
 
   /// <summary>
   /// Obtains the Folder object associated with the wrapper.
@@ -59,7 +49,7 @@ class FolderWrapper extends AbstractFolderIdWrapper {
   /// <returns>The Folder object associated with the wrapper.</returns>
   @override
   Folder? GetFolder() {
-    return this.folder;
+    return folder;
   }
 
   /// <summary>
@@ -68,6 +58,6 @@ class FolderWrapper extends AbstractFolderIdWrapper {
   /// <param name="writer">The writer to write the Id to.</param>
   @override
   void WriteToXml(EwsServiceXmlWriter writer) {
-    this.folder!.Id!.WriteToXmlElemenetName(writer);
+    folder!.Id!.WriteToXmlElemenetName(writer);
   }
 }

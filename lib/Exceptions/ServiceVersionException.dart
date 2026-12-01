@@ -34,7 +34,7 @@ class ServiceVersionException extends ServiceLocalException {
   /// Initializes a new instance of the <see cref="ServiceVersionException"/> class.
   /// </summary>
   /// <param name="message">The error message.</param>
-  ServiceVersionException([String? message]) : super(message);
+  ServiceVersionException([super.message]);
 
   @override
   String toString() {
@@ -46,18 +46,18 @@ class ServiceVersionException extends ServiceLocalException {
   /// </summary>
   /// <param name="message">The error message.</param>
   /// <param name="innerException">The inner exception.</param>
-// ServiceVersionException(String message, Exception innerException)
-//            : super(message, innerException)
-//        {
-//		}
+  // ServiceVersionException(String message, Exception innerException)
+  //            : super(message, innerException)
+  //        {
+  //		}
 
   /// <summary>
   /// Initializes a new instance of the <see cref="T:Microsoft.Exchange.WebServices.Data.ServiceVersionException"/> class with serialized data.
   /// </summary>
   /// <param name="info">The object that holds the serialized object data.</param>
   /// <param name="context">The contextual information about the source or destination.</param>
-//		/* private */ ServiceVersionException(SerializationInfo info, StreamingContext context)
-//			: super(info, context)
-//	    {
-//		}
+  //		/* private */ ServiceVersionException(SerializationInfo info, StreamingContext context)
+  //			: super(info, context)
+  //	    {
+  //		}
 }

@@ -25,13 +25,11 @@
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
-import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Requests/GetRequest.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/ServiceObjectType.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
@@ -42,16 +40,14 @@ import 'package:ews/misc/FolderIdWrapperList.dart';
 /// <typeparam name="TResponse">The type of ServiceResponse.</typeparam>
 abstract class GetFolderRequestBase<TResponse extends ServiceResponse>
     extends GetRequest<Folder, TResponse> {
-  FolderIdWrapperList _folderIds = new FolderIdWrapperList();
+  final FolderIdWrapperList _folderIds = FolderIdWrapperList();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GetFolderRequestBase&lt;TResponse&gt;"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  GetFolderRequestBase(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  GetFolderRequestBase(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validate request.
@@ -59,8 +55,8 @@ abstract class GetFolderRequestBase<TResponse extends ServiceResponse>
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParamCollection(this.FolderIds, "FolderIds");
-    this.FolderIds.Validate(this.Service.RequestedServerVersion);
+    EwsUtilities.ValidateParamCollection(FolderIds, "FolderIds");
+    FolderIds.Validate(Service.RequestedServerVersion);
   }
 
   /// <summary>
@@ -69,7 +65,7 @@ abstract class GetFolderRequestBase<TResponse extends ServiceResponse>
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this.FolderIds.Count;
+    return FolderIds.Count;
   }
 
   /// <summary>
@@ -89,9 +85,11 @@ abstract class GetFolderRequestBase<TResponse extends ServiceResponse>
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
-    this
-        .FolderIds
-        .WriteToXml(writer, XmlNamespace.Messages, XmlElementNames.FolderIds);
+    FolderIds.WriteToXml(
+      writer,
+      XmlNamespace.Messages,
+      XmlElementNames.FolderIds,
+    );
   }
 
   /// <summary>
@@ -134,5 +132,5 @@ abstract class GetFolderRequestBase<TResponse extends ServiceResponse>
   /// Gets the folder ids.
   /// </summary>
   /// <value>The folder ids.</value>
-  FolderIdWrapperList get FolderIds => this._folderIds;
+  FolderIdWrapperList get FolderIds => _folderIds;
 }

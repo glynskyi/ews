@@ -62,27 +62,29 @@ class ContactGroupSchema extends ItemSchema {
   /// Defines the Members property.
   /// </summary>
   static PropertyDefinition Members =
-      new ComplexPropertyDefinition<GroupMemberCollection>.withUriAndFlags(
-          XmlElementNames.Members,
-          _ContactGroupSchemaFieldUris.Members,
-          [
-            PropertyDefinitionFlags.AutoInstantiateOnRead,
-            PropertyDefinitionFlags.CanSet,
-            PropertyDefinitionFlags.CanUpdate
-          ],
-          ExchangeVersion.Exchange2010, () {
-    return new GroupMemberCollection();
-  });
+      ComplexPropertyDefinition<GroupMemberCollection>.withUriAndFlags(
+        XmlElementNames.Members,
+        _ContactGroupSchemaFieldUris.Members,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+        ],
+        ExchangeVersion.Exchange2010,
+        () {
+          return GroupMemberCollection();
+        },
+      );
 
   /// <summary>
   /// This must be declared after the property definitions.
   /// </summary>
-  static ContactGroupSchema Instance = new ContactGroupSchema();
+  static ContactGroupSchema Instance = ContactGroupSchema();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ContactGroupSchema"/> class.
   /// </summary>
-  ContactGroupSchema() : super() {}
+  ContactGroupSchema() : super();
 
   /// <summary>
   /// Registers properties.
@@ -94,8 +96,8 @@ class ContactGroupSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    this.RegisterProperty(DisplayName);
-    this.RegisterProperty(FileAs);
-    this.RegisterProperty(Members);
+    RegisterProperty(DisplayName);
+    RegisterProperty(FileAs);
+    RegisterProperty(Members);
   }
 }

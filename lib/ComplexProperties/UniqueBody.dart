@@ -36,7 +36,8 @@ import 'ComplexProperty.dart';
 /// Represents the body part of an item that is unique to the conversation the item is part of.
 /// </summary>
 class UniqueBody extends ComplexProperty {
-  /* private */ enumerations.BodyType? bodyType;
+  /* private */
+  enumerations.BodyType? bodyType;
 
   /* private */
   String? text;
@@ -47,18 +48,18 @@ class UniqueBody extends ComplexProperty {
   /// <summary>
   /// Initializes a new instance of the <see cref="UniqueBody"/> class.
   /// </summary>
-  UniqueBody() {}
+  UniqueBody();
 
   /// <summary>
   /// Defines an implicit conversion of UniqueBody into a string.
   /// </summary>
   /// <param name="messageBody">The UniqueBody to convert to a string.</param>
   /// <returns>A String containing the text of the UniqueBody.</returns>
-// static implicit operator string(UniqueBody messageBody)
-//        {
-//            EwsUtilities.ValidateParam(messageBody, "messageBody");
-//            return messageBody.Text;
-//        }
+  // static implicit operator string(UniqueBody messageBody)
+  //        {
+  //            EwsUtilities.ValidateParam(messageBody, "messageBody");
+  //            return messageBody.Text;
+  //        }
 
   /// <summary>
   /// Reads attributes from XML.
@@ -66,13 +67,15 @@ class UniqueBody extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   void ReadAttributesFromXml(EwsServiceXmlReader reader) {
-    this.bodyType = reader.ReadAttributeValue<enumerations.BodyType>(
-        XmlAttributeNames.BodyType);
+    bodyType = reader.ReadAttributeValue<enumerations.BodyType>(
+      XmlAttributeNames.BodyType,
+    );
 
-    String? attributeValue =
-        reader.ReadAttributeValue(XmlAttributeNames.IsTruncated);
+    String? attributeValue = reader.ReadAttributeValue(
+      XmlAttributeNames.IsTruncated,
+    );
     if (!StringUtils.IsNullOrEmpty(attributeValue)) {
-      this.isTruncated = attributeValue?.toLowerCase() == 'true';
+      isTruncated = attributeValue?.toLowerCase() == 'true';
     }
   }
 
@@ -82,7 +85,7 @@ class UniqueBody extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    this.text = await reader.ReadValue();
+    text = await reader.ReadValue();
   }
 
   /// <summary>
@@ -91,7 +94,7 @@ class UniqueBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.BodyType, this.BodyType);
+    writer.WriteAttributeValue(XmlAttributeNames.BodyType, BodyType);
   }
 
   /// <summary>
@@ -100,25 +103,25 @@ class UniqueBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(this.Text)) {
-      writer.WriteValue(this.Text, XmlElementNames.UniqueBody);
+    if (!StringUtils.IsNullOrEmpty(Text)) {
+      writer.WriteValue(Text, XmlElementNames.UniqueBody);
     }
   }
 
   /// <summary>
   /// Gets the type of the unique body's text.
   /// </summary>
-  enumerations.BodyType? get BodyType => this.bodyType;
+  enumerations.BodyType? get BodyType => bodyType;
 
   /// <summary>
   /// Gets the text of the unique body.
   /// </summary>
-  String? get Text => this.text;
+  String? get Text => text;
 
   /// <summary>
   /// Gets whether the unique body is truncated.
   /// </summary>
-  bool? get IsTruncated => this.isTruncated;
+  bool? get IsTruncated => isTruncated;
 
   /// <summary>
   /// Returns a <see cref="T:System.String"/> that represents the current <see cref="T:System.Object"/>.
@@ -128,6 +131,6 @@ class UniqueBody extends ComplexProperty {
   /// </returns>
   @override
   String toString() {
-    return (this.Text == null) ? "" : this.Text!;
+    return (Text == null) ? "" : Text!;
   }
 }

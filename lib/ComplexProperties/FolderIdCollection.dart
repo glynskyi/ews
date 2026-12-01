@@ -36,14 +36,14 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderIdCollection"/> class.
   /// </summary>
-  FolderIdCollection() : super() {}
+  FolderIdCollection() : super();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FolderIdCollection"/> class.
   /// </summary>
   /// <param name="folderIds">The folder ids to include.</param>
   FolderIdCollection.withFolderIds(Iterable<FolderId> folderIds) {
-    folderIds.forEach(this.InternalAdd);
+    folderIds.forEach(InternalAdd);
   }
 
   /// <summary>
@@ -53,7 +53,7 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// <returns>FolderId.</returns>
   @override
   FolderId CreateComplexProperty(String xmlElementName) {
-    return new FolderId();
+    return FolderId();
   }
 
   /// <summary>
@@ -73,11 +73,14 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   void AddWithFolderId(FolderId folderId) {
     EwsUtilities.ValidateParam(folderId, "folderId");
 
-    if (this.Contains(folderId)) {
-      throw new ArgumentException("""Strings.IdAlreadyInList, "folderId""" "");
+    if (Contains(folderId)) {
+      throw ArgumentException(
+        """Strings.IdAlreadyInList, "folderId"""
+        "",
+      );
     }
 
-    this.InternalAdd(folderId);
+    InternalAdd(folderId);
   }
 
   /// <summary>
@@ -86,13 +89,13 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// <param name="folderName">The well known folder to add.</param>
   /// <returns>A FolderId encapsulating the specified Id.</returns>
   FolderId AddWithWellKnownFolder(WellKnownFolderName folderName) {
-    if (this.contains(folderName)) {
-      throw new ArgumentException("IdAlreadyInList($folderName");
+    if (contains(FolderId.fromWellKnownFolder(folderName))) {
+      throw ArgumentException("IdAlreadyInList($folderName");
     }
 
-    FolderId folderId = new FolderId.fromWellKnownFolder(folderName);
+    FolderId folderId = FolderId.fromWellKnownFolder(folderName);
 
-    this.InternalAdd(folderId);
+    InternalAdd(folderId);
 
     return folderId;
   }
@@ -101,7 +104,7 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// Clears the collection.
   /// </summary>
   void Clear() {
-    this.InternalClear();
+    InternalClear();
   }
 
   /// <summary>
@@ -109,12 +112,17 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// </summary>
   /// <param name="index">The zero-based index of the folder Id to remove.</param>
   void RemoveAt(int index) {
-    if (index < 0 || index >= this.Count) {
-      throw new RangeError.range(
-          index, 0, this.Count, "index", "Strings.IndexIsOutOfRange");
+    if (index < 0 || index >= Count) {
+      throw RangeError.range(
+        index,
+        0,
+        Count,
+        "index",
+        "Strings.IndexIsOutOfRange",
+      );
     }
 
-    this.InternalRemoveAt(index);
+    InternalRemoveAt(index);
   }
 
   /// <summary>
@@ -125,7 +133,7 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   bool Remove(FolderId folderId) {
     EwsUtilities.ValidateParam(folderId, "folderId");
 
-    return this.InternalRemove(folderId);
+    return InternalRemove(folderId);
   }
 
   /// <summary>
@@ -133,7 +141,7 @@ class FolderIdCollection extends ComplexPropertyCollection<FolderId> {
   /// </summary>
   /// <param name="folderName">The well-knwon folder to remove from the collection.</param>
   /// <returns>True if the well-known folder was successfully removed from the collection, false otherwise.</returns>
-//  bool RemoveWithWellKnownFolder(WellKnownFolderName folderName) {
-//    return super.InternalRemove(folderName);
-//  }
+  //  bool RemoveWithWellKnownFolder(WellKnownFolderName folderName) {
+  //    return super.InternalRemove(folderName);
+  //  }
 }

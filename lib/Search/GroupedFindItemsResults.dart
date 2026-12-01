@@ -44,39 +44,39 @@ class GroupedFindItemsResults<TItem extends Item>
   /// <summary>
   /// List of ItemGroups.
   /// </summary>
-  List<search.ItemGroup<TItem>> _itemGroups = <search.ItemGroup<TItem>>[];
+  final List<search.ItemGroup<TItem>> _itemGroups = <search.ItemGroup<TItem>>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="GroupedFindItemsResults&lt;TItem&gt;"/> class.
   /// </summary>
-  GroupedFindItemsResults() {}
+  GroupedFindItemsResults();
 
   /// <summary>
   /// Gets the total number of items matching the search criteria available in the searched folder.
   /// </summary>
-  int? get TotalCount => this._totalCount;
+  int? get TotalCount => _totalCount;
 
-  set TotalCount(int? value) => this._totalCount = value;
+  set TotalCount(int? value) => _totalCount = value;
 
   /// <summary>
   /// Gets the offset that should be used with ItemView to retrieve the next page of items in a FindItems operation.
   /// </summary>
-  int? get NextPageOffset => this._nextPageOffset;
+  int? get NextPageOffset => _nextPageOffset;
 
-  set NextPageOffset(int? value) => this._nextPageOffset = value;
+  set NextPageOffset(int? value) => _nextPageOffset = value;
 
   /// <summary>
   /// Gets a value indicating whether more items corresponding to the search criteria
   /// are available in the searched folder.
   /// </summary>
-  bool get MoreAvailable => this._moreAvailable;
+  bool get MoreAvailable => _moreAvailable;
 
-  set MoreAvailable(bool value) => this._moreAvailable = value;
+  set MoreAvailable(bool value) => _moreAvailable = value;
 
   /// <summary>
   /// Gets the item groups returned by the search operation.
   /// </summary>
-  List<search.ItemGroup<TItem>> get ItemGroups => this._itemGroups;
+  List<search.ItemGroup<TItem>> get ItemGroups => _itemGroups;
 
   /// <summary>
   /// Returns an enumerator that iterates through the collection.
@@ -85,5 +85,5 @@ class GroupedFindItemsResults<TItem extends Item>
   /// A <see cref="T:System.Collections.Generic.IEnumerator`1"/> that can be used to iterate through the collection.
   /// </returns>
   @override
-  Iterator<search.ItemGroup<TItem>> get iterator => this._itemGroups.iterator;
+  Iterator<search.ItemGroup<TItem>> get iterator => _itemGroups.iterator;
 }

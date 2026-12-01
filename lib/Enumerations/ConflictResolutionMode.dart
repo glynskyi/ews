@@ -40,5 +40,5 @@ enum ConflictResolutionMode {
   /// <summary>
   /// Local property changes overwrite server-side changes.
   /// </summary>
-  AlwaysOverwrite
+  AlwaysOverwrite,
 }

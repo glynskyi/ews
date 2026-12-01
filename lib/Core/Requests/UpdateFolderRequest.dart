@@ -32,7 +32,6 @@ import 'package:ews/Core/Responses/UpdateFolderResponse.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
-import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 
@@ -40,16 +39,14 @@ import 'package:ews/Exceptions/ArgumentException.dart';
 /// Represents an UpdateFolder request.
 /// </summary>
 class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
-  List<Folder> _folders = <Folder>[];
+  final List<Folder> _folders = <Folder>[];
 
   /// <summary>
   /// Initializes a new instance of the <see cref="UpdateFolderRequest"/> class.
   /// </summary>
   /// <param name="service">The service.</param>
   /// <param name="errorHandlingMode"> Indicates how errors should be handled.</param>
-  UpdateFolderRequest(
-      ExchangeService service, ServiceErrorHandling errorHandlingMode)
-      : super(service, errorHandlingMode) {}
+  UpdateFolderRequest(super.service, super.errorHandlingMode);
 
   /// <summary>
   /// Validates the request.
@@ -57,12 +54,12 @@ class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
   @override
   void Validate() {
     super.Validate();
-    EwsUtilities.ValidateParamCollection(this.Folders, "Folders");
-    for (int i = 0; i < this.Folders.length; i++) {
-      Folder folder = this.Folders[i];
+    EwsUtilities.ValidateParamCollection(Folders, "Folders");
+    for (int i = 0; i < Folders.length; i++) {
+      Folder folder = Folders[i];
 
-      if ((folder == null) || folder.IsNew) {
-        throw new ArgumentException("FolderToUpdateCannotBeNullOrNew($i)");
+      if (folder.IsNew) {
+        throw ArgumentException("FolderToUpdateCannotBeNullOrNew($i)");
       }
 
       folder.Validate();
@@ -77,8 +74,10 @@ class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <returns>Service response.</returns>
   @override
   ServiceResponse CreateServiceResponse(
-      ExchangeService session, int responseIndex) {
-    return new UpdateFolderResponse(this.Folders[responseIndex]);
+    ExchangeService session,
+    int responseIndex,
+  ) {
+    return UpdateFolderResponse(Folders[responseIndex]);
   }
 
   /// <summary>
@@ -114,7 +113,7 @@ class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// <returns>Number of expected response messages.</returns>
   @override
   int GetExpectedResponseMessageCount() {
-    return this._folders.length;
+    return _folders.length;
   }
 
   /// <summary>
@@ -124,9 +123,11 @@ class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     writer.WriteStartElement(
-        XmlNamespace.Messages, XmlElementNames.FolderChanges);
+      XmlNamespace.Messages,
+      XmlElementNames.FolderChanges,
+    );
 
-    for (Folder folder in this._folders) {
+    for (Folder folder in _folders) {
       folder.WriteToXmlForUpdate(writer);
     }
 
@@ -146,5 +147,5 @@ class UpdateFolderRequest extends MultiResponseServiceRequest<ServiceResponse> {
   /// Gets the list of folders.
   /// </summary>
   /// <value>The folders.</value>
-  List<Folder> get Folders => this._folders;
+  List<Folder> get Folders => _folders;
 }

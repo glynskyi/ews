@@ -45,7 +45,7 @@ abstract class PropertyDefinitionBase {
   /// <summary>
   /// Initializes a new instance of the <see cref="PropertyDefinitionBase"/> class.
   /// </summary>
-  PropertyDefinitionBase() {}
+  PropertyDefinitionBase();
 
   /// <summary>
   /// Tries to load from XML.
@@ -53,23 +53,27 @@ abstract class PropertyDefinitionBase {
   /// <param name="reader">The reader.</param>
   /// <param name="propertyDefinition">The property definition.</param>
   /// <returns>True if property was loaded.</returns>
-  static Future<bool> TryLoadFromXml(EwsServiceXmlReader reader,
-      OutParam<PropertyDefinitionBase> propertyDefinitionOutParam) async {
+  static Future<bool> TryLoadFromXml(
+    EwsServiceXmlReader reader,
+    OutParam<PropertyDefinitionBase> propertyDefinitionOutParam,
+  ) async {
     switch (reader.LocalName) {
       case XmlElementNames.FieldURI:
         propertyDefinitionOutParam.param =
             ServiceObjectSchema.FindPropertyDefinition(
-                reader.ReadAttributeValue(XmlAttributeNames.FieldURI));
+              reader.ReadAttributeValue(XmlAttributeNames.FieldURI),
+            );
         await reader.SkipCurrentElement();
         return true;
       case XmlElementNames.IndexedFieldURI:
-        propertyDefinitionOutParam.param = new IndexedPropertyDefinition(
-            reader.ReadAttributeValue(XmlAttributeNames.FieldURI),
-            reader.ReadAttributeValue(XmlAttributeNames.FieldIndex));
+        propertyDefinitionOutParam.param = IndexedPropertyDefinition(
+          reader.ReadAttributeValue(XmlAttributeNames.FieldURI),
+          reader.ReadAttributeValue(XmlAttributeNames.FieldIndex),
+        );
         await reader.SkipCurrentElement();
         return true;
       case XmlElementNames.ExtendedFieldURI:
-        propertyDefinitionOutParam.param = new ExtendedPropertyDefinition();
+        propertyDefinitionOutParam.param = ExtendedPropertyDefinition();
         await (propertyDefinitionOutParam.param as ExtendedPropertyDefinition)
             .LoadFromXml(reader);
         return true;
@@ -112,8 +116,8 @@ abstract class PropertyDefinitionBase {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXml(EwsServiceXmlWriter writer) {
-    writer.WriteStartElement(XmlNamespace.Types, this.GetXmlElementName());
-    this.WriteAttributesToXml(writer);
+    writer.WriteStartElement(XmlNamespace.Types, GetXmlElementName());
+    WriteAttributesToXml(writer);
     writer.WriteEndElement();
   }
 
@@ -123,7 +127,8 @@ abstract class PropertyDefinitionBase {
   /// <returns>
   /// A <see cref="T:System.String"/> that represents the current <see cref="T:System.Object"/>.
   /// </returns>
+  @override
   String toString() {
-    return this.GetPrintableName() ?? "";
+    return GetPrintableName() ?? "";
   }
 }

@@ -40,5 +40,5 @@ enum SendInvitationsMode {
   /// <summary>
   /// Meeting invitations are sent to all attendees and a copy of the invitation message is saved.
   /// </summary>
-  SendToAllAndSaveCopy
+  SendToAllAndSaveCopy,
 }

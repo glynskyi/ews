@@ -51,8 +51,7 @@ class ItemEvent extends NotificationEvent {
   /// </summary>
   /// <param name="eventType">Type of the event.</param>
   /// <param name="timestamp">The event timestamp.</param>
-  ItemEvent(EventType? eventType, DateTime? timestamp)
-      : super(eventType, timestamp) {}
+  ItemEvent(super.eventType, super.timestamp);
 
   /// <summary>
   /// Load from XML.
@@ -62,28 +61,26 @@ class ItemEvent extends NotificationEvent {
   Future<void> InternalLoadFromXml(EwsServiceXmlReader reader) async {
     await super.InternalLoadFromXml(reader);
 
-    this._itemId = new complex.ItemId();
-    await this._itemId!.LoadFromXml(reader, reader.LocalName);
+    _itemId = complex.ItemId();
+    await _itemId!.LoadFromXml(reader, reader.LocalName);
 
     await reader.Read();
 
-    this.ParentFolderId = new FolderId();
-    await this
-        .ParentFolderId!
-        .LoadFromXml(reader, XmlElementNames.ParentFolderId);
+    ParentFolderId = FolderId();
+    await ParentFolderId!.LoadFromXml(reader, XmlElementNames.ParentFolderId);
 
     switch (this.EventType) {
       case EventType.Moved:
       case EventType.Copied:
         await reader.Read();
 
-        this._oldItemId = new complex.ItemId();
-        await this._oldItemId!.LoadFromXml(reader, reader.LocalName);
+        _oldItemId = complex.ItemId();
+        await _oldItemId!.LoadFromXml(reader, reader.LocalName);
 
         await reader.Read();
 
-        this.OldParentFolderId = new FolderId();
-        await this.OldParentFolderId!.LoadFromXml(reader, reader.LocalName);
+        OldParentFolderId = FolderId();
+        await OldParentFolderId!.LoadFromXml(reader, reader.LocalName);
         break;
 
       default:
@@ -94,12 +91,12 @@ class ItemEvent extends NotificationEvent {
   /// <summary>
   /// Gets the Id of the item this event applies to.
   /// </summary>
-  complex.ItemId? get ItemId => this._itemId;
+  complex.ItemId? get ItemId => _itemId;
 
   /// <summary>
   /// Gets the Id of the item that was moved or copied. OldItemId is only meaningful
   /// when EventType is equal to either EventType.Moved or EventType.Copied. For
   /// all other event types, OldItemId is null.
   /// </summary>
-  complex.ItemId? get OldItemId => this._oldItemId;
+  complex.ItemId? get OldItemId => _oldItemId;
 }

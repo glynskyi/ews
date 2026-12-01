@@ -35,5 +35,5 @@ enum BodyType {
   /// <summary>
   /// The body is in plain text.
   /// </summary>
-  Text
+  Text,
 }

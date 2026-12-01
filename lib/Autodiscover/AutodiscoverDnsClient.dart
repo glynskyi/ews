@@ -1,4 +1,4 @@
-///*
+//*
 // * Exchange Web Services Managed API
 // *
 // * Copyright (c) Microsoft Corporation
@@ -38,7 +38,7 @@
 //import 'package:ews/Enumerations/TraceFlags.dart';
 //import 'package:ews/misc/StringUtils.dart';
 //
-///// <summary>
+// <summary>
 //    /// Class that reads AutoDiscover configuration information from DNS.
 //    /// </summary>
 //    class AutodiscoverDnsClient

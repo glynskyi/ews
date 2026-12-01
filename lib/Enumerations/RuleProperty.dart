@@ -30,7 +30,7 @@ enum RuleProperty {
   /// <summary>
   /// The RuleId property of a rule.
   /// </summary>
-//        //[EwsEnum("RuleId")]
+  //        //[EwsEnum("RuleId")]
   RuleId,
 
   /// <summary>
@@ -571,5 +571,5 @@ enum RuleProperty {
   /// The Exceptions property of a rule, contains all exceptions of the rule.
   /// </summary>
   //[EwsEnum("Exceptions")]
-  Exceptions
+  Exceptions,
 }

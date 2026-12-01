@@ -17,10 +17,15 @@ class EwsHttpWebExceptionResponse implements IEwsHttpWebResponse {
 
   @override
   String get ContentEncoding =>
-      this._webException.Response.headers[HttpHeaders.contentEncodingHeader]?.first ?? "";
+      _webException
+          .Response
+          .headers[HttpHeaders.contentEncodingHeader]
+          ?.first ??
+      "";
 
   @override
-  String get ContentType => this._webException.Response.headers.contentType?.value ?? "";
+  String get ContentType =>
+      _webException.Response.headers.contentType?.value ?? "";
 
   @override
   Dispose() {
@@ -29,7 +34,7 @@ class EwsHttpWebExceptionResponse implements IEwsHttpWebResponse {
 
   @override
   Stream<List<int>> GetResponseStream() {
-    return this._webException.Response;
+    return _webException.Response;
   }
 
   @override

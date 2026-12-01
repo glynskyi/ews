@@ -59,7 +59,7 @@ abstract class ServiceObjectPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="writer">The writer.</param>
   @override
   void WriteAttributesToXml(EwsServiceXmlWriter writer) {
-    writer.WriteAttributeValue(XmlAttributeNames.FieldURI, this.Uri);
+    writer.WriteAttributeValue(XmlAttributeNames.FieldURI, Uri);
   }
 
   /// <summary>
@@ -72,13 +72,16 @@ abstract class ServiceObjectPropertyDefinition extends PropertyDefinitionBase {
   /// </summary>
   /// <param name="uri">The URI.</param>
   ServiceObjectPropertyDefinition.withUri(String? uri) : super() {
-    EwsUtilities.Assert(!StringUtils.IsNullOrEmpty(uri),
-        "ServiceObjectPropertyDefinition.ctor", "uri is null or empty");
-    this._uri = uri;
+    EwsUtilities.Assert(
+      !StringUtils.IsNullOrEmpty(uri),
+      "ServiceObjectPropertyDefinition.ctor",
+      "uri is null or empty",
+    );
+    _uri = uri;
   }
 
   /// <summary>
   /// Gets the URI of the property definition.
   /// </summary>
-  String? get Uri => this._uri;
+  String? get Uri => _uri;
 }
