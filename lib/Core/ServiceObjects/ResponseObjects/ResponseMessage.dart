@@ -142,8 +142,9 @@ class ResponseMessage extends ResponseObject<EmailMessage> {
   /// <summary>
   /// Gets or sets the subject of this response.
   /// </summary>
-  //        String get Subject => this.PropertyBag[EmailMessageSchema.Subject];
-  //        set Subject(String value) => this.PropertyBag[EmailMessageSchema.Subject] = value;
+  String? get Subject => PropertyBag[ItemSchema.Subject] as String?;
+
+  set Subject(String? value) => PropertyBag[ItemSchema.Subject] = value;
 
   /// <summary>
   /// Gets or sets the body prefix of this response. The body prefix will be prepended to the original

@@ -30,7 +30,6 @@ import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/PropertyDefinitions/ComplexPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/ICreateComplexPropertyDelegate.dart';
 
@@ -43,14 +42,23 @@ class ContainedPropertyDefinition<TComplexProperty extends ComplexProperty>
   /* private */
   String? containedXmlElementName;
 
+  /// <summary>
+  /// Initializes a new instance of the <see cref="ContainedPropertyDefinition&lt;TComplexProperty&gt;"/> class
+  /// for a property that has no URI (C# only has the constructor taking a URI; this
+  /// mirrors ComplexPropertyDefinition.withFlags).
+  /// </summary>
+  /// <param name="xmlElementName">Name of the XML element.</param>
+  /// <param name="containedXmlElementName">Name of the contained XML element.</param>
+  /// <param name="flags">The flags.</param>
+  /// <param name="version">The version.</param>
+  /// <param name="propertyCreationDelegate">Delegate used to create instances of ComplexProperty.</param>
   ContainedPropertyDefinition.withFlags(
     super.xmlElementName,
+    String this.containedXmlElementName,
     super.flags,
     super.version,
     super.propertyCreationDelegate,
-  ) : super.withFlags() {
-    throw NotImplementedException("ContainedPropertyDefinition.withFlags");
-  }
+  ) : super.withFlags();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ContainedPropertyDefinition&lt;TComplexProperty&gt;"/> class.

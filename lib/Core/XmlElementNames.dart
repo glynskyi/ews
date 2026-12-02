@@ -604,7 +604,7 @@ class XmlElementNames {
   static const ID = "ID";
   static const IsException = "IsException";
   static const IsReminderSet = "IsReminderSet";
-  static const Is /* private */ = "Is/* private */";
+  static const IsPrivate = "IsPrivate";
   static const FirstDayOfWeek = "FirstDayOfWeek";
   static const Verb = "Verb";
   static const Parameter = "Parameter";

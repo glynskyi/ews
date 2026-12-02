@@ -46,8 +46,8 @@ class PostItemSchema extends ItemSchema {
   /// <summary>
   /// Defines the ConversationIndex property.
   /// </summary>
-  // static PropertyDefinition ConversationIndex =
-  //            EmailMessageSchema.ConversationIndex;
+  static PropertyDefinition ConversationIndex =
+      EmailMessageSchema.ConversationIndex;
 
   /// <summary>
   /// Defines the ConversationTopic property.
@@ -58,8 +58,7 @@ class PostItemSchema extends ItemSchema {
   /// <summary>
   /// Defines the From property.
   /// </summary>
-  // static PropertyDefinition From =
-  //            EmailMessageSchema.From;
+  static PropertyDefinition From = EmailMessageSchema.From;
 
   /// <summary>
   /// Defines the InternetMessageId property.
@@ -106,9 +105,9 @@ class PostItemSchema extends ItemSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    //            this.RegisterProperty(ConversationIndex);
+    RegisterProperty(ConversationIndex);
     RegisterProperty(ConversationTopic);
-    //            this.RegisterProperty(From);
+    RegisterProperty(From);
     RegisterProperty(InternetMessageId);
     RegisterProperty(IsRead);
     RegisterProperty(PostedTime);

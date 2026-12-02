@@ -162,20 +162,23 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// Sends this response and saves a copy in the specified folder. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to save the copy of the message.</param>
-  void SendAndSaveCopyWithFolderId(FolderId destinationFolderId) {
+  Future<void> SendAndSaveCopyWithFolderId(FolderId destinationFolderId) async {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    InternalCreate(destinationFolderId, MessageDisposition.SendAndSaveCopy);
+    await InternalCreate(
+      destinationFolderId,
+      MessageDisposition.SendAndSaveCopy,
+    );
   }
 
   /// <summary>
   /// Sends this response and saves a copy in the specified folder. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to save the copy of the message.</param>
-  void SendAndSaveCopyWithWellKnownFolder(
+  Future<void> SendAndSaveCopyWithWellKnownFolder(
     WellKnownFolderName destinationFolderName,
-  ) {
-    InternalCreate(
+  ) async {
+    await InternalCreate(
       FolderId.fromWellKnownFolder(destinationFolderName),
       MessageDisposition.SendAndSaveCopy,
     );
@@ -184,8 +187,8 @@ abstract class ResponseObject<TMessage extends EmailMessage>
   /// <summary>
   /// Sends this response and saves a copy in the Sent Items folder. Calling this method results in a call to EWS.
   /// </summary>
-  void SendAndSaveCopy() {
-    InternalCreate(null, MessageDisposition.SendAndSaveCopy);
+  Future<void> SendAndSaveCopy() async {
+    await InternalCreate(null, MessageDisposition.SendAndSaveCopy);
   }
 
   /// <summary>

@@ -26,6 +26,16 @@
 import 'dart:core';
 import 'dart:core' as core;
 
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.DailyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.DailyRegenerationPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.MonthlyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.MonthlyRegenerationPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.RelativeMonthlyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.RelativeYearlyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.WeeklyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.WeeklyRegenerationPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.YearlyPattern.dart';
+import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.YearlyRegenerationPattern.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart';
 import 'package:ews/ComplexProperties/Recurrence/Ranges/EndDateRecurrenceRange.dart';
 import 'package:ews/ComplexProperties/Recurrence/Ranges/NoEndRecurrenceRange.dart';
@@ -134,45 +144,45 @@ class RecurrencePropertyDefinition extends PropertyDefinition {
   /// <returns></returns>
   /* private */
   Recurrence GetRecurrenceFromString(String recurranceString) {
-    throw UnimplementedError("GetRecurrenceFromString");
-    //            Recurrence recurrence = null;
-    //
-    //            switch (recurranceString)
-    //            {
-    //                case XmlElementNames.RelativeYearlyRecurrence:
-    //                    recurrence = new Recurrence.RelativeYearlyPattern();
-    //                    break;
-    //                case XmlElementNames.AbsoluteYearlyRecurrence:
-    //                    recurrence = new Recurrence.YearlyPattern();
-    //                    break;
-    //                case XmlElementNames.RelativeMonthlyRecurrence:
-    //                    recurrence = new Recurrence.RelativeMonthlyPattern();
-    //                    break;
-    //                case XmlElementNames.AbsoluteMonthlyRecurrence:
-    //                    recurrence = new Recurrence.MonthlyPattern();
-    //                    break;
-    //                case XmlElementNames.DailyRecurrence:
-    //                    recurrence = new Recurrence.DailyPattern();
-    //                    break;
-    //                case XmlElementNames.DailyRegeneration:
-    //                    recurrence = new Recurrence.DailyRegenerationPattern();
-    //                    break;
-    //                case XmlElementNames.WeeklyRecurrence:
-    //                    recurrence = new Recurrence.WeeklyPattern();
-    //                    break;
-    //                case XmlElementNames.WeeklyRegeneration:
-    //                    recurrence = new Recurrence.WeeklyRegenerationPattern();
-    //                    break;
-    //                case XmlElementNames.MonthlyRegeneration:
-    //                    recurrence = new Recurrence.MonthlyRegenerationPattern();
-    //                    break;
-    //                case XmlElementNames.YearlyRegeneration:
-    //                    recurrence = new Recurrence.YearlyRegenerationPattern();
-    //                    break;
-    //                default:
-    //                    throw new ServiceXmlDeserializationException(string.Format(Strings.InvalidRecurrencePattern, recurranceString));
-    //            }
-    //            return recurrence;
+    Recurrence recurrence;
+
+    switch (recurranceString) {
+      case XmlElementNames.RelativeYearlyRecurrence:
+        recurrence = RelativeYearlyPattern();
+        break;
+      case XmlElementNames.AbsoluteYearlyRecurrence:
+        recurrence = YearlyPattern();
+        break;
+      case XmlElementNames.RelativeMonthlyRecurrence:
+        recurrence = RelativeMonthlyPattern();
+        break;
+      case XmlElementNames.AbsoluteMonthlyRecurrence:
+        recurrence = MonthlyPattern();
+        break;
+      case XmlElementNames.DailyRecurrence:
+        recurrence = DailyPattern();
+        break;
+      case XmlElementNames.DailyRegeneration:
+        recurrence = DailyRegenerationPattern();
+        break;
+      case XmlElementNames.WeeklyRecurrence:
+        recurrence = WeeklyPattern();
+        break;
+      case XmlElementNames.WeeklyRegeneration:
+        recurrence = WeeklyRegenerationPattern();
+        break;
+      case XmlElementNames.MonthlyRegeneration:
+        recurrence = MonthlyRegenerationPattern();
+        break;
+      case XmlElementNames.YearlyRegeneration:
+        recurrence = YearlyRegenerationPattern();
+        break;
+      default:
+        throw ServiceXmlDeserializationException(
+          "InvalidRecurrencePattern($recurranceString)",
+        );
+    }
+    return recurrence;
   }
 
   /// <summary>

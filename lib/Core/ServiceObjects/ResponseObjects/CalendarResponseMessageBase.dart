@@ -46,17 +46,25 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// <summary>
   /// Saves the response in the specified folder. Calling this method results in a call to EWS.
   /// </summary>
+  /// <remarks>
+  /// C# hides the inherited Save(FolderId) with a "new" method returning CalendarActionResults.
+  /// Dart cannot change the return type of an inherited method, so this is a separately named method;
+  /// the inherited SaveWithFolderId still returns the created TMessage.
+  /// </remarks>
   /// <param name="destinationFolderId">The Id of the folder in which to save the response.</param>
   /// <returns>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-  //      Future<CalendarActionResults> SaveWithFolderId(FolderId destinationFolderId) async
-  //        {
-  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-  //
-  //            return new CalendarActionResults(await this.InternalCreate(destinationFolderId, MessageDisposition.SaveOnly));
-  //        }
+  Future<CalendarActionResults> SaveCalendarResponseWithFolderId(
+    FolderId destinationFolderId,
+  ) async {
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+
+    return CalendarActionResults(
+      await InternalCreate(destinationFolderId, MessageDisposition.SaveOnly),
+    );
+  }
 
   /// <summary>
   /// Saves the response in the specified folder. Calling this method results in a call to EWS.
@@ -66,10 +74,16 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-  //        Future<CalendarActionResults> SaveWithWellKnownFolder(WellKnownFolderName destinationFolderName) async
-  //        {
-  //            return new CalendarActionResults(await this.InternalCreate(new FolderId(destinationFolderName), MessageDisposition.SaveOnly));
-  //        }
+  Future<CalendarActionResults> SaveCalendarResponseWithWellKnownFolder(
+    WellKnownFolderName destinationFolderName,
+  ) async {
+    return CalendarActionResults(
+      await InternalCreate(
+        FolderId.fromWellKnownFolder(destinationFolderName),
+        MessageDisposition.SaveOnly,
+      ),
+    );
+  }
 
   /// <summary>
   /// Saves the response in the Drafts folder. Calling this method results in a call to EWS.
@@ -78,10 +92,11 @@ abstract class CalendarResponseMessageBase<TMessage extends EmailMessage>
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-  // Future<CalendarActionResults> Save() async
-  //        {
-  //            return new CalendarActionResults(await this.InternalCreate(null, MessageDisposition.SaveOnly));
-  //        }
+  Future<CalendarActionResults> SaveCalendarResponse() async {
+    return CalendarActionResults(
+      await InternalCreate(null, MessageDisposition.SaveOnly),
+    );
+  }
 
   /// <summary>
   /// Sends this response without saving a copy. Calling this method results in a call to EWS.

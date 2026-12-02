@@ -59,7 +59,7 @@ class TimeZonePeriod extends ComplexProperty {
     id = reader.ReadAttributeValue(XmlAttributeNames.Id);
     name = reader.ReadAttributeValue(XmlAttributeNames.Name);
     bias = EwsUtilities.XSDurationToTimeSpan(
-      reader.ReadAttributeValue(XmlAttributeNames.Bias),
+      reader.ReadAttributeValue<String>(XmlAttributeNames.Bias)!,
     );
   }
 

@@ -24,14 +24,15 @@
  */
 
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZonePeriod.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
@@ -66,9 +67,9 @@ class CustomTimeZoneCreateParams {
   /// <summary>
   /// Gets or sets the display name of the daylight period.
   /// </summary>
-  String? get DaylightDisplayName => _standardDisplayName;
+  String? get DaylightDisplayName => _daylightDisplayName;
 
-  set DaylightDisplayName(String? value) => _standardDisplayName = value;
+  set DaylightDisplayName(String? value) => _daylightDisplayName = value;
 
   /// <summary>
   /// Gets a value indicating whether the custom time zone should have a daylight period.
@@ -171,64 +172,90 @@ class TimeZoneTransitionGroup extends ComplexProperty {
     }
   }
 
-  //        /// <summary>
-  //        /// Initializes this transition group based on the specified asjustment rule.
-  //        /// </summary>
-  //        /// <param name="adjustmentRule">The adjustment rule to initialize from.</param>
-  //        /// <param name="standardPeriod">A reference to the pre-created standard period.</param>
-  //        void InitializeFromAdjustmentRule(TimeZoneInfo.AdjustmentRule adjustmentRule, TimeZonePeriod standardPeriod)
-  //        {
-  //            if (adjustmentRule.DaylightDelta.TotalSeconds == 0)
-  //            {
-  //                // If the time zone info doesn't support Daylight Saving Time, we just need to
-  //                // create one transition to one group with one transition to the standard period.
-  //                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
-  //                standardPeriodToSet.Id = string.Format(
-  //                    "{0}/{1}",
-  //                    standardPeriod.Id,
-  //                    adjustmentRule.DateStart.Year);
-  //                standardPeriodToSet.Name = standardPeriod.Name;
-  //                standardPeriodToSet.Bias = standardPeriod.Bias;
-  //                this.timeZoneDefinition.Periods.Add(standardPeriodToSet.Id, standardPeriodToSet);
-  //
-  //                this.transitionToStandard = new TimeZoneTransition(this.timeZoneDefinition, standardPeriodToSet);
-  //                this.transitions.Add(this.transitionToStandard);
-  //            }
-  //            else
-  //            {
-  //                TimeZonePeriod daylightPeriod = new TimeZonePeriod();
-  //
-  //                // Generate an Id of the form "Daylight/2008"
-  //                daylightPeriod.Id = string.Format(
-  //                    "{0}/{1}",
-  //                    TimeZonePeriod.DaylightPeriodId,
-  //                    adjustmentRule.DateStart.Year);
-  //                daylightPeriod.Name = TimeZonePeriod.DaylightPeriodName;
-  //                daylightPeriod.Bias = standardPeriod.Bias - adjustmentRule.DaylightDelta;
-  //
-  //                this.timeZoneDefinition.Periods.Add(daylightPeriod.Id, daylightPeriod);
-  //
-  //                this.transitionToDaylight = TimeZoneTransition.CreateTimeZoneTransition(
-  //                    this.timeZoneDefinition,
-  //                    daylightPeriod,
-  //                    adjustmentRule.DaylightTransitionStart);
-  //
-  //                TimeZonePeriod standardPeriodToSet = new TimeZonePeriod();
-  //                standardPeriodToSet.Id =
-  //                    "${standardPeriod.Id}/${adjustmentRule.DateStart.Year}";
-  //                standardPeriodToSet.Name = standardPeriod.Name;
-  //                standardPeriodToSet.Bias = standardPeriod.Bias;
-  //                this.timeZoneDefinition.Periods[standardPeriodToSet.Id] = standardPeriodToSet;
-  //
-  //                this.transitionToStandard = TimeZoneTransition.CreateTimeZoneTransition(
-  //                    this.timeZoneDefinition,
-  //                    standardPeriodToSet,
-  //                    adjustmentRule.DaylightTransitionEnd);
-  //
-  //                this.transitions.add(this.transitionToDaylight);
-  //                this.transitions.add(this.transitionToStandard);
-  //            }
-  //        }
+  /// <summary>
+  /// Initializes this transition group based on the specified asjustment rule.
+  /// </summary>
+  /// <param name="adjustmentRule">The adjustment rule to initialize from.</param>
+  /// <param name="standardPeriod">A reference to the pre-created standard period.</param>
+  /// <remarks>
+  /// The standard period of the group uses the rule's own standard offset, which
+  /// equals the standard period's bias unless the time zone changed its base offset.
+  /// </remarks>
+  void InitializeFromAdjustmentRule(
+    TimeZoneAdjustmentRule adjustmentRule,
+    TimeZonePeriod standardPeriod,
+  ) {
+    // DateTime.MinValue.Year in C#.
+    final int year = adjustmentRule.DateStart?.year ?? 1;
+    final TimeSpan standardBias = TimeSpan(
+      -adjustmentRule.StandardOffset.inMilliseconds,
+    );
+
+    if (!adjustmentRule.SupportsDaylight) {
+      // If the time zone info doesn't support Daylight Saving Time, we just need to
+      // create one transition to one group with one transition to the standard period.
+      TimeZonePeriod standardPeriodToSet = TimeZonePeriod();
+      standardPeriodToSet.Id = _GetUniquePeriodId("${standardPeriod.Id}/$year");
+      standardPeriodToSet.Name = standardPeriod.Name;
+      standardPeriodToSet.Bias = standardBias;
+      timeZoneDefinition!.Periods[standardPeriodToSet.Id] = standardPeriodToSet;
+
+      transitionToStandard = TimeZoneTransition.withTimeZonePeriod(
+        timeZoneDefinition!,
+        standardPeriodToSet,
+      );
+      transitions.add(transitionToStandard!);
+    } else {
+      TimeZonePeriod daylightPeriod = TimeZonePeriod();
+
+      // Generate an Id of the form "Daylight/2008"
+      daylightPeriod.Id = _GetUniquePeriodId(
+        "${TimeZonePeriod.DaylightPeriodId}/$year",
+      );
+      daylightPeriod.Name = TimeZonePeriod.DaylightPeriodName;
+      daylightPeriod.Bias = TimeSpan(
+        standardBias.time - adjustmentRule.DaylightDelta.inMilliseconds,
+      );
+
+      timeZoneDefinition!.Periods[daylightPeriod.Id] = daylightPeriod;
+
+      transitionToDaylight = TimeZoneTransition.CreateTimeZoneTransition(
+        timeZoneDefinition!,
+        daylightPeriod,
+        adjustmentRule.DaylightTransitionStart!,
+      );
+
+      TimeZonePeriod standardPeriodToSet = TimeZonePeriod();
+      standardPeriodToSet.Id = _GetUniquePeriodId("${standardPeriod.Id}/$year");
+      standardPeriodToSet.Name = standardPeriod.Name;
+      standardPeriodToSet.Bias = standardBias;
+      timeZoneDefinition!.Periods[standardPeriodToSet.Id] = standardPeriodToSet;
+
+      transitionToStandard = TimeZoneTransition.CreateTimeZoneTransition(
+        timeZoneDefinition!,
+        standardPeriodToSet,
+        adjustmentRule.DaylightTransitionEnd!,
+      );
+
+      transitions.add(transitionToDaylight!);
+      transitions.add(transitionToStandard!);
+    }
+  }
+
+  /// <summary>
+  /// Returns the specified period id, made unique within the time zone definition.
+  /// C# would throw on a duplicate id; in Dart several rules can start in the same
+  /// year (offset changes are kept exactly), so a suffix is appended instead.
+  /// </summary>
+  String _GetUniquePeriodId(String id) {
+    String result = id;
+    int suffix = 1;
+    while (timeZoneDefinition!.Periods.containsKey(result)) {
+      result = "${id}_$suffix";
+      suffix++;
+    }
+    return result;
+  }
 
   /// <summary>
   /// Validates this transition group.
@@ -338,12 +365,11 @@ class TimeZoneTransitionGroup extends ComplexProperty {
     // EWS returns a positive offset for time zones that are behind UTC, and
     // a negative one for time zones ahead of UTC. TimeZoneInfo does it the other
     // way around.
-    throw NotImplementedException(
-      "-this.TransitionToStandard.TargetPeriod.Bias",
+    result.BaseOffsetToUtc = TimeSpan(
+      -TransitionToStandard!.TargetPeriod!.Bias!.time,
     );
-    //            result.BaseOffsetToUtc = -this.TransitionToStandard.TargetPeriod.Bias;
 
-    //            return result;
+    return result;
   }
 
   /// <summary>
@@ -355,37 +381,52 @@ class TimeZoneTransitionGroup extends ComplexProperty {
       // EWS returns a positive offset for time zones that are behind UTC, and
       // a negative one for time zones ahead of UTC. TimeZoneInfo does it the other
       // way around.
-      throw NotImplementedException(
-        "- this.TransitionToDaylight.TargetPeriod.Bias",
+      return TimeSpan(
+        TransitionToStandard!.TargetPeriod!.Bias!.time -
+            TransitionToDaylight!.TargetPeriod!.Bias!.time,
       );
-      //                return this.TransitionToStandard.TargetPeriod.Bias - this.TransitionToDaylight.TargetPeriod.Bias;
     } else {
       return TimeSpan.ZERO;
     }
   }
 
-  //        /// <summary>
-  //        /// Creates a time zone adjustment rule.
-  //        /// </summary>
-  //        /// <param name="startDate">The start date of the adjustment rule.</param>
-  //        /// <param name="endDate">The end date of the adjustment rule.</param>
-  //        /// <returns>An TimeZoneInfo.AdjustmentRule.</returns>
-  //        TimeZoneInfo.AdjustmentRule CreateAdjustmentRule(DateTime startDate, DateTime endDate)
-  //        {
-  //            // If there is only one transition, we can't create an adjustment rule. We have to assume
-  //            // that the base offset to UTC is unchanged.
-  //            if (this.transitions.Count == 1)
-  //            {
-  //                return null;
-  //            }
-  //
-  //            return TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
-  //                startDate.Date,
-  //                endDate.Date,
-  //                this.GetDaylightDelta(),
-  //                this.TransitionToDaylight.CreateTransitionTime(),
-  //                this.TransitionToStandard.CreateTransitionTime());
-  //        }
+  /// <summary>
+  /// Creates a time zone adjustment rule.
+  /// </summary>
+  /// <param name="startDate">The start date of the adjustment rule (null = DateTime.MinValue).</param>
+  /// <param name="endDate">The exclusive end date of the adjustment rule (null = DateTime.MaxValue).</param>
+  /// <returns>A TimeZoneAdjustmentRule.</returns>
+  /// <remarks>
+  /// C# returns null when there is only one transition and assumes that the base
+  /// offset to UTC is unchanged. Rules in Dart carry their own standard offset, so a
+  /// rule without daylight saving time is returned instead, which keeps historical
+  /// changes of the standard offset.
+  /// </remarks>
+  TimeZoneAdjustmentRule CreateAdjustmentRule(
+    DateTime? startDate,
+    DateTime? endDate,
+  ) {
+    final standardOffset = Duration(
+      milliseconds: -TransitionToStandard!.TargetPeriod!.Bias!.time,
+    );
+
+    if (transitions.length == 1) {
+      return TimeZoneAdjustmentRule.Standard(
+        startDate,
+        endDate,
+        standardOffset,
+      );
+    }
+
+    return TimeZoneAdjustmentRule(
+      startDate,
+      endDate,
+      standardOffset,
+      Duration(milliseconds: GetDaylightDelta().time),
+      TransitionToDaylight!.CreateTransitionTime(),
+      TransitionToStandard!.CreateTransitionTime(),
+    );
+  }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZoneTransitionGroup"/> class.

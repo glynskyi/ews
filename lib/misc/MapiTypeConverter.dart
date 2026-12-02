@@ -30,16 +30,12 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/LazyMember.dart';
 import 'package:ews/Enumerations/MapiPropertyType.dart';
 import 'package:ews/misc/MapiTypeConverterMapEntry.dart' as misc;
+import 'package:ews/misc/Uuid.dart';
 
 /// <summary>
 /// Utility class to convert between MAPI Property type values and strings.
 /// </summary>
 class MapiTypeConverter {
-  /// <summary>
-  /// Assume DateTime values are in UTC.
-  /// </summary>
-  //        /* private */ static const UtcDataTimeStyles = DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal;
-
   /// <summary>
   /// Map from MAPI property type to converter entry.
   /// </summary>
@@ -48,178 +44,175 @@ class MapiTypeConverter {
   MapiTypeConverterMap = LazyMember(() {
     final map = <MapiPropertyType, misc.MapiTypeConverterMapEntry>{};
 
-    //                map[MapiPropertyType.ApplicationTime] = new misc.MapiTypeConverterMapEntry(typeof(double));
-    //
-    //                map[MapiPropertyType.ApplicationTimeArray] = new misc.MapiTypeConverterMapEntry(typeof(double)) { IsArray = true };
+    misc.MapiTypeConverterMapEntry entry(
+      Type type, {
+      bool isArray = false,
+      misc.Func<String?, Object?>? parse,
+      misc.Func<Object, String>? convertToString,
+    }) {
+      final result = misc.MapiTypeConverterMapEntry(type);
+      result.IsArray = isArray;
+      if (parse != null) {
+        result.Parse = parse;
+      }
+      if (convertToString != null) {
+        result.ConvertToString = convertToString;
+      }
+      return result;
+    }
 
-    var byteConverter = misc.MapiTypeConverterMapEntry(Uint8List);
-    byteConverter.Parse = (o) => base64.decode(o!);
-    byteConverter.ConvertToString = (s) => base64.encode(s as List<int>);
-    map[MapiPropertyType.Binary] = byteConverter;
+    map[MapiPropertyType.ApplicationTime] = entry(double);
 
-    var intConverter = misc.MapiTypeConverterMapEntry(int);
-    intConverter.Parse = (o) => int.parse(o!);
-    intConverter.ConvertToString = (s) => s.toString();
-    map[MapiPropertyType.Integer] = intConverter;
-    map[MapiPropertyType.Long] = intConverter;
+    map[MapiPropertyType.ApplicationTimeArray] = entry(double, isArray: true);
 
-    //
-    //                var byteArrayConverter = new misc.MapiTypeConverterMapEntry(typeof(Uint8List))
-    //                    {
-    //                        Parse = (s) => StringUtils.IsNullOrEmpty(s) ? null : Convert.FromBase64String(s),
-    //                        ConvertToString = (o) => Convert.ToBase64String((Uint8List)o),
-    //                        IsArray = true
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.BinaryArray,
-    //                    byteArrayConverter);
-    //
-    var boolConverter = misc.MapiTypeConverterMapEntry(bool);
-    boolConverter.Parse = (s) => s!.toLowerCase() == "true";
-    boolConverter.ConvertToString = (o) => o.toString().toLowerCase();
-    map[MapiPropertyType.Boolean] = boolConverter;
+    map[MapiPropertyType.Binary] = entry(
+      Uint8List,
+      parse: _ParseBase64,
+      convertToString: _ToBase64,
+    );
 
-    var stringConverter = misc.MapiTypeConverterMapEntry(String);
-    stringConverter.Parse = (s) => s;
-    stringConverter.ConvertToString = (o) => o.toString();
-    map[MapiPropertyType.String] = stringConverter;
-    //
-    //                var clsidConverter = new misc.MapiTypeConverterMapEntry(typeof(Guid))
-    //                    {
-    //                        Parse = (s) => new Guid(s),
-    //                        ConvertToString = (o) => ((Guid)o).ToString(),
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.CLSID,
-    //                    clsidConverter);
-    //
-    //                var clsidArrayConverter = new misc.MapiTypeConverterMapEntry(typeof(Guid))
-    //                    {
-    //                        Parse = (s) => new Guid(s),
-    //                        ConvertToString = (o) => ((Guid)o).ToString(),
-    //                        IsArray = true
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.CLSIDArray,
-    //                    clsidArrayConverter);
-    //
-    //                map.add(
-    //                    MapiPropertyType.Currency,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int64)));
-    //
-    //                map.add(
-    //                    MapiPropertyType.CurrencyArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int64)) { IsArray = true });
-    //
-    //                map.add(
-    //                    MapiPropertyType.Double,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(double)));
-    //
-    //                map.add(
-    //                    MapiPropertyType.DoubleArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(double)) { IsArray = true });
-    //
-    //                map.add(
-    //                    MapiPropertyType.Error,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int32)));
-    //
-    //                map[MapiPropertyType.Float] = new misc.MapiTypeConverterMapEntry(typeof(float));
-    //
-    //                map.add(
-    //                    MapiPropertyType.FloatArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(float)) { IsArray = true });
-    //
-    //                map.add(
-    //                    MapiPropertyType.Integer,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int32))
-    //                    {
-    //                        Parse = (s) => MapiTypeConverter.ParseMapiIntegerValue(s)
-    //                    });
-    //
-    //                map.add(
-    //                    MapiPropertyType.IntegerArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int32)) { IsArray = true });
-    //
-    //                map.add(
-    //                    MapiPropertyType.Long,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int64)));
-    //
-    //                map.add(
-    //                    MapiPropertyType.LongArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int64)) { IsArray = true });
-    //
-    //                var objectConverter = new misc.MapiTypeConverterMapEntry(typeof(string))
-    //                    {
-    //                        Parse = (s) => s
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.Object,
-    //                    objectConverter);
-    //
-    //                var objectArrayConverter = new misc.MapiTypeConverterMapEntry(typeof(string))
-    //                    {
-    //                        Parse = (s) => s,
-    //                        IsArray = true
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.ObjectArray,
-    //                    objectArrayConverter);
-    //
-    //                map.add(
-    //                    MapiPropertyType.Short,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int16)));
-    //
-    //                map.add(
-    //                    MapiPropertyType.ShortArray,
-    //                    new misc.MapiTypeConverterMapEntry(typeof(Int16)) { IsArray = true });
-    //
-    //                var stringConverter = new misc.MapiTypeConverterMapEntry(typeof(string))
-    //                    {
-    //                        Parse = (s) => s
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.String,
-    //                    stringConverter);
-    //
-    //                var stringArrayConverter = new misc.MapiTypeConverterMapEntry(typeof(string))
-    //                    {
-    //                        Parse = (s) => s,
-    //                        IsArray = true
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.StringArray,
-    //                    stringArrayConverter);
-    //
-    //                var sysTimeConverter = new misc.MapiTypeConverterMapEntry(typeof(DateTime))
-    //                    {
-    //                        Parse = (s) => DateTime.Parse(s, CultureInfo.InvariantCulture, UtcDataTimeStyles),
-    //                        ConvertToString = (o) => EwsUtilities.DateTimeToXSDateTime((DateTime)o) // Can't use DataTime.ToString()
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.SystemTime,
-    //                    sysTimeConverter);
-    //
-    //                var sysTimeArrayConverter = new misc.MapiTypeConverterMapEntry(typeof(DateTime))
-    //                    {
-    //                        IsArray = true,
-    //                        Parse = (s) => DateTime.Parse(s, CultureInfo.InvariantCulture, UtcDataTimeStyles),
-    //                        ConvertToString = (o) => EwsUtilities.DateTimeToXSDateTime((DateTime)o) // Can't use DataTime.ToString()
-    //                    };
-    //
-    //                map.add(
-    //                    MapiPropertyType.SystemTimeArray,
-    //                    sysTimeArrayConverter);
+    map[MapiPropertyType.BinaryArray] = entry(
+      Uint8List,
+      parse: _ParseBase64,
+      convertToString: _ToBase64,
+      isArray: true,
+    );
+
+    map[MapiPropertyType.Boolean] = entry(bool, convertToString: _BoolToString);
+
+    map[MapiPropertyType.CLSID] = entry(
+      Uuid,
+      parse: _ParseGuid,
+      convertToString: _GuidToString,
+    );
+
+    map[MapiPropertyType.CLSIDArray] = entry(
+      Uuid,
+      parse: _ParseGuid,
+      convertToString: _GuidToString,
+      isArray: true,
+    );
+
+    map[MapiPropertyType.Currency] = entry(int);
+
+    map[MapiPropertyType.CurrencyArray] = entry(int, isArray: true);
+
+    map[MapiPropertyType.Double] = entry(double);
+
+    map[MapiPropertyType.DoubleArray] = entry(double, isArray: true);
+
+    map[MapiPropertyType.Error] = entry(int);
+
+    map[MapiPropertyType.Float] = entry(double);
+
+    map[MapiPropertyType.FloatArray] = entry(double, isArray: true);
+
+    map[MapiPropertyType.Integer] = entry(
+      int,
+      parse: MapiTypeConverter.ParseMapiIntegerValue,
+    );
+
+    map[MapiPropertyType.IntegerArray] = entry(int, isArray: true);
+
+    map[MapiPropertyType.Long] = entry(int);
+
+    map[MapiPropertyType.LongArray] = entry(int, isArray: true);
+
+    map[MapiPropertyType.Object] = entry(String, parse: _Identity);
+
+    map[MapiPropertyType.ObjectArray] = entry(
+      String,
+      parse: _Identity,
+      isArray: true,
+    );
+
+    map[MapiPropertyType.Short] = entry(int);
+
+    map[MapiPropertyType.ShortArray] = entry(int, isArray: true);
+
+    map[MapiPropertyType.String] = entry(String, parse: _Identity);
+
+    map[MapiPropertyType.StringArray] = entry(
+      String,
+      parse: _Identity,
+      isArray: true,
+    );
+
+    // Can't use DataTime.ToString()
+    map[MapiPropertyType.SystemTime] = entry(
+      DateTime,
+      parse: _ParseUtcDateTime,
+      convertToString: _DateTimeToXSDateTime,
+    );
+
+    map[MapiPropertyType.SystemTimeArray] = entry(
+      DateTime,
+      parse: _ParseUtcDateTime,
+      convertToString: _DateTimeToXSDateTime,
+      isArray: true,
+    );
 
     return map;
   });
+
+  static Uint8List? _ParseBase64(String? s) =>
+      (s == null || s.isEmpty) ? null : base64.decode(s);
+
+  static String _ToBase64(Object o) => base64.encode(o as List<int>);
+
+  static String _BoolToString(Object o) => (o as bool).toString();
+
+  static Uuid _ParseGuid(String? s) =>
+      misc.MapiTypeConverterMapEntry.ParseGuid(s ?? "");
+
+  static String _GuidToString(Object o) => (o as Uuid).value ?? "";
+
+  static String? _Identity(String? s) => s;
+
+  static final RegExp _timeZoneSuffix = RegExp(r"(Z|[+-]\d{2}:?\d{2})$");
+
+  /// <summary>
+  /// DateTime.Parse(s, CultureInfo.InvariantCulture,
+  /// DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal):
+  /// a value without an offset is taken as UTC, and the result is UTC.
+  /// </summary>
+  static DateTime _ParseUtcDateTime(String? s) {
+    if (s == null) {
+      throw const FormatException("null is not a valid DateTime");
+    }
+    final value = s.trim();
+    if (_timeZoneSuffix.hasMatch(value) || !value.contains("T")) {
+      final parsed = DateTime.parse(value);
+      return value.contains("T") ? parsed.toUtc() : _AsUtc(parsed);
+    }
+    return DateTime.parse("${value}Z");
+  }
+
+  static DateTime _AsUtc(DateTime value) => value.isUtc
+      ? value
+      : DateTime.utc(
+          value.year,
+          value.month,
+          value.day,
+          value.hour,
+          value.minute,
+          value.second,
+          value.millisecond,
+          value.microsecond,
+        );
+
+  /// <summary>
+  /// Formats a DateTime as an xs:dateTime in UTC ("yyyy-MM-ddTHH:mm:ssZ"),
+  /// like EwsUtilities.DateTimeToXSDateTime does for UTC values. A local
+  /// DateTime is converted to UTC first (the same instant).
+  /// </summary>
+  static String _DateTimeToXSDateTime(Object value) {
+    final utc = (value as DateTime).toUtc();
+    String two(int n) => n.toString().padLeft(2, "0");
+    return "${utc.year.toString().padLeft(4, "0")}-${two(utc.month)}-"
+        "${two(utc.day)}T${two(utc.hour)}:${two(utc.minute)}:"
+        "${two(utc.second)}Z";
+  }
 
   /// <summary>
   /// Converts the String list to array.
@@ -231,22 +224,17 @@ class MapiTypeConverter {
     MapiPropertyType? mapiPropType,
     Iterable<String?> strings,
   ) {
-    // todo("implement ConvertToValue")
-    print("implement ConvertToValue");
-    return [];
-    //            EwsUtilities.ValidateParam(strings, "strings");
-    //
-    //            misc.MapiTypeConverterMapEntry typeConverter = misc.MapiTypeConverterMap[mapiPropType];
-    //            Array array = Array.CreateInstance(typeConverter.Type, strings.Count<string>());
-    //
-    //            int index = 0;
-    //            for (String stringValue in strings)
-    //            {
-    //                object value = typeConverter.ConvertToValueOrDefault(stringValue);
-    //                array.SetValue(value, index++);
-    //            }
-    //
-    //            return array;
+    EwsUtilities.ValidateParam(strings, "strings");
+
+    misc.MapiTypeConverterMapEntry typeConverter =
+        MapiTypeConverterMap.Member![mapiPropType!]!;
+
+    final values = <Object?>[
+      for (String? stringValue in strings)
+        typeConverter.ConvertToValueOrDefault(stringValue),
+    ];
+
+    return typeConverter.CreateArray(values);
   }
 
   /// <summary>
@@ -261,7 +249,7 @@ class MapiTypeConverter {
   ) {
     if (!MapiTypeConverterMap.Member!.containsKey(mapiPropType)) {
       throw UnsupportedError(
-        "!!! ConvertToValueWithStringValue($mapiPropType)",
+        "MAPI property type $mapiPropType is not supported",
       );
     }
     return MapiTypeConverterMap.Member![mapiPropType!]!.ConvertToValue(
@@ -302,18 +290,14 @@ class MapiTypeConverter {
   /// </remarks>
   /// <param name="s">The String value.</param>
   /// <returns>Integer value or the original String if the value could not be parsed as such.</returns>
-  //        static object ParseMapiIntegerValue(String s)
-  //        {
-  //            int intValue;
-  //            if (Int32.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out intValue))
-  //            {
-  //                return intValue;
-  //            }
-  //            else
-  //            {
-  //                return s;
-  //            }
-  //        }
+  static Object? ParseMapiIntegerValue(String? s) {
+    final intValue = s == null ? null : int.tryParse(s.trim());
+    if (intValue != null && intValue >= -2147483648 && intValue <= 2147483647) {
+      return intValue;
+    } else {
+      return s;
+    }
+  }
 
   /// <summary>
   /// Determines whether MapiPropertyType is an array type.
@@ -323,10 +307,4 @@ class MapiTypeConverter {
   static bool IsArrayType(MapiPropertyType? mapiType) {
     return MapiTypeConverterMap.Member![mapiType!]!.IsArray;
   }
-
-  /// <summary>
-  /// Gets the MAPI type converter map.
-  /// </summary>
-  /// <value>The MAPI type converter map.</value>
-  //        static misc.MapiTypeConverterMap get MapiTypeConverterMap => misc.MapiTypeConverterMap.Member;
 }

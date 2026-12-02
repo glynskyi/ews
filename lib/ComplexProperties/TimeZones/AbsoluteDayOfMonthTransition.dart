@@ -24,6 +24,7 @@
  */
 
 import 'package:ews/ComplexProperties/TimeZones/AbsoluteMonthTransition.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
@@ -46,30 +47,29 @@ class AbsoluteDayOfMonthTransition extends AbsoluteMonthTransition {
     return XmlElementNames.RecurringDateTransition;
   }
 
-  //        /// <summary>
-  //        /// Creates a timw zone transition time.
-  //        /// </summary>
-  //        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
-  //@override
-  //        TimeZoneInfo.TransitionTime CreateTransitionTime()
-  //        {
-  //            return TimeZoneInfo.TransitionTime.CreateFixedDateRule(
-  //                new DateTime(this.TimeOffset.Ticks),
-  //                this.Month,
-  //                this.DayOfMonth);
-  //        }
+  /// <summary>
+  /// Creates a timw zone transition time.
+  /// </summary>
+  /// <returns>A TimeZoneTransitionTime (TimeZoneInfo.TransitionTime in C#).</returns>
+  @override
+  TimeZoneTransitionTime CreateTransitionTime() {
+    return TimeZoneTransitionTime.CreateFixedDateRule(
+      TimeOfDay,
+      Month!,
+      DayOfMonth!,
+    );
+  }
 
-  //        /// <summary>
-  //        /// Initializes this transition based on the specified transition time.
-  //        /// </summary>
-  //        /// <param name="transitionTime">The transition time to initialize from.</param>
-  //@override
-  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-  //        {
-  //            super.InitializeFromTransitionTime(transitionTime);
-  //
-  //            this.dayOfMonth = transitionTime.Day;
-  //        }
+  /// <summary>
+  /// Initializes this transition based on the specified transition time.
+  /// </summary>
+  /// <param name="transitionTime">The transition time to initialize from.</param>
+  @override
+  void InitializeFromTransitionTime(TimeZoneTransitionTime transitionTime) {
+    super.InitializeFromTransitionTime(transitionTime);
+
+    dayOfMonth = transitionTime.Day;
+  }
 
   /// <summary>
   /// Tries to read element from XML.

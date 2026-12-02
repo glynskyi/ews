@@ -25,12 +25,27 @@ BasicCredentials wrongUserCredential = BasicCredentials(
   null,
 );
 
+/// Accepts self-signed certificates, for local test servers such as grommunio.
+/// Enabled with EWS_ACCEPT_ANY_CERT=1; never use it against real servers.
+class _AcceptAnyCertificate extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)
+        ..badCertificateCallback = (_, _, _) => true;
+}
+
 ExchangeService prepareExchangeService(
   BasicCredentials credentials, [
   requestedExchangeVersion = ExchangeVersion.Exchange2010_SP1,
 ]) {
+  if (Platform.environment["EWS_ACCEPT_ANY_CERT"] == "1") {
+    HttpOverrides.global = _AcceptAnyCertificate();
+  }
   return ExchangeService.withVersion(requestedExchangeVersion)
-    ..Url = Uri.parse("https://outlook.office365.com/ews/exchange.asmx")
+    ..Url = Uri.parse(
+      Platform.environment["EWS_URL"] ??
+          "https://outlook.office365.com/ews/exchange.asmx",
+    )
     ..Credentials = credentials
     ..TraceFlags = [TraceFlags.EwsRequest, TraceFlags.EwsResponse]
     ..TraceEnabled = true;

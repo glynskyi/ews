@@ -93,7 +93,7 @@ class RetentionTagBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    _retentionId = Uuid(await reader.ReadValue());
+    _retentionId = Uuid(await reader.ReadValue<String>());
   }
 
   /// <summary>
@@ -112,7 +112,7 @@ class RetentionTagBase extends ComplexProperty {
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     if (_retentionId != null) {
-      writer.WriteValue(_retentionId.toString(), _xmlElementName);
+      writer.WriteValue(_retentionId!.value, _xmlElementName);
     }
   }
 
@@ -127,7 +127,7 @@ class RetentionTagBase extends ComplexProperty {
     if (_retentionId == null) {
       return "";
     } else {
-      return _retentionId.toString();
+      return _retentionId!.value ?? "";
     }
   }
 }

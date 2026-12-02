@@ -147,10 +147,9 @@ class TimeChange extends ComplexProperty {
         );
         return true;
       case XmlElementNames.RelativeYearlyRecurrence:
-        throw UnimplementedError("XmlElementNames.RelativeYearlyRecurrence");
-      //                    this.Recurrence = new TimeChangeRecurrence();
-      //                    this.Recurrence.LoadFromXml(reader, reader.LocalName);
-      //        return true;
+        Recurrence = TimeChangeRecurrence();
+        await Recurrence!.LoadFromXml(reader, reader.LocalName);
+        return true;
       case XmlElementNames.AbsoluteDate:
         DateTime dateTime = DateTime.parse(
           (await reader.ReadElementValue<String>())!,
@@ -161,8 +160,14 @@ class TimeChange extends ComplexProperty {
         //                    this.absoluteDate = new DateTime(dateTime.ToUniversalTime().Ticks, DateTimeKind.Unspecified);
         return true;
       case XmlElementNames.Time:
-        _time = misc.Time.fromDateTime(
-          DateTime.parse((await reader.ReadElementValue<String>())!),
+        // xs:time, e.g. "02:00:00" (DateTime.Parse in C# accepts a time only).
+        final timeParts = (await reader.ReadElementValue<String>())!
+            .trim()
+            .split(RegExp(r'[:.+Z-]'));
+        _time = misc.Time.fromParts(
+          int.parse(timeParts[0]),
+          int.parse(timeParts[1]),
+          timeParts.length > 2 ? int.parse(timeParts[2]) : 0,
         );
         return true;
       default:

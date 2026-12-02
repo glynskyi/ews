@@ -35,14 +35,12 @@ class MeetingCancellationSchema extends MeetingMessageSchema {
   /// <summary>
   /// Defines the Start property.
   /// </summary>
-  // static PropertyDefinition Start =
-  //            AppointmentSchema.Start;
+  static PropertyDefinition Start = AppointmentSchema.Start;
 
   /// <summary>
   /// Defines the End property.
   /// </summary>
-  // static PropertyDefinition End =
-  //            AppointmentSchema.End;
+  static PropertyDefinition End = AppointmentSchema.End;
 
   /// <summary>
   /// Defines the Location property.
@@ -78,8 +76,8 @@ class MeetingCancellationSchema extends MeetingMessageSchema {
   void RegisterProperties() {
     super.RegisterProperties();
 
-    //            this.RegisterProperty(Start);
-    //            this.RegisterProperty(End);
+    RegisterProperty(Start);
+    RegisterProperty(End);
     RegisterProperty(Location);
     RegisterProperty(Recurrence);
     RegisterProperty(AppointmentType);

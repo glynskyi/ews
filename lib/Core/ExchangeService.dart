@@ -23,6 +23,96 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'dart:typed_data';
+
+import 'package:ews/ComplexProperties/Availability/OofSettings.dart';
+import 'package:ews/ComplexProperties/ConversationId.dart';
+import 'package:ews/ComplexProperties/ConversationRequest.dart';
+import 'package:ews/ComplexProperties/ConversationResponse.dart';
+import 'package:ews/ComplexProperties/DelegateUser.dart';
+import 'package:ews/ComplexProperties/EmailAddress.dart';
+import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
+import 'package:ews/ComplexProperties/Flag.dart';
+import 'package:ews/ComplexProperties/FolderIdCollection.dart';
+import 'package:ews/ComplexProperties/Mailbox.dart';
+import 'package:ews/ComplexProperties/RuleCollection.dart';
+import 'package:ews/ComplexProperties/RuleOperation.dart';
+import 'package:ews/ComplexProperties/StringList.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
+import 'package:ews/ComplexProperties/UserId.dart';
+import 'package:ews/Core/Requests/AddDelegateRequest.dart';
+import 'package:ews/Core/Requests/ApplyConversationActionRequest.dart';
+import 'package:ews/Core/Requests/ArchiveItemRequest.dart';
+import 'package:ews/Core/Requests/ConvertIdRequest.dart';
+import 'package:ews/Core/Requests/CopyFolderRequest.dart';
+import 'package:ews/Core/Requests/CopyItemRequest.dart';
+import 'package:ews/Core/Requests/CreateUserConfigurationRequest.dart';
+import 'package:ews/Core/Requests/DeleteUserConfigurationRequest.dart';
+import 'package:ews/Core/Requests/ExpandGroupRequest.dart';
+import 'package:ews/Core/Requests/FindConversationRequest.dart';
+import 'package:ews/Core/Requests/GetConversationItemsRequest.dart';
+import 'package:ews/Core/Requests/GetDelegateRequest.dart';
+import 'package:ews/Core/Requests/GetEventsRequest.dart';
+import 'package:ews/Core/Requests/GetInboxRulesRequest.dart';
+import 'package:ews/Core/Requests/GetPasswordExpirationDateRequest.dart';
+import 'package:ews/Core/Requests/GetRoomListsRequest.dart';
+import 'package:ews/Core/Requests/GetRoomsRequest.dart';
+import 'package:ews/Core/Requests/GetServerTimeZonesRequest.dart';
+import 'package:ews/Core/Requests/GetUserAvailabilityRequest.dart';
+import 'package:ews/Core/Requests/GetUserConfigurationRequest.dart';
+import 'package:ews/Core/Requests/GetUserOofSettingsRequest.dart';
+import 'package:ews/Core/Requests/GetUserPhotoRequest.dart';
+import 'package:ews/Core/Requests/GetUserRetentionPolicyTagsRequest.dart';
+import 'package:ews/Core/Requests/MarkAllItemsAsReadRequest.dart';
+import 'package:ews/Core/Requests/MarkAsJunkRequest.dart';
+import 'package:ews/Core/Requests/MoveFolderRequest.dart';
+import 'package:ews/Core/Requests/MoveItemRequest.dart';
+import 'package:ews/Core/Requests/RemoveDelegateRequest.dart';
+import 'package:ews/Core/Requests/SetUserOofSettingsRequest.dart';
+import 'package:ews/Core/Requests/SetUserPhotoRequest.dart';
+import 'package:ews/Core/Requests/SubscribeToPullNotificationsRequest.dart';
+import 'package:ews/Core/Requests/SubscribeToPushNotificationsRequest.dart';
+import 'package:ews/Core/Requests/UpdateDelegateRequest.dart';
+import 'package:ews/Core/Requests/UpdateInboxRulesRequest.dart';
+import 'package:ews/Core/Requests/UpdateUserConfigurationRequest.dart';
+import 'package:ews/Core/Responses/ArchiveItemResponse.dart';
+import 'package:ews/Core/Responses/ConvertIdResponse.dart';
+import 'package:ews/Core/Responses/DelegateManagementResponse.dart';
+import 'package:ews/Core/Responses/DelegateUserResponse.dart';
+import 'package:ews/Core/Responses/GetConversationItemsResponse.dart';
+import 'package:ews/Core/Responses/GetDelegateResponse.dart';
+import 'package:ews/Core/Responses/GetUserRetentionPolicyTagsResponse.dart';
+import 'package:ews/Core/Responses/MarkAsJunkResponse.dart';
+import 'package:ews/Core/Responses/MoveCopyFolderResponse.dart';
+import 'package:ews/Core/Responses/MoveCopyItemResponse.dart';
+import 'package:ews/Core/ServiceObjects/Items/Appointment.dart';
+import 'package:ews/Core/ServiceObjects/Items/Conversation.dart';
+import 'package:ews/Enumerations/AvailabilityData.dart';
+import 'package:ews/Enumerations/ConversationAction.dart';
+import 'package:ews/Enumerations/ConversationSortOrder.dart';
+import 'package:ews/Enumerations/IdFormat.dart';
+import 'package:ews/Enumerations/MailboxSearchLocation.dart';
+import 'package:ews/Enumerations/MeetingRequestsDeliveryScope.dart';
+import 'package:ews/Enumerations/RetentionType.dart';
+import 'package:ews/Enumerations/UserConfigurationProperties.dart';
+import 'package:ews/Notifications/GetEventsResults.dart';
+import 'package:ews/Notifications/PullSubscription.dart';
+import 'package:ews/Notifications/PushSubscription.dart';
+import 'package:ews/Search/CalendarView.dart';
+import 'package:ews/misc/ExpandGroupResults.dart';
+import 'package:ews/Search/FindConversationResults.dart';
+import 'package:ews/Search/GetUserPhotoResults.dart';
+import 'package:ews/misc/Availability/AttendeeInfo.dart';
+import 'package:ews/misc/Availability/AvailabilityOptions.dart';
+import 'package:ews/misc/Availability/GetUserAvailabilityResults.dart';
+import 'package:ews/misc/Availability/TimeWindow.dart';
+import 'package:ews/misc/ConversationAction.dart';
+import 'package:ews/misc/DelegateInformation.dart';
+import 'package:ews/misc/FolderIdWrapper.dart';
+import 'package:ews/misc/IdConversion/AlternateIdBase.dart';
+import 'package:ews/misc/UserConfiguration.dart';
+import 'package:ews/misc/Uuid.dart';
+import 'package:ews/Core/Responses/SetUserPhotoResults.dart';
 import 'package:ews/Autodiscover/AutodiscoverService.dart';
 import 'package:ews/Autodiscover/Responses/GetUserSettingsResponse.dart';
 import 'package:ews/ComplexProperties/Attachment.dart';
@@ -124,10 +214,9 @@ class ExchangeService extends ExchangeServiceBase {
   Uri? _url;
 
   //        CultureInfo preferredCulture;
-  //        DateTimePrecision dateTimePrecision = DateTimePrecision.Default;
-  //        ImpersonatedUserId impersonatedUserId;
-  //        PrivilegedUserId privilegedUserId;
-  //        ManagementRoles managementRoles;
+  // ImpersonatedUserId, PrivilegedUserId, ManagementRoles and DateTimePrecision
+  // are declared on ExchangeServiceBase (ServiceRequestBase reads them when it
+  // writes the SOAP headers) and are inherited by ExchangeService.
   IFileAttachmentContentHandler? _fileAttachmentContentHandler;
 
   //        UnifiedMessaging unifiedMessaging;
@@ -200,19 +289,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="folderId">The folder id.</param>
   /// <param name="destinationFolderId">The destination folder id.</param>
   /// <returns>Copy of folder.</returns>
-  //        Folder CopyFolder(
-  //            FolderId folderId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            CopyFolderRequest request = new CopyFolderRequest(this, ServiceErrorHandling.ThrowOnError);
-  //
-  //            request.DestinationFolderId = destinationFolderId;
-  //            request.FolderIds.Add(folderId);
-  //
-  //            ServiceResponseCollection<MoveCopyFolderResponse> responses = request.Execute();
-  //
-  //            return responses[0].Folder;
-  //        }
+  Future<Folder?> CopyFolder(
+    FolderId folderId,
+    FolderId destinationFolderId,
+  ) async {
+    CopyFolderRequest request = CopyFolderRequest(
+      this,
+      ServiceErrorHandling.ThrowOnError,
+    );
+
+    request.DestinationFolderId = destinationFolderId;
+    request.FolderIds.AddFolderId(folderId);
+
+    ServiceResponseCollection<MoveCopyFolderResponse> responses =
+        await request.Execute();
+
+    return responses[0].Folder;
+  }
 
   /// <summary>
   /// Move a folder.
@@ -220,19 +313,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="folderId">The folder id.</param>
   /// <param name="destinationFolderId">The destination folder id.</param>
   /// <returns>Moved folder.</returns>
-  //        Folder MoveFolder(
-  //            FolderId folderId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            MoveFolderRequest request = new MoveFolderRequest(this, ServiceErrorHandling.ThrowOnError);
-  //
-  //            request.DestinationFolderId = destinationFolderId;
-  //            request.FolderIds.Add(folderId);
-  //
-  //            ServiceResponseCollection<MoveCopyFolderResponse> responses = request.Execute();
-  //
-  //            return responses[0].Folder;
-  //        }
+  Future<Folder?> MoveFolder(
+    FolderId folderId,
+    FolderId destinationFolderId,
+  ) async {
+    MoveFolderRequest request = MoveFolderRequest(
+      this,
+      ServiceErrorHandling.ThrowOnError,
+    );
+
+    request.DestinationFolderId = destinationFolderId;
+    request.FolderIds.AddFolderId(folderId);
+
+    ServiceResponseCollection<MoveCopyFolderResponse> responses =
+        await request.Execute();
+
+    return responses[0].Folder;
+  }
 
   /// <summary>
   /// Finds folders.
@@ -297,18 +394,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// SearchFilter.SearchFilterCollection</param>
   /// <param name="view">The view controlling the number of folders returned.</param>
   /// <returns>An object representing the results of the search operation.</returns>
-  //ServiceResponseCollection<FindFolderResponse> FindFolders(Iterable<FolderId> parentFolderIds, SearchFilter searchFilter, FolderView view)
-  //        {
-  //            EwsUtilities.ValidateParam(parentFolderIds, "parentFolderIds");
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParamAllowNull(searchFilter, "searchFilter");
-  //
-  //            return this.InternalFindFolders(
-  //                parentFolderIds,
-  //                searchFilter,
-  //                view,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<FindFolderResponse>>
+  FindFoldersWithFolderIds(
+    Iterable<FolderId> parentFolderIds,
+    SearchFilter? searchFilter,
+    FolderView view,
+  ) {
+    EwsUtilities.ValidateParam(parentFolderIds, "parentFolderIds");
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParamAllowNull(searchFilter, "searchFilter");
+
+    return InternalFindFolders(
+      parentFolderIds,
+      searchFilter,
+      view,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Obtains a list of folders by searching the sub-folders of the specified folder.
@@ -316,19 +418,24 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="parentFolderId">The Id of the folder in which to search for folders.</param>
   /// <param name="view">The view controlling the number of folders returned.</param>
   /// <returns>An object representing the results of the search operation.</returns>
-  //FindFoldersResults FindFolders(FolderId parentFolderId, FolderView view)
-  //        {
-  //            EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
-  //            EwsUtilities.ValidateParam(view, "view");
-  //
-  //            ServiceResponseCollection<FindFolderResponse> responses = this.InternalFindFolders(
-  //                new FolderId[] { parentFolderId },
-  //                null, /* searchFilter */
-  //                view,
-  //                ServiceErrorHandling.ThrowOnError);
-  //
-  //            return responses[0].Results;
-  //        }
+  Future<FindFoldersResults> FindFoldersWithFolderIdAndView(
+    FolderId parentFolderId,
+    FolderView view,
+  ) async {
+    EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
+    EwsUtilities.ValidateParam(view, "view");
+
+    ServiceResponseCollection<FindFolderResponse> responses =
+        await InternalFindFolders(
+          [parentFolderId],
+          null,
+          /* searchFilter */
+          view,
+          ServiceErrorHandling.ThrowOnError,
+        );
+
+    return responses[0].Results;
+  }
 
   /// <summary>
   /// Obtains a list of folders by searching the sub-folders of the specified folder.
@@ -357,10 +464,15 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="parentFolderName">The name of the folder in which to search for folders.</param>
   /// <param name="view">The view controlling the number of folders returned.</param>
   /// <returns>An object representing the results of the search operation.</returns>
-  //FindFoldersResults FindFolders(WellKnownFolderName parentFolderName, FolderView view)
-  //        {
-  //            return this.FindFolders(new FolderId(parentFolderName), view);
-  //        }
+  Future<FindFoldersResults> FindFoldersWithWellKnownFolderAndView(
+    WellKnownFolderName parentFolderName,
+    FolderView view,
+  ) {
+    return FindFoldersWithFolderIdAndView(
+      FolderId.fromWellKnownFolder(parentFolderName),
+      view,
+    );
+  }
 
   /// <summary>
   /// Load specified properties for a folder.
@@ -434,19 +546,19 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="folderIds">The Ids of the folders to bind to.</param>
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>A ServiceResponseCollection providing results for each of the specified folder Ids.</returns>
-  //ServiceResponseCollection<GetFolderResponse> BindToFolders(
-  //            Iterable<FolderId> folderIds,
-  //            PropertySet propertySet)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //            EwsUtilities.ValidateParam(propertySet, "propertySet");
-  //
-  //            return this.InternalBindToFolders(
-  //                folderIds,
-  //                propertySet,
-  //                ServiceErrorHandling.ReturnErrors
-  //            );
-  //        }
+  Future<ServiceResponseCollection<GetFolderResponse>> BindToFolders(
+    Iterable<FolderId> folderIds,
+    PropertySet propertySet,
+  ) {
+    EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
+    EwsUtilities.ValidateParam(propertySet, "propertySet");
+
+    return InternalBindToFolders(
+      folderIds,
+      propertySet,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Binds to multiple folders in a single call to EWS.
@@ -518,22 +630,29 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="folderId">The folder id.</param>
   /// <param name="readFlag">If true, items marked as read, otherwise unread.</param>
   /// <param name="suppressReadReceipts">If true, suppress read receipts for items.</param>
-  //        void MarkAllItemsAsRead(
-  //            FolderId folderId,
-  //            bool readFlag,
-  //            bool suppressReadReceipts)
-  //        {
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //            EwsUtilities.ValidateMethodVersion(this, ExchangeVersion.Exchange2013, "MarkAllItemsAsRead");
-  //
-  //            MarkAllItemsAsReadRequest request = new MarkAllItemsAsReadRequest(this, ServiceErrorHandling.ThrowOnError);
-  //
-  //            request.FolderIds.Add(folderId);
-  //            request.ReadFlag = readFlag;
-  //            request.SuppressReadReceipts = suppressReadReceipts;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> MarkAllItemsAsRead(
+    FolderId? folderId,
+    bool readFlag,
+    bool suppressReadReceipts,
+  ) async {
+    EwsUtilities.ValidateParam(folderId, "folderId");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      "MarkAllItemsAsRead",
+    );
+
+    MarkAllItemsAsReadRequest request = MarkAllItemsAsReadRequest(
+      this,
+      ServiceErrorHandling.ThrowOnError,
+    );
+
+    request.FolderIds.AddFolderId(folderId);
+    request.ReadFlag = readFlag;
+    request.SuppressReadReceipts = suppressReadReceipts;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Creates multiple items in a single EWS call. Supported item classes are EmailMessage, Appointment, Contact, PostItem, Task and Item.
@@ -571,31 +690,34 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="messageDisposition">Indicates the disposition mode for items of type EmailMessage. Required if items contains at least one EmailMessage instance.</param>
   /// <param name="sendInvitationsMode">Indicates if and how invitations should be sent for items of type Appointment. Required if items contains at least one Appointment instance.</param>
   /// <returns>A ServiceResponseCollection providing creation results for each of the specified items.</returns>
-  //ServiceResponseCollection<ServiceResponse> CreateItems(
-  //            Iterable<Item> items,
-  //            FolderId parentFolderId,
-  //            MessageDisposition? messageDisposition,
-  //            SendInvitationsMode? sendInvitationsMode)
-  //        {
-  //            // All items have to be new.
-  //            if (!items.TrueForAll((item) => item.IsNew))
-  //            {
-  //                throw new ServiceValidationException(Strings.CreateItemsDoesNotHandleExistingItems);
-  //            }
-  //
-  //            // Make sure that all items do *not* have unprocessed attachments.
-  //            if (!items.TrueForAll((item) => !item.HasUnprocessedAttachmentChanges()))
-  //            {
-  //                throw new ServiceValidationException(Strings.CreateItemsDoesNotAllowAttachments);
-  //            }
-  //
-  //            return this.InternalCreateItems(
-  //                items,
-  //                parentFolderId,
-  //                messageDisposition,
-  //                sendInvitationsMode,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>> CreateItems(
+    Iterable<Item> items,
+    FolderId? parentFolderId,
+    MessageDisposition? messageDisposition,
+    SendInvitationsMode? sendInvitationsMode,
+  ) {
+    // All items have to be new.
+    if (!items.every((item) => item.IsNew)) {
+      throw ServiceValidationException(
+        "This operation can't be performed because at least one item already has an ID.",
+      );
+    }
+
+    // Make sure that all items do *not* have unprocessed attachments.
+    if (!items.every((item) => !item.HasUnprocessedAttachmentChanges())) {
+      throw ServiceValidationException(
+        "This operation doesn't support items that have attachments.",
+      );
+    }
+
+    return InternalCreateItems(
+      items,
+      parentFolderId,
+      messageDisposition,
+      sendInvitationsMode,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Creates an item. Calling this method results in a call to EWS.
@@ -660,25 +782,6 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="conflictResolution">The conflict resolution mode.</param>
   /// <param name="messageDisposition">Indicates the disposition mode for items of type EmailMessage. Required if items contains at least one EmailMessage instance.</param>
   /// <param name="sendInvitationsOrCancellationsMode">Indicates if and how invitations and/or cancellations should be sent for items of type Appointment. Required if items contains at least one Appointment instance.</param>
-  /// <returns>A ServiceResponseCollection providing update results for each of the specified items.</returns>
-  //ServiceResponseCollection<UpdateItemResponse> UpdateItems(
-  //            Iterable<Item> items,
-  //            FolderId savedItemsDestinationFolderId,
-  //            ConflictResolutionMode conflictResolution,
-  //            MessageDisposition? messageDisposition,
-  //            SendInvitationsOrCancellationsMode? sendInvitationsOrCancellationsMode)
-  //        {
-  //            return this.UpdateItems(items, savedItemsDestinationFolderId, conflictResolution, messageDisposition, sendInvitationsOrCancellationsMode, false);
-  //        }
-
-  /// <summary>
-  /// Updates multiple items in a single EWS call. UpdateItems does not support items that have unsaved attachments.
-  /// </summary>
-  /// <param name="items">The items to update.</param>
-  /// <param name="savedItemsDestinationFolderId">The folder in which to save sent messages, meeting invitations or cancellations. If null, the messages, meeting invitation or cancellations are saved in the Sent Items folder.</param>
-  /// <param name="conflictResolution">The conflict resolution mode.</param>
-  /// <param name="messageDisposition">Indicates the disposition mode for items of type EmailMessage. Required if items contains at least one EmailMessage instance.</param>
-  /// <param name="sendInvitationsOrCancellationsMode">Indicates if and how invitations and/or cancellations should be sent for items of type Appointment. Required if items contains at least one Appointment instance.</param>
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
   /// <returns>A ServiceResponseCollection providing update results for each of the specified items.</returns>
   Future<ServiceResponseCollection<UpdateItemResponse>> UpdateItems(
@@ -686,9 +789,9 @@ class ExchangeService extends ExchangeServiceBase {
     FolderId savedItemsDestinationFolderId,
     ConflictResolutionMode conflictResolution,
     MessageDisposition messageDisposition,
-    SendInvitationsOrCancellationsMode sendInvitationsOrCancellationsMode,
-    bool suppressReadReceipts,
-  ) {
+    SendInvitationsOrCancellationsMode sendInvitationsOrCancellationsMode, [
+    bool suppressReadReceipts = false,
+  ]) {
     // All items have to exist on the server (!new) and modified (dirty)
     if (!items.every((item) => (!item.IsNew && item.IsDirty))) {
       throw ServiceValidationException(
@@ -713,25 +816,6 @@ class ExchangeService extends ExchangeServiceBase {
       suppressReadReceipts,
     );
   }
-
-  /// <summary>
-  /// Updates an item.
-  /// </summary>
-  /// <param name="item">The item to update.</param>
-  /// <param name="savedItemsDestinationFolderId">The folder in which to save sent messages, meeting invitations or cancellations. If null, the message, meeting invitation or cancellation is saved in the Sent Items folder.</param>
-  /// <param name="conflictResolution">The conflict resolution mode.</param>
-  /// <param name="messageDisposition">Indicates the disposition mode for an item of type EmailMessage. Required if item is an EmailMessage instance.</param>
-  /// <param name="sendInvitationsOrCancellationsMode">Indicates if and how invitations and/or cancellations should be sent for ian tem of type Appointment. Required if item is an Appointment instance.</param>
-  /// <returns>Updated item.</returns>
-  //        Future<Item> UpdateItem(
-  //            Item item,
-  //            FolderId savedItemsDestinationFolderId,
-  //            ConflictResolutionMode conflictResolution,
-  //            MessageDisposition messageDisposition,
-  //            SendInvitationsOrCancellationsMode sendInvitationsOrCancellationsMode)
-  //        {
-  //            return this.UpdateItem(item, savedItemsDestinationFolderId, conflictResolution, messageDisposition, sendInvitationsOrCancellationsMode, false);
-  //        }
 
   /// <summary>
   /// Updates an item.
@@ -790,19 +874,19 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="returnNewItemIds">Flag indicating whether service should return new ItemIds or not.</param>
   /// <param name="errorHandling">What type of error handling should be performed.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> InternalCopyItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId,
-  //            bool? returnNewItemIds,
-  //            ServiceErrorHandling errorHandling)
-  //        {
-  //            CopyItemRequest request = new CopyItemRequest(this, errorHandling);
-  //            request.ItemIds.AddRange(itemIds);
-  //            request.DestinationFolderId = destinationFolderId;
-  //            request.ReturnNewItemIds = returnNewItemIds;
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>> InternalCopyItems(
+    Iterable<ItemId?> itemIds,
+    FolderId? destinationFolderId,
+    bool? returnNewItemIds,
+    ServiceErrorHandling errorHandling,
+  ) {
+    CopyItemRequest request = CopyItemRequest(this, errorHandling);
+    request.ItemIds.AddRangeItemIds(itemIds);
+    request.DestinationFolderId = destinationFolderId;
+    request.ReturnNewItemIds = returnNewItemIds;
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Copies multiple items in a single call to EWS.
@@ -810,16 +894,17 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="itemIds">The Ids of the items to copy.</param>
   /// <param name="destinationFolderId">The Id of the folder to copy the items to.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> CopyItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId)
-  //        {
-  //            return this.InternalCopyItems(
-  //                itemIds,
-  //                destinationFolderId,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>> CopyItems(
+    Iterable<ItemId> itemIds,
+    FolderId destinationFolderId,
+  ) {
+    return InternalCopyItems(
+      itemIds,
+      destinationFolderId,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Copies multiple items in a single call to EWS.
@@ -828,22 +913,25 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="destinationFolderId">The Id of the folder to copy the items to.</param>
   /// <param name="returnNewItemIds">Flag indicating whether service should return new ItemIds or not.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> CopyItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId,
-  //            bool returnNewItemIds)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "CopyItems");
-  //
-  //            return this.InternalCopyItems(
-  //                itemIds,
-  //                destinationFolderId,
-  //                returnNewItemIds,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>>
+  CopyItemsWithReturnNewItemIds(
+    Iterable<ItemId> itemIds,
+    FolderId destinationFolderId,
+    bool returnNewItemIds,
+  ) {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "CopyItems",
+    );
+
+    return InternalCopyItems(
+      itemIds,
+      destinationFolderId,
+      returnNewItemIds,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Copies an item. Calling this method results in a call to EWS.
@@ -851,16 +939,14 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="itemId">The Id of the item to copy.</param>
   /// <param name="destinationFolderId">The Id of the folder to copy the item to.</param>
   /// <returns>The copy of the item.</returns>
-  //        Item CopyItem(
-  //            ItemId itemId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            return this.InternalCopyItems(
-  //                new ItemId[] { itemId },
-  //                destinationFolderId,
-  //                null,
-  //                ServiceErrorHandling.ThrowOnError)[0].Item;
-  //        }
+  Future<Item?> CopyItem(ItemId? itemId, FolderId? destinationFolderId) async {
+    return (await InternalCopyItems(
+      [itemId],
+      destinationFolderId,
+      null,
+      ServiceErrorHandling.ThrowOnError,
+    ))[0].Item;
+  }
 
   /// <summary>
   /// Moves multiple items in a single call to EWS.
@@ -870,20 +956,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="returnNewItemIds">Flag indicating whether service should return new ItemIds or not.</param>
   /// <param name="errorHandling">What type of error handling should be performed.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> InternalMoveItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId,
-  //            bool? returnNewItemIds,
-  //            ServiceErrorHandling errorHandling)
-  //        {
-  //            MoveItemRequest request = new MoveItemRequest(this, errorHandling);
-  //
-  //            request.ItemIds.AddRange(itemIds);
-  //            request.DestinationFolderId = destinationFolderId;
-  //            request.ReturnNewItemIds = returnNewItemIds;
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>> InternalMoveItems(
+    Iterable<ItemId?> itemIds,
+    FolderId? destinationFolderId,
+    bool? returnNewItemIds,
+    ServiceErrorHandling errorHandling,
+  ) {
+    MoveItemRequest request = MoveItemRequest(this, errorHandling);
+
+    request.ItemIds.AddRangeItemIds(itemIds);
+    request.DestinationFolderId = destinationFolderId;
+    request.ReturnNewItemIds = returnNewItemIds;
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Moves multiple items in a single call to EWS.
@@ -891,16 +977,17 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="itemIds">The Ids of the items to move.</param>
   /// <param name="destinationFolderId">The Id of the folder to move the items to.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> MoveItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId)
-  //        {
-  //            return this.InternalMoveItems(
-  //                itemIds,
-  //                destinationFolderId,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>> MoveItems(
+    Iterable<ItemId> itemIds,
+    FolderId destinationFolderId,
+  ) {
+    return InternalMoveItems(
+      itemIds,
+      destinationFolderId,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Moves multiple items in a single call to EWS.
@@ -909,22 +996,25 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="destinationFolderId">The Id of the folder to move the items to.</param>
   /// <param name="returnNewItemIds">Flag indicating whether service should return new ItemIds or not.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<MoveCopyItemResponse> MoveItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId destinationFolderId,
-  //            bool returnNewItemIds)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "MoveItems");
-  //
-  //            return this.InternalMoveItems(
-  //                itemIds,
-  //                destinationFolderId,
-  //                returnNewItemIds,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<MoveCopyItemResponse>>
+  MoveItemsWithReturnNewItemIds(
+    Iterable<ItemId> itemIds,
+    FolderId destinationFolderId,
+    bool returnNewItemIds,
+  ) {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "MoveItems",
+    );
+
+    return InternalMoveItems(
+      itemIds,
+      destinationFolderId,
+      returnNewItemIds,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Move an item.
@@ -932,16 +1022,14 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="itemId">The Id of the item to move.</param>
   /// <param name="destinationFolderId">The Id of the folder to move the item to.</param>
   /// <returns>The moved item.</returns>
-  //        Item MoveItem(
-  //            ItemId itemId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            return this.InternalMoveItems(
-  //                new ItemId[] { itemId },
-  //                destinationFolderId,
-  //                null,
-  //                ServiceErrorHandling.ThrowOnError)[0].Item;
-  //        }
+  Future<Item?> MoveItem(ItemId? itemId, FolderId? destinationFolderId) async {
+    return (await InternalMoveItems(
+      [itemId],
+      destinationFolderId,
+      null,
+      ServiceErrorHandling.ThrowOnError,
+    ))[0].Item;
+  }
 
   /// <summary>
   /// Archives multiple items in a single call to EWS.
@@ -949,17 +1037,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="itemIds">The Ids of the items to move.</param>
   /// <param name="sourceFolderId">The Id of the folder in primary corresponding to which items are being archived to.</param>
   /// <returns>A ServiceResponseCollection providing copy results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<ArchiveItemResponse> ArchiveItems(
-  //            Iterable<ItemId> itemIds,
-  //            FolderId sourceFolderId)
-  //        {
-  //            ArchiveItemRequest request = new ArchiveItemRequest(this, ServiceErrorHandling.ReturnErrors);
-  //
-  //            request.Ids.AddRange(itemIds);
-  //            request.SourceFolderId = sourceFolderId;
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<ArchiveItemResponse>> ArchiveItems(
+    Iterable<ItemId> itemIds,
+    FolderId sourceFolderId,
+  ) {
+    ArchiveItemRequest request = ArchiveItemRequest(
+      this,
+      ServiceErrorHandling.ReturnErrors,
+    );
+
+    request.Ids.AddRangeItemIds(itemIds);
+    request.SourceFolderId = sourceFolderId;
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Finds items.
@@ -1349,21 +1440,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="groupBy">The group by clause.</param>
   /// <typeparam name="TItem">Type of item.</typeparam>
   /// <returns>A list of items containing the contents of the specified folder.</returns>
-  //        ServiceResponseCollection<FindItemResponse<TItem>> FindItems<TItem>(
-  //            FolderId parentFolderId,
-  //            SearchFilter searchFilter,
-  //            ViewBase view,
-  //            Grouping groupBy)
-  //            where TItem : Item
-  //        {
-  //            return this.FindItems<TItem>(
-  //                new FolderId[] { parentFolderId },
-  //                searchFilter,
-  //                null, /* queryString */
-  //                view,
-  //                groupBy,
-  //                ServiceErrorHandling.ThrowOnError);
-  //        }
+  Future<ServiceResponseCollection<FindItemResponse<TItem>>>
+  FindItemsGenericWithFolderIdAndFilterAndViewAndGrouping<TItem extends Item>(
+    FolderId parentFolderId,
+    SearchFilter? searchFilter,
+    ViewBase view,
+    Grouping? groupBy,
+  ) {
+    return FindItemsGeneric<TItem>(
+      [parentFolderId],
+      searchFilter,
+      null,
+      /* queryString */
+      view,
+      groupBy,
+      ServiceErrorHandling.ThrowOnError,
+    );
+  }
 
   /// <summary>
   /// Obtains a grouped list of items by searching the contents of a specific folder. Calling this method results in a call to EWS.
@@ -1420,18 +1513,25 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="parentFolderId">The id of the calendar folder in which to search for items.</param>
   /// <param name="calendarView">The calendar view controlling the number of appointments returned.</param>
   /// <returns>A collection of appointments representing the contents of the specified folder.</returns>
-  //FindItemsResults<Appointment> FindAppointments(FolderId parentFolderId, CalendarView calendarView)
-  //        {
-  //            ServiceResponseCollection<FindItemResponse<Appointment>> response = this.FindItems<Appointment>(
-  //                new FolderId[] { parentFolderId },
-  //                null, /* searchFilter */
-  //                null, /* queryString */
-  //                calendarView,
-  //                null, /* groupBy */
-  //                ServiceErrorHandling.ThrowOnError);
-  //
-  //            return response[0].Results;
-  //        }
+  Future<FindItemsResults<Appointment>> FindAppointments(
+    FolderId parentFolderId,
+    CalendarView calendarView,
+  ) async {
+    ServiceResponseCollection<FindItemResponse<Appointment>> response =
+        await FindItemsGeneric<Appointment>(
+          [parentFolderId],
+          null,
+          /* searchFilter */
+          null,
+          /* queryString */
+          calendarView,
+          null,
+          /* groupBy */
+          ServiceErrorHandling.ThrowOnError,
+        );
+
+    return response[0].Results!;
+  }
 
   /// <summary>
   /// Obtains a list of appointments by searching the contents of a specific folder. Calling this method results in a call to EWS.
@@ -1439,10 +1539,15 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="parentFolderName">The name of the calendar folder in which to search for items.</param>
   /// <param name="calendarView">The calendar view controlling the number of appointments returned.</param>
   /// <returns>A collection of appointments representing the contents of the specified folder.</returns>
-  //FindItemsResults<Appointment> FindAppointments(WellKnownFolderName parentFolderName, CalendarView calendarView)
-  //        {
-  //            return this.FindAppointments(new FolderId(parentFolderName), calendarView);
-  //        }
+  Future<FindItemsResults<Appointment>> FindAppointmentsWithWellKnownFolder(
+    WellKnownFolderName parentFolderName,
+    CalendarView calendarView,
+  ) {
+    return FindAppointments(
+      FolderId.fromWellKnownFolder(parentFolderName),
+      calendarView,
+    );
+  }
 
   /// <summary>
   /// Loads the properties of multiple items in a single call to EWS.
@@ -1541,21 +1646,22 @@ class ExchangeService extends ExchangeServiceBase {
   /// This API designed to be used primarily in groups scenarios where we want to set the
   /// anchor mailbox header so that request is routed directly to the group mailbox backend server.
   /// </remarks>
-  //ServiceResponseCollection<GetItemResponse> BindToGroupItems(
-  //            Iterable<ItemId> itemIds,
-  //            PropertySet propertySet,
-  //            string anchorMailbox)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(itemIds, "itemIds");
-  //            EwsUtilities.ValidateParam(propertySet, "propertySet");
-  //            EwsUtilities.ValidateParam(propertySet, "anchorMailbox");
-  //
-  //            return this.InternalBindToItems(
-  //                itemIds,
-  //                propertySet,
-  //                anchorMailbox,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<GetItemResponse>> BindToGroupItems(
+    Iterable<ItemId> itemIds,
+    PropertySet propertySet,
+    String anchorMailbox,
+  ) {
+    EwsUtilities.ValidateParamCollection(itemIds, "itemIds");
+    EwsUtilities.ValidateParam(propertySet, "propertySet");
+    EwsUtilities.ValidateParam(anchorMailbox, "anchorMailbox");
+
+    return InternalBindToItems(
+      itemIds,
+      propertySet,
+      anchorMailbox,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Binds to item.
@@ -1639,23 +1745,6 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="sendCancellationsMode">Indicates whether cancellation messages should be sent. Required if any of the item Ids represents an Appointment.</param>
   /// <param name="affectedTaskOccurrences">Indicates which instance of a recurring task should be deleted. Required if any of the item Ids represents a Task.</param>
   /// <returns>A ServiceResponseCollection providing deletion results for each of the specified item Ids.</returns>
-  //ServiceResponseCollection<ServiceResponse> DeleteItems(
-  //            Iterable<ItemId> itemIds,
-  //            DeleteMode deleteMode,
-  //            SendCancellationsMode sendCancellationsMode,
-  //            AffectedTaskOccurrence affectedTaskOccurrences)
-  //        {
-  //            return this.DeleteItems(itemIds, deleteMode, sendCancellationsMode, affectedTaskOccurrences, false);
-  //        }
-
-  /// <summary>
-  /// Deletes multiple items in a single call to EWS.
-  /// </summary>
-  /// <param name="itemIds">The Ids of the items to delete.</param>
-  /// <param name="deleteMode">The deletion mode.</param>
-  /// <param name="sendCancellationsMode">Indicates whether cancellation messages should be sent. Required if any of the item Ids represents an Appointment.</param>
-  /// <param name="affectedTaskOccurrences">Indicates which instance of a recurring task should be deleted. Required if any of the item Ids represents a Task.</param>
-  /// <returns>A ServiceResponseCollection providing deletion results for each of the specified item Ids.</returns>
   /// <param name="suppressReadReceipt">Whether to suppress read receipts</param>
   Future<ServiceResponseCollection<ServiceResponse>> DeleteItems(
     Iterable<ItemId> itemIds,
@@ -1683,30 +1772,14 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="deleteMode">The deletion mode.</param>
   /// <param name="sendCancellationsMode">Indicates whether cancellation messages should be sent. Required if the item Id represents an Appointment.</param>
   /// <param name="affectedTaskOccurrences">Indicates which instance of a recurring task should be deleted. Required if item Id represents a Task.</param>
-  //        void DeleteItem(
-  //            ItemId itemId,
-  //            DeleteMode deleteMode,
-  //            SendCancellationsMode sendCancellationsMode,
-  //            AffectedTaskOccurrence affectedTaskOccurrences)
-  //        {
-  //            this.DeleteItem(itemId, deleteMode, sendCancellationsMode, affectedTaskOccurrences, false);
-  //        }
-
-  /// <summary>
-  /// Deletes an item. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="itemId">The Id of the item to delete.</param>
-  /// <param name="deleteMode">The deletion mode.</param>
-  /// <param name="sendCancellationsMode">Indicates whether cancellation messages should be sent. Required if the item Id represents an Appointment.</param>
-  /// <param name="affectedTaskOccurrences">Indicates which instance of a recurring task should be deleted. Required if item Id represents a Task.</param>
   /// <param name="suppressReadReceipts">Whether to suppress read receipts</param>
   Future<void> DeleteItem(
     ItemId? itemId,
     DeleteMode deleteMode,
     SendCancellationsMode? sendCancellationsMode,
-    AffectedTaskOccurrence? affectedTaskOccurrences,
-    bool suppressReadReceipts,
-  ) {
+    AffectedTaskOccurrence? affectedTaskOccurrences, [
+    bool suppressReadReceipts = false,
+  ]) {
     EwsUtilities.ValidateParam(itemId, "itemId");
 
     return InternalDeleteItems(
@@ -1726,14 +1799,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="isJunk">Whether the items are junk.  If true, senders are add to blocked sender list. If false, senders are removed.</param>
   /// <param name="moveItem">Whether to move the item.  Items are moved to junk folder if isJunk is true, inbox if isJunk is false.</param>
   /// <returns>A ServiceResponseCollection providing itemIds for each of the moved items..</returns>
-  //ServiceResponseCollection<MarkAsJunkResponse> MarkAsJunk(Iterable<ItemId> itemIds, bool isJunk, bool moveItem)
-  //        {
-  //            MarkAsJunkRequest request = new MarkAsJunkRequest(this, ServiceErrorHandling.ReturnErrors);
-  //            request.ItemIds.AddRange(itemIds);
-  //            request.IsJunk = isJunk;
-  //            request.MoveItem = moveItem;
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<MarkAsJunkResponse>> MarkAsJunk(
+    Iterable<ItemId> itemIds,
+    bool isJunk,
+    bool moveItem,
+  ) {
+    MarkAsJunkRequest request = MarkAsJunkRequest(
+      this,
+      ServiceErrorHandling.ReturnErrors,
+    );
+    request.ItemIds.AddRangeItemIds(itemIds);
+    request.IsJunk = isJunk;
+    request.MoveItem = moveItem;
+    return request.Execute();
+  }
 
   /// <summary>
   /// This method is for search scenarios. Retrieves a set of personas satisfying the specified search conditions.
@@ -1909,20 +1988,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="userPhotoSize">The desired size of the returned photo. Valid photo sizes are in UserPhotoSize</param>
   /// <param name="entityTag">A photo's cache ID which will allow the caller to ensure their cached photo is up to date</param>
   /// <returns>A result object containing the photo state</returns>
-  //GetUserPhotoResults GetUserPhoto(string emailAddress, string userPhotoSize, string entityTag)
-  //        {
-  //            EwsUtilities.ValidateParam(emailAddress, "emailAddress");
-  //            EwsUtilities.ValidateParam(userPhotoSize, "userPhotoSize");
-  //            EwsUtilities.ValidateParamAllowNull(entityTag, "entityTag");
-  //
-  //            GetUserPhotoRequest request = new GetUserPhotoRequest(this);
-  //
-  //            request.EmailAddress = emailAddress;
-  //            request.UserPhotoSize = userPhotoSize;
-  //            request.EntityTag = entityTag;
-  //
-  //            return request.Execute().Results;
-  //        }
+  Future<GetUserPhotoResults> GetUserPhoto(
+    String emailAddress,
+    String userPhotoSize,
+    String? entityTag,
+  ) async {
+    EwsUtilities.ValidateParam(emailAddress, "emailAddress");
+    EwsUtilities.ValidateParam(userPhotoSize, "userPhotoSize");
+    EwsUtilities.ValidateParamAllowNull(entityTag, "entityTag");
+
+    GetUserPhotoRequest request = GetUserPhotoRequest(this);
+
+    request.EmailAddress = emailAddress;
+    request.UserPhotoSize = userPhotoSize;
+    request.EntityTag = entityTag;
+
+    return (await request.Execute()).Results;
+  }
 
   /// <summary>
   /// Set a user's photo.
@@ -1930,58 +2012,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="emailAddress">The user's email address</param>
   /// <param name="photo">The photo to set</param>
   /// <returns>A result object</returns>
-  //SetUserPhotoResults SetUserPhoto(string emailAddress, Uint8List photo)
-  //        {
-  //            EwsUtilities.ValidateParam(emailAddress, "emailAddress");
-  //            EwsUtilities.ValidateParam(photo, "photo");
-  //
-  //            SetUserPhotoRequest request = new SetUserPhotoRequest(this);
-  //
-  //            request.EmailAddress = emailAddress;
-  //            request.Photo = photo;
-  //
-  //            return request.Execute().Results;
-  //        }
+  Future<SetUserPhotoResults> SetUserPhoto(
+    String emailAddress,
+    Uint8List photo,
+  ) async {
+    EwsUtilities.ValidateParam(emailAddress, "emailAddress");
+    EwsUtilities.ValidateParam(photo, "photo");
 
-  /// <summary>
-  /// Begins an async request for a user photo
-  /// </summary>
-  /// <param name="callback">An AsyncCallback delegate</param>
-  /// <param name="state">An object that contains state information for this request</param>
-  /// <param name="emailAddress">The user's email address</param>
-  /// <param name="userPhotoSize">The desired size of the returned photo. Valid photo sizes are in UserPhotoSize</param>
-  /// <param name="entityTag">A photo's cache ID which will allow the caller to ensure their cached photo is up to date</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginGetUserPhoto(
-  //            AsyncCallback callback,
-  //            object state,
-  //            string emailAddress,
-  //            string userPhotoSize,
-  //            string entityTag)
-  //        {
-  //            EwsUtilities.ValidateParam(emailAddress, "emailAddress");
-  //            EwsUtilities.ValidateParam(userPhotoSize, "userPhotoSize");
-  //            EwsUtilities.ValidateParamAllowNull(entityTag, "entityTag");
-  //
-  //            GetUserPhotoRequest request = new GetUserPhotoRequest(this);
-  //
-  //            request.EmailAddress = emailAddress;
-  //            request.UserPhotoSize = userPhotoSize;
-  //            request.EntityTag = entityTag;
-  //
-  //            return request.BeginExecute(callback, state);
-  //        }
+    SetUserPhotoRequest request = SetUserPhotoRequest(this);
 
-  /// <summary>
-  /// Ends an async request for a user's photo
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A result object containing the photo state</returns>
-  //GetUserPhotoResults EndGetUserPhoto(IAsyncResult asyncResult)
-  //        {
-  //            GetUserPhotoRequest request = AsyncRequestResult.ExtractServiceRequest<GetUserPhotoRequest>(this, asyncResult);
-  //            return request.EndExecute(asyncResult).Results;
-  //        }
+    request.EmailAddress = emailAddress;
+    request.Photo = photo;
+
+    return (await request.Execute()).Results;
+  }
 
   /// <summary>
   /// This method is for retreiving people insight for given email addresses
@@ -2030,17 +2074,18 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="bodyType">Type of the body.</param>
   /// <param name="additionalProperties">The additional properties.</param>
   /// <returns>Service response collection.</returns>
-  //ServiceResponseCollection<GetAttachmentResponse> GetAttachments(
-  //            Attachment[] attachments,
-  //            BodyType? bodyType,
-  //            Iterable<PropertyDefinitionBase> additionalProperties)
-  //        {
-  //            return this.InternalGetAttachments(
-  //                attachments,
-  //                bodyType,
-  //                additionalProperties,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<GetAttachmentResponse>> GetAttachments(
+    Iterable<Attachment> attachments,
+    BodyType? bodyType,
+    Iterable<PropertyDefinitionBase>? additionalProperties,
+  ) {
+    return InternalGetAttachments(
+      attachments,
+      bodyType,
+      additionalProperties,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Gets attachments.
@@ -2049,23 +2094,26 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="bodyType">Type of the body.</param>
   /// <param name="additionalProperties">The additional properties.</param>
   /// <returns>Service response collection.</returns>
-  //ServiceResponseCollection<GetAttachmentResponse> GetAttachments(
-  //            string[] attachmentIds,
-  //            BodyType? bodyType,
-  //            Iterable<PropertyDefinitionBase> additionalProperties)
-  //        {
-  //            GetAttachmentRequest request = new GetAttachmentRequest(this, ServiceErrorHandling.ReturnErrors);
-  //
-  //            request.AttachmentIds.AddRange(attachmentIds);
-  //            request.BodyType = bodyType;
-  //
-  //            if (additionalProperties != null)
-  //            {
-  //                request.AdditionalProperties.AddRange(additionalProperties);
-  //            }
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<GetAttachmentResponse>>
+  GetAttachmentsWithIds(
+    Iterable<String> attachmentIds,
+    BodyType? bodyType,
+    Iterable<PropertyDefinitionBase>? additionalProperties,
+  ) {
+    GetAttachmentRequest request = GetAttachmentRequest(
+      this,
+      ServiceErrorHandling.ReturnErrors,
+    );
+
+    request.AttachmentIds.addAll(attachmentIds);
+    request.BodyType = bodyType;
+
+    if (additionalProperties != null) {
+      request.AdditionalProperties.addAll(additionalProperties);
+    }
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Gets an attachment.
@@ -2256,43 +2304,39 @@ class ExchangeService extends ExchangeServiceBase {
   /// </summary>
   /// <param name="emailAddress">The e-mail address of the group.</param>
   /// <returns>An ExpandGroupResults containing the members of the group.</returns>
-  //ExpandGroupResults ExpandGroup(EmailAddress emailAddress)
-  //        {
-  //            EwsUtilities.ValidateParam(emailAddress, "emailAddress");
-  //
-  //            ExpandGroupRequest request = new ExpandGroupRequest(this);
-  //
-  //            request.EmailAddress = emailAddress;
-  //
-  //            return request.Execute()[0].Members;
-  //        }
+  Future<ExpandGroupResults> ExpandGroup(EmailAddress emailAddress) async {
+    EwsUtilities.ValidateParam(emailAddress, "emailAddress");
+
+    ExpandGroupRequest request = ExpandGroupRequest(this);
+
+    request.EmailAddress = emailAddress;
+
+    return (await request.Execute())[0].Members;
+  }
 
   /// <summary>
   /// Expands a group by retrieving a list of its members. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="groupId">The Id of the group to expand.</param>
   /// <returns>An ExpandGroupResults containing the members of the group.</returns>
-  //ExpandGroupResults ExpandGroup(ItemId groupId)
-  //        {
-  //            EwsUtilities.ValidateParam(groupId, "groupId");
-  //
-  //            EmailAddress emailAddress = new EmailAddress();
-  //            emailAddress.Id = groupId;
-  //
-  //            return this.ExpandGroup(emailAddress);
-  //        }
+  Future<ExpandGroupResults> ExpandGroupWithItemId(ItemId groupId) {
+    EwsUtilities.ValidateParam(groupId, "groupId");
+
+    EmailAddress emailAddress = EmailAddress(itemId: groupId);
+
+    return ExpandGroup(emailAddress);
+  }
 
   /// <summary>
   /// Expands a group by retrieving a list of its members. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="smtpAddress">The SMTP address of the group to expand.</param>
   /// <returns>An ExpandGroupResults containing the members of the group.</returns>
-  //ExpandGroupResults ExpandGroup(string smtpAddress)
-  //        {
-  //            EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
-  //
-  //            return this.ExpandGroup(new EmailAddress(smtpAddress));
-  //        }
+  Future<ExpandGroupResults> ExpandGroupWithSmtpAddress(String smtpAddress) {
+    EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
+
+    return ExpandGroup(EmailAddress(smtpAddress: smtpAddress));
+  }
 
   /// <summary>
   /// Expands a group by retrieving a list of its members. Calling this method results in a call to EWS.
@@ -2300,29 +2344,36 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="address">The SMTP address of the group to expand.</param>
   /// <param name="routingType">The routing type of the address of the group to expand.</param>
   /// <returns>An ExpandGroupResults containing the members of the group.</returns>
-  //ExpandGroupResults ExpandGroup(string address, string routingType)
-  //        {
-  //            EwsUtilities.ValidateParam(address, "address");
-  //            EwsUtilities.ValidateParam(routingType, "routingType");
-  //
-  //            EmailAddress emailAddress = new EmailAddress(address);
-  //            emailAddress.RoutingType = routingType;
-  //
-  //            return this.ExpandGroup(emailAddress);
-  //        }
+  Future<ExpandGroupResults> ExpandGroupWithAddressAndRoutingType(
+    String address,
+    String routingType,
+  ) {
+    EwsUtilities.ValidateParam(address, "address");
+    EwsUtilities.ValidateParam(routingType, "routingType");
+
+    EmailAddress emailAddress = EmailAddress(
+      smtpAddress: address,
+      routingType: routingType,
+    );
+
+    return ExpandGroup(emailAddress);
+  }
 
   /// <summary>
   /// Get the password expiration date
   /// </summary>
   /// <param name="mailboxSmtpAddress">The e-mail address of the user.</param>
   /// <returns>The password expiration date.</returns>
-  //DateTime? GetPasswordExpirationDate(string mailboxSmtpAddress)
-  //        {
-  //            GetPasswordExpirationDateRequest request = new GetPasswordExpirationDateRequest(this);
-  //            request.MailboxSmtpAddress = mailboxSmtpAddress;
-  //
-  //            return request.Execute().PasswordExpirationDate;
-  //        }
+  Future<DateTime?> GetPasswordExpirationDate(
+    String? mailboxSmtpAddress,
+  ) async {
+    GetPasswordExpirationDateRequest request = GetPasswordExpirationDateRequest(
+      this,
+    );
+    request.MailboxSmtpAddress = mailboxSmtpAddress;
+
+    return (await request.Execute()).PasswordExpirationDate;
+  }
 
   /// <summary>
   /// Subscribes to pull notifications. Calling this method results in a call to EWS.
@@ -2332,47 +2383,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PullSubscription representing the new subscription.</returns>
-  //PullSubscription SubscribeToPullNotifications(
-  //            Iterable<FolderId> folderIds,
-  //            int timeout,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPullNotificationsRequest(
-  //                 folderIds,
-  //                 timeout,
-  //                 watermark,
-  //                 eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PullSubscription> SubscribeToPullNotifications(
+    Iterable<FolderId> folderIds,
+    int timeout,
+    String? watermark,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribes to pull notifications. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="folderIds">The Ids of the folder to subscribe to.</param>
-  /// <param name="timeout">The timeout, in minutes, after which the subscription expires. Timeout must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPullNotifications(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Iterable<FolderId> folderIds,
-  //            int timeout,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPullNotificationsRequest(
-  //                folderIds,
-  //                timeout,
-  //                watermark,
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
+    return (await BuildSubscribeToPullNotificationsRequest(
+      folderIds,
+      timeout,
+      watermark,
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Subscribes to pull notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
@@ -2381,62 +2406,24 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PullSubscription representing the new subscription.</returns>
-  //PullSubscription SubscribeToPullNotificationsOnAllFolders(
-  //            int timeout,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "SubscribeToPullNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPullNotificationsRequest(
-  //                null,
-  //                timeout,
-  //                watermark,
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PullSubscription> SubscribeToPullNotificationsOnAllFolders(
+    int timeout,
+    String? watermark,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010,
+      "SubscribeToPullNotificationsOnAllFolders",
+    );
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to pull notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="timeout">The timeout, in minutes, after which the subscription expires. Timeout must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPullNotificationsOnAllFolders(
-  //            AsyncCallback callback,
-  //            object state,
-  //            int timeout,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "BeginSubscribeToPullNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPullNotificationsRequest(
-  //                null,
-  //                timeout,
-  //                watermark,
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to subscribe to pull notifications in the authenticated user's mailbox.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A PullSubscription representing the new subscription.</returns>
-  //PullSubscription EndSubscribeToPullNotifications(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SubscribeToPullNotificationsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Subscription;
-  //        }
+    return (await BuildSubscribeToPullNotificationsRequest(
+      null,
+      timeout,
+      watermark,
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Builds a request to subscribe to pull notifications in the authenticated user's mailbox.
@@ -2446,66 +2433,41 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A request to subscribe to pull notifications in the authenticated user's mailbox. </returns>
-  //SubscribeToPullNotificationsRequest BuildSubscribeToPullNotificationsRequest(
-  //            Iterable<FolderId> folderIds,
-  //            int timeout,
-  //            string watermark,
-  //            EventType[] eventTypes)
-  //        {
-  //            if (timeout < 1 || timeout > 1440)
-  //            {
-  //                throw new ArgumentOutOfRangeException("timeout", Strings.TimeoutMustBeBetween1And1440);
-  //            }
-  //
-  //            EwsUtilities.ValidateParamCollection(eventTypes, "eventTypes");
-  //
-  //            SubscribeToPullNotificationsRequest request = new SubscribeToPullNotificationsRequest(this);
-  //
-  //            if (folderIds != null)
-  //            {
-  //                request.FolderIds.AddRange(folderIds);
-  //            }
-  //
-  //            request.Timeout = timeout;
-  //            request.EventTypes.AddRange(eventTypes);
-  //            request.Watermark = watermark;
-  //
-  //            return request;
-  //        }
+  SubscribeToPullNotificationsRequest BuildSubscribeToPullNotificationsRequest(
+    Iterable<FolderId>? folderIds,
+    int timeout,
+    String? watermark,
+    List<EventType> eventTypes,
+  ) {
+    if (timeout < 1 || timeout > 1440) {
+      throw ArgumentException(
+        "The timeout must be a value between 1 and 1440 minutes.",
+      );
+    }
+
+    EwsUtilities.ValidateParamCollection(eventTypes, "eventTypes");
+
+    SubscribeToPullNotificationsRequest request =
+        SubscribeToPullNotificationsRequest(this);
+
+    if (folderIds != null) {
+      request.FolderIds!.AddRangeFolderIds(folderIds);
+    }
+
+    request.Timeout = timeout;
+    request.EventTypes.addAll(eventTypes);
+    request.Watermark = watermark;
+
+    return request;
+  }
 
   /// <summary>
   /// Unsubscribes from a subscription. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="subscriptionId">The Id of the pull subscription to unsubscribe from.</param>
-  void Unsubscribe(String? subscriptionId) {
-    BuildUnsubscribeRequest(subscriptionId).Execute();
+  Future<void> Unsubscribe(String? subscriptionId) async {
+    await BuildUnsubscribeRequest(subscriptionId).Execute();
   }
-
-  /// <summary>
-  /// Begins an asynchronous request to unsubscribe from a subscription. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="subscriptionId">The Id of the pull subscription to unsubscribe from.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //        IAsyncResult BeginUnsubscribe(
-  //            AsyncCallback callback,
-  //            object state,
-  //            string subscriptionId)
-  //        {
-  //            return this.BuildUnsubscribeRequest(subscriptionId).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to unsubscribe from a subscription.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  //        void EndUnsubscribe(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<UnsubscribeRequest>(this, asyncResult);
-  //
-  //            request.EndExecute(asyncResult);
-  //        }
 
   /// <summary>
   /// Buids a request to unsubscribe from a subscription.
@@ -2528,39 +2490,15 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="subscriptionId">The Id of the pull subscription for which to get the events.</param>
   /// <param name="watermark">The watermark representing the point in time where to start receiving events.</param>
   /// <returns>A GetEventsResults containing a list of events associated with the subscription.</returns>
-  //        GetEventsResults GetEvents(string subscriptionId, string watermark)
-  //        {
-  //            return this.BuildGetEventsRequest(subscriptionId, watermark).Execute()[0].Results;
-  //        }
-
-  /// <summary>
-  /// Begins an asynchronous request to retrieve the latests events associated with a pull subscription. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="subscriptionId">The Id of the pull subscription for which to get the events.</param>
-  /// <param name="watermark">The watermark representing the point in time where to start receiving events.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //        IAsyncResult BeginGetEvents(
-  //            AsyncCallback callback,
-  //            object state,
-  //            string subscriptionId,
-  //            string watermark)
-  //        {
-  //            return this.BuildGetEventsRequest(subscriptionId, watermark).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to retrieve the latests events associated with a pull subscription.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A GetEventsResults containing a list of events associated with the subscription.</returns>
-  //        GetEventsResults EndGetEvents(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<GetEventsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Results;
-  //        }
+  Future<GetEventsResults> GetEvents(
+    String? subscriptionId,
+    String? watermark,
+  ) async {
+    return (await BuildGetEventsRequest(
+      subscriptionId,
+      watermark,
+    ).Execute())[0].Results;
+  }
 
   /// <summary>
   /// Builds an request to retrieve the latests events associated with a pull subscription.
@@ -2568,20 +2506,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="subscriptionId">The Id of the pull subscription for which to get the events.</param>
   /// <param name="watermark">The watermark representing the point in time where to start receiving events.</param>
   /// <returns>An request to retrieve the latests events associated with a pull subscription. </returns>
-  //GetEventsRequest BuildGetEventsRequest(
-  //            string subscriptionId,
-  //            string watermark)
-  //        {
-  //            EwsUtilities.ValidateParam(subscriptionId, "subscriptionId");
-  //            EwsUtilities.ValidateParam(watermark, "watermark");
-  //
-  //            GetEventsRequest request = new GetEventsRequest(this);
-  //
-  //            request.SubscriptionId = subscriptionId;
-  //            request.Watermark = watermark;
-  //
-  //            return request;
-  //        }
+  GetEventsRequest BuildGetEventsRequest(
+    String? subscriptionId,
+    String? watermark,
+  ) {
+    EwsUtilities.ValidateParam(subscriptionId, "subscriptionId");
+    EwsUtilities.ValidateParam(watermark, "watermark");
+
+    GetEventsRequest request = GetEventsRequest(this);
+
+    request.SubscriptionId = subscriptionId;
+    request.Watermark = watermark;
+
+    return request;
+  }
 
   /// <summary>
   /// Subscribes to push notifications. Calling this method results in a call to EWS.
@@ -2592,56 +2530,26 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription SubscribeToPushNotifications(
-  //            Iterable<FolderId> folderIds,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                null,
-  //                null, // AnchorMailbox
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PushSubscription> SubscribeToPushNotifications(
+    Iterable<FolderId> folderIds,
+    Uri url,
+    int frequency,
+    String? watermark,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to push notifications. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="folderIds">The Ids of the folder to subscribe to.</param>
-  /// <param name="url">The URL of the Web Service endpoint the Exchange server should push events to.</param>
-  /// <param name="frequency">The frequency, in minutes, at which the Exchange server should contact the Web Service endpoint. Frequency must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPushNotifications(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Iterable<FolderId> folderIds,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                null,
-  //                null, // AnchorMailbox
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
+    return (await BuildSubscribeToPushNotificationsRequest(
+      folderIds,
+      url,
+      frequency,
+      watermark,
+      null,
+      null,
+      // AnchorMailbox
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Subscribes to push notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
@@ -2651,59 +2559,29 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription SubscribeToPushNotificationsOnAllFolders(
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "SubscribeToPushNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                null,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                null,
-  //                null, // AnchorMailbox
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PushSubscription> SubscribeToPushNotificationsOnAllFolders(
+    Uri url,
+    int frequency,
+    String? watermark,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010,
+      "SubscribeToPushNotificationsOnAllFolders",
+    );
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to push notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="url"></param>
-  /// <param name="frequency">The frequency, in minutes, at which the Exchange server should contact the Web Service endpoint. Frequency must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPushNotificationsOnAllFolders(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "BeginSubscribeToPushNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                null,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                null,
-  //                null, // AnchorMailbox
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
+    return (await BuildSubscribeToPushNotificationsRequest(
+      null,
+      url,
+      frequency,
+      watermark,
+      null,
+      null,
+      // AnchorMailbox
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Subscribes to push notifications. Calling this method results in a call to EWS.
@@ -2715,59 +2593,27 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="callerData">Optional caller data that will be returned the call back.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription SubscribeToPushNotifications(
-  //            Iterable<FolderId> folderIds,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                null, // AnchorMailbox
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PushSubscription> SubscribeToPushNotificationsWithCallerData(
+    Iterable<FolderId> folderIds,
+    Uri url,
+    int frequency,
+    String? watermark,
+    String? callerData,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to push notifications. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="folderIds">The Ids of the folder to subscribe to.</param>
-  /// <param name="url">The URL of the Web Service endpoint the Exchange server should push events to.</param>
-  /// <param name="frequency">The frequency, in minutes, at which the Exchange server should contact the Web Service endpoint. Frequency must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="callerData">Optional caller data that will be returned the call back.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPushNotifications(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Iterable<FolderId> folderIds,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                null, // AnchorMailbox
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
+    return (await BuildSubscribeToPushNotificationsRequest(
+      folderIds,
+      url,
+      frequency,
+      watermark,
+      callerData,
+      null,
+      // AnchorMailbox
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Subscribes to push notifications on a group mailbox. Calling this method results in a call to EWS.
@@ -2779,57 +2625,31 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="callerData">Optional caller data that will be returned the call back.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription SubscribeToGroupPushNotifications(
-  //            string groupMailboxSmtp,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            var folderIds = new FolderId[] { new FolderId(WellKnownFolderName.Inbox, new Mailbox(groupMailboxSmtp)) };
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                groupMailboxSmtp, // AnchorMailbox
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
-
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to push notifications. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="groupMailboxSmtp">The smtpaddress of the group mailbox to subscribe to.</param>
-  /// <param name="url">The URL of the Web Service endpoint the Exchange server should push events to.</param>
-  /// <param name="frequency">The frequency, in minutes, at which the Exchange server should contact the Web Service endpoint. Frequency must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="callerData">Optional caller data that will be returned the call back.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToGroupPushNotifications(
-  //            AsyncCallback callback,
-  //            object state,
-  //            string groupMailboxSmtp,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            var folderIds = new FolderId[] { new FolderId(WellKnownFolderName.Inbox, new Mailbox(groupMailboxSmtp)) };
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                folderIds,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                groupMailboxSmtp, // AnchorMailbox
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
+  Future<PushSubscription> SubscribeToGroupPushNotifications(
+    String groupMailboxSmtp,
+    Uri url,
+    int frequency,
+    String? watermark,
+    String? callerData,
+    List<EventType> eventTypes,
+  ) async {
+    final folderIds = <FolderId>[
+      FolderId.fromWellKnownFolderAndMailbox(
+        WellKnownFolderName.Inbox,
+        Mailbox.fromSmtpAddress(groupMailboxSmtp),
+      ),
+    ];
+    return (await BuildSubscribeToPushNotificationsRequest(
+      folderIds,
+      url,
+      frequency,
+      watermark,
+      callerData,
+      groupMailboxSmtp,
+      // AnchorMailbox
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Subscribes to push notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
@@ -2840,86 +2660,31 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="callerData">Optional caller data that will be returned the call back.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription SubscribeToPushNotificationsOnAllFolders(
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "SubscribeToPushNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                null,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                null, // AnchorMailbox
-  //                eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<PushSubscription>
+  SubscribeToPushNotificationsOnAllFoldersWithCallerData(
+    Uri url,
+    int frequency,
+    String? watermark,
+    String? callerData,
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010,
+      "SubscribeToPushNotificationsOnAllFolders",
+    );
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to push notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="url"></param>
-  /// <param name="frequency">The frequency, in minutes, at which the Exchange server should contact the Web Service endpoint. Frequency must be between 1 and 1440.</param>
-  /// <param name="watermark">An optional watermark representing a previously opened subscription.</param>
-  /// <param name="callerData">Optional caller data that will be returned the call back.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToPushNotificationsOnAllFolders(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010,
-  //                "BeginSubscribeToPushNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToPushNotificationsRequest(
-  //                null,
-  //                url,
-  //                frequency,
-  //                watermark,
-  //                callerData,
-  //                null, // AnchorMailbox
-  //                eventTypes).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to subscribe to push notifications in the authenticated user's mailbox.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription EndSubscribeToPushNotifications(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SubscribeToPushNotificationsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Subscription;
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to subscribe to push notifications in a group mailbox.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A PushSubscription representing the new subscription.</returns>
-  //PushSubscription EndSubscribeToGroupPushNotifications(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SubscribeToPushNotificationsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Subscription;
-  //        }
+    return (await BuildSubscribeToPushNotificationsRequest(
+      null,
+      url,
+      frequency,
+      watermark,
+      callerData,
+      null,
+      // AnchorMailbox
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Set a TeamMailbox
@@ -2973,40 +2738,41 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="anchorMailbox">The smtpaddress of the mailbox to subscribe to.</param>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A request to request to subscribe to push notifications in the authenticated user's mailbox.</returns>
-  //SubscribeToPushNotificationsRequest BuildSubscribeToPushNotificationsRequest(
-  //            Iterable<FolderId> folderIds,
-  //            Uri url,
-  //            int frequency,
-  //            string watermark,
-  //            string callerData,
-  //            string anchorMailbox,
-  //            EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateParam(url, "url");
-  //
-  //            if (frequency < 1 || frequency > 1440)
-  //            {
-  //                throw new ArgumentOutOfRangeException("frequency", Strings.FrequencyMustBeBetween1And1440);
-  //            }
-  //
-  //            EwsUtilities.ValidateParamCollection(eventTypes, "eventTypes");
-  //
-  //            SubscribeToPushNotificationsRequest request = new SubscribeToPushNotificationsRequest(this);
-  //            request.AnchorMailbox = anchorMailbox;
-  //
-  //            if (folderIds != null)
-  //            {
-  //                request.FolderIds.AddRange(folderIds);
-  //            }
-  //
-  //            request.Url = url;
-  //            request.Frequency = frequency;
-  //            request.EventTypes.AddRange(eventTypes);
-  //            request.Watermark = watermark;
-  //            request.CallerData = callerData;
-  //
-  //            return request;
-  //        }
+  SubscribeToPushNotificationsRequest BuildSubscribeToPushNotificationsRequest(
+    Iterable<FolderId>? folderIds,
+    Uri url,
+    int frequency,
+    String? watermark,
+    String? callerData,
+    String? anchorMailbox,
+    List<EventType> eventTypes,
+  ) {
+    EwsUtilities.ValidateParam(url, "url");
+
+    if (frequency < 1 || frequency > 1440) {
+      throw ArgumentException(
+        "The frequency must be a value between 1 and 1440.",
+      );
+    }
+
+    EwsUtilities.ValidateParamCollection(eventTypes, "eventTypes");
+
+    SubscribeToPushNotificationsRequest request =
+        SubscribeToPushNotificationsRequest(this);
+    request.AnchorMailbox = anchorMailbox;
+
+    if (folderIds != null) {
+      request.FolderIds!.AddRangeFolderIds(folderIds);
+    }
+
+    request.Url = url;
+    request.Frequency = frequency;
+    request.EventTypes.addAll(eventTypes);
+    request.Watermark = watermark;
+    request.CallerData = callerData;
+
+    return request;
+  }
 
   /// <summary>
   /// Subscribes to streaming notifications. Calling this method results in a call to EWS.
@@ -3034,81 +2800,24 @@ class ExchangeService extends ExchangeServiceBase {
   }
 
   /// <summary>
-  /// Begins an asynchronous request to subscribe to streaming notifications. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="folderIds">The Ids of the folder to subscribe to.</param>
-  /// <param name="eventTypes">The event types to subscribe to.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToStreamingNotifications(
-  //            AsyncCallback callback,
-  //            object state,
-  //            Iterable<FolderId> folderIds,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "BeginSubscribeToStreamingNotifications");
-  //
-  //            EwsUtilities.ValidateParamCollection(folderIds, "folderIds");
-  //
-  //            return this.BuildSubscribeToStreamingNotificationsRequest(folderIds, eventTypes).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
   /// Subscribes to streaming notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="eventTypes">The event types to subscribe to.</param>
   /// <returns>A StreamingSubscription representing the new subscription.</returns>
-  //StreamingSubscription SubscribeToStreamingNotificationsOnAllFolders(
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "SubscribeToStreamingNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToStreamingNotificationsRequest(null, eventTypes).Execute()[0].Subscription;
-  //        }
+  Future<StreamingSubscription> SubscribeToStreamingNotificationsOnAllFolders(
+    List<EventType> eventTypes,
+  ) async {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "SubscribeToStreamingNotificationsOnAllFolders",
+    );
 
-  /// <summary>
-  /// Begins an asynchronous request to subscribe to streaming notifications on all folders in the authenticated user's mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="eventTypes"></param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSubscribeToStreamingNotificationsOnAllFolders(
-  //            AsyncCallback callback,
-  //            object state,
-  //            params EventType[] eventTypes)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "BeginSubscribeToStreamingNotificationsOnAllFolders");
-  //
-  //            return this.BuildSubscribeToStreamingNotificationsRequest(null, eventTypes).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to subscribe to streaming notifications in the authenticated user's mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A StreamingSubscription representing the new subscription.</returns>
-  //StreamingSubscription EndSubscribeToStreamingNotifications(IAsyncResult asyncResult)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(
-  //                this,
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                "EndSubscribeToStreamingNotifications");
-  //
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SubscribeToStreamingNotificationsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Subscription;
-  //        }
+    return (await BuildSubscribeToStreamingNotificationsRequest(
+      null,
+      eventTypes,
+    ).Execute())[0].Subscription!;
+  }
 
   /// <summary>
   /// Builds request to subscribe to streaming notifications in the authenticated user's mailbox.
@@ -3118,7 +2827,7 @@ class ExchangeService extends ExchangeServiceBase {
   /// <returns>A request to subscribe to streaming notifications in the authenticated user's mailbox. </returns>
   SubscribeToStreamingNotificationsRequest
   BuildSubscribeToStreamingNotificationsRequest(
-    Iterable<FolderId> folderIds,
+    Iterable<FolderId>? folderIds,
     List<EventType> eventTypes,
   ) {
     EwsUtilities.ValidateParamCollection(eventTypes, "eventTypes");
@@ -3126,7 +2835,9 @@ class ExchangeService extends ExchangeServiceBase {
     SubscribeToStreamingNotificationsRequest request =
         SubscribeToStreamingNotificationsRequest(this);
 
-    request.FolderIds!.AddRangeFolderIds(folderIds);
+    if (folderIds != null) {
+      request.FolderIds!.AddRangeFolderIds(folderIds);
+    }
 
     request.EventTypes.addAll(eventTypes);
 
@@ -3198,86 +2909,6 @@ class ExchangeService extends ExchangeServiceBase {
   }
 
   /// <summary>
-  /// Begins an asynchronous request to synchronize the items of a specific folder. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="syncFolderId">The Id of the folder containing the items to synchronize with.</param>
-  /// <param name="propertySet">The set of properties to retrieve for synchronized items.</param>
-  /// <param name="ignoredItemIds">The optional list of item Ids that should be ignored.</param>
-  /// <param name="maxChangesReturned">The maximum number of changes that should be returned.</param>
-  /// <param name="syncScope">The sync scope identifying items to include in the ChangeCollection.</param>
-  /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSyncFolderItems(
-  //            AsyncCallback callback,
-  //            object state,
-  //            FolderId syncFolderId,
-  //            PropertySet propertySet,
-  //            Iterable<ItemId> ignoredItemIds,
-  //            int maxChangesReturned,
-  //            SyncFolderItemsScope syncScope,
-  //            string syncState)
-  //        {
-  //            return this.BeginSyncFolderItems(
-  //                callback,
-  //                state,
-  //                syncFolderId,
-  //                propertySet,
-  //                ignoredItemIds,
-  //                maxChangesReturned,
-  //                0, // numberOfDays
-  //                syncScope,
-  //                syncState);
-  //        }
-
-  /// <summary>
-  /// Begins an asynchronous request to synchronize the items of a specific folder. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="syncFolderId">The Id of the folder containing the items to synchronize with.</param>
-  /// <param name="propertySet">The set of properties to retrieve for synchronized items.</param>
-  /// <param name="ignoredItemIds">The optional list of item Ids that should be ignored.</param>
-  /// <param name="maxChangesReturned">The maximum number of changes that should be returned.</param>
-  /// <param name="numberOfDays">Limit the changes returned to this many days ago; 0 means no limit.</param>
-  /// <param name="syncScope">The sync scope identifying items to include in the ChangeCollection.</param>
-  /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSyncFolderItems(
-  //            AsyncCallback callback,
-  //            object state,
-  //            FolderId syncFolderId,
-  //            PropertySet propertySet,
-  //            Iterable<ItemId> ignoredItemIds,
-  //            int maxChangesReturned,
-  //            int numberOfDays,
-  //            SyncFolderItemsScope syncScope,
-  //            string syncState)
-  //        {
-  //            return this.BuildSyncFolderItemsRequest(
-  //                syncFolderId,
-  //                propertySet,
-  //                ignoredItemIds,
-  //                maxChangesReturned,
-  //                numberOfDays,
-  //                syncScope,
-  //                syncState).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to synchronize the items of a specific folder.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A ChangeCollection containing a list of changes that occurred in the specified folder.</returns>
-  //ChangeCollection<ItemChange> EndSyncFolderItems(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SyncFolderItemsRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Changes;
-  //        }
-
-  /// <summary>
   /// Builds a request to synchronize the items of a specific folder.
   /// </summary>
   /// <param name="syncFolderId">The Id of the folder containing the items to synchronize with.</param>
@@ -3323,7 +2954,7 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
   /// <returns>A ChangeCollection containing a list of changes that occurred in the specified folder.</returns>
   Future<ChangeCollection<FolderChange>> SyncFolderHierarchy(
-    FolderId syncFolderId,
+    FolderId? syncFolderId,
     PropertySet propertySet,
     String? syncState,
   ) async {
@@ -3338,74 +2969,17 @@ class ExchangeService extends ExchangeServiceBase {
   }
 
   /// <summary>
-  /// Begins an asynchronous request to synchronize the sub-folders of a specific folder. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="syncFolderId">The Id of the folder containing the items to synchronize with. A null value indicates the root folder of the mailbox.</param>
-  /// <param name="propertySet">The set of properties to retrieve for synchronized items.</param>
-  /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSyncFolderHierarchy(
-  //            AsyncCallback callback,
-  //            object state,
-  //            FolderId syncFolderId,
-  //            PropertySet propertySet,
-  //            string syncState)
-  //        {
-  //            return this.BuildSyncFolderHierarchyRequest(
-  //                syncFolderId,
-  //                propertySet,
-  //                syncState).BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
   /// Synchronizes the entire folder hierarchy of the mailbox this Service is connected to. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="propertySet">The set of properties to retrieve for synchronized items.</param>
   /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
   /// <returns>A ChangeCollection containing a list of changes that occurred in the specified folder.</returns>
-  //ChangeCollection<FolderChange> SyncFolderHierarchy(PropertySet propertySet, string syncState)
-  //        {
-  //            return this.SyncFolderHierarchy(
-  //                null,
-  //                propertySet,
-  //                syncState);
-  //        }
-
-  /// <summary>
-  /// Begins an asynchronous request to synchronize the entire folder hierarchy of the mailbox this Service is connected to. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="callback">The AsyncCallback delegate.</param>
-  /// <param name="state">An object that contains state information for this request.</param>
-  /// <param name="propertySet">The set of properties to retrieve for synchronized items.</param>
-  /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
-  /// <returns>An IAsyncResult that references the asynchronous request.</returns>
-  //IAsyncResult BeginSyncFolderHierarchy(
-  //            AsyncCallback callback,
-  //            object state,
-  //            PropertySet propertySet,
-  //            string syncState)
-  //        {
-  //            return this.BeginSyncFolderHierarchy(
-  //                callback,
-  //                state,
-  //                null,
-  //                propertySet,
-  //                syncState);
-  //        }
-
-  /// <summary>
-  /// Ends an asynchronous request to synchronize the specified folder hierarchy of the mailbox this Service is connected to.
-  /// </summary>
-  /// <param name="asyncResult">An IAsyncResult that references the asynchronous request.</param>
-  /// <returns>A ChangeCollection containing a list of changes that occurred in the specified folder.</returns>
-  //ChangeCollection<FolderChange> EndSyncFolderHierarchy(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SyncFolderHierarchyRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult)[0].Changes;
-  //        }
+  Future<ChangeCollection<FolderChange>> SyncFolderHierarchyWithPropertySet(
+    PropertySet propertySet,
+    String? syncState,
+  ) {
+    return SyncFolderHierarchy(null, propertySet, syncState);
+  }
 
   /// <summary>
   /// Builds a request to synchronize the specified folder hierarchy of the mailbox this Service is connected to.
@@ -3415,7 +2989,7 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="syncState">The optional sync state representing the point in time when to start the synchronization.</param>
   /// <returns>A request to synchronize the specified folder hierarchy of the mailbox this Service is connected to.</returns>
   Future<SyncFolderHierarchyRequest> BuildSyncFolderHierarchyRequest(
-    FolderId syncFolderId,
+    FolderId? syncFolderId,
     PropertySet propertySet,
     String? syncState,
   ) async {
@@ -3439,34 +3013,35 @@ class ExchangeService extends ExchangeServiceBase {
   /// </summary>
   /// <param name="smtpAddress">The SMTP address of the user for which to retrieve OOF settings.</param>
   /// <returns>An OofSettings instance containing OOF information for the specified user.</returns>
-  //OofSettings GetUserOofSettings(string smtpAddress)
-  //        {
-  //            EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
-  //
-  //            GetUserOofSettingsRequest request = new GetUserOofSettingsRequest(this);
-  //
-  //            request.SmtpAddress = smtpAddress;
-  //
-  //            return request.Execute().OofSettings;
-  //        }
+  Future<OofSettings> GetUserOofSettings(String smtpAddress) async {
+    EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
+
+    GetUserOofSettingsRequest request = GetUserOofSettingsRequest(this);
+
+    request.SmtpAddress = smtpAddress;
+
+    return (await request.Execute()).OofSettings!;
+  }
 
   /// <summary>
   /// Sets the Out of Office (OOF) settings for a specific mailbox. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="smtpAddress">The SMTP address of the user for which to set OOF settings.</param>
   /// <param name="oofSettings">The OOF settings.</param>
-  //void SetUserOofSettings(string smtpAddress, OofSettings oofSettings)
-  //        {
-  //            EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
-  //            EwsUtilities.ValidateParam(oofSettings, "oofSettings");
-  //
-  //            SetUserOofSettingsRequest request = new SetUserOofSettingsRequest(this);
-  //
-  //            request.SmtpAddress = smtpAddress;
-  //            request.OofSettings = oofSettings;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> SetUserOofSettings(
+    String smtpAddress,
+    OofSettings oofSettings,
+  ) async {
+    EwsUtilities.ValidateParam(smtpAddress, "smtpAddress");
+    EwsUtilities.ValidateParam(oofSettings, "oofSettings");
+
+    SetUserOofSettingsRequest request = SetUserOofSettingsRequest(this);
+
+    request.SmtpAddress = smtpAddress;
+    request.OofSettings = oofSettings;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Gets detailed information about the availability of a set of users, rooms, and resources within a
@@ -3480,75 +3055,53 @@ class ExchangeService extends ExchangeServiceBase {
   /// The availability information for each user appears in a unique FreeBusyResponse object. The order of users
   /// in the request determines the order of availability data for each user in the response.
   /// </returns>
-  //GetUserAvailabilityResults GetUserAvailability(
-  //            Iterable<AttendeeInfo> attendees,
-  //            TimeWindow timeWindow,
-  //            AvailabilityData requestedData,
-  //            AvailabilityOptions options)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(attendees, "attendees");
-  //            EwsUtilities.ValidateParam(timeWindow, "timeWindow");
-  //            EwsUtilities.ValidateParam(options, "options");
-  //
-  //            GetUserAvailabilityRequest request = new GetUserAvailabilityRequest(this);
-  //
-  //            request.Attendees = attendees;
-  //            request.TimeWindow = timeWindow;
-  //            request.RequestedData = requestedData;
-  //            request.Options = options;
-  //
-  //            return request.Execute();
-  //        }
+  Future<GetUserAvailabilityResults> GetUserAvailability(
+    Iterable<AttendeeInfo> attendees,
+    TimeWindow timeWindow,
+    AvailabilityData requestedData, [
+    AvailabilityOptions? options,
+  ]) {
+    // The C# overload without options passes new AvailabilityOptions().
+    options ??= AvailabilityOptions();
 
-  /// <summary>
-  /// Gets detailed information about the availability of a set of users, rooms, and resources within a
-  /// specified time window.
-  /// </summary>
-  /// <param name="attendees">The attendees for which to retrieve availability information.</param>
-  /// <param name="timeWindow">The time window in which to retrieve user availability information.</param>
-  /// <param name="requestedData">The requested data (free/busy and/or suggestions).</param>
-  /// <returns>
-  /// The availability information for each user appears in a unique FreeBusyResponse object. The order of users
-  /// in the request determines the order of availability data for each user in the response.
-  /// </returns>
-  //GetUserAvailabilityResults GetUserAvailability(
-  //            Iterable<AttendeeInfo> attendees,
-  //            TimeWindow timeWindow,
-  //            AvailabilityData requestedData)
-  //        {
-  //            return this.GetUserAvailability(
-  //                attendees,
-  //                timeWindow,
-  //                requestedData,
-  //                new AvailabilityOptions());
-  //        }
+    EwsUtilities.ValidateParamCollection(attendees, "attendees");
+    EwsUtilities.ValidateParam(timeWindow, "timeWindow");
+    EwsUtilities.ValidateParam(options, "options");
+
+    GetUserAvailabilityRequest request = GetUserAvailabilityRequest(this);
+
+    request.Attendees = attendees;
+    request.TimeWindow = timeWindow;
+    request.RequestedData = requestedData;
+    request.Options = options;
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Retrieves a collection of all room lists in the organization.
   /// </summary>
   /// <returns>An EmailAddressCollection containing all the room lists in the organization.</returns>
-  //EmailAddressCollection GetRoomLists()
-  //        {
-  //            GetRoomListsRequest request = new GetRoomListsRequest(this);
-  //
-  //            return request.Execute().RoomLists;
-  //        }
+  Future<EmailAddressCollection> GetRoomLists() async {
+    GetRoomListsRequest request = GetRoomListsRequest(this);
+
+    return (await request.Execute()).RoomLists;
+  }
 
   /// <summary>
   /// Retrieves a collection of all rooms in the specified room list in the organization.
   /// </summary>
   /// <param name="emailAddress">The e-mail address of the room list.</param>
   /// <returns>A collection of EmailAddress objects representing all the rooms within the specifed room list.</returns>
-  //Collection<EmailAddress> GetRooms(EmailAddress emailAddress)
-  //        {
-  //            EwsUtilities.ValidateParam(emailAddress, "emailAddress");
-  //
-  //            GetRoomsRequest request = new GetRoomsRequest(this);
-  //
-  //            request.RoomList = emailAddress;
-  //
-  //            return request.Execute().Rooms;
-  //        }
+  Future<List<EmailAddress>> GetRooms(EmailAddress emailAddress) async {
+    EwsUtilities.ValidateParam(emailAddress, "emailAddress");
+
+    GetRoomsRequest request = GetRoomsRequest(this);
+
+    request.RoomList = emailAddress;
+
+    return (await request.Execute()).Rooms;
+  }
 
   /// <summary>
   /// Retrieves a collection of all Conversations in the specified Folder.
@@ -3556,22 +3109,25 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="view">The view controlling the number of conversations returned.</param>
   /// <param name="folderId">The Id of the folder in which to search for conversations.</param>
   /// <returns>Collection of conversations.</returns>
-  //ICollection<Conversation> FindConversation(ViewBase view, FolderId folderId)
-  //        {
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2010_SP1,
-  //                                            "FindConversation");
-  //
-  //            FindConversationRequest request = new FindConversationRequest(this);
-  //
-  //            request.View = view;
-  //            request.FolderId = new FolderIdWrapper(folderId);
-  //
-  //            return request.Execute().Conversations;
-  //        }
+  Future<List<Conversation>> FindConversation(
+    ViewBase view,
+    FolderId folderId,
+  ) async {
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParam(folderId, "folderId");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "FindConversation",
+    );
+
+    FindConversationRequest request = FindConversationRequest(this);
+
+    request.View = view;
+    request.FolderId = FolderIdWrapper(folderId);
+
+    return (await request.Execute()).Conversations;
+  }
 
   /// <summary>
   /// Retrieves a collection of all Conversations in the specified Folder.
@@ -3584,27 +3140,28 @@ class ExchangeService extends ExchangeServiceBase {
   /// This API designed to be used primarily in groups scenarios where we want to set the
   /// anchor mailbox header so that request is routed directly to the group mailbox backend server.
   /// </remarks>
-  //Collection<Conversation> FindGroupConversation(
-  //            ViewBase view,
-  //            FolderId folderId,
-  //            string anchorMailbox)
-  //        {
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //            EwsUtilities.ValidateParam(anchorMailbox, "anchorMailbox");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2015,
-  //                                            "FindConversation");
-  //
-  //            FindConversationRequest request = new FindConversationRequest(this);
-  //
-  //            request.View = view;
-  //            request.FolderId = new FolderIdWrapper(folderId);
-  //            request.AnchorMailbox = anchorMailbox;
-  //
-  //            return request.Execute().Conversations;
-  //        }
+  Future<List<Conversation>> FindGroupConversation(
+    ViewBase view,
+    FolderId folderId,
+    String anchorMailbox,
+  ) async {
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParam(folderId, "folderId");
+    EwsUtilities.ValidateParam(anchorMailbox, "anchorMailbox");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2015,
+      "FindConversation",
+    );
+
+    FindConversationRequest request = FindConversationRequest(this);
+
+    request.View = view;
+    request.FolderId = FolderIdWrapper(folderId);
+    request.AnchorMailbox = anchorMailbox;
+
+    return (await request.Execute()).Conversations;
+  }
 
   /// <summary>
   /// Retrieves a collection of all Conversations in the specified Folder.
@@ -3613,24 +3170,29 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="folderId">The Id of the folder in which to search for conversations.</param>
   /// <param name="queryString">The query string for which the search is being performed</param>
   /// <returns>Collection of conversations.</returns>
-  //ICollection<Conversation> FindConversation(ViewBase view, FolderId folderId, string queryString)
-  //        {
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2013, // This method is only applicable for Exchange2013
-  //                                            "FindConversation");
-  //
-  //            FindConversationRequest request = new FindConversationRequest(this);
-  //
-  //            request.View = view;
-  //            request.FolderId = new FolderIdWrapper(folderId);
-  //            request.QueryString = queryString;
-  //
-  //            return request.Execute().Conversations;
-  //        }
+  Future<List<Conversation>> FindConversationWithQueryString(
+    ViewBase view,
+    FolderId folderId,
+    String? queryString,
+  ) async {
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
+    EwsUtilities.ValidateParam(folderId, "folderId");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      // This method is only applicable for Exchange2013
+      "FindConversation",
+    );
+
+    FindConversationRequest request = FindConversationRequest(this);
+
+    request.View = view;
+    request.FolderId = FolderIdWrapper(folderId);
+    request.QueryString = queryString;
+
+    return (await request.Execute()).Conversations;
+  }
 
   /// <summary>
   /// Searches for and retrieves a collection of Conversations in the specified Folder.
@@ -3641,26 +3203,32 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="queryString">The query string for which the search is being performed</param>
   /// <param name="returnHighlightTerms">Flag indicating if highlight terms should be returned in the response</param>
   /// <returns>FindConversation results.</returns>
-  //FindConversationResults FindConversation(ViewBase view, FolderId folderId, string queryString, bool returnHighlightTerms)
-  //        {
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
-  //            EwsUtilities.ValidateParam(returnHighlightTerms, "returnHighlightTerms");
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2013, // This method is only applicable for Exchange2013
-  //                                            "FindConversation");
-  //
-  //            FindConversationRequest request = new FindConversationRequest(this);
-  //
-  //            request.View = view;
-  //            request.FolderId = new FolderIdWrapper(folderId);
-  //            request.QueryString = queryString;
-  //            request.ReturnHighlightTerms = returnHighlightTerms;
-  //
-  //            return request.Execute().Results;
-  //        }
+  Future<FindConversationResults> FindConversationWithHighlightTerms(
+    ViewBase view,
+    FolderId folderId,
+    String? queryString,
+    bool returnHighlightTerms,
+  ) async {
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
+    EwsUtilities.ValidateParam(returnHighlightTerms, "returnHighlightTerms");
+    EwsUtilities.ValidateParam(folderId, "folderId");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      // This method is only applicable for Exchange2013
+      "FindConversation",
+    );
+
+    FindConversationRequest request = FindConversationRequest(this);
+
+    request.View = view;
+    request.FolderId = FolderIdWrapper(folderId);
+    request.QueryString = queryString;
+    request.ReturnHighlightTerms = returnHighlightTerms;
+
+    return (await request.Execute()).Results;
+  }
 
   /// <summary>
   /// Searches for and retrieves a collection of Conversations in the specified Folder.
@@ -3672,28 +3240,36 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="returnHighlightTerms">Flag indicating if highlight terms should be returned in the response</param>
   /// <param name="mailboxScope">The mailbox scope to reference.</param>
   /// <returns>FindConversation results.</returns>
-  //FindConversationResults FindConversation(ViewBase view, FolderId folderId, string queryString, bool returnHighlightTerms, MailboxSearchLocation? mailboxScope)
-  //        {
-  //            EwsUtilities.ValidateParam(view, "view");
-  //            EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
-  //            EwsUtilities.ValidateParam(returnHighlightTerms, "returnHighlightTerms");
-  //            EwsUtilities.ValidateParam(folderId, "folderId");
-  //
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2013, // This method is only applicable for Exchange2013
-  //                                            "FindConversation");
-  //
-  //            FindConversationRequest request = new FindConversationRequest(this);
-  //
-  //            request.View = view;
-  //            request.FolderId = new FolderIdWrapper(folderId);
-  //            request.QueryString = queryString;
-  //            request.ReturnHighlightTerms = returnHighlightTerms;
-  //            request.MailboxScope = mailboxScope;
-  //
-  //            return request.Execute().Results;
-  //        }
+  Future<FindConversationResults>
+  FindConversationWithHighlightTermsAndMailboxScope(
+    ViewBase view,
+    FolderId folderId,
+    String? queryString,
+    bool returnHighlightTerms,
+    MailboxSearchLocation? mailboxScope,
+  ) async {
+    EwsUtilities.ValidateParam(view, "view");
+    EwsUtilities.ValidateParamAllowNull(queryString, "queryString");
+    EwsUtilities.ValidateParam(returnHighlightTerms, "returnHighlightTerms");
+    EwsUtilities.ValidateParam(folderId, "folderId");
+
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      // This method is only applicable for Exchange2013
+      "FindConversation",
+    );
+
+    FindConversationRequest request = FindConversationRequest(this);
+
+    request.View = view;
+    request.FolderId = FolderIdWrapper(folderId);
+    request.QueryString = queryString;
+    request.ReturnHighlightTerms = returnHighlightTerms;
+    request.MailboxScope = mailboxScope;
+
+    return (await request.Execute()).Results;
+  }
 
   /// <summary>
   /// Gets the items for a set of conversations.
@@ -3707,35 +3283,42 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="maxItemsToReturn">Maximum number of items to return.</param>
   /// <param name="errorHandling">What type of error handling should be performed.</param>
   /// <returns>GetConversationItems response.</returns>
-  //        ServiceResponseCollection<GetConversationItemsResponse> InternalGetConversationItems(
-  //                            Iterable<ConversationRequest> conversations,
-  //                            PropertySet propertySet,
-  //                            Iterable<FolderId> foldersToIgnore,
-  //                            ConversationSortOrder? sortOrder,
-  //                            MailboxSearchLocation? mailboxScope,
-  //                            int? maxItemsToReturn,
-  //                            string anchorMailbox,
-  //                            ServiceErrorHandling errorHandling)
-  //        {
-  //            EwsUtilities.ValidateParam(conversations, "conversations");
-  //            EwsUtilities.ValidateParam(propertySet, "itemProperties");
-  //            EwsUtilities.ValidateParamAllowNull(foldersToIgnore, "foldersToIgnore");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                            this,
-  //                                            ExchangeVersion.Exchange2013,
-  //                                            "GetConversationItems");
-  //
-  //            GetConversationItemsRequest request = new GetConversationItemsRequest(this, errorHandling);
-  //            request.ItemProperties = propertySet;
-  //            request.FoldersToIgnore = new FolderIdCollection(foldersToIgnore);
-  //            request.SortOrder = sortOrder;
-  //            request.MailboxScope = mailboxScope;
-  //            request.MaxItemsToReturn = maxItemsToReturn;
-  //            request.AnchorMailbox = anchorMailbox;
-  //            request.Conversations = conversations.ToList();
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<GetConversationItemsResponse>>
+  InternalGetConversationItems(
+    Iterable<ConversationRequest> conversations,
+    PropertySet propertySet,
+    Iterable<FolderId>? foldersToIgnore,
+    ConversationSortOrder? sortOrder,
+    MailboxSearchLocation? mailboxScope,
+    int? maxItemsToReturn,
+    String? anchorMailbox,
+    ServiceErrorHandling errorHandling,
+  ) {
+    EwsUtilities.ValidateParam(conversations, "conversations");
+    EwsUtilities.ValidateParam(propertySet, "itemProperties");
+    EwsUtilities.ValidateParamAllowNull(foldersToIgnore, "foldersToIgnore");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      "GetConversationItems",
+    );
+
+    GetConversationItemsRequest request = GetConversationItemsRequest(
+      this,
+      errorHandling,
+    );
+    request.ItemProperties = propertySet;
+    request.FoldersToIgnore = foldersToIgnore != null
+        ? FolderIdCollection.withFolderIds(foldersToIgnore)
+        : FolderIdCollection();
+    request.SortOrder = sortOrder;
+    request.MailboxScope = mailboxScope;
+    request.MaxItemsToReturn = maxItemsToReturn;
+    request.AnchorMailbox = anchorMailbox;
+    request.Conversations = conversations.toList();
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Gets the items for a set of conversations.
@@ -3745,22 +3328,28 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="foldersToIgnore">The folders to ignore.</param>
   /// <param name="sortOrder">Conversation item sort order.</param>
   /// <returns>GetConversationItems response.</returns>
-  //ServiceResponseCollection<GetConversationItemsResponse> GetConversationItems(
-  //                                                Iterable<ConversationRequest> conversations,
-  //                                                PropertySet propertySet,
-  //                                                Iterable<FolderId> foldersToIgnore,
-  //                                                ConversationSortOrder? sortOrder)
-  //        {
-  //            return this.InternalGetConversationItems(
-  //                                conversations,
-  //                                propertySet,
-  //                                foldersToIgnore,
-  //                                null,               /* sortOrder */
-  //                                null,               /* mailboxScope */
-  //                                null,               /* maxItemsToReturn*/
-  //                                null, /* anchorMailbox */
-  //                                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<GetConversationItemsResponse>>
+  GetConversationItems(
+    Iterable<ConversationRequest> conversations,
+    PropertySet propertySet,
+    Iterable<FolderId>? foldersToIgnore,
+    ConversationSortOrder? sortOrder,
+  ) {
+    return InternalGetConversationItems(
+      conversations,
+      propertySet,
+      foldersToIgnore,
+      null,
+      /* sortOrder (the C# API ignores this parameter here) */
+      null,
+      /* mailboxScope */
+      null,
+      /* maxItemsToReturn*/
+      null,
+      /* anchorMailbox */
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Gets the items for a conversation.
@@ -3771,26 +3360,35 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="foldersToIgnore">The folders to ignore.</param>
   /// <param name="sortOrder">Conversation item sort order.</param>
   /// <returns>ConversationResponseType response.</returns>
-  //ConversationResponse GetConversationItems(
-  //                                                ConversationId conversationId,
-  //                                                PropertySet propertySet,
-  //                                                string syncState,
-  //                                                Iterable<FolderId> foldersToIgnore,
-  //                                                ConversationSortOrder? sortOrder)
-  //        {
-  //            List<ConversationRequest> conversations = <ConversationRequest> [];
-  //            conversations.Add(new ConversationRequest(conversationId, syncState));
-  //
-  //            return this.InternalGetConversationItems(
-  //                                conversations,
-  //                                propertySet,
-  //                                foldersToIgnore,
-  //                                sortOrder,
-  //                                null,           /* mailboxScope */
-  //                                null,           /* maxItemsToReturn */
-  //                                null, /* anchorMailbox */
-  //                                ServiceErrorHandling.ThrowOnError)[0].Conversation;
-  //        }
+  Future<ConversationResponse?> GetConversationItemsWithConversationId(
+    ConversationId conversationId,
+    PropertySet propertySet,
+    String? syncState,
+    Iterable<FolderId>? foldersToIgnore,
+    ConversationSortOrder? sortOrder,
+  ) async {
+    List<ConversationRequest> conversations = <ConversationRequest>[];
+    conversations.add(
+      ConversationRequest.withConversationIdAndSyncState(
+        conversationId,
+        syncState,
+      ),
+    );
+
+    return (await InternalGetConversationItems(
+      conversations,
+      propertySet,
+      foldersToIgnore,
+      sortOrder,
+      null,
+      /* mailboxScope */
+      null,
+      /* maxItemsToReturn */
+      null,
+      /* anchorMailbox */
+      ServiceErrorHandling.ThrowOnError,
+    ))[0].Conversation;
+  }
 
   /// <summary>
   /// Gets the items for a conversation.
@@ -3806,29 +3404,38 @@ class ExchangeService extends ExchangeServiceBase {
   /// This API designed to be used primarily in groups scenarios where we want to set the
   /// anchor mailbox header so that request is routed directly to the group mailbox backend server.
   /// </remarks>
-  //ConversationResponse GetGroupConversationItems(
-  //                                                ConversationId conversationId,
-  //                                                PropertySet propertySet,
-  //                                                string syncState,
-  //                                                Iterable<FolderId> foldersToIgnore,
-  //                                                ConversationSortOrder? sortOrder,
-  //                                                string anchorMailbox)
-  //        {
-  //            EwsUtilities.ValidateParam(anchorMailbox, "anchorMailbox");
-  //
-  //            List<ConversationRequest> conversations = <ConversationRequest> [];
-  //            conversations.Add(new ConversationRequest(conversationId, syncState));
-  //
-  //            return this.InternalGetConversationItems(
-  //                                conversations,
-  //                                propertySet,
-  //                                foldersToIgnore,
-  //                                sortOrder,
-  //                                null,           /* mailboxScope */
-  //                                null,           /* maxItemsToReturn */
-  //                                anchorMailbox, /* anchorMailbox */
-  //                                ServiceErrorHandling.ThrowOnError)[0].Conversation;
-  //        }
+  Future<ConversationResponse?> GetGroupConversationItems(
+    ConversationId conversationId,
+    PropertySet propertySet,
+    String? syncState,
+    Iterable<FolderId>? foldersToIgnore,
+    ConversationSortOrder? sortOrder,
+    String anchorMailbox,
+  ) async {
+    EwsUtilities.ValidateParam(anchorMailbox, "anchorMailbox");
+
+    List<ConversationRequest> conversations = <ConversationRequest>[];
+    conversations.add(
+      ConversationRequest.withConversationIdAndSyncState(
+        conversationId,
+        syncState,
+      ),
+    );
+
+    return (await InternalGetConversationItems(
+      conversations,
+      propertySet,
+      foldersToIgnore,
+      sortOrder,
+      null,
+      /* mailboxScope */
+      null,
+      /* maxItemsToReturn */
+      anchorMailbox,
+      /* anchorMailbox */
+      ServiceErrorHandling.ThrowOnError,
+    ))[0].Conversation;
+  }
 
   /// <summary>
   /// Gets the items for a set of conversations.
@@ -3839,23 +3446,28 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="sortOrder">Conversation item sort order.</param>
   /// <param name="mailboxScope">The mailbox scope to reference.</param>
   /// <returns>GetConversationItems response.</returns>
-  //ServiceResponseCollection<GetConversationItemsResponse> GetConversationItems(
-  //                                                Iterable<ConversationRequest> conversations,
-  //                                                PropertySet propertySet,
-  //                                                Iterable<FolderId> foldersToIgnore,
-  //                                                ConversationSortOrder? sortOrder,
-  //                                                MailboxSearchLocation? mailboxScope)
-  //        {
-  //            return this.InternalGetConversationItems(
-  //                                conversations,
-  //                                propertySet,
-  //                                foldersToIgnore,
-  //                                null,               /* sortOrder */
-  //                                mailboxScope,
-  //                                null,               /* maxItemsToReturn*/
-  //                                null, /* anchorMailbox */
-  //                                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<GetConversationItemsResponse>>
+  GetConversationItemsWithMailboxScope(
+    Iterable<ConversationRequest> conversations,
+    PropertySet propertySet,
+    Iterable<FolderId>? foldersToIgnore,
+    ConversationSortOrder? sortOrder,
+    MailboxSearchLocation? mailboxScope,
+  ) {
+    return InternalGetConversationItems(
+      conversations,
+      propertySet,
+      foldersToIgnore,
+      null,
+      /* sortOrder (the C# API ignores this parameter here) */
+      mailboxScope,
+      null,
+      /* maxItemsToReturn*/
+      null,
+      /* anchorMailbox */
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Applies ConversationAction on the specified conversation.
@@ -3873,46 +3485,52 @@ class ExchangeService extends ExchangeServiceBase {
   /// the always move action</param>
   /// <param name="errorHandlingMode">The error handling mode.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> ApplyConversationAction(
-  //                ConversationActionType actionType,
-  //                Iterable<ConversationId> conversationIds,
-  //                bool processRightAway,
-  //                StringList categories,
-  //                bool enableAlwaysDelete,
-  //                FolderId destinationFolderId,
-  //                ServiceErrorHandling errorHandlingMode)
-  //        {
-  //            EwsUtilities.Assert(
-  //                actionType == ConversationActionType.AlwaysCategorize ||
-  //                actionType == ConversationActionType.AlwaysMove ||
-  //                actionType == ConversationActionType.AlwaysDelete,
-  //                "ApplyConversationAction",
-  //                "Invalid actionType");
-  //
-  //            EwsUtilities.ValidateParam(conversationIds, "conversationId");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                this,
-  //                                ExchangeVersion.Exchange2010_SP1,
-  //                                "ApplyConversationAction");
-  //
-  //            ApplyConversationActionRequest request = new ApplyConversationActionRequest(this, errorHandlingMode);
-  //
-  //            for (var conversationId in conversationIds)
-  //            {
-  //                ConversationAction action = new ConversationAction();
-  //
-  //                action.Action = actionType;
-  //                action.ConversationId = conversationId;
-  //                action.ProcessRightAway = processRightAway;
-  //                action.Categories = categories;
-  //                action.EnableAlwaysDelete = enableAlwaysDelete;
-  //                action.DestinationFolderId = destinationFolderId != null ? new FolderIdWrapper(destinationFolderId) : null;
-  //
-  //                request.ConversationActions.Add(action);
-  //            }
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>> ApplyConversationAction(
+    ConversationActionType actionType,
+    Iterable<ConversationId> conversationIds,
+    bool processRightAway,
+    StringList? categories,
+    bool enableAlwaysDelete,
+    FolderId? destinationFolderId,
+    ServiceErrorHandling errorHandlingMode,
+  ) {
+    EwsUtilities.Assert(
+      actionType == ConversationActionType.AlwaysCategorize ||
+          actionType == ConversationActionType.AlwaysMove ||
+          actionType == ConversationActionType.AlwaysDelete,
+      "ApplyConversationAction",
+      "Invalid actionType",
+    );
+
+    EwsUtilities.ValidateParam(conversationIds, "conversationId");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "ApplyConversationAction",
+    );
+
+    ApplyConversationActionRequest request = ApplyConversationActionRequest(
+      this,
+      errorHandlingMode,
+    );
+
+    for (final conversationId in conversationIds) {
+      ConversationAction action = ConversationAction();
+
+      action.Action = actionType;
+      action.ConversationId = conversationId;
+      action.ProcessRightAway = processRightAway;
+      action.Categories = categories;
+      action.EnableAlwaysDelete = enableAlwaysDelete;
+      action.DestinationFolderId = destinationFolderId != null
+          ? FolderIdWrapper(destinationFolderId)
+          : null;
+
+      request.ConversationActions.add(action);
+    }
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Applies one time conversation action on items in specified folder inside
@@ -3930,58 +3548,67 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="suppressReadReceipts">Suppress read receipts flag.</param>
   /// <param name="errorHandlingMode">The error handling mode.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> ApplyConversationOneTimeAction(
-  //            ConversationActionType actionType,
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idTimePairs,
-  //            FolderId contextFolderId,
-  //            FolderId destinationFolderId,
-  //            DeleteMode? deleteType,
-  //            bool? isRead,
-  //            RetentionType? retentionPolicyType,
-  //            Guid? retentionPolicyTagId,
-  //            Flag flag,
-  //            bool? suppressReadReceipts,
-  //            ServiceErrorHandling errorHandlingMode)
-  //        {
-  //            EwsUtilities.Assert(
-  //                actionType == ConversationActionType.Move ||
-  //                actionType == ConversationActionType.Delete ||
-  //                actionType == ConversationActionType.SetReadState ||
-  //                actionType == ConversationActionType.SetRetentionPolicy ||
-  //                actionType == ConversationActionType.Copy ||
-  //                actionType == ConversationActionType.Flag,
-  //                "ApplyConversationOneTimeAction",
-  //                "Invalid actionType");
-  //
-  //            EwsUtilities.ValidateParamCollection(idTimePairs, "idTimePairs");
-  //            EwsUtilities.ValidateMethodVersion(
-  //                                this,
-  //                                ExchangeVersion.Exchange2010_SP1,
-  //                                "ApplyConversationAction");
-  //
-  //            ApplyConversationActionRequest request = new ApplyConversationActionRequest(this, errorHandlingMode);
-  //
-  //            for (var idTimePair in idTimePairs)
-  //            {
-  //                ConversationAction action = new ConversationAction();
-  //
-  //                action.Action = actionType;
-  //                action.ConversationId = idTimePair.Key;
-  //                action.ContextFolderId = contextFolderId != null ? new FolderIdWrapper(contextFolderId) : null;
-  //                action.DestinationFolderId = destinationFolderId != null ? new FolderIdWrapper(destinationFolderId) : null;
-  //                action.ConversationLastSyncTime = idTimePair.Value;
-  //                action.IsRead = isRead;
-  //                action.DeleteType = deleteType;
-  //                action.RetentionPolicyType = retentionPolicyType;
-  //                action.RetentionPolicyTagId = retentionPolicyTagId;
-  //                action.Flag = flag;
-  //                action.SuppressReadReceipts = suppressReadReceipts;
-  //
-  //                request.ConversationActions.Add(action);
-  //            }
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  ApplyConversationOneTimeAction(
+    ConversationActionType actionType,
+    Iterable<MapEntry<ConversationId, DateTime?>> idTimePairs,
+    FolderId? contextFolderId,
+    FolderId? destinationFolderId,
+    DeleteMode? deleteType,
+    bool? isRead,
+    RetentionType? retentionPolicyType,
+    Uuid? retentionPolicyTagId,
+    Flag? flag,
+    bool? suppressReadReceipts,
+    ServiceErrorHandling errorHandlingMode,
+  ) {
+    EwsUtilities.Assert(
+      actionType == ConversationActionType.Move ||
+          actionType == ConversationActionType.Delete ||
+          actionType == ConversationActionType.SetReadState ||
+          actionType == ConversationActionType.SetRetentionPolicy ||
+          actionType == ConversationActionType.Copy ||
+          actionType == ConversationActionType.Flag,
+      "ApplyConversationOneTimeAction",
+      "Invalid actionType",
+    );
+
+    EwsUtilities.ValidateParamCollection(idTimePairs, "idTimePairs");
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2010_SP1,
+      "ApplyConversationAction",
+    );
+
+    ApplyConversationActionRequest request = ApplyConversationActionRequest(
+      this,
+      errorHandlingMode,
+    );
+
+    for (final idTimePair in idTimePairs) {
+      ConversationAction action = ConversationAction();
+
+      action.Action = actionType;
+      action.ConversationId = idTimePair.key;
+      action.ContextFolderId = contextFolderId != null
+          ? FolderIdWrapper(contextFolderId)
+          : null;
+      action.DestinationFolderId = destinationFolderId != null
+          ? FolderIdWrapper(destinationFolderId)
+          : null;
+      action.ConversationLastSyncTime = idTimePair.value;
+      action.IsRead = isRead;
+      action.DeleteType = deleteType;
+      action.RetentionPolicyType = retentionPolicyType;
+      action.RetentionPolicyTagId = retentionPolicyTagId;
+      action.Flag = flag;
+      action.SuppressReadReceipts = suppressReadReceipts;
+
+      request.ConversationActions.add(action);
+    }
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is always categorized.
@@ -3992,21 +3619,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once enabling this rule and stamping existing items
   /// in the conversation is completely done. If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> EnableAlwaysCategorizeItemsInConversations(
-  //            Iterable<ConversationId> conversationId,
-  //            Iterable<String> categories,
-  //            bool processSynchronously)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(categories, "categories");
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysCategorize,
-  //                        conversationId,
-  //                        processSynchronously,
-  //                        new StringList(categories),
-  //                        false,
-  //                        null,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  EnableAlwaysCategorizeItemsInConversations(
+    Iterable<ConversationId> conversationId,
+    Iterable<String> categories,
+    bool processSynchronously,
+  ) {
+    EwsUtilities.ValidateParamCollection(categories, "categories");
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysCategorize,
+      conversationId,
+      processSynchronously,
+      StringList.fromStrings(categories),
+      false,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is no longer categorized.
@@ -4016,19 +3645,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once disabling this rule and removing the categories from existing items
   /// in the conversation is completely done. If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> DisableAlwaysCategorizeItemsInConversations(
-  //            Iterable<ConversationId> conversationId,
-  //            bool processSynchronously)
-  //        {
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysCategorize,
-  //                        conversationId,
-  //                        processSynchronously,
-  //                        null,
-  //                        false,
-  //                        null,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  DisableAlwaysCategorizeItemsInConversations(
+    Iterable<ConversationId> conversationId,
+    bool processSynchronously,
+  ) {
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysCategorize,
+      conversationId,
+      processSynchronously,
+      null,
+      false,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is always moved to Deleted Items folder.
@@ -4038,19 +3669,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once enabling this rule and deleting existing items
   /// in the conversation is completely done. If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> EnableAlwaysDeleteItemsInConversations(
-  //            Iterable<ConversationId> conversationId,
-  //            bool processSynchronously)
-  //        {
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysDelete,
-  //                        conversationId,
-  //                        processSynchronously,
-  //                        null,
-  //                        true,
-  //                        null,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  EnableAlwaysDeleteItemsInConversations(
+    Iterable<ConversationId> conversationId,
+    bool processSynchronously,
+  ) {
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysDelete,
+      conversationId,
+      processSynchronously,
+      null,
+      true,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is no longer moved to Deleted Items folder.
@@ -4060,19 +3693,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once disabling this rule and restoring the items
   /// in the conversation is completely done. If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> DisableAlwaysDeleteItemsInConversations(
-  //            Iterable<ConversationId> conversationId,
-  //            bool processSynchronously)
-  //        {
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysDelete,
-  //                        conversationId,
-  //                        processSynchronously,
-  //                        null,
-  //                        false,
-  //                        null,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  DisableAlwaysDeleteItemsInConversations(
+    Iterable<ConversationId> conversationId,
+    bool processSynchronously,
+  ) {
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysDelete,
+      conversationId,
+      processSynchronously,
+      null,
+      false,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is always moved to a specific folder.
@@ -4083,21 +3718,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once enabling this rule and moving existing items
   /// in the conversation is completely done. If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> EnableAlwaysMoveItemsInConversations(
-  //            Iterable<ConversationId> conversationId,
-  //            FolderId destinationFolderId,
-  //            bool processSynchronously)
-  //        {
-  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysMove,
-  //                        conversationId,
-  //                        processSynchronously,
-  //                        null,
-  //                        false,
-  //                        destinationFolderId,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  EnableAlwaysMoveItemsInConversations(
+    Iterable<ConversationId> conversationId,
+    FolderId destinationFolderId,
+    bool processSynchronously,
+  ) {
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysMove,
+      conversationId,
+      processSynchronously,
+      null,
+      false,
+      destinationFolderId,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets up a conversation so that any item received within that conversation is no longer moved to a specific folder.
@@ -4107,19 +3744,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="processSynchronously">Indicates whether the method should return only once disabling this rule is completely done.
   /// If processSynchronously is false, the method returns immediately.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> DisableAlwaysMoveItemsInConversations(
-  //            Iterable<ConversationId> conversationIds,
-  //            bool processSynchronously)
-  //        {
-  //            return this.ApplyConversationAction(
-  //                        ConversationActionType.AlwaysMove,
-  //                        conversationIds,
-  //                        processSynchronously,
-  //                        null,
-  //                        false,
-  //                        null,
-  //                        ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  DisableAlwaysMoveItemsInConversations(
+    Iterable<ConversationId> conversationIds,
+    bool processSynchronously,
+  ) {
+    return ApplyConversationAction(
+      ConversationActionType.AlwaysMove,
+      conversationIds,
+      processSynchronously,
+      null,
+      false,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Moves the items in the specified conversation to the specified destination folder.
@@ -4131,25 +3770,26 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="destinationFolderId">The Id of the destination folder.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> MoveItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.Move,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                destinationFolderId,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>> MoveItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    FolderId destinationFolderId,
+  ) {
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.Move,
+      idLastSyncTimePairs,
+      contextFolderId,
+      destinationFolderId,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Copies the items in the specified conversation to the specified destination folder.
@@ -4161,25 +3801,26 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="contextFolderId">The context folder id.</param>
   /// <param name="destinationFolderId">The destination folder id.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> CopyItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            FolderId destinationFolderId)
-  //        {
-  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.Copy,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                destinationFolderId,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>> CopyItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    FolderId destinationFolderId,
+  ) {
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.Copy,
+      idLastSyncTimePairs,
+      contextFolderId,
+      destinationFolderId,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Deletes the items in the specified conversation. Calling this method results in a call to EWS.
@@ -4190,24 +3831,25 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="deleteMode">The deletion mode.</param>
   /// <returns></returns>
-  //ServiceResponseCollection<ServiceResponse> DeleteItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            DeleteMode deleteMode)
-  //        {
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.Delete,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                null,
-  //                deleteMode,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>> DeleteItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    DeleteMode deleteMode,
+  ) {
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.Delete,
+      idLastSyncTimePairs,
+      contextFolderId,
+      null,
+      deleteMode,
+      null,
+      null,
+      null,
+      null,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets the read state for items in conversation. Calling this method would
@@ -4219,24 +3861,26 @@ class ExchangeService extends ExchangeServiceBase {
   /// state set).</param>
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="isRead">if set to <c>true</c>, conversation items are marked as read; otherwise they are marked as unread.</param>
-  //ServiceResponseCollection<ServiceResponse> SetReadStateForItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            bool isRead)
-  //        {
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.SetReadState,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                null,
-  //                null,
-  //                isRead,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  SetReadStateForItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    bool isRead,
+  ) {
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.SetReadState,
+      idLastSyncTimePairs,
+      contextFolderId,
+      null,
+      null,
+      isRead,
+      null,
+      null,
+      null,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets the read state for items in conversation. Calling this method would
@@ -4249,27 +3893,33 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="isRead">if set to <c>true</c>, conversation items are marked as read; otherwise they are marked as unread.</param>
   /// <param name="suppressReadReceipts">if set to <c>true</c> read receipts are suppressed.</param>
-  //ServiceResponseCollection<ServiceResponse> SetReadStateForItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            bool isRead,
-  //            bool suppressReadReceipts)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(this, ExchangeVersion.Exchange2013, "SetReadStateForItemsInConversations");
-  //
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.SetReadState,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                null,
-  //                null,
-  //                isRead,
-  //                null,
-  //                null,
-  //                null,
-  //                suppressReadReceipts,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  SetReadStateForItemsInConversationsWithSuppressReadReceipts(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    bool isRead,
+    bool suppressReadReceipts,
+  ) {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      "SetReadStateForItemsInConversations",
+    );
+
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.SetReadState,
+      idLastSyncTimePairs,
+      contextFolderId,
+      null,
+      null,
+      isRead,
+      null,
+      null,
+      null,
+      suppressReadReceipts,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets the retention policy for items in conversation. Calling this method would
@@ -4282,25 +3932,27 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="retentionPolicyType">Retention policy type.</param>
   /// <param name="retentionPolicyTagId">Retention policy tag id.  Null will clear the policy.</param>
-  //ServiceResponseCollection<ServiceResponse> SetRetentionPolicyForItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            RetentionType retentionPolicyType,
-  //            Guid? retentionPolicyTagId)
-  //        {
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.SetRetentionPolicy,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                null,
-  //                null,
-  //                null,
-  //                retentionPolicyType,
-  //                retentionPolicyTagId,
-  //                null,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  SetRetentionPolicyForItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    RetentionType retentionPolicyType,
+    Uuid? retentionPolicyTagId,
+  ) {
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.SetRetentionPolicy,
+      idLastSyncTimePairs,
+      contextFolderId,
+      null,
+      null,
+      null,
+      retentionPolicyType,
+      retentionPolicyTagId,
+      null,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Sets flag status for items in conversation. Calling this method would result in call to EWS.
@@ -4311,26 +3963,32 @@ class ExchangeService extends ExchangeServiceBase {
   /// state set).</param>
   /// <param name="contextFolderId">The Id of the folder that contains the conversation.</param>
   /// <param name="flagStatus">Flag status to apply to conversation items.</param>
-  //ServiceResponseCollection<ServiceResponse> SetFlagStatusForItemsInConversations(
-  //            Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
-  //            FolderId contextFolderId,
-  //            Flag flagStatus)
-  //        {
-  //            EwsUtilities.ValidateMethodVersion(this, ExchangeVersion.Exchange2013, "SetFlagStatusForItemsInConversations");
-  //
-  //            return this.ApplyConversationOneTimeAction(
-  //                ConversationActionType.Flag,
-  //                idLastSyncTimePairs,
-  //                contextFolderId,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                null,
-  //                flagStatus,
-  //                null,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ServiceResponse>>
+  SetFlagStatusForItemsInConversations(
+    Iterable<MapEntry<ConversationId, DateTime?>> idLastSyncTimePairs,
+    FolderId? contextFolderId,
+    Flag flagStatus,
+  ) {
+    EwsUtilities.ValidateMethodVersion(
+      this,
+      ExchangeVersion.Exchange2013,
+      "SetFlagStatusForItemsInConversations",
+    );
+
+    return ApplyConversationOneTimeAction(
+      ConversationActionType.Flag,
+      idLastSyncTimePairs,
+      contextFolderId,
+      null,
+      null,
+      null,
+      null,
+      null,
+      flagStatus,
+      null,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Converts multiple Ids from one format to another in a single call to EWS.
@@ -4339,20 +3997,20 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="destinationFormat">The destination format.</param>
   /// <param name="errorHandling">Type of error handling to perform.</param>
   /// <returns>A ServiceResponseCollection providing conversion results for each specified Ids.</returns>
-  //ServiceResponseCollection<ConvertIdResponse> InternalConvertIds(
-  //            Iterable<AlternateIdBase> ids,
-  //            IdFormat destinationFormat,
-  //            ServiceErrorHandling errorHandling)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(ids, "ids");
-  //
-  //            ConvertIdRequest request = new ConvertIdRequest(this, errorHandling);
-  //
-  //            request.Ids.AddRange(ids);
-  //            request.DestinationFormat = destinationFormat;
-  //
-  //            return request.Execute();
-  //        }
+  Future<ServiceResponseCollection<ConvertIdResponse>> InternalConvertIds(
+    Iterable<AlternateIdBase> ids,
+    IdFormat destinationFormat,
+    ServiceErrorHandling errorHandling,
+  ) {
+    EwsUtilities.ValidateParamCollection(ids, "ids");
+
+    ConvertIdRequest request = ConvertIdRequest(this, errorHandling);
+
+    request.Ids.addAll(ids);
+    request.DestinationFormat = destinationFormat;
+
+    return request.Execute();
+  }
 
   /// <summary>
   /// Converts multiple Ids from one format to another in a single call to EWS.
@@ -4360,15 +4018,18 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="ids">The Ids to convert.</param>
   /// <param name="destinationFormat">The destination format.</param>
   /// <returns>A ServiceResponseCollection providing conversion results for each specified Ids.</returns>
-  //ServiceResponseCollection<ConvertIdResponse> ConvertIds(Iterable<AlternateIdBase> ids, IdFormat destinationFormat)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(ids, "ids");
-  //
-  //            return this.InternalConvertIds(
-  //                ids,
-  //                destinationFormat,
-  //                ServiceErrorHandling.ReturnErrors);
-  //        }
+  Future<ServiceResponseCollection<ConvertIdResponse>> ConvertIds(
+    Iterable<AlternateIdBase> ids,
+    IdFormat destinationFormat,
+  ) {
+    EwsUtilities.ValidateParamCollection(ids, "ids");
+
+    return InternalConvertIds(
+      ids,
+      destinationFormat,
+      ServiceErrorHandling.ReturnErrors,
+    );
+  }
 
   /// <summary>
   /// Converts Id from one format to another in a single call to EWS.
@@ -4376,17 +4037,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="id">The Id to convert.</param>
   /// <param name="destinationFormat">The destination format.</param>
   /// <returns>The converted Id.</returns>
-  //AlternateIdBase ConvertId(AlternateIdBase id, IdFormat destinationFormat)
-  //        {
-  //            EwsUtilities.ValidateParam(id, "id");
-  //
-  //            ServiceResponseCollection<ConvertIdResponse> responses = this.InternalConvertIds(
-  //                new AlternateIdBase[] { id },
-  //                destinationFormat,
-  //                ServiceErrorHandling.ThrowOnError);
-  //
-  //            return responses[0].ConvertedId;
-  //        }
+  Future<AlternateIdBase?> ConvertId(
+    AlternateIdBase id,
+    IdFormat destinationFormat,
+  ) async {
+    EwsUtilities.ValidateParam(id, "id");
+
+    ServiceResponseCollection<ConvertIdResponse> responses =
+        await InternalConvertIds(
+          [id],
+          destinationFormat,
+          ServiceErrorHandling.ThrowOnError,
+        );
+
+    return responses[0].ConvertedId;
+  }
 
   /// <summary>
   /// Adds delegates to a specific mailbox. Calling this method results in a call to EWS.
@@ -4395,41 +4060,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="meetingRequestsDeliveryScope">Indicates how meeting requests should be sent to delegates.</param>
   /// <param name="delegateUsers">The delegate users to add.</param>
   /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> AddDelegates(
-  //            Mailbox mailbox,
-  //            MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
-  //            params DelegateUser[] delegateUsers)
-  //        {
-  //            return this.AddDelegates(
-  //                mailbox,
-  //                meetingRequestsDeliveryScope,
-  //                (Iterable<DelegateUser>)delegateUsers);
-  //        }
+  Future<List<DelegateUserResponse>> AddDelegates(
+    Mailbox mailbox,
+    MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
+    Iterable<DelegateUser> delegateUsers,
+  ) async {
+    EwsUtilities.ValidateParam(mailbox, "mailbox");
+    EwsUtilities.ValidateParamCollection(delegateUsers, "delegateUsers");
 
-  /// <summary>
-  /// Adds delegates to a specific mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="mailbox">The mailbox to add delegates to.</param>
-  /// <param name="meetingRequestsDeliveryScope">Indicates how meeting requests should be sent to delegates.</param>
-  /// <param name="delegateUsers">The delegate users to add.</param>
-  /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> AddDelegates(
-  //            Mailbox mailbox,
-  //            MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
-  //            Iterable<DelegateUser> delegateUsers)
-  //        {
-  //            EwsUtilities.ValidateParam(mailbox, "mailbox");
-  //            EwsUtilities.ValidateParamCollection(delegateUsers, "delegateUsers");
-  //
-  //            AddDelegateRequest request = new AddDelegateRequest(this);
-  //
-  //            request.Mailbox = mailbox;
-  //            request.DelegateUsers.AddRange(delegateUsers);
-  //            request.MeetingRequestsDeliveryScope = meetingRequestsDeliveryScope;
-  //
-  //            DelegateManagementResponse response = request.Execute();
-  //            return response.DelegateUserResponses;
-  //        }
+    AddDelegateRequest request = AddDelegateRequest(this);
+
+    request.Mailbox = mailbox;
+    request.DelegateUsers.addAll(delegateUsers);
+    request.MeetingRequestsDeliveryScope = meetingRequestsDeliveryScope;
+
+    DelegateManagementResponse response = await request.Execute();
+    return response.DelegateUserResponses ?? <DelegateUserResponse>[];
+  }
 
   /// <summary>
   /// Updates delegates on a specific mailbox. Calling this method results in a call to EWS.
@@ -4438,41 +4085,23 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="meetingRequestsDeliveryScope">Indicates how meeting requests should be sent to delegates.</param>
   /// <param name="delegateUsers">The delegate users to update.</param>
   /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> UpdateDelegates(
-  //            Mailbox mailbox,
-  //            MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
-  //            params DelegateUser[] delegateUsers)
-  //        {
-  //            return this.UpdateDelegates(
-  //                mailbox,
-  //                meetingRequestsDeliveryScope,
-  //                (Iterable<DelegateUser>)delegateUsers);
-  //        }
+  Future<List<DelegateUserResponse>> UpdateDelegates(
+    Mailbox mailbox,
+    MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
+    Iterable<DelegateUser> delegateUsers,
+  ) async {
+    EwsUtilities.ValidateParam(mailbox, "mailbox");
+    EwsUtilities.ValidateParamCollection(delegateUsers, "delegateUsers");
 
-  /// <summary>
-  /// Updates delegates on a specific mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="mailbox">The mailbox to update delegates on.</param>
-  /// <param name="meetingRequestsDeliveryScope">Indicates how meeting requests should be sent to delegates.</param>
-  /// <param name="delegateUsers">The delegate users to update.</param>
-  /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> UpdateDelegates(
-  //            Mailbox mailbox,
-  //            MeetingRequestsDeliveryScope? meetingRequestsDeliveryScope,
-  //            Iterable<DelegateUser> delegateUsers)
-  //        {
-  //            EwsUtilities.ValidateParam(mailbox, "mailbox");
-  //            EwsUtilities.ValidateParamCollection(delegateUsers, "delegateUsers");
-  //
-  //            UpdateDelegateRequest request = new UpdateDelegateRequest(this);
-  //
-  //            request.Mailbox = mailbox;
-  //            request.DelegateUsers.AddRange(delegateUsers);
-  //            request.MeetingRequestsDeliveryScope = meetingRequestsDeliveryScope;
-  //
-  //            DelegateManagementResponse response = request.Execute();
-  //            return response.DelegateUserResponses;
-  //        }
+    UpdateDelegateRequest request = UpdateDelegateRequest(this);
+
+    request.Mailbox = mailbox;
+    request.DelegateUsers.addAll(delegateUsers);
+    request.MeetingRequestsDeliveryScope = meetingRequestsDeliveryScope;
+
+    DelegateManagementResponse response = await request.Execute();
+    return response.DelegateUserResponses ?? <DelegateUserResponse>[];
+  }
 
   /// <summary>
   /// Removes delegates on a specific mailbox. Calling this method results in a call to EWS.
@@ -4480,30 +4109,21 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="mailbox">The mailbox to remove delegates from.</param>
   /// <param name="userIds">The Ids of the delegate users to remove.</param>
   /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> RemoveDelegates(Mailbox mailbox, params UserId[] userIds)
-  //        {
-  //            return this.RemoveDelegates(mailbox, (Iterable<UserId>)userIds);
-  //        }
+  Future<List<DelegateUserResponse>> RemoveDelegates(
+    Mailbox mailbox,
+    Iterable<UserId> userIds,
+  ) async {
+    EwsUtilities.ValidateParam(mailbox, "mailbox");
+    EwsUtilities.ValidateParamCollection(userIds, "userIds");
 
-  /// <summary>
-  /// Removes delegates on a specific mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="mailbox">The mailbox to remove delegates from.</param>
-  /// <param name="userIds">The Ids of the delegate users to remove.</param>
-  /// <returns>A collection of DelegateUserResponse objects providing the results of the operation.</returns>
-  //Collection<DelegateUserResponse> RemoveDelegates(Mailbox mailbox, Iterable<UserId> userIds)
-  //        {
-  //            EwsUtilities.ValidateParam(mailbox, "mailbox");
-  //            EwsUtilities.ValidateParamCollection(userIds, "userIds");
-  //
-  //            RemoveDelegateRequest request = new RemoveDelegateRequest(this);
-  //
-  //            request.Mailbox = mailbox;
-  //            request.UserIds.AddRange(userIds);
-  //
-  //            DelegateManagementResponse response = request.Execute();
-  //            return response.DelegateUserResponses;
-  //        }
+    RemoveDelegateRequest request = RemoveDelegateRequest(this);
+
+    request.Mailbox = mailbox;
+    request.UserIds.addAll(userIds);
+
+    DelegateManagementResponse response = await request.Execute();
+    return response.DelegateUserResponses ?? <DelegateUserResponse>[];
+  }
 
   /// <summary>
   /// Retrieves the delegates of a specific mailbox. Calling this method results in a call to EWS.
@@ -4512,77 +4132,67 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="includePermissions">Indicates whether detailed permissions should be returned fro each delegate.</param>
   /// <param name="userIds">The optional Ids of the delegate users to retrieve.</param>
   /// <returns>A GetDelegateResponse providing the results of the operation.</returns>
-  //DelegateInformation GetDelegates(
-  //            Mailbox mailbox,
-  //            bool includePermissions,
-  //            params UserId[] userIds)
-  //        {
-  //            return this.GetDelegates(
-  //                mailbox,
-  //                includePermissions,
-  //                (Iterable<UserId>)userIds);
-  //        }
+  Future<DelegateInformation> GetDelegates(
+    Mailbox mailbox,
+    bool includePermissions, [
+    Iterable<UserId> userIds = const <UserId>[],
+  ]) async {
+    EwsUtilities.ValidateParam(mailbox, "mailbox");
 
-  /// <summary>
-  /// Retrieves the delegates of a specific mailbox. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="mailbox">The mailbox to retrieve the delegates of.</param>
-  /// <param name="includePermissions">Indicates whether detailed permissions should be returned fro each delegate.</param>
-  /// <param name="userIds">The optional Ids of the delegate users to retrieve.</param>
-  /// <returns>A GetDelegateResponse providing the results of the operation.</returns>
-  //DelegateInformation GetDelegates(
-  //            Mailbox mailbox,
-  //            bool includePermissions,
-  //            Iterable<UserId> userIds)
-  //        {
-  //            EwsUtilities.ValidateParam(mailbox, "mailbox");
-  //
-  //            GetDelegateRequest request = new GetDelegateRequest(this);
-  //
-  //            request.Mailbox = mailbox;
-  //            request.UserIds.AddRange(userIds);
-  //            request.IncludePermissions = includePermissions;
-  //
-  //            GetDelegateResponse response = request.Execute();
-  //            DelegateInformation delegateInformation = new DelegateInformation(
-  //                response.DelegateUserResponses,
-  //                response.MeetingRequestsDeliveryScope);
-  //
-  //            return delegateInformation;
-  //        }
+    GetDelegateRequest request = GetDelegateRequest(this);
+
+    request.Mailbox = mailbox;
+    request.UserIds.addAll(userIds);
+    request.IncludePermissions = includePermissions;
+
+    GetDelegateResponse response = await request.Execute();
+    DelegateInformation delegateInformation = DelegateInformation(
+      response.DelegateUserResponses ?? <DelegateUserResponse>[],
+      response.MeetingRequestsDeliveryScope,
+    );
+
+    return delegateInformation;
+  }
 
   /// <summary>
   /// Creates a UserConfiguration.
   /// </summary>
   /// <param name="userConfiguration">The UserConfiguration.</param>
-  //        void CreateUserConfiguration(UserConfiguration userConfiguration)
-  //        {
-  //            EwsUtilities.ValidateParam(userConfiguration, "userConfiguration");
-  //
-  //            CreateUserConfigurationRequest request = new CreateUserConfigurationRequest(this);
-  //
-  //            request.UserConfiguration = userConfiguration;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> CreateUserConfiguration(
+    UserConfiguration userConfiguration,
+  ) async {
+    EwsUtilities.ValidateParam(userConfiguration, "userConfiguration");
+
+    CreateUserConfigurationRequest request = CreateUserConfigurationRequest(
+      this,
+    );
+
+    request.UserConfiguration = userConfiguration;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Deletes a UserConfiguration.
   /// </summary>
   /// <param name="name">Name of the UserConfiguration to retrieve.</param>
   /// <param name="parentFolderId">Id of the folder containing the UserConfiguration.</param>
-  //        void DeleteUserConfiguration(string name, FolderId parentFolderId)
-  //        {
-  //            EwsUtilities.ValidateParam(name, "name");
-  //            EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
-  //
-  //            DeleteUserConfigurationRequest request = new DeleteUserConfigurationRequest(this);
-  //
-  //            request.Name = name;
-  //            request.ParentFolderId = parentFolderId;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> DeleteUserConfiguration(
+    String name,
+    FolderId parentFolderId,
+  ) async {
+    EwsUtilities.ValidateParam(name, "name");
+    EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
+
+    DeleteUserConfigurationRequest request = DeleteUserConfigurationRequest(
+      this,
+    );
+
+    request.Name = name;
+    request.ParentFolderId = parentFolderId;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Gets a UserConfiguration.
@@ -4591,98 +4201,101 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="parentFolderId">Id of the folder containing the UserConfiguration.</param>
   /// <param name="properties">Properties to retrieve.</param>
   /// <returns>A UserConfiguration.</returns>
-  //        UserConfiguration GetUserConfiguration(
-  //            string name,
-  //            FolderId parentFolderId,
-  //            UserConfigurationProperties properties)
-  //        {
-  //            EwsUtilities.ValidateParam(name, "name");
-  //            EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
-  //
-  //            GetUserConfigurationRequest request = new GetUserConfigurationRequest(this);
-  //
-  //            request.Name = name;
-  //            request.ParentFolderId = parentFolderId;
-  //            request.Properties = properties;
-  //
-  //            return request.Execute()[0].UserConfiguration;
-  //        }
+  Future<UserConfiguration> GetUserConfiguration(
+    String name,
+    FolderId parentFolderId,
+    Set<UserConfigurationProperties> properties,
+  ) async {
+    EwsUtilities.ValidateParam(name, "name");
+    EwsUtilities.ValidateParam(parentFolderId, "parentFolderId");
+
+    GetUserConfigurationRequest request = GetUserConfigurationRequest(this);
+
+    request.Name = name;
+    request.ParentFolderId = parentFolderId;
+    request.Properties = properties;
+
+    return (await request.Execute())[0].UserConfiguration;
+  }
 
   /// <summary>
   /// Loads the properties of the specified userConfiguration.
   /// </summary>
   /// <param name="userConfiguration">The userConfiguration containing properties to load.</param>
   /// <param name="properties">Properties to retrieve.</param>
-  //        void LoadPropertiesForUserConfiguration(UserConfiguration userConfiguration, UserConfigurationProperties properties)
-  //        {
-  //            EwsUtilities.Assert(
-  //                userConfiguration != null,
-  //                "ExchangeService.LoadPropertiesForUserConfiguration",
-  //                "userConfiguration is null");
-  //
-  //            GetUserConfigurationRequest request = new GetUserConfigurationRequest(this);
-  //
-  //            request.UserConfiguration = userConfiguration;
-  //            request.Properties = properties;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> LoadPropertiesForUserConfiguration(
+    UserConfiguration userConfiguration,
+    Set<UserConfigurationProperties> properties,
+  ) async {
+    // C# asserts userConfiguration != null; the non-nullable parameter type
+    // guarantees that in Dart.
+
+    GetUserConfigurationRequest request = GetUserConfigurationRequest(this);
+
+    request.UserConfiguration = userConfiguration;
+    request.Properties = properties;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Updates a UserConfiguration.
   /// </summary>
   /// <param name="userConfiguration">The UserConfiguration.</param>
-  //        void UpdateUserConfiguration(UserConfiguration userConfiguration)
-  //        {
-  //            EwsUtilities.ValidateParam(userConfiguration, "userConfiguration");
-  //
-  //            UpdateUserConfigurationRequest request = new UpdateUserConfigurationRequest(this);
-  //
-  //            request.UserConfiguration = userConfiguration;
-  //
-  //            request.Execute();
-  //        }
+  Future<void> UpdateUserConfiguration(
+    UserConfiguration userConfiguration,
+  ) async {
+    EwsUtilities.ValidateParam(userConfiguration, "userConfiguration");
+
+    UpdateUserConfigurationRequest request = UpdateUserConfigurationRequest(
+      this,
+    );
+
+    request.UserConfiguration = userConfiguration;
+
+    await request.Execute();
+  }
 
   /// <summary>
   /// Retrieves inbox rules of the authenticated user.
   /// </summary>
   /// <returns>A RuleCollection object containing the authenticated user's inbox rules.</returns>
-  //RuleCollection GetInboxRules()
-  //        {
-  //            GetInboxRulesRequest request = new GetInboxRulesRequest(this);
-  //
-  //            return request.Execute().Rules;
-  //        }
+  Future<RuleCollection> GetInboxRules() async {
+    GetInboxRulesRequest request = GetInboxRulesRequest(this);
+
+    return (await request.Execute()).Rules;
+  }
 
   /// <summary>
   /// Retrieves the inbox rules of the specified user.
   /// </summary>
   /// <param name="mailboxSmtpAddress">The SMTP address of the user whose inbox rules should be retrieved.</param>
   /// <returns>A RuleCollection object containing the inbox rules of the specified user.</returns>
-  //RuleCollection GetInboxRules(string mailboxSmtpAddress)
-  //        {
-  //            EwsUtilities.ValidateParam(mailboxSmtpAddress, "MailboxSmtpAddress");
-  //
-  //            GetInboxRulesRequest request = new GetInboxRulesRequest(this);
-  //            request.MailboxSmtpAddress = mailboxSmtpAddress;
-  //
-  //            return request.Execute().Rules;
-  //        }
+  Future<RuleCollection> GetInboxRulesWithMailboxSmtpAddress(
+    String mailboxSmtpAddress,
+  ) async {
+    EwsUtilities.ValidateParam(mailboxSmtpAddress, "MailboxSmtpAddress");
+
+    GetInboxRulesRequest request = GetInboxRulesRequest(this);
+    request.MailboxSmtpAddress = mailboxSmtpAddress;
+
+    return (await request.Execute()).Rules;
+  }
 
   /// <summary>
   /// Updates the authenticated user's inbox rules by applying the specified operations.
   /// </summary>
   /// <param name="operations">The operations that should be applied to the user's inbox rules.</param>
   /// <param name="removeOutlookRuleBlob">Indicate whether or not to remove Outlook Rule Blob.</param>
-  //void UpdateInboxRules(
-  //            Iterable<RuleOperation> operations,
-  //            bool removeOutlookRuleBlob)
-  //        {
-  //            UpdateInboxRulesRequest request = new UpdateInboxRulesRequest(this);
-  //            request.InboxRuleOperations = operations;
-  //            request.RemoveOutlookRuleBlob = removeOutlookRuleBlob;
-  //            request.Execute();
-  //        }
+  Future<void> UpdateInboxRules(
+    Iterable<RuleOperation> operations,
+    bool removeOutlookRuleBlob,
+  ) async {
+    UpdateInboxRulesRequest request = UpdateInboxRulesRequest(this);
+    request.InboxRuleOperations = operations;
+    request.RemoveOutlookRuleBlob = removeOutlookRuleBlob;
+    await request.Execute();
+  }
 
   /// <summary>
   /// Update the specified user's inbox rules by applying the specified operations.
@@ -4690,17 +4303,17 @@ class ExchangeService extends ExchangeServiceBase {
   /// <param name="operations">The operations that should be applied to the user's inbox rules.</param>
   /// <param name="removeOutlookRuleBlob">Indicate whether or not to remove Outlook Rule Blob.</param>
   /// <param name="mailboxSmtpAddress">The SMTP address of the user whose inbox rules should be updated.</param>
-  //void UpdateInboxRules(
-  //            Iterable<RuleOperation> operations,
-  //            bool removeOutlookRuleBlob,
-  //            string mailboxSmtpAddress)
-  //        {
-  //            UpdateInboxRulesRequest request = new UpdateInboxRulesRequest(this);
-  //            request.InboxRuleOperations = operations;
-  //            request.RemoveOutlookRuleBlob = removeOutlookRuleBlob;
-  //            request.MailboxSmtpAddress = mailboxSmtpAddress;
-  //            request.Execute();
-  //        }
+  Future<void> UpdateInboxRulesWithMailboxSmtpAddress(
+    Iterable<RuleOperation> operations,
+    bool removeOutlookRuleBlob,
+    String mailboxSmtpAddress,
+  ) async {
+    UpdateInboxRulesRequest request = UpdateInboxRulesRequest(this);
+    request.InboxRuleOperations = operations;
+    request.RemoveOutlookRuleBlob = removeOutlookRuleBlob;
+    request.MailboxSmtpAddress = mailboxSmtpAddress;
+    await request.Execute();
+  }
 
   /// <summary>
   /// Get dicovery search configuration
@@ -4801,37 +4414,6 @@ class ExchangeService extends ExchangeServiceBase {
   //
   //            SearchMailboxesRequest request = this.CreateSearchMailboxesRequest(searchParameters);
   //            return request.Execute();
-  //        }
-
-  /// <summary>
-  /// Asynchronous call to search mailboxes
-  /// </summary>
-  /// <param name="callback">callback</param>
-  /// <param name="state">state</param>
-  /// <param name="searchParameters">search parameters</param>
-  /// <returns>Async result</returns>
-  //IAsyncResult BeginSearchMailboxes(
-  //            AsyncCallback callback,
-  //            object state,
-  //            SearchMailboxesParameters searchParameters)
-  //        {
-  //            EwsUtilities.ValidateParam(searchParameters, "searchParameters");
-  //            EwsUtilities.ValidateParam(searchParameters.SearchQueries, "searchParameters.SearchQueries");
-  //
-  //            SearchMailboxesRequest request = this.CreateSearchMailboxesRequest(searchParameters);
-  //            return request.BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Asynchronous call to end search mailboxes
-  /// </summary>
-  /// <param name="asyncResult"></param>
-  /// <returns></returns>
-  //ServiceResponseCollection<SearchMailboxesResponse> EndSearchMailboxes(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<SearchMailboxesRequest>(this, asyncResult);
-  //
-  //            return request.EndExecute(asyncResult);
   //        }
 
   /// <summary>
@@ -4967,34 +4549,6 @@ class ExchangeService extends ExchangeServiceBase {
   //        }
 
   /// <summary>
-  /// Asynchronous call to get non indexable item details
-  /// </summary>
-  /// <param name="callback">callback</param>
-  /// <param name="state">state</param>
-  /// <param name="parameters">Get non indexable item details parameters</param>
-  /// <returns>Async result</returns>
-  //IAsyncResult BeginGetNonIndexableItemDetails(
-  //            AsyncCallback callback,
-  //            object state,
-  //            GetNonIndexableItemDetailsParameters parameters)
-  //        {
-  //            GetNonIndexableItemDetailsRequest request = this.CreateGetNonIndexableItemDetailsRequest(parameters);
-  //            return request.BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Asynchronous call to get non indexable item details
-  /// </summary>
-  /// <param name="asyncResult"></param>
-  /// <returns></returns>
-  //GetNonIndexableItemDetailsResponse EndGetNonIndexableItemDetails(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<GetNonIndexableItemDetailsRequest>(this, asyncResult);
-  //
-  //            return (GetNonIndexableItemDetailsResponse)request.EndInternalExecute(asyncResult);
-  //        }
-
-  /// <summary>
   /// Get non indexable item statistics
   /// </summary>
   /// <param name="mailboxes">Array of mailbox legacy DN</param>
@@ -5020,34 +4574,6 @@ class ExchangeService extends ExchangeServiceBase {
   //            GetNonIndexableItemStatisticsRequest request = this.CreateGetNonIndexableItemStatisticsRequest(parameters);
   //
   //            return request.Execute();
-  //        }
-
-  /// <summary>
-  /// Asynchronous call to get non indexable item statistics
-  /// </summary>
-  /// <param name="callback">callback</param>
-  /// <param name="state">state</param>
-  /// <param name="parameters">Get non indexable item statistics parameters</param>
-  /// <returns>Async result</returns>
-  //IAsyncResult BeginGetNonIndexableItemStatistics(
-  //            AsyncCallback callback,
-  //            object state,
-  //            GetNonIndexableItemStatisticsParameters parameters)
-  //        {
-  //            GetNonIndexableItemStatisticsRequest request = this.CreateGetNonIndexableItemStatisticsRequest(parameters);
-  //            return request.BeginExecute(callback, state);
-  //        }
-
-  /// <summary>
-  /// Asynchronous call to get non indexable item statistics
-  /// </summary>
-  /// <param name="asyncResult"></param>
-  /// <returns></returns>
-  //GetNonIndexableItemStatisticsResponse EndGetNonIndexableItemStatistics(IAsyncResult asyncResult)
-  //        {
-  //            var request = AsyncRequestResult.ExtractServiceRequest<GetNonIndexableItemStatisticsRequest>(this, asyncResult);
-  //
-  //            return (GetNonIndexableItemStatisticsResponse)request.EndInternalExecute(asyncResult);
   //        }
 
   /// <summary>
@@ -5114,12 +4640,29 @@ class ExchangeService extends ExchangeServiceBase {
   /// Get user retention policy tags.
   /// </summary>
   /// <returns>Service response object.</returns>
-  //GetUserRetentionPolicyTagsResponse GetUserRetentionPolicyTags()
-  //        {
-  //            GetUserRetentionPolicyTagsRequest request = new GetUserRetentionPolicyTagsRequest(this);
-  //
-  //            return request.Execute();
-  //        }
+  Future<GetUserRetentionPolicyTagsResponse> GetUserRetentionPolicyTags() {
+    GetUserRetentionPolicyTagsRequest request =
+        GetUserRetentionPolicyTagsRequest(this);
+
+    return request.Execute();
+  }
+
+  /// <summary>
+  /// Retrieves the time zone definitions known to the server.
+  /// Not part of the C# ExchangeService public surface (the C# API only uses the request
+  /// internally); C# would convert the definitions to TimeZoneInfo, which Dart has no
+  /// equivalent for, so the parsed definitions are returned as-is.
+  /// </summary>
+  /// <param name="timeZoneIds">The optional ids of the time zones to retrieve. All time zones are returned when null.</param>
+  /// <returns>The time zone definitions returned by the server.</returns>
+  Future<List<TimeZoneDefinition>> GetServerTimeZones([
+    Iterable<String>? timeZoneIds,
+  ]) async {
+    GetServerTimeZonesRequest request = GetServerTimeZonesRequest(this);
+    request.Ids = timeZoneIds;
+
+    return (await request.Execute())[0].TimeZones;
+  }
 
   /// <summary>
   /// Default implementation of AutodiscoverRedirectionUrlValidationCallback.
@@ -5651,11 +5194,8 @@ class ExchangeService extends ExchangeServiceBase {
       throw ServiceLocalException("Strings.ServiceUrlMustBeSet");
     }
 
-    // todo("fix PrivilegedUserId and ImpersonatedUserId check")
-    //    if (this.PrivilegedUserId != null && this.ImpersonatedUserId != null) {
-    //      throw new ServiceLocalException(
-    //          Strings.CannotSetBothImpersonatedAndPrivilegedUser);
-    //    }
+    // The PrivilegedUserId/ImpersonatedUserId check is done by
+    // ExchangeServiceBase.Validate(), called above.
 
     // only one of PrivilegedUserId|ImpersonatedUserId|ManagementRoles can be set.
   }
@@ -5795,12 +5335,11 @@ class ExchangeService extends ExchangeServiceBase {
   ///   X-EWS-TargetVersion: 2.4
   ///   X-EWS_TargetVersion: 2.9; minimum=2.4
   /// </remarks>
-  //        ExchangeService(string targetServerVersion)
-  //            : super(ExchangeVersion.Exchange2013)
-  //        {
-  //            ExchangeService.ValidateTargetVersion(targetServerVersion);
-  //            this.TargetServerVersion = targetServerVersion;
-  //        }
+  ExchangeService.withTargetServerVersion(String targetServerVersion)
+    : super.withVersion(ExchangeVersion.Exchange2013) {
+    ExchangeService.ValidateTargetVersion(targetServerVersion);
+    TargetServerVersion = targetServerVersion;
+  }
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ExchangeService"/> class, targeting
@@ -5895,48 +5434,12 @@ class ExchangeService extends ExchangeServiceBase {
   }
 
   /// <summary>
-  /// Gets or sets the Id of the user that EWS should impersonate.
-  /// </summary>
-  //ImpersonatedUserId ImpersonatedUserId
-  //        {
-  //            get { return this.impersonatedUserId; }
-  //            set { this.impersonatedUserId = value; }
-  //        }
-
-  /// <summary>
-  /// Gets or sets the Id of the user that EWS should open his/her mailbox with privileged logon type.
-  /// </summary>
-  //      PrivilegedUserId PrivilegedUserId
-  //        {
-  //            get { return this.privilegedUserId; }
-  //            set { this.privilegedUserId = value; }
-  //        }
-
-  /// <summary>
-  ///
-  /// </summary>
-  //ManagementRoles ManagementRoles
-  //        {
-  //            get { return this.managementRoles; }
-  //            set { this.managementRoles = value; }
-  //        }
-
-  /// <summary>
   /// Gets or sets the preferred culture for messages returned by the Exchange Web Services.
   /// </summary>
   //CultureInfo PreferredCulture
   //        {
   //            get { return this.preferredCulture; }
   //            set { this.preferredCulture = value; }
-  //        }
-
-  /// <summary>
-  /// Gets or sets the DateTime precision for DateTime values returned from Exchange Web Services.
-  /// </summary>
-  //DateTimePrecision DateTimePrecision
-  //        {
-  //            get { return this.dateTimePrecision; }
-  //            set { this.dateTimePrecision = value; }
   //        }
 
   /// <summary>

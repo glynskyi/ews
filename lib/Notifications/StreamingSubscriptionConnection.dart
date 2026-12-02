@@ -29,10 +29,11 @@ import 'package:ews/Core/Requests/GetStreamingEventsRequest.dart';
 import 'package:ews/Core/Requests/HangingServiceRequestBase.dart';
 import 'package:ews/Core/Responses/GetStreamingEventsResponse.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/Enumerations/ServiceError.dart';
 import 'package:ews/Enumerations/ServiceResult.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Exceptions/ObjectDisposedException.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
+import 'package:ews/Exceptions/ServiceResponseException.dart';
 import 'package:ews/Notifications/GetStreamingEventsResults.dart';
 import 'package:ews/Notifications/NotificationEventArgs.dart';
 import 'package:ews/Notifications/StreamingSubscription.dart';
@@ -82,7 +83,7 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// <summary>
   /// Value indicating whether the class is disposed.
   /// </summary>
-  final bool _isDisposed = false;
+  bool _isDisposed = false;
 
   /// <summary>
   /// Currently used instance of a GetStreamingEventsRequest connected to EWS.
@@ -102,7 +103,7 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// <summary>
   /// Occurs when a subscription encounters an error.
   /// </summary>
-  // event SubscriptionErrorDelegate OnSubscriptionError;
+  List<SubscriptionErrorDelegate> OnSubscriptionError = [];
 
   /// <summary>
   /// Occurs when a streaming subscription connection is disconnected from the server.
@@ -137,19 +138,27 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// <param name="service">The ExchangeService instance this connection uses to connect to the server.</param>
   /// <param name="subscriptions">The streaming subscriptions this connection is receiving events for.</param>
   /// <param name="lifetime">The maximum time, in minutes, the connection will remain open. Lifetime must be between 1 and 30.</param>
-  // StreamingSubscriptionConnection.withLifetime(
-  //            ExchangeService service,
-  //            Iterable<StreamingSubscription> subscriptions,
-  //            int lifetime) :
-  //            this(service, lifetime)
-  //        {
-  //            EwsUtilities.ValidateParamCollection(subscriptions, "subscriptions");
-  //
-  //            for (StreamingSubscription subscription in subscriptions)
-  //            {
-  //                this.subscriptions[subscription.Id] = subscription;
-  //            }
-  //        }
+  factory StreamingSubscriptionConnection.withSubscriptions(
+    ExchangeService service,
+    Iterable<StreamingSubscription> subscriptions,
+    int lifetime,
+  ) {
+    final connection = StreamingSubscriptionConnection(service, lifetime);
+    EwsUtilities.ValidateParamCollection(subscriptions, "subscriptions");
+
+    for (StreamingSubscription subscription in subscriptions) {
+      if (connection._subscriptions.containsKey(subscription.Id)) {
+        // Dictionary.Add in C# rejects duplicate keys.
+        throw ArgumentError.value(
+          subscription.Id,
+          "subscriptions",
+          "An item with the same key has already been added.",
+        );
+      }
+      connection._subscriptions[subscription.Id!] = subscription;
+    }
+    return connection;
+  }
 
   /// <summary>
   /// Getting the current subscriptions in this connection.
@@ -326,10 +335,10 @@ class StreamingSubscriptionConnection // extends IDisposable
     } else if (gseResponse.Result == ServiceResult.Error) {
       if (gseResponse.ErrorSubscriptionIds.isEmpty) {
         // General error
-        IssueGeneralFailure(gseResponse);
+        await IssueGeneralFailure(gseResponse);
       } else {
         // subscription-specific errors
-        IssueSubscriptionFailures(gseResponse);
+        await IssueSubscriptionFailures(gseResponse);
       }
     }
     // }
@@ -340,49 +349,42 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// </summary>
   /// <param name="gseResponse">The GetStreamingEvents response.</param>
   /* private */
-  void IssueSubscriptionFailures(GetStreamingEventsResponse gseResponse) {
-    throw NotImplementedException("IssueSubscriptionFailures");
+  Future<void> IssueSubscriptionFailures(
+    GetStreamingEventsResponse gseResponse,
+  ) async {
+    ServiceResponseException exception = ServiceResponseException(gseResponse);
 
-    //            ServiceResponseException exception = new ServiceResponseException(gseResponse);
-    //
-    //            for (String id in gseResponse.ErrorSubscriptionIds)
-    //            {
-    //              StreamingSubscription subscription = null;
-    //
-    //                lock (this.lockObject)
-    //                {
-    //                    // Client can do any good or bad things in the below event handler
-    //                    if (this.subscriptions != null && this.subscriptions.containsKey(id))
-    //                    {
-    //                        subscription = this.subscriptions[id];
-    //                    }
-    //                }
-    //
-    //                if (subscription != null)
-    //                {
-    //                    SubscriptionErrorEventArgs eventArgs = new SubscriptionErrorEventArgs(
-    //                        subscription,
-    //                        exception);
-    //
-    //                    if (this.OnSubscriptionError != null)
-    //                    {
-    //                        this.OnSubscriptionError(this, eventArgs);
-    //                    }
-    //                }
-    //
-    //                if (gseResponse.ErrorCode != ServiceError.ErrorMissedNotificationEvents)
-    //                {
-    //                    // Client can do any good or bad things in the above event handler
-    //                    lock (this.lockObject)
-    //                    {
-    //                        if (this.subscriptions != null && this.subscriptions.containsKey(id))
-    //                        {
-    //                            // We are no longer servicing the subscription.
-    //                            this.subscriptions.remove(id);
-    //                        }
-    //                    }
-    //                }
-    //            }
+    for (String? id in gseResponse.ErrorSubscriptionIds) {
+      StreamingSubscription? subscription;
+
+      await _lockObject.synchronized(() {
+        // Client can do any good or bad things in the below event handler
+        if (id != null && _subscriptions.containsKey(id)) {
+          subscription = _subscriptions[id];
+        }
+      });
+
+      if (subscription != null) {
+        SubscriptionErrorEventArgs eventArgs = SubscriptionErrorEventArgs(
+          subscription,
+          exception,
+        );
+
+        for (final delegate in OnSubscriptionError) {
+          delegate(this, eventArgs);
+        }
+      }
+
+      if (gseResponse.ErrorCode != ServiceError.ErrorMissedNotificationEvents) {
+        // Client can do any good or bad things in the above event handler
+        await _lockObject.synchronized(() {
+          if (_subscriptions.containsKey(id)) {
+            // We are no longer servicing the subscription.
+            _subscriptions.remove(id);
+          }
+        });
+      }
+    }
   }
 
   /// <summary>
@@ -390,17 +392,17 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// </summary>
   /// <param name="gseResponse">The GetStreamingEvents response.</param>
   /* private */
-  void IssueGeneralFailure(GetStreamingEventsResponse gseResponse) {
-    throw NotImplementedException("IssueGeneralFailure");
+  Future<void> IssueGeneralFailure(
+    GetStreamingEventsResponse gseResponse,
+  ) async {
+    SubscriptionErrorEventArgs eventArgs = SubscriptionErrorEventArgs(
+      null,
+      ServiceResponseException(gseResponse),
+    );
 
-    //          SubscriptionErrorEventArgs eventArgs = new SubscriptionErrorEventArgs(
-    //                null,
-    //                new ServiceResponseException(gseResponse));
-    //
-    //            if (this.OnSubscriptionError != null)
-    //            {
-    //                this.OnSubscriptionError(this, eventArgs);
-    //            }
+    for (final delegate in OnSubscriptionError) {
+      delegate(this, eventArgs);
+    }
   }
 
   /// <summary>
@@ -455,27 +457,19 @@ class StreamingSubscriptionConnection // extends IDisposable
   /// <param name="suppressFinalizer">Value indicating whether to suppress the garbage collector's finalizer..</param>
   /* private */
   void DisposeWithFinalizer(bool suppressFinalizer) {
-    throw NotImplementedException("DisposeWithFinalizer");
-    //            if (suppressFinalizer)
-    //            {
-    //                GC.SuppressFinalize(this);
-    //            }
-    //
-    //            lock (this.lockObject)
-    //            {
-    //                if (!this.isDisposed)
-    //                {
-    //                    if (this.currentHangingRequest != null)
-    //                    {
-    //                        this.currentHangingRequest = null;
-    //                    }
-    //
-    //                    this.subscriptions = null;
-    //                    this.session = null;
-    //
-    //                    this.isDisposed = true;
-    //                }
-    //            }
+    // GC.SuppressFinalize has no Dart equivalent (there is no finalizer).
+    // C# takes lockObject here; Dispose is synchronous and Dart runs it
+    // without interleaving, so the state is updated atomically anyway.
+    if (!_isDisposed) {
+      if (_currentHangingRequest != null) {
+        _currentHangingRequest = null;
+      }
+
+      // C# sets subscriptions and session to null.
+      _subscriptions.clear();
+
+      _isDisposed = true;
+    }
   }
 
   /// <summary>

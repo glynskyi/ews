@@ -28,19 +28,26 @@ import 'dart:typed_data';
 import 'package:ews/ComplexProperties/Attachment.dart';
 import 'package:ews/ComplexProperties/ComplexPropertyCollection.dart';
 import 'package:ews/ComplexProperties/FileAttachment.dart';
+import 'package:ews/ComplexProperties/GenericItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ReferenceAttachment.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/Responses/CreateAttachmentResponse.dart';
 import 'package:ews/Core/Responses/DeleteAttachmentResponse.dart';
 import 'package:ews/Core/Responses/ServiceResponseCollection.dart';
+import 'package:ews/Core/ServiceObjects/Items/Appointment.dart';
+import 'package:ews/Core/ServiceObjects/Items/Contact.dart';
+import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
+import 'package:ews/Core/ServiceObjects/Items/PostItem.dart';
+import 'package:ews/Core/ServiceObjects/Items/Task.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/ServiceResult.dart';
 import 'package:ews/Exceptions/CreateAttachmentException.dart';
 import 'package:ews/Exceptions/DeleteAttachmentException.dart';
+import 'package:ews/Exceptions/InvalidOperationException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Interfaces/IOwnedProperty.dart';
 
@@ -159,23 +166,40 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   /// <typeparam name="TItem">The type of the item to attach.</typeparam>
   /// <returns>An ItemAttachment instance.</returns>
-  // ItemAttachment<TItem> AddItemAttachment<TItem extends Item>()
-  //        {
-  //            if (typeof(TItem).GetCustomAttributes(typeof(AttachableAttribute), false).Length == 0)
-  //            {
-  //                throw new InvalidOperationException(
-  //                    string.Format(
-  //                        "Items of type {0} are not supported as attachments.",
-  //                        typeof(TItem).Name));
-  //            }
-  //
-  //            ItemAttachment<TItem> itemAttachment = new ItemAttachment<TItem>(this.owner);
-  //            itemAttachment.Item = (TItem)EwsUtilities.CreateItemFromItemClass(itemAttachment, typeof(TItem), true);
-  //
-  //            this.InternalAdd(itemAttachment);
-  //
-  //            return itemAttachment;
-  //        }
+  GenericItemAttachment<TItem> AddItemAttachment<TItem extends Item>() {
+    // Dart has no attribute reflection; these are the item classes marked
+    // [Attachable] in the C# API.
+    if (!_attachableItemTypes.contains(TItem)) {
+      throw InvalidOperationException(
+        "Items of type $TItem are not supported as attachments.",
+      );
+    }
+
+    GenericItemAttachment<TItem> itemAttachment = GenericItemAttachment<TItem>(
+      _owner!,
+    );
+    itemAttachment.Item = EwsUtilities.CreateItemFromItemClass(
+      itemAttachment,
+      TItem,
+      true,
+    ) as TItem;
+
+    InternalAdd(itemAttachment);
+
+    return itemAttachment;
+  }
+
+  /// <summary>
+  /// Item classes carrying the [Attachable] attribute in the C# API.
+  /// </summary>
+  static final Set<Type> _attachableItemTypes = <Type>{
+    Item,
+    EmailMessage,
+    Appointment,
+    Contact,
+    Task,
+    PostItem,
+  };
 
   /// <summary>
   /// Removes all attachments from this collection.

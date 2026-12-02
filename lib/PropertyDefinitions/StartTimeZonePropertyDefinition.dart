@@ -33,7 +33,7 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/TimeZonePropertyDefinition.dart';
-import 'package:timezone/standalone.dart';
+import 'package:timezone/timezone.dart';
 
 /// <summary>
 /// Represents a property definition for properties of type TimeZoneInfo.
@@ -85,9 +85,9 @@ class StartTimeZonePropertyDefinition extends TimeZonePropertyDefinition {
           ExchangeVersion.Exchange2007_SP1) {
         ExchangeService? service = writer.Service as ExchangeService?;
         if (service != null && service.Exchange2007CompatibilityMode == false) {
-          MeetingTimeZone meetingTimeZone = MeetingTimeZone.fromTimeZone(
-            value as TimeZone,
-          );
+          MeetingTimeZone meetingTimeZone = value is TimeZone
+              ? MeetingTimeZone.fromTimeZone(value)
+              : MeetingTimeZone.fromLocation(value as Location);
           meetingTimeZone.WriteToXml(writer, XmlElementNames.MeetingTimeZone);
         }
       } else {

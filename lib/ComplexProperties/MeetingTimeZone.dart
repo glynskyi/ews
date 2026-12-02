@@ -25,13 +25,16 @@
 
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
 import 'package:ews/ComplexProperties/TimeChange.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
+import 'package:ews/Enumerations/DayOfTheWeek.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/TimeSpan.dart';
+import 'package:ews/misc/StringUtils.dart';
 import 'package:timezone/standalone.dart';
 
 /// <summary>
@@ -53,6 +56,15 @@ class MeetingTimeZone extends ComplexProperty {
     // into MeetingTimeZone. So we don't... Instead, we emit the time zone's Id and
     // hope the server will find a match (which it should).
     Name = timeZone.abbreviation;
+  }
+
+  /// <summary>
+  /// Initializes a new instance of the <see cref="MeetingTimeZone"/> class.
+  /// </summary>
+  /// <param name="location">The time zone used to initialize this instance.</param>
+  MeetingTimeZone.fromLocation(Location location) {
+    // As in C#, only the time zone's Id is emitted and the server finds a match.
+    Name = location.name;
   }
 
   /// <summary>
@@ -135,35 +147,102 @@ class MeetingTimeZone extends ComplexProperty {
     }
   }
 
-  //        /// <summary>
-  //        /// Converts this meeting time zone into a TimeZoneInfo structure.
-  //        /// </summary>
-  //        /// <returns></returns>
-  //        TimeZoneInfo ToTimeZoneInfo()
-  //        {
-  //            // MeetingTimeZone.ToTimeZoneInfo throws ArgumentNullException if name is null
-  //            // TimeZoneName is optional, may not show in the response.
-  //            if (StringUtils.IsNullOrEmpty(this.Name))
-  //            {
-  //                return null;
-  //            }
-  //
-  //            TimeZoneInfo result = null;
-  //
-  //            try
-  //            {
-  //                result = TimeZoneInfo.FindSystemTimeZoneById(this.Name);
-  //            }
-  //            catch (TimeZoneNotFoundException)
-  //            {
-  //                // Could not find a time zone with that Id on the local system.
-  //            }
-  //
-  //            // Again, we cannot accurately convert MeetingTimeZone into TimeZoneInfo
-  //            // because TimeZoneInfo doesn't support absolute date transitions. So if
-  //            // there is no system time zone that has a matching Id, we return null.
-  //            return result;
-  //        }
+  /// <summary>
+  /// Converts this meeting time zone into a TimeZoneInfo structure.
+  /// </summary>
+  /// <returns>A timezone package Location, or null.</returns>
+  /// <remarks>
+  /// C# looks the name up with TimeZoneInfo.FindSystemTimeZoneById and returns null
+  /// when no system time zone matches. Dart has no Windows time zone database: the
+  /// name is looked up in the timezone package database (when initialized) and
+  /// otherwise a Location named after the time zone is built from BaseOffset and the
+  /// recurring Standard/Daylight time changes. Absolute-date changes cannot be
+  /// expressed as recurring rules (the reason C# does not convert them), so then
+  /// only the standard offset is used.
+  /// </remarks>
+  Location? ToTimeZoneInfo() {
+    // MeetingTimeZone.ToTimeZoneInfo throws ArgumentNullException if name is null
+    // TimeZoneName is optional, may not show in the response.
+    if (StringUtils.IsNullOrEmpty(Name)) {
+      return null;
+    }
+
+    try {
+      return getLocation(Name!);
+    } on Exception {
+      // Could not find a time zone with that Id in the time zone database.
+    } on Error {
+      // The time zone database has not been initialized.
+    }
+
+    if (BaseOffset == null) {
+      return null;
+    }
+
+    // MeetingTimeZone offsets are biases: positive for time zones behind UTC.
+    final Duration standardOffset = Duration(
+      milliseconds: -(BaseOffset!.time + (Standard?.Offset?.time ?? 0)),
+    );
+
+    final TimeZoneTransitionTime? toDaylight = _ToTransitionTime(Daylight);
+    final TimeZoneTransitionTime? toStandard = _ToTransitionTime(Standard);
+    final Duration daylightOffset = Duration(
+      milliseconds: -(BaseOffset!.time + (Daylight?.Offset?.time ?? 0)),
+    );
+
+    final List<TimeZoneAdjustmentRule> rules =
+        toDaylight != null &&
+            toStandard != null &&
+            daylightOffset != standardOffset
+        ? [
+            TimeZoneAdjustmentRule(
+              null,
+              null,
+              standardOffset,
+              daylightOffset - standardOffset,
+              toDaylight,
+              toStandard,
+            ),
+          ]
+        : [];
+
+    return TimeZoneRuleConverter.ToLocation(
+      Name!,
+      TimeZoneRuleSet(standardOffset, rules),
+      standardName: Standard?.TimeZoneName ?? "Standard",
+      daylightName: Daylight?.TimeZoneName ?? "Daylight",
+    );
+  }
+
+  /// <summary>
+  /// Converts a recurring time change into a transition time, or null.
+  /// </summary>
+  static TimeZoneTransitionTime? _ToTransitionTime(TimeChange? timeChange) {
+    final recurrence = timeChange?.Recurrence;
+    if (recurrence == null ||
+        recurrence.Month == null ||
+        recurrence.DayOfTheWeek == null ||
+        recurrence.DayOfTheWeekIndex == null) {
+      return null;
+    }
+    final dayOfTheWeek = recurrence.DayOfTheWeek!;
+    if (dayOfTheWeek == DayOfTheWeek.Day ||
+        dayOfTheWeek == DayOfTheWeek.Weekday ||
+        dayOfTheWeek == DayOfTheWeek.WeekendDay) {
+      return null;
+    }
+    final time = timeChange!.Time;
+    return TimeZoneTransitionTime.CreateFloatingDateRule(
+      Duration(
+        hours: time?.Hours ?? 0,
+        minutes: time?.Minutes ?? 0,
+        seconds: time?.Seconds ?? 0,
+      ),
+      recurrence.Month!.index + 1,
+      recurrence.DayOfTheWeekIndex!.index + 1,
+      EwsUtilities.EwsToSystemDayOfWeek(dayOfTheWeek),
+    );
+  }
 
   /// <summary>
   /// Gets or sets the name of the time zone.

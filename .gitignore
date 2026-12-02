@@ -73,3 +73,4 @@ build/
 
 # FVM Version Cache
 .fvm/
+tool/grommunio/.gromox-container/

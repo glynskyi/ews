@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/ComplexProperties/ByteArrayArray.dart';
 import 'package:ews/ComplexProperties/CompleteName.dart' as complex;
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
@@ -36,6 +37,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ContactSource.dart' as complex;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/FileAsMapping.dart' as enumerations;
+import 'package:ews/Enumerations/PhysicalAddressIndex.dart' as enumerations;
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/BoolPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/ByteArrayPropertyDefinition.dart';
@@ -510,12 +512,20 @@ class ContactSchema extends ItemSchema {
   /// <summary>
   /// Defines the PostalAddressIndex property.
   /// </summary>
-  // static PropertyDefinition PostalAddressIndex =
-  //            new GenericPropertyDefinition<PhysicalAddressIndex>(
-  //                XmlElementNames.PostalAddressIndex,
-  //                ContactSchemaFieldUris.PostalAddressIndex,
-  //                [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate, PropertyDefinitionFlags.CanDelete, PropertyDefinitionFlags.CanFind],
-  //                ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition PostalAddressIndex =
+      GenericPropertyDefinition<
+        enumerations.PhysicalAddressIndex
+      >.withUriAndFlags(
+        XmlElementNames.PostalAddressIndex,
+        _ContactSchemaFieldUris.PostalAddressIndex,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the Profession property.
@@ -651,24 +661,30 @@ class ContactSchema extends ItemSchema {
   /// <summary>
   /// Defines the UserSMIMECertificate property.
   /// </summary>
-  // static PropertyDefinition UserSMIMECertificate =
-  //            new ComplexPropertyDefinition<ByteArrayArray>(
-  //                XmlElementNames.UserSMIMECertificate,
-  //                ContactSchemaFieldUris.UserSMIMECertificate,
-  //                [PropertyDefinitionFlags.CanFind],
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                () { return new ByteArrayArray(); });
+  static PropertyDefinition UserSMIMECertificate =
+      ComplexPropertyDefinition<ByteArrayArray>.withUriAndFlags(
+        XmlElementNames.UserSMIMECertificate,
+        _ContactSchemaFieldUris.UserSMIMECertificate,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2010_SP1,
+        () {
+          return ByteArrayArray();
+        },
+      );
 
   /// <summary>
   /// Defines the MSExchangeCertificate property.
   /// </summary>
-  // static PropertyDefinition MSExchangeCertificate =
-  //            new ComplexPropertyDefinition<ByteArrayArray>(
-  //                XmlElementNames.MSExchangeCertificate,
-  //                ContactSchemaFieldUris.MSExchangeCertificate,
-  //                [PropertyDefinitionFlags.CanFind],
-  //                ExchangeVersion.Exchange2010_SP1,
-  //                () { return new ByteArrayArray(); });
+  static PropertyDefinition MSExchangeCertificate =
+      ComplexPropertyDefinition<ByteArrayArray>.withUriAndFlags(
+        XmlElementNames.MSExchangeCertificate,
+        _ContactSchemaFieldUris.MSExchangeCertificate,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2010_SP1,
+        () {
+          return ByteArrayArray();
+        },
+      );
 
   /// <summary>
   /// Defines the DirectoryId property.
@@ -1079,7 +1095,7 @@ class ContactSchema extends ItemSchema {
     RegisterProperty(Manager);
     RegisterProperty(Mileage);
     RegisterProperty(OfficeLocation);
-    //    this.RegisterProperty(PostalAddressIndex);
+    RegisterProperty(PostalAddressIndex);
     RegisterProperty(Profession);
     RegisterProperty(SpouseName);
     RegisterProperty(Surname);
@@ -1091,8 +1107,8 @@ class ContactSchema extends ItemSchema {
     RegisterProperty(Alias);
     RegisterProperty(Notes);
     RegisterProperty(Photo);
-    //            this.RegisterProperty(UserSMIMECertificate);
-    //            this.RegisterProperty(MSExchangeCertificate);
+    RegisterProperty(UserSMIMECertificate);
+    RegisterProperty(MSExchangeCertificate);
     RegisterProperty(DirectoryId);
     RegisterProperty(ManagerMailbox);
     RegisterProperty(DirectReports);

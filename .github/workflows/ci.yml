@@ -42,6 +42,7 @@ jobs:
       - name: Run offline tests
         run: >-
           dart test
+          test/offline
           test/test_offline_soap.dart
           test/test_offline_fixes.dart
           test/test_timespan.dart

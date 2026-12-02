@@ -69,7 +69,9 @@ class EwsHttpWebRequest implements IEwsHttpWebRequest {
 
   @override
   void Abort() {
-    // TODO: implement Abort
+    // Aborts the connection; a response body that is still being read ends
+    // with an HttpException.
+    _request?.abort();
   }
 
   late HttpClient _httpClient;

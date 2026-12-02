@@ -23,8 +23,10 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/ComplexProperties/ApprovalRequestData.dart' as complex;
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
+import 'package:ews/ComplexProperties/VotingInformation.dart' as complex;
 import 'package:ews/Core/ServiceObjects/Schemas/ItemSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
@@ -289,57 +291,72 @@ class EmailMessageSchema extends ItemSchema {
   /// <summary>
   /// Defines the ReceivedBy property.
   /// </summary>
-  // static PropertyDefinition ReceivedBy =
-  //            new ContainedPropertyDefinition<EmailAddress>(
-  //                XmlElementNames.ReceivedBy,
-  //                EmailMessageSchemaFieldUris.ReceivedBy,
-  //                XmlElementNames.Mailbox,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2007_SP1,
-  //                () { return new EmailAddress(); });
+  static PropertyDefinition ReceivedBy =
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.ReceivedBy,
+        _EmailMessageSchemaFieldUris.ReceivedBy,
+        XmlElementNames.Mailbox,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the ReceivedRepresenting property.
   /// </summary>
-  // static PropertyDefinition ReceivedRepresenting =
-  //            new ContainedPropertyDefinition<EmailAddress>(
-  //                XmlElementNames.ReceivedRepresenting,
-  //                EmailMessageSchemaFieldUris.ReceivedRepresenting,
-  //                XmlElementNames.Mailbox,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2007_SP1,
-  //                () { return new EmailAddress(); });
+  static PropertyDefinition ReceivedRepresenting =
+      ContainedPropertyDefinition<EmailAddress>.withUriAndFlags(
+        XmlElementNames.ReceivedRepresenting,
+        _EmailMessageSchemaFieldUris.ReceivedRepresenting,
+        XmlElementNames.Mailbox,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return EmailAddress();
+        },
+      );
 
   /// <summary>
   /// Defines the ApprovalRequestData property.
   /// </summary>
-  // static PropertyDefinition ApprovalRequestData =
-  //            new ComplexPropertyDefinition<ApprovalRequestData>.withUri(
-  //                XmlElementNames.ApprovalRequestData,
-  //                EmailMessageSchemaFieldUris.ApprovalRequestData,
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new ApprovalRequestData(); });
+  static PropertyDefinition ApprovalRequestData =
+      ComplexPropertyDefinition<complex.ApprovalRequestData>.withUri(
+        XmlElementNames.ApprovalRequestData,
+        _EmailMessageSchemaFieldUris.ApprovalRequestData,
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.ApprovalRequestData();
+        },
+      );
 
   /// <summary>
   /// Defines the VotingInformation property.
   /// </summary>
-  // static PropertyDefinition VotingInformation =
-  //            new ComplexPropertyDefinition<VotingInformation>.withUri(
-  //                XmlElementNames.VotingInformation,
-  //                EmailMessageSchemaFieldUris.VotingInformation,
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new VotingInformation(); });
+  static PropertyDefinition VotingInformation =
+      ComplexPropertyDefinition<complex.VotingInformation>.withUri(
+        XmlElementNames.VotingInformation,
+        _EmailMessageSchemaFieldUris.VotingInformation,
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.VotingInformation();
+        },
+      );
 
   /// <summary>
   /// Defines the Likers property
   /// </summary>
-  // static PropertyDefinition Likers =
-  //            new ComplexPropertyDefinition<EmailAddressCollection>.withUri(
-  //                XmlElementNames.Likers,
-  //                EmailMessageSchemaFieldUris.Likers,
-  //                PropertyDefinitionFlags.AutoInstantiateOnRead,
-  //                ExchangeVersion.Exchange2015,
-  //                () { return new EmailAddressCollection(); });
+  static PropertyDefinition Likers =
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.Likers,
+        _EmailMessageSchemaFieldUris.Likers,
+        [PropertyDefinitionFlags.AutoInstantiateOnRead],
+        ExchangeVersion.Exchange2015,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   // This must be after the declaration of property definitions
   static EmailMessageSchema Instance = EmailMessageSchema();
@@ -362,17 +379,17 @@ class EmailMessageSchema extends ItemSchema {
     RegisterProperty(IsDeliveryReceiptRequested);
     RegisterProperty(ConversationIndex);
     RegisterProperty(ConversationTopic);
-    //            this.RegisterProperty(From);
+    RegisterProperty(From);
     RegisterProperty(InternetMessageId);
     RegisterProperty(IsRead);
     RegisterProperty(IsResponseRequested);
     RegisterProperty(References);
     RegisterProperty(ReplyTo);
-    //            this.RegisterProperty(ReceivedBy);
-    //            this.RegisterProperty(ReceivedRepresenting);
-    //            this.RegisterProperty(ApprovalRequestData);
-    //            this.RegisterProperty(VotingInformation);
-    //            this.RegisterProperty(Likers);
+    RegisterProperty(ReceivedBy);
+    RegisterProperty(ReceivedRepresenting);
+    RegisterProperty(ApprovalRequestData);
+    RegisterProperty(VotingInformation);
+    RegisterProperty(Likers);
   }
 
   /// <summary>

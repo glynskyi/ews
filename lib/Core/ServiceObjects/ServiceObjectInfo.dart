@@ -33,12 +33,14 @@ import 'package:ews/Core/ServiceObjects/Folders/TasksFolder.dart';
 import 'package:ews/Core/ServiceObjects/Items/Appointment.dart';
 import 'package:ews/Core/ServiceObjects/Items/Contact.dart';
 import 'package:ews/Core/ServiceObjects/Items/ContactGroup.dart';
+import 'package:ews/Core/ServiceObjects/Items/Conversation.dart';
 import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingCancellation.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingMessage.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingRequest.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingResponse.dart';
+import 'package:ews/Core/ServiceObjects/Items/PostItem.dart';
 import 'package:ews/Core/ServiceObjects/Items/Task.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 
@@ -129,11 +131,11 @@ class ServiceObjectInfo {
     );
 
     // Conversation
-    //            this.AddServiceObjectType(
-    //                XmlElementNames.Conversation,
-    //                typeof(Conversation),
-    //                delegate(ExchangeService srv) { return new Conversation(srv); },
-    //                null);
+    AddServiceObjectType(XmlElementNames.Conversation, Conversation, (
+      ExchangeService? srv,
+    ) {
+      return Conversation(srv!);
+    }, null);
 
     // EmailMessage
     AddServiceObjectType(
@@ -222,11 +224,16 @@ class ServiceObjectInfo {
     //                null);
 
     // PostItem
-    //            this.AddServiceObjectType(
-    //                XmlElementNames.PostItem,
-    //                typeof(PostItem),
-    //                delegate(ExchangeService srv) { return new PostItem(srv); },
-    //                delegate(ItemAttachment itemAttachment, bool isNew) { return new PostItem(itemAttachment); });
+    AddServiceObjectType(
+      XmlElementNames.PostItem,
+      PostItem,
+      (ExchangeService? srv) {
+        return PostItem(srv!);
+      },
+      (ItemAttachment itemAttachment, bool isNew) {
+        return PostItem.withAttachment(itemAttachment);
+      },
+    );
 
     // SearchFolder
     AddServiceObjectType(XmlElementNames.SearchFolder, SearchFolder, (

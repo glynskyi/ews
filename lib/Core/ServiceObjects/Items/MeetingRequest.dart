@@ -25,9 +25,14 @@
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
 import 'package:ews/ComplexProperties/AttendeeCollection.dart';
+import 'package:ews/ComplexProperties/DeletedOccurrenceInfoCollection.dart';
+import 'package:ews/ComplexProperties/EmailAddress.dart';
+import 'package:ews/ComplexProperties/ChangeHighlights.dart' as complex;
 import 'package:ews/ComplexProperties/EnhancedLocation.dart' as complex;
 import 'package:ews/ComplexProperties/ItemCollection.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
+import 'package:ews/ComplexProperties/OccurrenceInfo.dart';
+import 'package:ews/ComplexProperties/OccurrenceInfoCollection.dart';
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
     as complex;
 import 'package:ews/Core/ExchangeService.dart';
@@ -42,11 +47,12 @@ import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/AppointmentType.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/Enumerations/LegacyFreeBusyStatus.dart' as enumerations;
 import 'package:ews/Enumerations/MeetingRequestType.dart' as enumerations;
 import 'package:ews/Enumerations/ResponseType.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Interfaces/ICalendarActionProvider.dart';
 import 'package:ews/misc/CalendarActionResults.dart';
+import 'package:ews/misc/TimeSpan.dart';
 
 /// <summary>
 /// Represents a meeting request that an attendee can accept or decline. Properties available on meeting requests are defined in the MeetingRequestSchema class.
@@ -173,17 +179,13 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
     bool tentative,
     bool sendResponse,
   ) {
-    throw NotImplementedException("InternalAccept");
-    //            AcceptMeetingInvitationMessage accept = this.CreateAcceptMessage(tentative);
-    //
-    //            if (sendResponse)
-    //            {
-    //                return accept.SendAndSaveCopy();
-    //            }
-    //            else
-    //            {
-    //                return accept.Save();
-    //            }
+    AcceptMeetingInvitationMessage accept = CreateAcceptMessage(tentative);
+
+    if (sendResponse) {
+      return accept.SendAndSaveCopy();
+    } else {
+      return accept.SaveCalendarResponse();
+    }
   }
 
   /// <summary>
@@ -196,17 +198,13 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// </returns>
   @override
   Future<CalendarActionResults> Decline(bool sendResponse) {
-    throw NotImplementedException("Decline");
-    //            DeclineMeetingInvitationMessage decline = this.CreateDeclineMessage();
-    //
-    //            if (sendResponse)
-    //            {
-    //                return decline.SendAndSaveCopy();
-    //            }
-    //            else
-    //            {
-    //                return decline.Save();
-    //            }
+    DeclineMeetingInvitationMessage decline = CreateDeclineMessage();
+
+    if (sendResponse) {
+      return decline.SendAndSaveCopy();
+    } else {
+      return decline.SaveCalendarResponse();
+    }
   }
 
   /// <summary>
@@ -219,12 +217,16 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets the a value representing the intended free/busy status of the meeting.
   /// </summary>
-  //        LegacyFreeBusyStatus get IntendedFreeBusyStatus => this.PropertyBag[MeetingRequestSchema.IntendedFreeBusyStatus];
+  enumerations.LegacyFreeBusyStatus? get IntendedFreeBusyStatus =>
+      PropertyBag[MeetingRequestSchema.IntendedFreeBusyStatus]
+          as enumerations.LegacyFreeBusyStatus?;
 
   /// <summary>
   /// Gets the change highlights of the meeting request.
   /// </summary>
-  //        ChangeHighlights get ChangeHighlights => this.PropertyBag[MeetingRequestSchema.ChangeHighlights];
+  complex.ChangeHighlights? get ChangeHighlights =>
+      PropertyBag[MeetingRequestSchema.ChangeHighlights]
+          as complex.ChangeHighlights?;
 
   /// <summary>
   /// Gets the Enhanced location object.
@@ -236,17 +238,18 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-  //        DateTime get Start => this.PropertyBag[AppointmentSchema.Start];
+  DateTime? get Start => PropertyBag[AppointmentSchema.Start] as DateTime?;
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-  //        DateTime get End => this.PropertyBag[AppointmentSchema.End];
+  DateTime? get End => PropertyBag[AppointmentSchema.End] as DateTime?;
 
   /// <summary>
   /// Gets the original start time of this appointment.
   /// </summary>
-  //        DateTime get OriginalStart => this.PropertyBag[AppointmentSchema.OriginalStart];
+  DateTime? get OriginalStart =>
+      PropertyBag[AppointmentSchema.OriginalStart] as DateTime?;
 
   /// <summary>
   /// Gets a value indicating whether this appointment is an all day event.
@@ -257,7 +260,9 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets a value indicating the free/busy status of the owner of this appointment.
   /// </summary>
-  //        LegacyFreeBusyStatus get LegacyFreeBusyStatus => this.PropertyBag[AppointmentSchema.LegacyFreeBusyStatus];
+  enumerations.LegacyFreeBusyStatus? get LegacyFreeBusyStatus =>
+      PropertyBag[AppointmentSchema.LegacyFreeBusyStatus]
+          as enumerations.LegacyFreeBusyStatus?;
 
   /// <summary>
   /// Gets the location of this appointment.
@@ -306,7 +311,8 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets the organizer of this meeting.
   /// </summary>
-  //        EmailAddress get Organizer => this.PropertyBag[AppointmentSchema.Organizer];
+  EmailAddress? get Organizer =>
+      PropertyBag[AppointmentSchema.Organizer] as EmailAddress?;
 
   /// <summary>
   /// Gets a list of required attendees for this meeting.
@@ -355,7 +361,8 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets the duration of this appointment.
   /// </summary>
-  //        TimeSpan get Duration => this.PropertyBag[AppointmentSchema.Duration];
+  TimeSpan? get Duration =>
+      PropertyBag[AppointmentSchema.Duration] as TimeSpan?;
 
   /// <summary>
   /// Gets the name of the time zone this appointment is defined in.
@@ -389,22 +396,28 @@ class MeetingRequest extends MeetingMessage implements ICalendarActionProvider {
   /// <summary>
   /// Gets an OccurrenceInfo identifying the first occurrence of this meeting.
   /// </summary>
-  //        OccurrenceInfo get FirstOccurrence => this.PropertyBag[AppointmentSchema.FirstOccurrence];
+  OccurrenceInfo? get FirstOccurrence =>
+      PropertyBag[AppointmentSchema.FirstOccurrence] as OccurrenceInfo?;
 
   /// <summary>
   /// Gets an OccurrenceInfo identifying the last occurrence of this meeting.
   /// </summary>
-  //        OccurrenceInfo get LastOccurrence => this.PropertyBag[AppointmentSchema.LastOccurrence];
+  OccurrenceInfo? get LastOccurrence =>
+      PropertyBag[AppointmentSchema.LastOccurrence] as OccurrenceInfo?;
 
   /// <summary>
   /// Gets a list of modified occurrences for this meeting.
   /// </summary>
-  //        OccurrenceInfoCollection get ModifiedOccurrences => this.PropertyBag[AppointmentSchema.ModifiedOccurrences];
+  OccurrenceInfoCollection? get ModifiedOccurrences =>
+      PropertyBag[AppointmentSchema.ModifiedOccurrences]
+          as OccurrenceInfoCollection?;
 
   /// <summary>
   /// Gets a list of deleted occurrences for this meeting.
   /// </summary>
-  //        DeletedOccurrenceInfoCollection get DeletedOccurrences => this.PropertyBag[AppointmentSchema.DeletedOccurrences];
+  DeletedOccurrenceInfoCollection? get DeletedOccurrences =>
+      PropertyBag[AppointmentSchema.DeletedOccurrences]
+          as DeletedOccurrenceInfoCollection?;
 
   /// <summary>
   /// Gets time zone of the start property of this meeting request.

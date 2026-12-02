@@ -187,8 +187,17 @@ class HangingTraceStream extends Stream<List<int>> {
     void Function()? onDone,
     bool? cancelOnError,
   }) {
+    // Read(): copy everything that is read into the response copy (used to
+    // trace each response of the hanging request).
     return underlyingStream.listen(
-      onData,
+      (List<int> data) {
+        final copy = responseCopy;
+        if (copy != null) {
+          final bytes = Uint8List.fromList(data);
+          copy.Write(bytes, 0, bytes.length);
+        }
+        onData?.call(data);
+      },
       onError: onError,
       onDone: onDone,
       cancelOnError: cancelOnError,

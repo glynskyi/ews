@@ -24,9 +24,12 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
+import 'package:ews/ComplexProperties/ArchiveTag.dart' as complex;
 import 'package:ews/ComplexProperties/ExtendedPropertyCollection.dart';
 import 'package:ews/ComplexProperties/FolderId.dart';
 import 'package:ews/ComplexProperties/FolderPermissionCollection.dart';
+import 'package:ews/ComplexProperties/ManagedFolderInformation.dart' as complex;
+import 'package:ews/ComplexProperties/PolicyTag.dart' as complex;
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
@@ -238,42 +241,28 @@ class Folder extends ServiceObject {
   /// </summary>
   /// <param name="deleteMode">The deletion mode.</param>
   /// <param name="deleteSubFolders">Indicates whether sub-folders should also be deleted.</param>
-  // void Empty(
-  //            DeleteMode deleteMode,
-  //            bool deleteSubFolders)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //            this.Service.EmptyFolder(
-  //                this.Id,
-  //                deleteMode,
-  //                deleteSubFolders);
-  //        }
+  Future<void> Empty(DeleteMode deleteMode, bool deleteSubFolders) {
+    ThrowIfThisIsNew();
+    return Service.EmptyFolder(Id, deleteMode, deleteSubFolders);
+  }
 
   /// <summary>
   /// Marks all items in folder as read. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="suppressReadReceipts">If true, suppress sending read receipts for items.</param>
-  // void MarkAllItemsAsRead(bool suppressReadReceipts)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //            this.Service.MarkAllItemsAsRead(
-  //                this.Id,
-  //                true,
-  //                suppressReadReceipts);
-  //        }
+  Future<void> MarkAllItemsAsRead(bool suppressReadReceipts) {
+    ThrowIfThisIsNew();
+    return Service.MarkAllItemsAsRead(Id, true, suppressReadReceipts);
+  }
 
   /// <summary>
   /// Marks all items in folder as read. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="suppressReadReceipts">If true, suppress sending read receipts for items.</param>
-  // void MarkAllItemsAsUnread(bool suppressReadReceipts)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //            this.Service.MarkAllItemsAsRead(
-  //                this.Id,
-  //                false,
-  //                suppressReadReceipts);
-  //        }
+  Future<void> MarkAllItemsAsUnread(bool suppressReadReceipts) {
+    ThrowIfThisIsNew();
+    return Service.MarkAllItemsAsRead(Id, false, suppressReadReceipts);
+  }
 
   /// <summary>
   /// Saves this folder in a specific folder. Calling this method results in a call to EWS.
@@ -315,10 +304,13 @@ class Folder extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to copy this folder.</param>
   /// <returns>A Folder representing the copy of this folder.</returns>
-  // Folder Copy(FolderId destinationFolderId)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //
+  Future<Folder?> Copy(FolderId destinationFolderId) {
+    ThrowIfThisIsNew();
+
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+
+    return Service.CopyFolder(Id!, destinationFolderId);
+  }
   ////            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
   //
   //            return this.Service.CopyFolder(this.Id, destinationFolderId);
@@ -329,20 +321,24 @@ class Folder extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to copy this folder.</param>
   /// <returns>A Folder representing the copy of this folder.</returns>
-  // Folder CopyWithWellKnownFolderName(enumerations.WellKnownFolderName destinationFolderName)
-  //        {
-  //            return this.Copy(new FolderId.fromWellKnownFolder(destinationFolderName));
-  //        }
+  Future<Folder?> CopyWithWellKnownFolderName(
+    enumerations.WellKnownFolderName destinationFolderName,
+  ) {
+    return Copy(FolderId.fromWellKnownFolder(destinationFolderName));
+  }
 
   /// <summary>
   /// Moves this folder to a specific folder. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to move this folder.</param>
   /// <returns>A new folder representing this folder in its new location. After Move completes, this folder does not exist anymore.</returns>
-  // Folder Move(FolderId destinationFolderId)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //
+  Future<Folder?> Move(FolderId destinationFolderId) {
+    ThrowIfThisIsNew();
+
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+
+    return Service.MoveFolder(Id!, destinationFolderId);
+  }
   ////            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
   //
   //            return this.Service.MoveFolder(this.Id, destinationFolderId);
@@ -353,10 +349,11 @@ class Folder extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to move this folder.</param>
   /// <returns>A new folder representing this folder in its new location. After Move completes, this folder does not exist anymore.</returns>
-  // Folder MoveWithWellKnownFolderName(enumerations.WellKnownFolderName destinationFolderName)
-  //        {
-  //            return this.Move(new FolderId.fromWellKnownFolder(destinationFolderName));
-  //        }
+  Future<Folder?> MoveWithWellKnownFolderName(
+    enumerations.WellKnownFolderName destinationFolderName,
+  ) {
+    return Move(FolderId.fromWellKnownFolder(destinationFolderName));
+  }
 
   /// <summary>
   /// Find items.
@@ -637,7 +634,9 @@ class Folder extends ServiceObject {
   /// <summary>
   /// Gets the Email Lifecycle Management (ELC) information associated with the folder.
   /// </summary>
-  // ManagedFolderInformation get ManagedFolderInformation => this.PropertyBag[FolderSchema.ManagedFolderInformation];
+  complex.ManagedFolderInformation? get ManagedFolderInformation =>
+      PropertyBag[FolderSchema.ManagedFolderInformation]
+          as complex.ManagedFolderInformation?;
 
   /// <summary>
   /// Gets a value indicating the effective rights the current authenticated user has on the folder.
@@ -660,19 +659,22 @@ class Folder extends ServiceObject {
   /// <summary>
   /// Gets or sets the policy tag.
   /// </summary>
-  // PolicyTag PolicyTag
-  //        {
-  //            get { return (PolicyTag)this.PropertyBag[FolderSchema.PolicyTag]; }
-  //            set { this.PropertyBag[FolderSchema.PolicyTag] = value; }
-  //        }
+  complex.PolicyTag? get PolicyTag =>
+      PropertyBag[FolderSchema.PolicyTag] as complex.PolicyTag?;
+
+  set PolicyTag(complex.PolicyTag? value) {
+    PropertyBag[FolderSchema.PolicyTag] = value;
+  }
 
   /// <summary>
   /// Gets or sets the archive tag.
   /// </summary>
-  // ArchiveTag get ArchiveTag = (ArchiveTag)this.PropertyBag[FolderSchema.ArchiveTag];
-  //
-  //            set ArchiveTag (ArchiveTag value) { this.PropertyBag[FolderSchema.ArchiveTag] = value; }
-  //        }
+  complex.ArchiveTag? get ArchiveTag =>
+      PropertyBag[FolderSchema.ArchiveTag] as complex.ArchiveTag?;
+
+  set ArchiveTag(complex.ArchiveTag? value) {
+    PropertyBag[FolderSchema.ArchiveTag] = value;
+  }
 
   /// <summary>
   /// Gets the well known name of this folder, if any, as a string.

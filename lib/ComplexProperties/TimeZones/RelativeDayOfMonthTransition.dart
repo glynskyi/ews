@@ -24,8 +24,10 @@
  */
 
 import 'package:ews/ComplexProperties/TimeZones/AbsoluteMonthTransition.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
+import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/DayOfTheWeek.dart' as enumerations;
 import 'package:ews/Enumerations/XmlNamespace.dart';
@@ -49,35 +51,36 @@ class RelativeDayOfMonthTransition extends AbsoluteMonthTransition {
     return XmlElementNames.RecurringDayTransition;
   }
 
-  //        /// <summary>
-  //        /// Creates a timw zone transition time.
-  //        /// </summary>
-  //        /// <returns>A TimeZoneInfo.TransitionTime.</returns>
-  //@override
-  //        TimeZoneInfo.TransitionTime CreateTransitionTime()
-  //        {
-  //            return TimeZoneInfo.TransitionTime.CreateFloatingDateRule(
-  //                new DateTime(this.TimeOffset.Ticks),
-  //                this.Month,
-  //                this.WeekIndex == -1 ? 5 : this.WeekIndex,
-  //                EwsUtilities.EwsToSystemDayOfWeek(this.DayOfTheWeek));
-  //        }
+  /// <summary>
+  /// Creates a timw zone transition time.
+  /// </summary>
+  /// <returns>A TimeZoneTransitionTime (TimeZoneInfo.TransitionTime in C#).</returns>
+  @override
+  TimeZoneTransitionTime CreateTransitionTime() {
+    return TimeZoneTransitionTime.CreateFloatingDateRule(
+      TimeOfDay,
+      Month!,
+      WeekIndex == -1 ? 5 : WeekIndex!,
+      EwsUtilities.EwsToSystemDayOfWeek(DayOfTheWeek!),
+    );
+  }
 
-  //        /// <summary>
-  //        /// Initializes this transition based on the specified transition time.
-  //        /// </summary>
-  //        /// <param name="transitionTime">The transition time to initialize from.</param>
-  //@override
-  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-  //        {
-  //            super.InitializeFromTransitionTime(transitionTime);
-  //
-  //            this.dayOfTheWeek = EwsUtilities.SystemToEwsDayOfTheWeek(transitionTime.DayOfWeek);
-  //
-  //            // TimeZoneInfo uses week indices from 1 to 5, 5 being the last week of the month.
-  //            // EWS uses -1 to denote the last week of the month.
-  //            this.weekIndex = transitionTime.Week == 5 ? -1 : transitionTime.Week;
-  //        }
+  /// <summary>
+  /// Initializes this transition based on the specified transition time.
+  /// </summary>
+  /// <param name="transitionTime">The transition time to initialize from.</param>
+  @override
+  void InitializeFromTransitionTime(TimeZoneTransitionTime transitionTime) {
+    super.InitializeFromTransitionTime(transitionTime);
+
+    dayOfTheWeek = EwsUtilities.SystemToEwsDayOfTheWeek(
+      transitionTime.DayOfWeek,
+    );
+
+    // TimeZoneInfo uses week indices from 1 to 5, 5 being the last week of the month.
+    // EWS uses -1 to denote the last week of the month.
+    weekIndex = transitionTime.Week == 5 ? -1 : transitionTime.Week;
+  }
 
   /// <summary>
   /// Tries to read element from XML.

@@ -31,7 +31,8 @@ import 'package:ews/Exceptions/PropertyException.dart';
 import 'package:ews/Exceptions/TimeZoneConversionException.dart';
 import 'package:ews/PropertyDefinitions/DateTimePropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
-import 'package:timezone/standalone.dart';
+import 'package:ews/misc/OutParam.dart';
+import 'package:timezone/timezone.dart';
 
 /// <summary>
 /// Defines a callback method used to get a reference to a property definition.
@@ -109,32 +110,30 @@ class ScopedDateTimePropertyDefinition extends DateTimePropertyDefinition {
       PropertyDefinition timeZoneProperty = GetTimeZoneProperty(
         service.RequestedServerVersion,
       );
-      Object? timeZonePropertyValue;
+      OutParam<Object> timeZonePropertyValueOutParam = OutParam<Object>();
 
-      // todo : uncomment
-      //                bool timeZonePropertyIsSet = propertyBag.TryGetProperty(timeZoneProperty, out timeZonePropertyValue);
+      bool timeZonePropertyIsSet = propertyBag.TryGetProperty(
+        timeZoneProperty,
+        timeZonePropertyValueOutParam,
+      );
+      Object? timeZonePropertyValue = timeZonePropertyValueOutParam.param;
 
-      // ignore: unnecessary_null_comparison, until TryGetProperty above is ported.
-      if (timeZonePropertyValue != null &&
+      if (timeZonePropertyIsSet &&
+          timeZonePropertyValue != null &&
           propertyBag.IsPropertyUpdated(timeZoneProperty)) {
         // If we have the associated time zone property handy and if it has been updated locally,
         // then we scope the date time to that time zone.
         try {
-          // todo : fix time zone converting
           DateTime convertedDateTime = EwsUtilities.ConvertTime(
             dateTime,
-            TimeZone.UTC,
-            TimeZone.UTC,
+            timeZonePropertyValue is TimeZone
+                ? EwsUtilities.LocationFromTimeZone(timeZonePropertyValue)
+                : timeZonePropertyValue as Location,
+            UTC,
           );
-          return convertedDateTime;
 
-          //                        DateTime convertedDateTime = EwsUtilities.ConvertTime(
-          //                            dateTime,
-          //                            (TimeZoneInfo)timeZonePropertyValue,
-          //                            TimeZoneInfo.Utc);
-          //
-          //                        // This is necessary to stamp the date/time with the Local kind.
-          //                        return new DateTime(convertedDateTime.Ticks, DateTimeKind.Utc);
+          // This is necessary to stamp the date/time with the Utc kind.
+          return convertedDateTime;
         } on TimeZoneConversionException catch (ex, stacktrace) {
           throw PropertyException(
             "InvalidDateTime($dateTime)",

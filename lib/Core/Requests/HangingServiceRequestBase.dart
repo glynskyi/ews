@@ -25,19 +25,23 @@
 
 import 'dart:async';
 import 'dart:core';
+import 'dart:io' show IOException;
 
 import 'package:ews/Core/EwsServiceMultiResponseXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/Requests/ServiceRequestBase.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
+import 'package:ews/Exceptions/ObjectDisposedException.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
+import 'package:ews/Http/WebException.dart';
 import 'package:ews/Interfaces/IEwsHttpWebRequest.dart';
 import 'package:ews/Interfaces/IEwsHttpWebResponse.dart';
 import 'package:ews/misc/HangingTraceStream.dart';
 import 'package:ews/misc/OutParam.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
+import 'package:ews/Xml/XmlException.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:uuid/uuid.dart';
+import 'package:xml/xml.dart' as xml_parser show XmlException;
 
 /// <summary>
 /// Enumeration of reasons that a hanging request may disconnect.
@@ -184,20 +188,24 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
   /// Parses the responses.
   /// </summary>
   Future<void> _ParseResponses() async {
-    // throw NotImplementedException("_ParseResponses");
     try {
-      String traceId = Uuid().v4();
       HangingTraceStream? tracingStream;
       MemoryStream? responseCopy;
 
       try {
-        bool traceEwsResponse = false;
-        // = this.Service.IsTraceEnabledFor(TraceFlags.EwsResponse);
-        Stream<List<int>> responseStream = _response.GetResponseStream();
+        bool traceEwsResponse = Service.IsTraceEnabledFor(
+          TraceFlags.EwsResponse,
+        );
+
+        // C# sets responseStream.ReadTimeout = 2 * heartbeatFrequency: when no
+        // data (not even a heartbeat) arrives within that time, the read fails
+        // with a TimeoutException and the request disconnects with Timeout.
+        Stream<List<int>> responseStream =
+            ServiceRequestBase.GetResponseStreamWithTimeout(
+              _response,
+              2 * heartbeatFrequencyMilliseconds,
+            );
         try {
-          responseStream.timeout(
-            Duration(milliseconds: 2 * heartbeatFrequencyMilliseconds),
-          );
           tracingStream = HangingTraceStream(responseStream, Service);
 
           // EwsServiceMultiResponseXmlReader.Create causes a read.
@@ -213,10 +221,10 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
               );
 
           while (IsConnected) {
-            Object? responseObject;
+            Object responseObject;
             if (traceEwsResponse) {
               try {
-                responseObject = ReadResponseWithHeaders(
+                responseObject = await ReadResponseWithHeaders(
                   ewsXmlReader,
                   _response.Headers,
                 );
@@ -238,44 +246,49 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
             await _responseHandler(responseObject);
           }
         } finally {
-          // todo restore
-          // responseStream.close();
+          // using (Stream responseStream = ...): release the connection.
+          _response.Close();
         }
       } on TimeoutException catch (ex) {
         // The connection timed out.
         await DisconnectWithReason(HangingRequestDisconnectReason.Timeout, ex);
         return;
-        // } on IOException catch (ex) {
-        //   // Stream is closed, so disconnect.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.Exception, ex);
-        //   return;
-        // } on HttpException catch (ex) {
-        //   // Stream is closed, so disconnect.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.Exception, ex);
-        //   return;
-        // } on WebException catch (ex) {
-        //   // Stream is closed, so disconnect.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.Exception, ex);
-        //   return;
-        // } on ObjectDisposedException catch (ex) {
-        //   // Stream is closed, so disconnect.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.Exception, ex);
-        //   return;
-        // } on NotSupportedException {
-        //   // This is thrown if we close the stream during a read operation due to a user method call.
-        //   // Trying to delay closing until the read finishes simply results in a long-running connection.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.UserInitiated, null);
-        //   return;
-        // } on XmlException catch (ex) {
-        //   // Thrown if server returned no XML document.
-        //   this.DisconnectWithException(
-        //       HangingRequestDisconnectReason.UserInitiated, ex);
-        //   return;
+      } on IOException catch (ex) {
+        // Stream is closed, so disconnect. (Also covers HttpException and
+        // SocketException.)
+        await DisconnectWithReason(
+          HangingRequestDisconnectReason.Exception,
+          ex,
+        );
+        return;
+      } on WebException catch (ex) {
+        // Stream is closed, so disconnect.
+        await DisconnectWithReason(
+          HangingRequestDisconnectReason.Exception,
+          ex,
+        );
+        return;
+      } on ObjectDisposedException catch (ex) {
+        // Stream is closed, so disconnect.
+        await DisconnectWithReason(
+          HangingRequestDisconnectReason.Exception,
+          ex,
+        );
+        return;
+      } on xml_parser.XmlException catch (ex) {
+        // Thrown if server returned no XML document.
+        await DisconnectWithReason(
+          HangingRequestDisconnectReason.UserInitiated,
+          ex,
+        );
+        return;
+      } on XmlException catch (ex) {
+        // Thrown if server returned no XML document.
+        await DisconnectWithReason(
+          HangingRequestDisconnectReason.UserInitiated,
+          ex,
+        );
+        return;
       } finally {
         if (responseCopy != null) {
           await responseCopy.close();
@@ -338,8 +351,9 @@ abstract class HangingServiceRequestBase extends ServiceRequestBase {
         _response,
       );
 
-      _ParseResponses();
-      // ThreadPool.QueueUserWorkItem(new WaitCallback(this.ParseResponses));
+      // C# runs ParseResponses on a thread-pool thread; here it runs as a
+      // detached asynchronous task.
+      unawaited(_ParseResponses());
     }
   }
 

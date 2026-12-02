@@ -30,7 +30,7 @@ import 'package:ews/ComplexProperties/MeetingTimeZone.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
+import 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 
 /// <summary>
@@ -64,8 +64,8 @@ class MeetingTimeZonePropertyDefinition extends PropertyDefinition {
     MeetingTimeZone meetingTimeZone = MeetingTimeZone();
     await meetingTimeZone.LoadFromXml(reader, XmlElementName);
 
-    throw NotImplementedException("LoadPropertyValueFromXml");
-    //            propertyBag[AppointmentSchema.StartTimeZone] = meetingTimeZone.ToTimeZoneInfo();
+    propertyBag[AppointmentSchema.StartTimeZone] =
+        meetingTimeZone.ToTimeZoneInfo();
   }
 
   /// <summary>

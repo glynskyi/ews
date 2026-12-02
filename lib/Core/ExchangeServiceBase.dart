@@ -26,9 +26,11 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart'
+    as complex;
 import 'package:ews/Core/ExchangeServerInfo.dart';
 import 'package:ews/Credentials/ExchangeCredentials.dart';
+import 'package:ews/Enumerations/DateTimePrecision.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/TraceFlags.dart' as enumerations;
 import 'package:ews/Exceptions/ArgumentException.dart';
@@ -46,11 +48,14 @@ import 'package:ews/Interfaces/ITraceListener.dart';
 import 'package:ews/Xml/XmlWriter.dart';
 import 'package:ews/misc/DelegateTypes.dart';
 import 'package:ews/misc/EwsTraceListener.dart';
+import 'package:ews/misc/ImpersonatedUserId.dart' as misc;
+import 'package:ews/misc/ManagementRole.dart' as misc;
 import 'package:ews/misc/OutParam.dart';
+import 'package:ews/misc/PrivilegedUserId.dart' as misc;
 import 'package:ews/misc/Std/MemoryStream.dart';
 import 'package:ews/misc/StringUtils.dart';
 import 'package:intl/intl.dart';
-import 'package:timezone/standalone.dart' as datetime;
+import 'package:timezone/timezone.dart' as datetime;
 
 import 'EwsUtilities.dart';
 
@@ -101,7 +106,7 @@ abstract class ExchangeServiceBase {
   final bool _returnClientRequestId = false;
   http.CookieContainer _cookieContainer = http.CookieContainer();
   datetime.TimeZone? _timeZone;
-  TimeZoneDefinition? _timeZoneDefinition;
+  complex.TimeZoneDefinition? _timeZoneDefinition;
   ExchangeServerInfo? _serverInfo;
   IWebProxy? _webProxy;
   Map<String, String> _httpHeaders = <String, String>{};
@@ -378,49 +383,81 @@ abstract class ExchangeServiceBase {
   /// </summary>
   /// <param name="value">The value.</param>
   /// <returns>DateTime</returns>
+  /// <remarks>
+  /// C# returns a DateTime of Utc kind when the service is scoped to UTC and the
+  /// time in the service's time zone otherwise. A Dart service has no time zone by
+  /// default ([TimeZone] is null); then, as when it is UTC, a UTC DateTime is
+  /// returned. Otherwise the result is a [datetime.TZDateTime] in the service's time zone.
+  /// </remarks>
   DateTime? ConvertUniversalDateTimeStringToLocalDateTime(String? value) {
-    //          throw NotImplementedException("ConvertUniversalDateTimeStringToLocalDateTime($value)")
     if (StringUtils.IsNullOrEmpty(value)) {
       return null;
     } else {
-      return DateTime.parse(value!);
+      // Assume an unbiased date/time is in UTC. Convert to UTC otherwise.
+      String trimmed = value!.trim();
+      if (!_HasTimeZoneDesignator(trimmed)) {
+        trimmed = "${trimmed}Z";
+      }
+      DateTime dateTime = DateTime.parse(trimmed).toUtc();
+
+      if (TimeZone == null ||
+          (TimeZone!.offset == Duration.zero && !TimeZone!.isDst)) {
+        // This returns a DateTime with Kind.Utc
+        return dateTime;
+      } else {
+        // This returns a DateTime scoped to the service's time zone.
+        return EwsUtilities.ConvertTime(
+          dateTime,
+          datetime.UTC,
+          EwsUtilities.LocationFromTimeZone(TimeZone!),
+        );
+      }
     }
-    //            if (StringUtils.IsNullOrEmpty(value))
-    //            {
-    //                return null;
-    //            }
-    //            else
-    //            {
-    //                // Assume an unbiased date/time is in UTC. Convert to UTC otherwise.
-    //                DateTime dateTime = DateTime.Parse(
-    //                    value,
-    //                    CultureInfo.InvariantCulture,
-    //                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
-    //
-    //                if (this.TimeZone == TimeZoneInfo.Utc)
-    //                {
-    //                    // This returns a DateTime with Kind.Utc
-    //                    return dateTime;
-    //                }
-    //                else
-    //                {
-    //                    DateTime localTime = EwsUtilities.ConvertTime(
-    //                        dateTime,
-    //                        TimeZoneInfo.Utc,
-    //                        this.TimeZone);
-    //
-    //                    if (EwsUtilities.IsLocalTimeZone(this.TimeZone))
-    //                    {
-    //                        // This returns a DateTime with Kind.Local
-    //                        return new DateTime(localTime.Ticks, DateTimeKind.Local);
-    //                    }
-    //                    else
-    //                    {
-    //                        // This returns a DateTime with Kind.Unspecified
-    //                        return localTime;
-    //                    }
-    //                }
-    //            }
+  }
+
+  /// <summary>
+  /// Determines whether an xs:dateTime value ends with "Z" or a "+hh:mm" / "-hh:mm" bias.
+  /// </summary>
+  static bool _HasTimeZoneDesignator(String value) {
+    final timeIndex = value.indexOf('T');
+    if (timeIndex < 0) {
+      return false;
+    }
+    final time = value.substring(timeIndex);
+    return time.endsWith('Z') ||
+        time.endsWith('z') ||
+        RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(time);
+  }
+
+  /// <summary>
+  /// Converts a DateTime to UTC the way C# handles the DateTime kinds: a UTC
+  /// DateTime is returned as is, a [datetime.TZDateTime] (Local kind) is converted
+  /// from its own time zone and a plain local DateTime (Unspecified kind) is read
+  /// as a wall-clock time in the service's time zone, or in the platform's local
+  /// time zone when [TimeZone] is null (C#'s default, TimeZoneInfo.Local).
+  /// </summary>
+  /// <param name="value">The value.</param>
+  /// <returns>A UTC DateTime.</returns>
+  DateTime ConvertDateTimeToUniversalDateTime(DateTime value) {
+    if (value.isUtc) {
+      return value is datetime.TZDateTime
+          ? DateTime.fromMicrosecondsSinceEpoch(
+              value.microsecondsSinceEpoch,
+              isUtc: true,
+            )
+          : value;
+    } else if (value is datetime.TZDateTime || TimeZone == null) {
+      return DateTime.fromMicrosecondsSinceEpoch(
+        value.microsecondsSinceEpoch,
+        isUtc: true,
+      );
+    } else {
+      return EwsUtilities.ConvertTime(
+        value,
+        EwsUtilities.LocationFromTimeZone(TimeZone!),
+        datetime.UTC,
+      );
+    }
   }
 
   /// <summary>
@@ -430,12 +467,21 @@ abstract class ExchangeServiceBase {
   /// <param name="value">The String value to parse.</param>
   /// <returns>The parsed DateTime value.</returns>
   DateTime? ConvertStartDateToUnspecifiedDateTime(String? value) {
-    // TODO : check unspecified date
-    print(".. uses unsafe ConvertStartDateToUnspecifiedDateTime");
     if (StringUtils.IsNullOrEmpty(value)) {
       return null;
     } else {
-      return DateTime.parse(value!);
+      // Keep only the date part (yyyy-MM-dd) and ignore any "Z" / "+hh:mm"
+      // suffix, like DateTimeOffset.Parse(value).Date does in C#. Dart has no
+      // "unspecified" kind; a UTC TZDateTime keeps the components unchanged.
+      final match = RegExp(r'^(\d{4,})-(\d{2})-(\d{2})').firstMatch(value!);
+      if (match == null) {
+        throw FormatException("Invalid xs:date value", value);
+      }
+      return datetime.TZDateTime.utc(
+        int.parse(match.group(1)!),
+        int.parse(match.group(2)!),
+        int.parse(match.group(3)!),
+      );
     }
     //            if (StringUtils.IsNullOrEmpty(value))
     //            {
@@ -456,40 +502,9 @@ abstract class ExchangeServiceBase {
   /// <param name="value">The value.</param>
   /// <returns>String representation of DateTime.</returns>
   String ConvertDateTimeToUniversalDateTimeString(DateTime value) {
-    // todo : repair ConvertDateTimeToUniversalDateTimeString
-    final dateFormat = DateFormat("yyyy-MM-ddTHH:mm:ss.SSS'Z'", null);
-    final formatted = dateFormat.format(value);
-    if (!value.isUtc) {
-      print(
-        "!! .. unsafe ConvertDateTimeToUniversalDateTimeString($value) => $formatted",
-      );
-    }
-    return formatted;
-    //            DateTime dateTime;
-    //
-    //            switch (value.Kind)
-    //            {
-    //                case DateTimeKind.Unspecified:
-    //                    dateTime = EwsUtilities.ConvertTime(
-    //                        value,
-    //                        this.TimeZone,
-    //                        TimeZoneInfo.Utc);
-    //
-    //                    break;
-    //                case DateTimeKind.Local:
-    //                    dateTime = EwsUtilities.ConvertTime(
-    //                        value,
-    //                        TimeZoneInfo.Local,
-    //                        TimeZoneInfo.Utc);
-    //
-    //                    break;
-    //                default:
-    //                    // The date is already in UTC, no need to convert it.
-    //                    dateTime = value;
-    //
-    //                    break;
-    //            }
-    //            return dateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+    DateTime dateTime = ConvertDateTimeToUniversalDateTime(value);
+
+    return DateFormat("yyyy-MM-ddTHH:mm:ss.SSS'Z'", null).format(dateTime);
   }
 
   /// <summary>
@@ -589,7 +604,14 @@ abstract class ExchangeServiceBase {
   /// <summary>
   /// Validates this instance.
   /// </summary>
-  void Validate() {}
+  void Validate() {
+    // Done in ExchangeService.Validate in the C# API; the properties live here.
+    if (PrivilegedUserId != null && ImpersonatedUserId != null) {
+      throw ServiceLocalException(
+        "Can't set both impersonated user and privileged user in the ExchangeService object.",
+      );
+    }
+  }
 
   /// <summary>
   /// Gets or sets the cookie container.
@@ -607,17 +629,25 @@ abstract class ExchangeServiceBase {
   datetime.TimeZone? get TimeZone => _timeZone;
 
   /// <summary>
+  /// Sets the time zone this service is scoped to. In C# it is passed to the
+  /// constructor; null (the default) means unscoped: dates read from the server are
+  /// returned in UTC and plain local DateTimes are written as platform local times.
+  /// </summary>
+  set TimeZone(datetime.TimeZone? value) {
+    _timeZone = value;
+    _timeZoneDefinition = null;
+  }
+
+  /// <summary>
   /// Gets a time zone definition generated from the time zone info to which this service is scoped.
   /// </summary>
-  //        TimeZoneDefinition get TimeZoneDefinition =>
-  //            {
-  //                if (this.timeZoneDefinition == null)
-  //                {
-  //                    this.timeZoneDefinition = new TimeZoneDefinition(this.TimeZone);
-  //                }
-  //
-  //                return this.timeZoneDefinition;
-  //            }
+  complex.TimeZoneDefinition get TimeZoneDefinition {
+    _timeZoneDefinition ??= complex.TimeZoneDefinition.withTimeZone(
+      TimeZone ?? datetime.TimeZone.UTC,
+    );
+
+    return _timeZoneDefinition!;
+  }
 
   /// <summary>
   /// Gets or sets a value indicating whether client latency info is push to server.
@@ -784,6 +814,31 @@ abstract class ExchangeServiceBase {
   set ClientRequestId(String? value) {
     _clientRequestId = value;
   }
+
+  /// <summary>
+  /// Gets or sets the Id of the user that EWS should impersonate.
+  /// </summary>
+  /// <remarks>
+  /// Declared on ExchangeService in the C# API; kept here so the SOAP header
+  /// writer in ServiceRequestBase can read it.
+  /// </remarks>
+  misc.ImpersonatedUserId? ImpersonatedUserId;
+
+  /// <summary>
+  /// Gets or sets the Id of the user that EWS should open his/her mailbox with privileged logon type.
+  /// </summary>
+  misc.PrivilegedUserId? PrivilegedUserId;
+
+  /// <summary>
+  ///
+  /// </summary>
+  misc.ManagementRoles? ManagementRoles;
+
+  /// <summary>
+  /// Gets or sets the DateTime precision for DateTime values returned from Exchange Web Services.
+  /// </summary>
+  enumerations.DateTimePrecision DateTimePrecision =
+      enumerations.DateTimePrecision.Default;
 
   /// <summary>
   /// Gets or sets a flag to indicate whether the client requires the server side to return the  request id.

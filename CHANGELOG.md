@@ -1,3 +1,31 @@
+## Unreleased
+
+**New features** (ported from the EWS Managed API)
+
+* About 70 more `ExchangeService` operations: recurrence patterns,
+  availability and out-of-office settings, move/copy, delegates, inbox rules,
+  conversations, pull/push/streaming notifications, ID conversion, user
+  configurations, and more item operations.
+* Accept, decline and cancel meeting requests.
+* `Appointment.StartTimeZone` / `EndTimeZone` as `tz.Location`
+  (`package:timezone`), including time zone adjustment rules.
+
+**Fixes**
+
+* Streaming notifications work with servers that start every document in the
+  stream with an XML declaration or send empty keep-alive sections
+  (for example grommunio).
+* The XML reader tolerates whitespace between elements.
+
+**Maintenance**
+
+* Removed the remaining .NET-only C# sources (HTTP, DNS, credentials,
+  security, attributes). eDiscovery, apps, unified groups, people insights,
+  unified messaging and entity extraction are still to be ported.
+* Offline tests against a local fake EWS endpoint (`test/offline`), run in CI.
+* Integration tests read `EWS_URL` and `EWS_ACCEPT_ANY_CERT`, and
+  `tool/grommunio` starts a local EWS server to run them against.
+
 ## 3.0.0
 
 **Breaking changes**

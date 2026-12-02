@@ -1,0 +1,83 @@
+/*
+ * Exchange Web Services Managed API
+ *
+ * Copyright (c) Microsoft Corporation
+ * All rights reserved.
+ *
+ * MIT License
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this
+ * software and associated documentation files (the "Software"), to deal in the Software
+ * without restriction, including without limitation the rights to use, copy, modify, merge,
+ * publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+ * to whom the Software is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all copies or
+ * substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+ * PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+ * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+ * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ * DEALINGS IN THE SOFTWARE.
+ */
+
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneDefinition.dart';
+import 'package:ews/Core/EwsServiceXmlReader.dart';
+import 'package:ews/Core/Responses/ServiceResponse.dart';
+import 'package:ews/Core/XmlElementNames.dart';
+import 'package:ews/Enumerations/XmlNamespace.dart';
+
+/// <summary>
+/// Represents the response to a GetServerTimeZones request.
+/// </summary>
+class GetServerTimeZonesResponse extends ServiceResponse {
+  final List<TimeZoneDefinition> _timeZones = <TimeZoneDefinition>[];
+
+  /// <summary>
+  /// Initializes a new instance of the <see cref="GetServerTimeZonesResponse"/> class.
+  /// </summary>
+  GetServerTimeZonesResponse() : super();
+
+  /// <summary>
+  /// Reads response elements from XML.
+  /// </summary>
+  /// <param name="reader">The reader.</param>
+  @override
+  Future<void> ReadElementsFromXml(EwsServiceXmlReader reader) async {
+    await super.ReadElementsFromXml(reader);
+
+    await reader.ReadStartElementWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.TimeZoneDefinitions,
+    );
+
+    if (!reader.IsEmptyElement) {
+      do {
+        await reader.Read();
+
+        if (reader.IsStartElementWithNamespace(
+          XmlNamespace.Types,
+          XmlElementNames.TimeZoneDefinition,
+        )) {
+          TimeZoneDefinition timeZoneDefinition = TimeZoneDefinition();
+          await timeZoneDefinition.LoadFromXmlElementName(reader);
+
+          // The C# API converts each definition with ToTimeZoneInfo(), which
+          // has no Dart equivalent; the definitions are exposed as-is.
+          _timeZones.add(timeZoneDefinition);
+        }
+      } while (!reader.IsEndElementWithNamespace(
+        XmlNamespace.Messages,
+        XmlElementNames.TimeZoneDefinitions,
+      ));
+    }
+  }
+
+  /// <summary>
+  /// Gets the time zones returned by the associated GetServerTimeZones request.
+  /// </summary>
+  /// <value>The time zones.</value>
+  List<TimeZoneDefinition> get TimeZones => _timeZones;
+}

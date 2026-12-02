@@ -28,19 +28,21 @@ import 'package:ews/ComplexProperties/GroupMember.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ContactGroupSchema.dart';
+import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
+import 'package:ews/Interfaces/ICustomUpdateSerializer.dart';
+import 'package:ews/PropertyDefinitions/GroupMemberPropertyDefinition.dart';
+import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/misc/StringUtils.dart';
 
 /// <summary>
 /// Represents a collection of members of GroupMember type.
 /// </summary>
-class GroupMemberCollection
-    extends
-        ComplexPropertyCollection<GroupMember> //, ICustomUpdateSerializer
-        {
+class GroupMemberCollection extends ComplexPropertyCollection<GroupMember>
+    implements ICustomUpdateSerializer {
   /// <summary>
   /// If the collection is cleared, then store PDL members collection is updated with "SetItemField".
   /// If the collection is not cleared, then store PDL members collection is updated with "AppendToItemField".
@@ -257,41 +259,36 @@ class GroupMemberCollection
   /// <param name="ownerObject">The ews object.</param>
   /// <param name="propertyDefinition">Property definition.</param>
   /// <returns>True if property generated serialization.</returns>
-  //        bool ICustomUpdateSerializer.WriteSetUpdateToXml(
-  //            EwsServiceXmlWriter writer,
-  //            ServiceObject ownerObject,
-  //            PropertyDefinition propertyDefinition)
-  //        {
-  //            if (this.collectionIsCleared)
-  //            {
-  //                if (this.AddedItems.Count == 0)
-  //                {
-  //                    // Delete the whole members collection
-  //                    this.WriteDeleteMembersCollectionToXml(writer);
-  //                }
-  //                else
-  //                {
-  //                    // The collection is cleared, so Set
-  //                    this.WriteSetOrAppendMembersToXml(writer, this.AddedItems, true);
-  //                }
-  //            }
-  //            else
-  //            {
-  //                // The collection is not cleared, i.e. dl.Members.Clear() is not called.
-  //                // Append AddedItems.
-  //                this.WriteSetOrAppendMembersToXml(writer, this.AddedItems, false);
-  //
-  //                // Since member replacement is not supported by server
-  //                // Delete old ModifiedItems, then recreate new instead.
-  //                this.WriteDeleteMembersToXml(writer, this.ModifiedItems);
-  //                this.WriteSetOrAppendMembersToXml(writer, this.ModifiedItems, false);
-  //
-  //                // Delete RemovedItems.
-  //                this.WriteDeleteMembersToXml(writer, this.RemovedItems);
-  //            }
-  //
-  //            return true;
-  //        }
+  @override
+  bool WriteSetUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ownerObject,
+    PropertyDefinition propertyDefinition,
+  ) {
+    if (collectionIsCleared) {
+      if (AddedItems.isEmpty) {
+        // Delete the whole members collection
+        WriteDeleteMembersCollectionToXml(writer);
+      } else {
+        // The collection is cleared, so Set
+        WriteSetOrAppendMembersToXml(writer, AddedItems, true);
+      }
+    } else {
+      // The collection is not cleared, i.e. dl.Members.Clear() is not called.
+      // Append AddedItems.
+      WriteSetOrAppendMembersToXml(writer, AddedItems, false);
+
+      // Since member replacement is not supported by server
+      // Delete old ModifiedItems, then recreate new instead.
+      WriteDeleteMembersToXml(writer, ModifiedItems);
+      WriteSetOrAppendMembersToXml(writer, ModifiedItems, false);
+
+      // Delete RemovedItems.
+      WriteDeleteMembersToXml(writer, RemovedItems);
+    }
+
+    return true;
+  }
 
   /// <summary>
   /// Writes the deletion update to XML.
@@ -299,10 +296,13 @@ class GroupMemberCollection
   /// <param name="writer">The writer.</param>
   /// <param name="ewsObject">The ews object.</param>
   /// <returns>True if property generated serialization.</returns>
-  //        bool ICustomUpdateSerializer.WriteDeleteUpdateToXml(EwsServiceXmlWriter writer, ServiceObject ewsObject)
-  //        {
-  //            return false;
-  //        }
+  @override
+  bool WriteDeleteUpdateToXml(
+    EwsServiceXmlWriter writer,
+    ServiceObject? ewsObject,
+  ) {
+    return false;
+  }
 
   /// <summary>
   /// Creates a GroupMember object from an XML element name.
@@ -352,23 +352,28 @@ class GroupMemberCollection
   /// </summary>
   /// <param name="writer">Xml writer.</param>
   /// <param name="members">Members to delete.</param>
-  //        /* private */ void WriteDeleteMembersToXml(EwsServiceXmlWriter writer, List<GroupMember> members)
-  //        {
-  //            if (members.length != 0)
-  //            {
-  //                GroupMemberPropertyDefinition memberPropDef = new GroupMemberPropertyDefinition();
-  //
-  //                for (GroupMember member in members)
-  //                {
-  //                    writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.DeleteItemField);
-  //
-  //                    memberPropDef.Key = member.Key;
-  //                    memberPropDef.WriteToXml(writer);
-  //
-  //                    writer.WriteEndElement();   // DeleteItemField
-  //                }
-  //            }
-  //        }
+  /* private */
+  void WriteDeleteMembersToXml(
+    EwsServiceXmlWriter writer,
+    List<GroupMember?> members,
+  ) {
+    if (members.isNotEmpty) {
+      GroupMemberPropertyDefinition memberPropDef =
+          GroupMemberPropertyDefinition();
+
+      for (GroupMember? member in members) {
+        writer.WriteStartElement(
+          XmlNamespace.Types,
+          XmlElementNames.DeleteItemField,
+        );
+
+        memberPropDef.Key = member!.Key;
+        memberPropDef.WriteToXml(writer);
+
+        writer.WriteEndElement(); // DeleteItemField
+      }
+    }
+  }
 
   /// <summary>
   /// Generate XML to Set or Append members.

@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeServiceBase.dart';
 import 'package:ews/Core/Responses/IGetObjectInstanceDelegate.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
@@ -96,11 +97,14 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// and scoped to service's time zone.
   /// </summary>
   /// <returns>The element's value as a DateTime object.</returns>
-  // DateTime ReadElementValueAsUnbiasedDateTimeScopedToServiceTimeZone()
-  //        {
-  //            String elementValue = this.ReadElementValue<String>();
-  //            return EwsUtilities.ParseAsUnbiasedDatetimescopedToServicetimeZone(elementValue, this.Service);
-  //        }
+  Future<DateTime>
+  ReadElementValueAsUnbiasedDateTimeScopedToServiceTimeZone() async {
+    String elementValue = (await ReadElementValue<String>()) ?? "";
+    return EwsUtilities.ParseAsUnbiasedDatetimescopedToServicetimeZone(
+      elementValue,
+      Service,
+    );
+  }
 
   /// <summary>
   /// Reads the element value as date time.
@@ -108,10 +112,14 @@ class EwsServiceXmlReader extends EwsXmlReader {
   /// <param name="xmlNamespace">The XML namespace.</param>
   /// <param name="localName">Name of the local.</param>
   /// <returns>Element value.</returns>
-  // DateTime ReadElementValueAsDateTime(XmlNamespace xmlNamespace, String localName)
-  //        {
-  //            return this.ConvertStringToDateTime(this.ReadElementValueWithNamespace(xmlNamespace, localName));
-  //        }
+  Future<DateTime?> ReadElementValueAsDateTimeWithNamespace(
+    XmlNamespace xmlNamespace,
+    String localName,
+  ) async {
+    return _ConvertStringToDateTime(
+      await ReadElementValueWithNamespace<String>(xmlNamespace, localName),
+    );
+  }
 
   /// <summary>
   /// Reads the service objects collection from XML.

@@ -32,7 +32,10 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeServiceBase.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
+import 'package:ews/Exceptions/PropertyException.dart';
+import 'package:ews/Exceptions/TimeZoneConversionException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
+import 'package:timezone/timezone.dart';
 
 /// <summary>
 /// Represents DateTime property definition.
@@ -114,25 +117,18 @@ class DateTimePropertyDefinition extends PropertyDefinition {
     PropertyBag propertyBag,
     bool isUpdateOperation,
   ) {
-    // todo : unsafe ScopeToTimeZone
-    print("!!! using unsafe ScopeToTimeZone");
-    return dateTime;
-    //            try
-    //            {
-    //                DateTime convertedDateTime = EwsUtilities.ConvertTime(
-    //                    dateTime,
-    //                    service.TimeZone,
-    //                    TimeZoneInfo.Utc);
-    //
-    //                return new DateTime(convertedDateTime.Ticks, DateTimeKind.Utc);
-    //            }
-    //            catch (TimeZoneConversionException e)
-    //            {
-    //                throw new PropertyException(
-    //                    string.Format(Strings.InvalidDateTime, dateTime),
-    //                    this.Name,
-    //                    e);
-    //            }
+    try {
+      // Plain local DateTimes are C#'s Unspecified kind: they are scoped to the
+      // service's time zone (the platform's local time zone when none is set).
+      return service.ConvertDateTimeToUniversalDateTime(dateTime);
+    } on TimeZoneConversionException catch (e, stacktrace) {
+      throw PropertyException(
+        "InvalidDateTime($dateTime)",
+        Name,
+        e,
+        stacktrace,
+      );
+    }
   }
 
   /// <summary>
@@ -182,27 +178,23 @@ class DateTimePropertyDefinition extends PropertyDefinition {
     bool isUpdateOperation,
     Object value,
   ) {
-    // TODO : fix GetConvertedDateTime
-    print(".. used incorect GetConvertedDateTime");
     DateTime dateTime = value as core.DateTime;
+    DateTime convertedDateTime;
 
-    return dateTime;
-    //            DateTime convertedDateTime;
-    //
-    //            // If the date/time is unspecified, we may need to scope it to time zone.
-    //            if (dateTime.Kind == DateTimeKind.Unspecified)
-    //            {
-    //                convertedDateTime = this.ScopeToTimeZone(
-    //                    service,
-    //                    (DateTime)value,
-    //                    propertyBag,
-    //                    isUpdateOperation);
-    //            }
-    //            else
-    //            {
-    //                convertedDateTime = dateTime;
-    //            }
-    //            return convertedDateTime;
+    // If the date/time is unspecified, we may need to scope it to time zone.
+    // In Dart, Unspecified is a plain (non-UTC) DateTime; a TZDateTime carries its
+    // own time zone (Local kind) and a UTC DateTime is Utc.
+    if (!dateTime.isUtc && dateTime is! TZDateTime) {
+      convertedDateTime = ScopeToTimeZone(
+        service!,
+        dateTime,
+        propertyBag,
+        isUpdateOperation,
+      );
+    } else {
+      convertedDateTime = dateTime;
+    }
+    return convertedDateTime;
   }
 
   /// <summary>

@@ -52,8 +52,8 @@ class StreamingSubscription extends SubscriptionBase {
   /// <summary>
   /// Unsubscribes from the streaming subscription.
   /// </summary>
-  void Unsubscribe() {
-    Service.Unsubscribe(Id);
+  Future<void> Unsubscribe() async {
+    await Service.Unsubscribe(Id);
   }
 
   /// <summary>

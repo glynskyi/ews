@@ -7,7 +7,6 @@ import 'package:ews/Xml/XmlReader.dart';
 
 //    import 'package:ews/Core/EwsServiceXmlReader.dart';
 //import 'package:ews/Core/ExchangeService.dart';
-//import 'package:ews/Exceptions/NotImplementedException.dart';
 //import 'package:ews/Xml/XmlReader.dart';
 //
 ///// <summary>
@@ -59,40 +58,8 @@ class EwsServiceMultiResponseXmlReader extends EwsServiceXmlReader {
     return EwsServiceMultiResponseXmlReader(xmlReader, service);
   }
 
-  //
-  //        /// <summary>
-  //        /// Creates the XML reader.
-  //        /// </summary>
-  //        /// <param name="stream">The stream.</param>
-  //        /// <returns>An XML reader to use.</returns>
-  //        /* private */ static XmlReader CreateXmlReader(Stream stream)
-  //        {
-  //            // The ProhibitDtd property is used to indicate whether XmlReader should process DTDs or not. By default,
-  //            // it will do so. EWS doesn't use DTD references so we want to turn this off. Also, the XmlResolver property is
-  //            // set to an instance of XmlUrlResolver by default. We don't want XmlTextReader to try to resolve this DTD reference
-  //            // so we disable the XmlResolver as well.
-  ////            XmlReaderSettings settings = new XmlReaderSettings()
-  ////            {
-  ////                ConformanceLevel = ConformanceLevel.Auto,
-  ////                ProhibitDtd = true,
-  ////                IgnoreComments = true,
-  ////                IgnoreProcessingInstructions = true,
-  ////                IgnoreWhitespace = true,
-  ////                XmlResolver = null
-  ////            };
-  ////
-  ////            return XmlReader.Create(stream, settings);
-  //            throw NotImplementedException("CreateXmlReader");
-  //        }
-  //
-  //        /// <summary>
-  //        /// Initializes the XML reader.
-  //        /// </summary>
-  //        /// <param name="stream">The stream.</param>
-  //        /// <returns>An XML reader to use.</returns>
-  //        @override
-  //        XmlReader InitializeXmlReader(Stream stream)
-  //        {
-  //            return CreateXmlReader(stream);
-  //        }
+  // C# CreateXmlReader/InitializeXmlReader build an XmlReader with
+  // ConformanceLevel.Auto (several SOAP envelopes on one stream) and the same
+  // ignore-comments/whitespace settings; XmlReader.Create already reads
+  // multiple top-level elements and normalizes the events that way.
 }

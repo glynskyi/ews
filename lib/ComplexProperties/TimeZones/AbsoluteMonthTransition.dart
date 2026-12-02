@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
@@ -41,18 +42,22 @@ abstract class AbsoluteMonthTransition extends TimeZoneTransition {
   /* private */
   int? month;
 
-  //        /// <summary>
-  //        /// Initializes this transition based on the specified transition time.
-  //        /// </summary>
-  //        /// <param name="transitionTime">The transition time to initialize from.</param>
-  //@override
-  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-  //        {
-  //            super.InitializeFromTransitionTime(transitionTime);
-  //
-  //            this.timeOffset = transitionTime.TimeOfDay.TimeOfDay;
-  //            this.month = transitionTime.Month;
-  //        }
+  /// <summary>
+  /// Initializes this transition based on the specified transition time.
+  /// </summary>
+  /// <param name="transitionTime">The transition time to initialize from.</param>
+  @override
+  void InitializeFromTransitionTime(TimeZoneTransitionTime transitionTime) {
+    super.InitializeFromTransitionTime(transitionTime);
+
+    timeOffset = TimeSpan(transitionTime.TimeOfDay.inMilliseconds);
+    month = transitionTime.Month;
+  }
+
+  /// <summary>
+  /// Gets the time of day of this transition as a Duration.
+  /// </summary>
+  Duration get TimeOfDay => Duration(milliseconds: timeOffset!.time);
 
   /// <summary>
   /// Tries to read element from XML.

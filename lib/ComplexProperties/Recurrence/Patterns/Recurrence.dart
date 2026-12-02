@@ -90,7 +90,7 @@ class Recurrence extends ComplexProperty {
 
     if (!HasEnd) {
       range = NoEndRecurrenceRange.withStartDate(StartDate);
-    } else if (NumberOfOccurrences != 0) {
+    } else if (_numberOfOccurrences != null) {
       range = NumberedRecurrenceRange.withStartDate(
         StartDate,
         NumberOfOccurrences,

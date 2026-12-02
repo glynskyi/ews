@@ -26,16 +26,20 @@
 import 'dart:typed_data';
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
+import 'package:ews/ComplexProperties/ApprovalRequestData.dart' as complex;
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/FolderId.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
+import 'package:ews/ComplexProperties/VotingInformation.dart' as complex;
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/ServiceObjects/Items/Item.dart';
 import 'package:ews/Core/ServiceObjects/ResponseObjects/ResponseMessage.dart';
+import 'package:ews/Core/ServiceObjects/ResponseObjects/SuppressReadReceipt.dart'
+    as response_objects;
 import 'package:ews/Core/ServiceObjects/Schemas/EmailMessageSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
@@ -189,12 +193,12 @@ class EmailMessage extends Item {
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="replyAll">Indicates whether the reply should be sent to all of the original recipients of the message.</param>
-  void Reply(MessageBody bodyPrefix, bool replyAll) {
+  Future<void> Reply(MessageBody bodyPrefix, bool replyAll) async {
     ResponseMessage responseMessage = CreateReply(replyAll);
 
     responseMessage.BodyPrefix = bodyPrefix;
 
-    responseMessage.SendAndSaveCopy();
+    await responseMessage.SendAndSaveCopy();
   }
 
   /// <summary>
@@ -202,25 +206,21 @@ class EmailMessage extends Item {
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="toRecipients">The recipients to forward the message to.</param>
-  // void Forward(MessageBody bodyPrefix, List<EmailAddress> toRecipients)
-  //        {
-  //            this.Forward(bodyPrefix, (Iterable<EmailAddress>)toRecipients);
-  //        }
+  /// <remarks>
+  /// Covers both C# overloads (params EmailAddress[] and IEnumerable&lt;EmailAddress&gt;):
+  /// a Dart List is an Iterable.
+  /// </remarks>
+  Future<void> Forward(
+    MessageBody bodyPrefix,
+    Iterable<EmailAddress> toRecipients,
+  ) async {
+    ResponseMessage responseMessage = CreateForward();
 
-  /// <summary>
-  /// Forwards the message. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
-  /// <param name="toRecipients">The recipients to forward the message to.</param>
-  // void Forward(MessageBody bodyPrefix, Iterable<EmailAddress> toRecipients)
-  //        {
-  //            ResponseMessage responseMessage = this.CreateForward();
-  //
-  //            responseMessage.BodyPrefix = bodyPrefix;
-  //            responseMessage.ToRecipients.AddRange(toRecipients);
-  //
-  //            responseMessage.SendAndSaveCopy();
-  //        }
+    responseMessage.BodyPrefix = bodyPrefix;
+    responseMessage.ToRecipients.AddRange(toRecipients);
+
+    await responseMessage.SendAndSaveCopy();
+  }
 
   /// <summary>
   /// Sends this e-mail message. Calling this method results in at least one call to EWS.
@@ -235,10 +235,13 @@ class EmailMessage extends Item {
   /// results in a call to EWS.
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to save the copy.</param>
-  void SendAndSaveCopyWithFolderId(FolderId destinationFolderId) {
+  Future<void> SendAndSaveCopyWithFolderId(FolderId destinationFolderId) async {
     EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
 
-    _InternalSend(destinationFolderId, MessageDisposition.SendAndSaveCopy);
+    await _InternalSend(
+      destinationFolderId,
+      MessageDisposition.SendAndSaveCopy,
+    );
   }
 
   /// <summary>
@@ -247,10 +250,10 @@ class EmailMessage extends Item {
   /// results in a call to EWS.
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to save the copy.</param>
-  void SendAndSaveCopyWithWellKnownFolder(
+  Future<void> SendAndSaveCopyWithWellKnownFolder(
     WellKnownFolderName destinationFolderName,
-  ) {
-    _InternalSend(
+  ) async {
+    await _InternalSend(
       FolderId.fromWellKnownFolder(destinationFolderName),
       MessageDisposition.SendAndSaveCopy,
     );
@@ -271,12 +274,11 @@ class EmailMessage extends Item {
   /// <summary>
   /// Suppresses the read receipt on the message. Calling this method results in a call to EWS.
   /// </summary>
-  // void SuppressReadReceipt()
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //
-  //            new SuppressReadReceipt(this).InternalCreate(null, null);
-  //        }
+  Future<void> SuppressReadReceipt() async {
+    ThrowIfThisIsNew();
+
+    await response_objects.SuppressReadReceipt(this).InternalCreate(null, null);
+  }
 
   /// <summary>
   /// Gets the list of To recipients for the e-mail message.
@@ -293,7 +295,8 @@ class EmailMessage extends Item {
   /// <summary>
   /// Gets the Likers associated with the message.
   /// </summary>
-  // EmailAddressCollection get Likers =>this.PropertyBag[EmailMessageSchema.Likers];
+  EmailAddressCollection? get Likers =>
+      PropertyBag[EmailMessageSchema.Likers] as EmailAddressCollection?;
 
   /// <summary>
   /// Gets the list of Cc recipients for the e-mail message.
@@ -405,20 +408,26 @@ class EmailMessage extends Item {
   /// <summary>
   /// Gets the ReceivedBy property of the e-mail message.
   /// </summary>
-  // EmailAddress get ReceivedBy => this.PropertyBag[EmailMessageSchema.ReceivedBy];
+  EmailAddress? get ReceivedBy =>
+      PropertyBag[EmailMessageSchema.ReceivedBy] as EmailAddress?;
 
   /// <summary>
   /// Gets the ReceivedRepresenting property of the e-mail message.
   /// </summary>
-  //        EmailAddress get ReceivedRepresenting => this.PropertyBag[EmailMessageSchema.ReceivedRepresenting];
+  EmailAddress? get ReceivedRepresenting =>
+      PropertyBag[EmailMessageSchema.ReceivedRepresenting] as EmailAddress?;
 
   /// <summary>
   /// Gets the ApprovalRequestData property of the e-mail message.
   /// </summary>
-  // complex.ApprovalRequestData get ApprovalRequestData => this.PropertyBag[EmailMessageSchema.ApprovalRequestData];
+  complex.ApprovalRequestData? get ApprovalRequestData =>
+      PropertyBag[EmailMessageSchema.ApprovalRequestData]
+          as complex.ApprovalRequestData?;
 
   /// <summary>
   /// Gets the VotingInformation property of the e-mail message.
   /// </summary>
-  // VotingInformation get VotingInformation => this.PropertyBag[EmailMessageSchema.VotingInformation];
+  complex.VotingInformation? get VotingInformation =>
+      PropertyBag[EmailMessageSchema.VotingInformation]
+          as complex.VotingInformation?;
 }

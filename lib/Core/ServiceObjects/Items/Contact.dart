@@ -26,6 +26,7 @@
 import 'dart:typed_data';
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
+import 'package:ews/ComplexProperties/ByteArrayArray.dart';
 import 'package:ews/ComplexProperties/CompleteName.dart' as complex;
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
@@ -48,6 +49,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ContactSource.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/FileAsMapping.dart' as enumerations;
+import 'package:ews/Enumerations/PhysicalAddressIndex.dart' as enumerations;
 import 'package:ews/Exceptions/PropertyException.dart';
 import 'package:ews/misc/OutParam.dart';
 
@@ -431,8 +433,12 @@ class Contact extends Item {
   /// Gets or sets the index of the contact's postal address. When set, PostalAddressIndex refers to
   /// an entry in the PhysicalAddresses indexed list.
   /// </summary>
-  //        PhysicalAddressIndex? get PostalAddressIndex => this.PropertyBag[ContactSchema.PostalAddressIndex];
-  //        set PostalAddressIndex(PhysicalAddressIndex? value) => this.PropertyBag[ContactSchema.PostalAddressIndex] = value;
+  enumerations.PhysicalAddressIndex? get PostalAddressIndex =>
+      PropertyBag[ContactSchema.PostalAddressIndex]
+          as enumerations.PhysicalAddressIndex?;
+
+  set PostalAddressIndex(enumerations.PhysicalAddressIndex? value) =>
+      PropertyBag[ContactSchema.PostalAddressIndex] = value;
 
   /// <summary>
   /// Gets or sets the contact's profession.
@@ -508,24 +514,16 @@ class Contact extends Item {
   /// <summary>
   /// Gets the User SMIME certificate from the directory
   /// </summary>
-  // Uint8List[] UserSMIMECertificate
-  //        {
-  //            get
-  //            {
-  //                ByteArrayArray array = (ByteArrayArray)this.PropertyBag[ContactSchema.UserSMIMECertificate];
-  //                return array.Content;
-  //            }
-  //        }
+  List<Uint8List>? get UserSMIMECertificate =>
+      (PropertyBag[ContactSchema.UserSMIMECertificate] as ByteArrayArray?)
+          ?.Content;
 
   /// <summary>
   /// Gets the MSExchange certificate from the directory
   /// </summary>
-  // Uint8List[] get MSExchangeCertificate
-  //
-  //            {
-  //                ByteArrayArray array = (ByteArrayArray)this.PropertyBag[ContactSchema.MSExchangeCertificate];
-  //                return array.Content;
-  //            }
+  List<Uint8List>? get MSExchangeCertificate =>
+      (PropertyBag[ContactSchema.MSExchangeCertificate] as ByteArrayArray?)
+          ?.Content;
 
   /// <summary>
   /// Gets the DirectoryID as Guid or DN string

@@ -110,12 +110,12 @@ class MeetingResponse extends MeetingMessage {
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-  // DateTime get Start => this.PropertyBag[MeetingResponseSchema.Start];
+  DateTime? get Start => PropertyBag[MeetingResponseSchema.Start] as DateTime?;
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-  // DateTime get End => this.PropertyBag[MeetingResponseSchema.End];
+  DateTime? get End => PropertyBag[MeetingResponseSchema.End] as DateTime?;
 
   /// <summary>
   /// Gets the location of this appointment.
@@ -132,12 +132,14 @@ class MeetingResponse extends MeetingMessage {
   /// <summary>
   /// Gets the proposed start time of the appointment.
   /// </summary>
-  // DateTime get ProposedStart =>this.PropertyBag[MeetingResponseSchema.ProposedStart];
+  DateTime? get ProposedStart =>
+      PropertyBag[MeetingResponseSchema.ProposedStart] as DateTime?;
 
   /// <summary>
   /// Gets the proposed end time of the appointment.
   /// </summary>
-  // DateTime get ProposedEnd => this.PropertyBag[MeetingResponseSchema.ProposedEnd];
+  DateTime? get ProposedEnd =>
+      PropertyBag[MeetingResponseSchema.ProposedEnd] as DateTime?;
 
   /// <summary>
   /// Gets the Enhanced location object.

@@ -46,9 +46,8 @@ class CalendarResponseObjectSchema extends ServiceObjectSchema {
     RegisterProperty(ItemSchema.Sensitivity);
     RegisterProperty(ItemSchema.Body);
     RegisterProperty(ItemSchema.Attachments);
-    // TODO restore registrations
-    //            this.RegisterProperty(ItemSchema.InternetMessageHeaders);
-    //            this.RegisterProperty(EmailMessageSchema.Sender);
+    RegisterProperty(ItemSchema.InternetMessageHeaders);
+    RegisterProperty(EmailMessageSchema.Sender);
     RegisterProperty(EmailMessageSchema.ToRecipients);
     RegisterProperty(EmailMessageSchema.CcRecipients);
     RegisterProperty(EmailMessageSchema.BccRecipients);

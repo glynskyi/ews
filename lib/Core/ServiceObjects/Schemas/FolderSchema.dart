@@ -23,7 +23,10 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/ComplexProperties/ArchiveTag.dart' as complex;
 import 'package:ews/ComplexProperties/FolderId.dart';
+import 'package:ews/ComplexProperties/ManagedFolderInformation.dart' as complex;
+import 'package:ews/ComplexProperties/PolicyTag.dart' as complex;
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
@@ -153,13 +156,18 @@ class FolderSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the ManagedFolderInformation property.
   /// </summary>
-  // static PropertyDefinition ManagedFolderInformation =
-  //            new ComplexPropertyDefinition<ManagedFolderInformation>(
-  //                XmlElementNames.ManagedFolderInformation,
-  //                FolderSchemaFieldUris.ManagedFolderInformation,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2007_SP1,
-  //                () { return new ManagedFolderInformation(); });
+  static PropertyDefinition ManagedFolderInformation =
+      ComplexPropertyDefinition<
+        complex.ManagedFolderInformation
+      >.withUriAndFlags(
+        XmlElementNames.ManagedFolderInformation,
+        FolderSchemaFieldUris.ManagedFolderInformation,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return complex.ManagedFolderInformation();
+        },
+      );
 
   /// <summary>
   /// Defines the EffectiveRights property.
@@ -200,24 +208,40 @@ class FolderSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the PolicyTag property.
   /// </summary>
-  // static PropertyDefinition PolicyTag =
-  //            new ComplexPropertyDefinition<PolicyTag>(
-  //                XmlElementNames.PolicyTag,
-  //                FolderSchemaFieldUris.PolicyTag,
-  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new PolicyTag(); });
+  static PropertyDefinition PolicyTag =
+      ComplexPropertyDefinition<complex.PolicyTag>.withUriAndFlags(
+        XmlElementNames.PolicyTag,
+        FolderSchemaFieldUris.PolicyTag,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.PolicyTag();
+        },
+      );
 
   /// <summary>
   /// Defines the ArchiveTag property.
   /// </summary>
-  // static PropertyDefinition ArchiveTag =
-  //            new ComplexPropertyDefinition<ArchiveTag>(
-  //                XmlElementNames.ArchiveTag,
-  //                FolderSchemaFieldUris.ArchiveTag,
-  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new ArchiveTag(); });
+  static PropertyDefinition ArchiveTag =
+      ComplexPropertyDefinition<complex.ArchiveTag>.withUriAndFlags(
+        XmlElementNames.ArchiveTag,
+        FolderSchemaFieldUris.ArchiveTag,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.ArchiveTag();
+        },
+      );
 
   // This must be declared after the property definitions
   static FolderSchema Instance = FolderSchema();
@@ -240,12 +264,12 @@ class FolderSchema extends ServiceObjectSchema {
     RegisterProperty(ChildFolderCount);
     RegisterProperty(ServiceObjectSchema.ExtendedProperties);
     // todo("fix property registering")
-    //            this.RegisterProperty(ManagedFolderInformation);
+    RegisterProperty(ManagedFolderInformation);
     RegisterProperty(EffectiveRights);
     RegisterProperty(Permissions);
     RegisterProperty(UnreadCount);
     RegisterProperty(WellKnownFolderName);
-    //            this.RegisterProperty(PolicyTag);
-    //            this.RegisterProperty(ArchiveTag);
+    RegisterProperty(PolicyTag);
+    RegisterProperty(ArchiveTag);
   }
 }

@@ -97,7 +97,10 @@ class EndDateRecurrenceRange extends RecurrenceRange {
     } else {
       switch (reader.LocalName) {
         case XmlElementNames.EndDate:
-          endDate = await reader.ReadElementValueAsDateTime();
+          // C# uses ReadElementValueAsDateTime(), but the value is an
+          // xs:date (e.g. "2027-12-31-05:00") that DateTime.parse rejects, and
+          // Recurrence.EndDate is a date-only TZDateTime like StartDate.
+          endDate = await reader.ReadElementValueAsUnspecifiedDate();
           return true;
         default:
           return false;

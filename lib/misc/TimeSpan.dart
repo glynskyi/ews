@@ -126,20 +126,14 @@ class TimeSpan
     return false;
   }
 
-  /**
-   * Returns a hash code value for the object. This method is supported for
-   * the benefit of hashtables such as those provided by
-   * <code>java.util.Hashtable</code>. The method uses the same algorithm as
-   * found in the int class.
-   *
-   * @return a hash code value for this object.
-   * @see Object#equals(Object)
-   * @see java.util.Hashtable
-   */
-  // todo : restore hashCode
-  //  int hashCode() {
-  //    return Long.valueOf(this.time).hashCode();
-  //  }
+  /// Value equality, like the C# TimeSpan struct: two TimeSpans are equal
+  /// when they have the same number of milliseconds.
+  @override
+  bool operator ==(Object other) => other is TimeSpan && other.time == time;
+
+  /// Returns a hash code value for the object, consistent with [==].
+  @override
+  int get hashCode => time.hashCode;
 
   /// Returns a string representation of the object in the format.
   /// "[-]d.hh:mm:ss.ff" where "-" is an optional sign for negative TimeSpan

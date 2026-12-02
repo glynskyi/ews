@@ -114,7 +114,7 @@ abstract class ServiceId extends ComplexProperty {
   /// </summary>
   String? get ChangeKey => _changeKey;
 
-  set ChangeKey(String? value) => _changeKey;
+  set ChangeKey(String? value) => _changeKey = value;
 
   /// <summary>
   /// Determines whether two ServiceId instances are equal (including ChangeKeys)

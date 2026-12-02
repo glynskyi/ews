@@ -27,14 +27,22 @@ import 'dart:core';
 import 'dart:typed_data';
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
+import 'package:ews/ComplexProperties/ArchiveTag.dart' as complex;
 import 'package:ews/ComplexProperties/AttachmentCollection.dart';
+import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/ExtendedPropertyCollection.dart';
-import 'package:ews/ComplexProperties/Flag.dart';
+import 'package:ews/ComplexProperties/Flag.dart' as complex;
 import 'package:ews/ComplexProperties/FolderId.dart';
+import 'package:ews/Core/EwsUtilities.dart';
+import 'package:ews/ComplexProperties/InternetMessageHeaderCollection.dart';
 import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
+import 'package:ews/ComplexProperties/ConversationId.dart' as complex;
 import 'package:ews/ComplexProperties/MimeContent.dart' as complex;
+import 'package:ews/ComplexProperties/MimeContentUTF8.dart' as complex;
+import 'package:ews/ComplexProperties/NormalizedBody.dart' as complex;
+import 'package:ews/ComplexProperties/PolicyTag.dart' as complex;
 import 'package:ews/ComplexProperties/StringList.dart';
 import 'package:ews/ComplexProperties/TextBody.dart' as complex;
 import 'package:ews/ComplexProperties/UniqueBody.dart' as complex;
@@ -50,8 +58,10 @@ import 'package:ews/Enumerations/ConflictResolutionMode.dart';
 import 'package:ews/Enumerations/DeleteMode.dart';
 import 'package:ews/Enumerations/EffectiveRights.dart' as enumerations;
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/Enumerations/IconIndex.dart' as enumerations;
 import 'package:ews/Enumerations/Importance.dart' as complex;
 import 'package:ews/Enumerations/MessageDisposition.dart';
+import 'package:ews/Enumerations/ResponseActions.dart';
 import 'package:ews/Enumerations/SendCancellationsMode.dart';
 import 'package:ews/Enumerations/SendInvitationsMode.dart';
 import 'package:ews/Enumerations/SendInvitationsOrCancellationsMode.dart';
@@ -392,15 +402,14 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder in which to create a copy of this item.</param>
   /// <returns>The copy of this item.</returns>
-  // Item Copy(FolderId destinationFolderId)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //            this.ThrowIfThisIsAttachment();
-  //
-  //            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
-  //
-  //            return this.Service.CopyItem(this.Id, destinationFolderId);
-  //        }
+  Future<Item?> Copy(FolderId destinationFolderId) {
+    ThrowIfThisIsNew();
+    ThrowIfThisIsAttachment();
+
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+
+    return Service.CopyItem(Id, destinationFolderId);
+  }
 
   /// <summary>
   /// Creates a copy of this item in the specified folder. Calling this method results in a call to EWS.
@@ -411,10 +420,11 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder in which to create a copy of this item.</param>
   /// <returns>The copy of this item.</returns>
-  // Item Copy(WellKnownFolderName destinationFolderName)
-  //        {
-  //            return this.Copy(new FolderId(destinationFolderName));
-  //        }
+  Future<Item?> CopyWithWellKnownFolderName(
+    WellKnownFolderName destinationFolderName,
+  ) {
+    return Copy(FolderId.fromWellKnownFolder(destinationFolderName));
+  }
 
   /// <summary>
   /// Moves this item to a the specified folder. Calling this method results in a call to EWS.
@@ -425,11 +435,14 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderId">The Id of the folder to which to move this item.</param>
   /// <returns>The moved copy of this item.</returns>
-  // Item Move(FolderId destinationFolderId)
-  //        {
-  //            this.ThrowIfThisIsNew();
-  //            this.ThrowIfThisIsAttachment();
-  //
+  Future<Item?> Move(FolderId destinationFolderId) {
+    ThrowIfThisIsNew();
+    ThrowIfThisIsAttachment();
+
+    EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
+
+    return Service.MoveItem(Id, destinationFolderId);
+  }
   ////            EwsUtilities.ValidateParam(destinationFolderId, "destinationFolderId");
   //
   //            return this.Service.MoveItem(this.Id, destinationFolderId);
@@ -444,10 +457,11 @@ class Item extends ServiceObject {
   /// </summary>
   /// <param name="destinationFolderName">The name of the folder to which to move this item.</param>
   /// <returns>The moved copy of this item.</returns>
-  // Item Move(WellKnownFolderName destinationFolderName)
-  //        {
-  //            return this.Move(new FolderId(destinationFolderName));
-  //        }
+  Future<Item?> MoveWithWellKnownFolderName(
+    WellKnownFolderName destinationFolderName,
+  ) {
+    return Move(FolderId.fromWellKnownFolder(destinationFolderName));
+  }
 
   /// <summary>
   /// Sets the extended property.
@@ -494,8 +508,8 @@ class Item extends ServiceObject {
 
     // Flag parameter is only valid for Exchange2013 or higher
     //
-    OutParam<Flag> flagOutParam = OutParam<Flag>();
-    if (TryGetPropertyGeneric<Flag>(ItemSchema.Flag, flagOutParam) &&
+    OutParam<complex.Flag> flagOutParam = OutParam<complex.Flag>();
+    if (TryGetPropertyGeneric<complex.Flag>(ItemSchema.Flag, flagOutParam) &&
         flagOutParam.param != null) {
       if (Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
@@ -577,11 +591,12 @@ class Item extends ServiceObject {
   /// <summary>
   /// Get or sets the MimeContentUTF8 of this item.
   /// </summary>
-  // MimeContentUTF8 MimeContentUTF8
-  //        {
-  //            get { return (MimeContentUTF8)this.PropertyBag[ItemSchema.MimeContentUTF8]; }
-  //            set { this.PropertyBag[ItemSchema.MimeContentUTF8] = value; }
-  //        }
+  complex.MimeContentUTF8? get MimeContentUTF8 =>
+      PropertyBag[ItemSchema.MimeContentUTF8] as complex.MimeContentUTF8?;
+
+  set MimeContentUTF8(complex.MimeContentUTF8? value) {
+    PropertyBag[ItemSchema.MimeContentUTF8] = value;
+  }
 
   /// <summary>
   /// Gets the Id of the parent folder of this item.
@@ -621,16 +636,15 @@ class Item extends ServiceObject {
   /// </summary>
   StringList get Categories => PropertyBag[ItemSchema.Categories] as StringList;
 
-  set Categories(StringList? value) => PropertyBag[ItemSchema.Culture] = value;
+  set Categories(StringList? value) =>
+      PropertyBag[ItemSchema.Categories] = value;
 
   /// <summary>
   /// Gets or sets the culture associated with this item.
   /// </summary>
-  // String Culture
-  //        {
-  //            get { return (string)this.PropertyBag[ItemSchema.Culture]; }
-  //            set {  }
-  //        }
+  String? get Culture => PropertyBag[ItemSchema.Culture] as String?;
+
+  set Culture(String? value) => PropertyBag[ItemSchema.Culture] = value;
 
   /// <summary>
   /// Gets or sets the importance of this item.
@@ -645,11 +659,9 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets or sets the In-Reply-To reference of this item.
   /// </summary>
-  // String InReplyTo
-  //        {
-  //            get { return (string)this.PropertyBag[ItemSchema.InReplyTo]; }
-  //            set { this.PropertyBag[ItemSchema.InReplyTo] = value; }
-  //        }
+  String? get InReplyTo => PropertyBag[ItemSchema.InReplyTo] as String?;
+
+  set InReplyTo(String? value) => PropertyBag[ItemSchema.InReplyTo] = value;
 
   /// <summary>
   /// Gets a value indicating whether the message has been submitted to be sent.
@@ -684,7 +696,9 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets a list of Internet headers for this item.
   /// </summary>
-  // InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
+  InternetMessageHeaderCollection? get InternetMessageHeaders =>
+      PropertyBag[ItemSchema.InternetMessageHeaders]
+          as InternetMessageHeaderCollection?;
 
   /// <summary>
   /// Gets the date and time this item was sent.
@@ -701,7 +715,11 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets a value indicating which response actions are allowed on this item. Examples of response actions are Reply and Forward.
   /// </summary>
-  // ResponseActions get AllowedResponseActions => this.PropertyBag[ItemSchema.AllowedResponseActions];
+  /// <remarks>
+  /// ResponseActions is a [Flags] enum in C#; an empty set means ResponseActions.None.
+  /// </remarks>
+  Set<ResponseActions>? get AllowedResponseActions =>
+      PropertyBag[ItemSchema.AllowedResponseActions] as Set<ResponseActions>?;
 
   /// <summary>
   /// Gets or sets the date and time when the reminder is due for this item.
@@ -723,21 +741,21 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets or sets the number of minutes before the start of this item when the reminder should be triggered.
   /// </summary>
-  // int ReminderMinutesBeforeStart
-  //        {
-  //            get { return (int)this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart]; }
-  //            set { this.PropertyBag[ItemSchema.ReminderMinutesBeforeStart] = value; }
-  //        }
+  int? get ReminderMinutesBeforeStart =>
+      PropertyBag[ItemSchema.ReminderMinutesBeforeStart] as int?;
+
+  set ReminderMinutesBeforeStart(int? value) =>
+      PropertyBag[ItemSchema.ReminderMinutesBeforeStart] = value;
 
   /// <summary>
   /// Gets a text summarizing the Cc receipients of this item.
   /// </summary>
-  // String get DisplayCc => this.PropertyBag[ItemSchema.DisplayCc];
+  String? get DisplayCc => PropertyBag[ItemSchema.DisplayCc] as String?;
 
   /// <summary>
   /// Gets a text summarizing the To recipients of this item.
   /// </summary>
-  // String get DisplayTo => this.PropertyBag[ItemSchema.DisplayTo];
+  String? get DisplayTo => PropertyBag[ItemSchema.DisplayTo] as String?;
 
   /// <summary>
   /// Gets a value indicating whether the item has attachments.
@@ -808,7 +826,8 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets the Id of the conversation this item is part of.
   /// </summary>
-  // ConversationId get ConversationId => this.PropertyBag[ItemSchema.ConversationId];
+  complex.ConversationId? get ConversationId =>
+      PropertyBag[ItemSchema.ConversationId] as complex.ConversationId?;
 
   /// <summary>
   /// Gets the body part that is unique to the conversation this item is part of.
@@ -831,16 +850,15 @@ class Item extends ServiceObject {
   /// <summary>
   /// Get or set the Flag value for this item.
   /// </summary>
-  // Flag Flag
-  //        {
-  //            get { return (Flag)this.PropertyBag[ItemSchema.Flag]; }
-  //            set { this.PropertyBag[ItemSchema.Flag] = value; }
-  //        }
+  complex.Flag? get Flag => PropertyBag[ItemSchema.Flag] as complex.Flag?;
+
+  set Flag(complex.Flag? value) => PropertyBag[ItemSchema.Flag] = value;
 
   /// <summary>
   /// Gets the normalized body of the item.
   /// </summary>
-  // NormalizedBody get NormalizedBody => this.PropertyBag[ItemSchema.NormalizedBody];
+  complex.NormalizedBody? get NormalizedBody =>
+      PropertyBag[ItemSchema.NormalizedBody] as complex.NormalizedBody?;
 
   /// <summary>
   /// Gets the EntityExtractionResult of the item.
@@ -850,25 +868,28 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets or sets the policy tag.
   /// </summary>
-  // PolicyTag PolicyTag
-  //        {
-  //            get { return (PolicyTag)this.PropertyBag[ItemSchema.PolicyTag]; }
-  //            set { this.PropertyBag[ItemSchema.PolicyTag] = value; }
-  //        }
+  complex.PolicyTag? get PolicyTag =>
+      PropertyBag[ItemSchema.PolicyTag] as complex.PolicyTag?;
+
+  set PolicyTag(complex.PolicyTag? value) {
+    PropertyBag[ItemSchema.PolicyTag] = value;
+  }
 
   /// <summary>
   /// Gets or sets the archive tag.
   /// </summary>
-  // ArchiveTag ArchiveTag
-  //        {
-  //            get { return (ArchiveTag)this.PropertyBag[ItemSchema.ArchiveTag]; }
-  //            set { this.PropertyBag[ItemSchema.ArchiveTag] = value; }
-  //        }
+  complex.ArchiveTag? get ArchiveTag =>
+      PropertyBag[ItemSchema.ArchiveTag] as complex.ArchiveTag?;
+
+  set ArchiveTag(complex.ArchiveTag? value) {
+    PropertyBag[ItemSchema.ArchiveTag] = value;
+  }
 
   /// <summary>
   /// Gets the retention date.
   /// </summary>
-  // DateTime get RetentionDate => this.PropertyBag[ItemSchema.RetentionDate];
+  DateTime? get RetentionDate =>
+      PropertyBag[ItemSchema.RetentionDate] as DateTime?;
 
   /// <summary>
   /// Gets the item Preview.
@@ -884,30 +905,32 @@ class Item extends ServiceObject {
   /// <summary>
   /// Gets the icon index.
   /// </summary>
-  // IconIndex get IconIndex = >this.PropertyBag[ItemSchema.IconIndex];
+  enumerations.IconIndex? get IconIndex =>
+      PropertyBag[ItemSchema.IconIndex] as enumerations.IconIndex?;
 
   /// <summary>
   /// Gets or sets the list of hashtags associated with this item.
   /// </summary>
-  // StringList Hashtags
-  //        {
-  //            get { return (StringList)this.PropertyBag[ItemSchema.Hashtags]; }
-  //            set { this.PropertyBag[ItemSchema.Hashtags] = value; }
-  //        }
+  StringList? get Hashtags => PropertyBag[ItemSchema.Hashtags] as StringList?;
+
+  set Hashtags(StringList? value) {
+    PropertyBag[ItemSchema.Hashtags] = value;
+  }
 
   /// <summary>
   /// Gets the Mentions associated with the message.
   /// </summary>
-  // EmailAddressCollection Mentions
-  //        {
-  //            get { return (EmailAddressCollection)this.PropertyBag[ItemSchema.Mentions]; }
-  //            set { this.PropertyBag[ItemSchema.Mentions] = value; }
-  //        }
+  EmailAddressCollection? get Mentions =>
+      PropertyBag[ItemSchema.Mentions] as EmailAddressCollection?;
+
+  set Mentions(EmailAddressCollection? value) {
+    PropertyBag[ItemSchema.Mentions] = value;
+  }
 
   /// <summary>
   /// Gets a value indicating whether the item mentions me.
   /// </summary>
-  // bool get MentionedMe =>this.PropertyBag[ItemSchema.MentionedMe];
+  bool? get MentionedMe => PropertyBag[ItemSchema.MentionedMe] as bool?;
 
   /// <summary>
   /// Gets the default setting for how to treat affected task occurrences on Delete.

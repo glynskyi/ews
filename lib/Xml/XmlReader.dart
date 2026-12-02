@@ -9,22 +9,6 @@ import 'package:html_unescape/html_unescape.dart';
 import 'package:xml/xml.dart';
 import 'package:xml/xml_events.dart';
 
-class RotConverter extends Converter<List<XmlEvent>, List<XmlEvent>> {
-  // final _key;
-  const RotConverter();
-
-  @override
-  List<XmlEvent> convert(List<XmlEvent> input) {
-    print(">>> $input");
-    return input;
-  }
-
-  // List<int> convert(List<int> data, { int? key }) {
-  //   print(">>> $data");
-  //   return data;
-  // }
-}
-
 class XmlReader {
   // late Stream<List<XmlEvent>> _events;
   late StreamQueue<List<XmlEvent>> _queue;
@@ -39,12 +23,29 @@ class XmlReader {
   XmlReader(Stream<String> inputStream) {
     _queue = StreamQueue(
       inputStream
-          .toXmlEvents(entityMapping: XmlDefaultEntityMapping({}))
+          // Entities are left undecoded (text and attribute values keep their
+          // escaped source form) and are decoded once when a value is read.
+          .toXmlEvents(entityMapping: const XmlNullEntityMapping())
           .transform(XmlNormalizeEvents()),
     );
   }
 
-  String get Value => throw NotImplementedException("Value");
+  /// Creates a reader over already parsed (normalized) [events], resolving
+  /// prefixes that are not declared inside them through [inheritedNamespaces].
+  XmlReader._fromEvents(
+    List<XmlEvent> events,
+    Map<String, String> inheritedNamespaces,
+  ) {
+    _queue = StreamQueue(Stream.value(List<XmlEvent>.of(events)));
+    _namespaces.add(inheritedNamespaces);
+  }
+
+  /// The text value of the current node (empty for non-text nodes), like
+  /// .NET XmlReader.Value.
+  String get Value {
+    final current = _current;
+    return current is XmlTextEvent ? _htmlUnescape.convert(current.value) : "";
+  }
 
   xml.XmlNodeType? get NodeType {
     if (!_isStarted || _isFinished) {
@@ -174,7 +175,10 @@ class XmlReader {
   }
 
   void _parseAttributesAndNamespaces() {
-    if (_previous is XmlEndElementEvent) {
+    final previous = _previous;
+    // A self-closing start element has no end event, so its scope ends with it.
+    if (previous is XmlEndElementEvent ||
+        (previous is XmlStartElementEvent && previous.isSelfClosing)) {
       _namespaces.removeAt(0);
     }
     if (_current is XmlStartElementEvent) {
@@ -192,10 +196,19 @@ class XmlReader {
   }
 
   String? GetAttribute(String attributeName) {
-    return (_current as XmlStartElementEvent).attributes
-        .firstWhereOrNull((attr) => attr.localName == attributeName)
-        ?.value;
+    return _unescapeAttribute(
+      (_current as XmlStartElementEvent).attributes
+          .firstWhereOrNull((attr) => attr.localName == attributeName)
+          ?.value,
+    );
   }
+
+  // The event decoder runs without an entity mapping, so attribute values
+  // still contain entity references (e.g. `&amp;`); decode them like text.
+  String? _unescapeAttribute(String? value) =>
+      value == null || !value.contains('&')
+      ? value
+      : _htmlUnescape.convert(value);
 
   String? GetAttributeWithNamespace(String attributeName, String namespace) {
     final resolvedNamespaces = <String, String>{};
@@ -207,13 +220,15 @@ class XmlReader {
     var namespacePrefix = resolvedNamespaces.keys.firstWhereOrNull(
       (prefix) => resolvedNamespaces[prefix] == namespace,
     );
-    return (_current as XmlStartElementEvent).attributes
-        .firstWhereOrNull(
-          (attr) =>
-              attr.localName == attributeName &&
-              attr.namespacePrefix == namespacePrefix,
-        )
-        ?.value;
+    return _unescapeAttribute(
+      (_current as XmlStartElementEvent).attributes
+          .firstWhereOrNull(
+            (attr) =>
+                attr.localName == attributeName &&
+                attr.namespacePrefix == namespacePrefix,
+          )
+          ?.value,
+    );
   }
 
   Future<String> ReadString() async {
@@ -224,6 +239,11 @@ class XmlReader {
       if (_current is XmlStartElementEvent) {
         await Read();
       }
+      // An element written as <a></a> has no text node: like .NET
+      // XmlReader.ReadString, return "" and stay on the end element.
+      if (_current is XmlEndElementEvent) {
+        return "";
+      }
       final buffer = StringBuffer();
       do {
         buffer.write((_current as XmlTextEvent).value);
@@ -232,31 +252,216 @@ class XmlReader {
     }
   }
 
-  String ReadInnerXml() {
-    throw NotImplementedException("ReadInnerXml()");
+  /// Reads all the content of the current element, including markup, as a
+  /// string, like .NET XmlReader.ReadInnerXml. The reader is left on the node
+  /// after the element's end tag. Returns "" when not positioned on an element.
+  Future<String> ReadInnerXml() async {
+    if (_current is! XmlStartElementEvent) {
+      return "";
+    }
+    final inherited = _inScopeNamespaces();
+    final events = await _readElementEvents();
+    await Read();
+    final inner = events.length > 2
+        ? events.sublist(1, events.length - 1)
+        : <XmlEvent>[];
+    return _serialize(inner, inherited);
   }
 
-  String ReadOuterXml() {
-    throw NotImplementedException("ReadOuterXml()");
+  /// Reads the current element, including its own markup, as a string, like
+  /// .NET XmlReader.ReadOuterXml. The reader is left on the node after the
+  /// element's end tag. Returns "" when not positioned on an element.
+  Future<String> ReadOuterXml() async {
+    if (_current is! XmlStartElementEvent) {
+      return "";
+    }
+    final inherited = _outerNamespaces();
+    final events = await _readElementEvents();
+    await Read();
+    return _serialize(events, inherited);
   }
 
-  XmlReader ReadSubtree() {
-    throw NotImplementedException("ReadSubtree()");
+  /// Returns a new reader over the current element and all its descendants,
+  /// like .NET XmlReader.ReadSubtree. This reader is left on the element's end
+  /// tag (or on the element itself when it is empty). The returned reader
+  /// starts before the element: its first Read() moves to it.
+  Future<XmlReader> ReadSubtree() async {
+    if (_current is! XmlStartElementEvent) {
+      throw ArgumentException("ReadSubtree requires an element node");
+    }
+    final inherited = _outerNamespaces();
+    final events = await _readElementEvents();
+    return XmlReader._fromEvents(events, inherited);
   }
 
-  void ReadToDescendant(String localName, String getNamespaceUri) {
-    throw NotImplementedException(
-      "ReadToDescendant($localName, $getNamespaceUri)",
-    );
+  /// Advances to the next descendant element with the given local name and
+  /// namespace URI, like .NET XmlReader.ReadToDescendant. Returns false (and
+  /// leaves the reader on the current element's end tag) when there is none.
+  Future<bool> ReadToDescendant(String localName, String namespaceUri) async {
+    bool matches() =>
+        _current is XmlStartElementEvent &&
+        LocalName == localName &&
+        (NamespaceURI ?? "") == namespaceUri;
+
+    if (!_isStarted) {
+      while (await Read()) {
+        if (matches()) {
+          return true;
+        }
+      }
+      return false;
+    }
+    final current = _current;
+    if (current is! XmlStartElementEvent || current.isSelfClosing) {
+      return false;
+    }
+    var depth = 0;
+    while (await Read()) {
+      final event = _current;
+      if (event is XmlStartElementEvent) {
+        if (matches()) {
+          return true;
+        }
+        if (!event.isSelfClosing) {
+          depth++;
+        }
+      } else if (event is XmlEndElementEvent) {
+        if (depth == 0) {
+          return false;
+        }
+        depth--;
+      }
+    }
+    return false;
   }
+
+  /// Consumes the current element and returns its events, from the start tag
+  /// to the matching end tag (just the start tag for an empty element). The
+  /// reader is left on the last returned event.
+  Future<List<XmlEvent>> _readElementEvents() async {
+    final start = _current as XmlStartElementEvent;
+    final events = <XmlEvent>[start];
+    if (start.isSelfClosing) {
+      return events;
+    }
+    var depth = 1;
+    while (depth > 0) {
+      if (!await Read()) {
+        throw XmlParserException("Unexpected end of XML document");
+      }
+      final event = _current!;
+      events.add(event);
+      if (event is XmlStartElementEvent && !event.isSelfClosing) {
+        depth++;
+      } else if (event is XmlEndElementEvent) {
+        depth--;
+      }
+    }
+    return events;
+  }
+
+  /// All namespace declarations in scope at the current node (the key
+  /// "xmlns" is the default namespace).
+  Map<String, String> _inScopeNamespaces() => _mergeScopes(_namespaces);
+
+  /// The namespace declarations in scope around the current element, i.e.
+  /// excluding the ones the element declares itself.
+  Map<String, String> _outerNamespaces() => _mergeScopes(
+    _current is XmlStartElementEvent && _namespaces.isNotEmpty
+        ? _namespaces.sublist(1)
+        : _namespaces,
+  );
+
+  static Map<String, String> _mergeScopes(List<Map<String, String>> scopes) {
+    final result = <String, String>{};
+    // Scopes are stored innermost first; inner declarations win.
+    for (final scope in scopes.reversed) {
+      result.addAll(scope);
+    }
+    return result;
+  }
+
+  /// Serializes [events] back to markup. Text and attribute values are kept
+  /// in their escaped source form. Namespace prefixes used in the fragment but
+  /// declared outside of it are declared on its top-level elements (as .NET
+  /// does), so the result is a well-formed, self-contained fragment.
+  static String _serialize(
+    List<XmlEvent> events,
+    Map<String, String> inheritedNamespaces,
+  ) {
+    final declared = <String>{};
+    final used = <String>{};
+    for (final event in events) {
+      if (event is XmlStartElementEvent) {
+        used.add(event.namespacePrefix ?? "xmlns");
+        for (final attribute in event.attributes) {
+          final prefix = attribute.namespacePrefix;
+          if (attribute.name == "xmlns") {
+            declared.add("xmlns");
+          } else if (prefix == "xmlns") {
+            declared.add(attribute.localName);
+          } else if (prefix != null && prefix != "xml") {
+            used.add(prefix);
+          }
+        }
+      }
+    }
+    final missing = <String, String>{
+      for (final prefix in used)
+        if (!declared.contains(prefix) &&
+            inheritedNamespaces.containsKey(prefix))
+          prefix: inheritedNamespaces[prefix]!,
+    };
+
+    final buffer = StringBuffer();
+    var depth = 0;
+    for (final event in events) {
+      if (event is XmlStartElementEvent) {
+        buffer.write("<${event.name}");
+        if (depth == 0) {
+          missing.forEach((prefix, uri) {
+            final name = prefix == "xmlns" ? "xmlns" : "xmlns:$prefix";
+            buffer.write(' $name="${_escapeAttribute(uri)}"');
+          });
+        }
+        for (final attribute in event.attributes) {
+          final quote = attribute.attributeType.token;
+          buffer.write(" ${attribute.name}=$quote${attribute.value}$quote");
+        }
+        if (event.isSelfClosing) {
+          buffer.write(" />");
+        } else {
+          buffer.write(">");
+          depth++;
+        }
+      } else if (event is XmlEndElementEvent) {
+        buffer.write("</${event.name}>");
+        depth--;
+      } else if (event is XmlTextEvent) {
+        buffer.write(event.value);
+      }
+    }
+    return buffer.toString();
+  }
+
+  static String _escapeAttribute(String value) => value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll('"', "&quot;");
 
   static Future<XmlReader> Create(Stream<List<int>> inputStream) async {
     return XmlReader(inputStream.transform(utf8.decoder));
   }
 }
 
-/// A converter that normalizes sequences of [XmlEvent] objects, namely combines
-/// adjacent and removes empty text events.
+/// A converter that normalizes sequences of [XmlEvent] objects, like the
+/// .NET XmlReaderSettings EWS uses (IgnoreWhitespace, IgnoreComments,
+/// IgnoreProcessingInstructions):
+/// - adjacent text (and CDATA) events are merged, also across chunks, into a
+///   single [XmlTextEvent] whose value is the escaped source text;
+/// - whitespace-only text (e.g. the indentation of pretty-printed responses)
+///   and text outside the root element are dropped;
+/// - comments, processing instructions and doctype declarations are dropped.
 class XmlNormalizeEvents extends XmlListConverter<XmlEvent, XmlEvent> {
   const XmlNormalizeEvents();
 
@@ -274,52 +479,65 @@ class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
   final Sink<List<XmlEvent>> sink;
   final List<XmlEvent> buffer = <XmlEvent>[];
 
+  /// Text seen since the last non-text event (escaped source form).
+  final StringBuffer _pendingText = StringBuffer();
+  bool _hasPendingText = false;
+
   @override
   void add(List<XmlEvent> chunk) {
-    final normalizedChunks = chunk.where((xmlEvent) {
-      if (xmlEvent is XmlStartElementEvent && !xmlEvent.isSelfClosing) {
-        _nestingLevel++;
-      } else if (xmlEvent is XmlEndElementEvent) {
-        _nestingLevel--;
+    for (final xmlEvent in chunk) {
+      if (xmlEvent is XmlTextEvent) {
+        _addText(xmlEvent.value);
+      } else if (xmlEvent is XmlCDATAEvent) {
+        _addText(_escapeText(xmlEvent.value));
+      } else if (xmlEvent is XmlCommentEvent ||
+          xmlEvent is XmlProcessingEvent ||
+          xmlEvent is XmlDoctypeEvent) {
+        // Ignored, like .NET IgnoreComments/IgnoreProcessingInstructions.
+      } else {
+        _flushText();
+        if (xmlEvent is XmlStartElementEvent && !xmlEvent.isSelfClosing) {
+          _nestingLevel++;
+        } else if (xmlEvent is XmlEndElementEvent) {
+          _nestingLevel--;
+        }
+        buffer.add(xmlEvent);
       }
-      return xmlEvent is! XmlTextEvent || _nestingLevel > 0;
-    });
-    buffer.addAll(normalizedChunks);
-    // Filter out empty text nodes.
-    // buffer.addAll(
-    //     chunk.where((event) => !(event is XmlTextEvent && event.text.isEmpty)));
-    // Merge adjacent text nodes.
-    // for (var i = 0; i < buffer.length - 1;) {
-    //   final event1 = buffer[i], event2 = buffer[i + 1];
-    //   if (event1 is XmlTextEvent && event2 is XmlTextEvent) {
-    //     final event = XmlTextEvent(event1.text + event2.text);
-    //     event.attachParentEvent(event1.parentEvent);
-    //     buffer[i] = event;
-    //     buffer.removeAt(i + 1);
-    //   } else {
-    //     i++;
-    //   }
-    // }
-    // Move to sink whatever is possible.
-    // if (buffer.isNotEmpty) {
-    //   if (buffer.last is XmlTextEvent) {
-    //     if (buffer.length > 1) {
-    //       sink.add(buffer.sublist(0, buffer.length - 1));
-    //       buffer.removeRange(0, buffer.length - 1);
-    //     }
-    //   } else {
-    //     sink.add(buffer.toList(growable: false));
-    //     buffer.clear();
-    //   }
-    // }
+    }
+    // Pending text is held back: the next chunk may continue it.
     if (buffer.isNotEmpty) {
       sink.add(buffer.toList(growable: false));
       buffer.clear();
     }
   }
 
+  void _addText(String text) {
+    if (_nestingLevel > 0) {
+      _pendingText.write(text);
+      _hasPendingText = true;
+    }
+  }
+
+  void _flushText() {
+    if (!_hasPendingText) {
+      return;
+    }
+    final text = _pendingText.toString();
+    _pendingText.clear();
+    _hasPendingText = false;
+    if (text.trim().isNotEmpty) {
+      buffer.add(XmlTextEvent(text));
+    }
+  }
+
+  static String _escapeText(String value) => value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+
   @override
   void close() {
+    _flushText();
     if (buffer.isNotEmpty) {
       sink.add(buffer.toList(growable: false));
       buffer.clear();

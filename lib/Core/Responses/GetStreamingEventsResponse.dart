@@ -76,19 +76,44 @@ class GetStreamingEventsResponse extends ServiceResponse {
     await reader.Read();
 
     if (reader.LocalName == XmlElementNames.Notifications) {
-      await _results.LoadFromXml(reader);
-    } else if (reader.LocalName == XmlElementNames.ConnectionStatus) {
-      String? connectionStatus = await reader.ReadElementValueWithNamespace(
+      // Exchange sends either Notifications or ConnectionStatus. Other servers
+      // such as grommunio send Notifications (possibly empty),
+      // ErrorSubscriptionIds and ConnectionStatus together.
+      if (!reader.IsEmptyElement) {
+        await _results.LoadFromXml(reader);
+      }
+      await reader.Read();
+      if (reader.IsStartElementWithNamespace(
+        XmlNamespace.Messages,
+        XmlElementNames.ErrorSubscriptionIds,
+      )) {
+        if (!reader.IsEmptyElement) {
+          await reader.SkipCurrentElement();
+        }
+        await reader.Read();
+      }
+      if (reader.IsStartElementWithNamespace(
         XmlNamespace.Messages,
         XmlElementNames.ConnectionStatus,
-      );
-
-      if (EnumToString.parse(ConnectionStatus.Closed) == connectionStatus) {
-        await _request.DisconnectWithReason(
-          HangingRequestDisconnectReason.Clean,
-          null,
-        );
+      )) {
+        await _ReadConnectionStatus(reader);
       }
+    } else if (reader.LocalName == XmlElementNames.ConnectionStatus) {
+      await _ReadConnectionStatus(reader);
+    }
+  }
+
+  Future<void> _ReadConnectionStatus(EwsServiceXmlReader reader) async {
+    String? connectionStatus = await reader.ReadElementValueWithNamespace(
+      XmlNamespace.Messages,
+      XmlElementNames.ConnectionStatus,
+    );
+
+    if (EnumToString.parse(ConnectionStatus.Closed) == connectionStatus) {
+      await _request.DisconnectWithReason(
+        HangingRequestDisconnectReason.Clean,
+        null,
+      );
     }
   }
 

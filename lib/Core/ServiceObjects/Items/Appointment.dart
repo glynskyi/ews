@@ -24,7 +24,9 @@
  */
 
 import 'package:ews/Attributes/ServiceObjectDefinitionAttribute.dart';
+import 'package:ews/ComplexProperties/AppointmentOccurrenceId.dart';
 import 'package:ews/ComplexProperties/AttendeeCollection.dart';
+import 'package:ews/ComplexProperties/DeletedOccurrenceInfoCollection.dart';
 import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EnhancedLocation.dart' as complex;
 import 'package:ews/ComplexProperties/FolderId.dart';
@@ -32,8 +34,12 @@ import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/ComplexProperties/ItemCollection.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
+import 'package:ews/ComplexProperties/OccurrenceInfo.dart';
+import 'package:ews/ComplexProperties/OccurrenceInfoCollection.dart';
+import 'package:ews/ComplexProperties/OnlineMeetingSettings.dart' as complex;
 import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
     as complex;
+import 'package:ews/ComplexProperties/RecurringAppointmentMasterId.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
@@ -46,15 +52,20 @@ import 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/AppointmentType.dart' as enumerations;
+import 'package:ews/Enumerations/ConflictResolutionMode.dart';
+import 'package:ews/Enumerations/DeleteMode.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/Enumerations/LegacyFreeBusyStatus.dart' as enumerations;
+import 'package:ews/Enumerations/MessageDisposition.dart';
 import 'package:ews/Enumerations/ResponseMessageType.dart';
 import 'package:ews/Enumerations/ResponseType.dart';
 import 'package:ews/Enumerations/SendCancellationsMode.dart';
 import 'package:ews/Enumerations/SendInvitationsMode.dart';
 import 'package:ews/Enumerations/SendInvitationsOrCancellationsMode.dart';
 import 'package:ews/Enumerations/WellKnownFolderName.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
+import 'package:ews/Core/ExchangeServiceBase.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:ews/Interfaces/ICalendarActionProvider.dart';
 import 'package:ews/misc/CalendarActionResults.dart';
 import 'package:ews/misc/TimeSpan.dart';
@@ -74,8 +85,7 @@ class Appointment extends Item implements ICalendarActionProvider {
     // the StartTimeZone property since Exchange 2007 will otherwise scope
     // start and end to UTC.
     if (service.RequestedServerVersion == ExchangeVersion.Exchange2007_SP1) {
-      // TODO : repair time zone
-      //                this.StartTimeZone = service.TimeZone;
+      _presetStartTimeZone(service);
     }
   }
 
@@ -92,8 +102,7 @@ class Appointment extends Item implements ICalendarActionProvider {
     if (parentAttachment.Service.RequestedServerVersion ==
         ExchangeVersion.Exchange2007_SP1) {
       if (isNew) {
-        // TODO : repair time zone
-        //                    this.StartTimeZone = parentAttachment.Service.TimeZone;
+        _presetStartTimeZone(parentAttachment.Service);
       }
     }
   }
@@ -140,17 +149,18 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <param name="recurringMasterId">The Id of the recurring master that the index represents an occurrence of.</param>
   /// <param name="occurenceIndex">The index of the occurrence.</param>
   /// <returns>An Appointment instance representing the appointment occurence corresponding to the specified occurence index .</returns>
-  // static Appointment BindToOccurrence(
-  //            ExchangeService service,
-  //            ItemId recurringMasterId,
-  //            int occurenceIndex)
-  //        {
-  //            return Appointment.BindToOccurrence(
-  //                service,
-  //                recurringMasterId,
-  //                occurenceIndex,
-  //                PropertySet.FirstClassProperties);
-  //        }
+  static Future<Appointment> BindToOccurrence(
+    ExchangeService service,
+    ItemId recurringMasterId,
+    int occurenceIndex,
+  ) {
+    return Appointment.BindToOccurrenceWithPropertySet(
+      service,
+      recurringMasterId,
+      occurenceIndex,
+      PropertySet.FirstClassProperties,
+    );
+  }
 
   /// <summary>
   /// Binds to an occurence of an existing appointment and loads the specified set of properties.
@@ -161,18 +171,22 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <param name="occurenceIndex">The index of the occurrence.</param>
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>An Appointment instance representing the appointment occurence corresponding to the specified occurence index.</returns>
-  // static Future<Appointment> BindToOccurrence(
-  //            ExchangeService service,
-  //            ItemId recurringMasterId,
-  //            int occurenceIndex,
-  //            PropertySet propertySet)
-  //        {
-  //            AppointmentOccurrenceId occurenceId = new AppointmentOccurrenceId(recurringMasterId.UniqueId, occurenceIndex);
-  //            return Appointment.BindWithItemIdAndPropertySet(
-  //                service,
-  //                occurenceId,
-  //                propertySet);
-  //        }
+  static Future<Appointment> BindToOccurrenceWithPropertySet(
+    ExchangeService service,
+    ItemId recurringMasterId,
+    int occurenceIndex,
+    PropertySet propertySet,
+  ) {
+    AppointmentOccurrenceId occurenceId = AppointmentOccurrenceId(
+      recurringMasterId.UniqueId!,
+      occurenceIndex,
+    );
+    return Appointment.BindWithItemIdAndPropertySet(
+      service,
+      occurenceId,
+      propertySet,
+    );
+  }
 
   /// <summary>
   /// Binds to the master appointment of a recurring series and loads its first class properties.
@@ -181,13 +195,16 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <param name="service">The service to use to bind to the appointment.</param>
   /// <param name="occurrenceId">The Id of one of the occurrences in the series.</param>
   /// <returns>An Appointment instance representing the master appointment of the recurring series to which the specified occurrence belongs.</returns>
-  // static Appointment BindToRecurringMaster(ExchangeService service, ItemId occurrenceId)
-  //        {
-  //            return Appointment.BindToRecurringMaster(
-  //                service,
-  //                occurrenceId,
-  //                PropertySet.FirstClassProperties);
-  //        }
+  static Future<Appointment> BindToRecurringMaster(
+    ExchangeService service,
+    ItemId occurrenceId,
+  ) {
+    return Appointment.BindToRecurringMasterWithPropertySet(
+      service,
+      occurrenceId,
+      PropertySet.FirstClassProperties,
+    );
+  }
 
   /// <summary>
   /// Binds to the master appointment of a recurring series and loads the specified set of properties.
@@ -197,17 +214,19 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <param name="occurrenceId">The Id of one of the occurrences in the series.</param>
   /// <param name="propertySet">The set of properties to load.</param>
   /// <returns>An Appointment instance representing the master appointment of the recurring series to which the specified occurrence belongs.</returns>
-  // static Appointment BindToRecurringMaster(
-  //            ExchangeService service,
-  //            ItemId occurrenceId,
-  //            PropertySet propertySet)
-  //            {
-  //                RecurringAppointmentMasterId recurringMasterId = new RecurringAppointmentMasterId(occurrenceId.UniqueId);
-  //                return Appointment.Bind(
-  //                    service,
-  //                    recurringMasterId,
-  //                    propertySet);
-  //            }
+  static Future<Appointment> BindToRecurringMasterWithPropertySet(
+    ExchangeService service,
+    ItemId occurrenceId,
+    PropertySet propertySet,
+  ) {
+    RecurringAppointmentMasterId recurringMasterId =
+        RecurringAppointmentMasterId(occurrenceId.UniqueId!);
+    return Appointment.BindWithItemIdAndPropertySet(
+      service,
+      recurringMasterId,
+      propertySet,
+    );
+  }
 
   /// <summary>
   /// method to return the schema associated with this type of object.
@@ -240,23 +259,20 @@ class Appointment extends Item implements ICalendarActionProvider {
     if (isUpdateOperation) {
       return false;
     } else {
-      //                bool isStartTimeZoneSetOrUpdated = this.PropertyBag.IsPropertyUpdated(AppointmentSchema.StartTimeZone);
-      //                bool isEndTimeZoneSetOrUpdated = this.PropertyBag.IsPropertyUpdated(AppointmentSchema.EndTimeZone);
+      bool isStartTimeZoneSetOrUpdated = PropertyBag.IsPropertyUpdated(
+        AppointmentSchema.StartTimeZone,
+      );
+      bool isEndTimeZoneSetOrUpdated = PropertyBag.IsPropertyUpdated(
+        AppointmentSchema.EndTimeZone,
+      );
 
-      //                if (isStartTimeZoneSetOrUpdated && isEndTimeZoneSetOrUpdated)
-      if (true) {
-        // todo restore time zone info
-        print(".. skip time zone info");
-        return false;
+      if (isStartTimeZoneSetOrUpdated && isEndTimeZoneSetOrUpdated) {
         // If both StartTimeZone and EndTimeZone have been set or updated and are the same as the service's
         // time zone, we emit the time zone header and StartTimeZone and EndTimeZone are not emitted.
-        //                    TimeZoneInfo startTimeZone;
-        //                    TimeZoneInfo endTimeZone;
-
-        //                    this.PropertyBag.TryGetProperty<TimeZoneInfo>(AppointmentSchema.StartTimeZone, out startTimeZone);
-        //                    this.PropertyBag.TryGetProperty<TimeZoneInfo>(AppointmentSchema.EndTimeZone, out endTimeZone);
-
-        //                    return startTimeZone == this.Service.TimeZone || endTimeZone == this.Service.TimeZone;
+        final serviceTimeZone = Service.TimeZone;
+        return serviceTimeZone != null &&
+            (PropertyBag[AppointmentSchema.StartTimeZone] == serviceTimeZone ||
+                PropertyBag[AppointmentSchema.EndTimeZone] == serviceTimeZone);
       } else {
         return true;
       }
@@ -300,15 +316,14 @@ class Appointment extends Item implements ICalendarActionProvider {
           PropertyBag.IsPropertyUpdated(AppointmentSchema.IsAllDayEvent) ||
           PropertyBag.IsPropertyUpdated(AppointmentSchema.Recurrence)) {
         //  If the property isn't in the property bag, throw....
-        if (!PropertyBag.Contains(AppointmentSchema.StartTimeZone)) {
-          // TODO fix Appointment.Validate
-          //          throw new ServiceLocalException("Strings.StartTimeZoneRequired");
+        //  C# throws StartTimeZoneRequired when the property is missing, but it is
+        //  always preset there (TimeZoneInfo.Local). A Dart service has no time zone
+        //  unless one is set, so without one the server keeps scoping to UTC as before.
+        if (PropertyBag.Contains(AppointmentSchema.StartTimeZone)) {
+          //  Set the time zone to its current value to force it to be sent with the request.
+          PropertyBag[AppointmentSchema.StartTimeZone] =
+              PropertyBag[AppointmentSchema.StartTimeZone];
         }
-
-        //  Otherwise, set the time zone to its current value to force it to be sent with the request.
-        //                    this.StartTimeZone = this.StartTimeZone;
-        // TODO fix Appointment.Validate
-        print("TODO(fix Appointment.Validate)");
       }
     }
   }
@@ -332,12 +347,12 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the body of the meeting.</param>
   /// <param name="replyAll">Indicates whether the reply should go to the organizer only or to all the attendees.</param>
-  void Reply(MessageBody bodyPrefix, bool replyAll) {
+  Future<void> Reply(MessageBody bodyPrefix, bool replyAll) async {
     ResponseMessage responseMessage = CreateReply(replyAll);
 
     responseMessage.BodyPrefix = bodyPrefix;
 
-    responseMessage.SendAndSaveCopy();
+    await responseMessage.SendAndSaveCopy();
   }
 
   /// <summary>
@@ -355,25 +370,21 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// </summary>
   /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
   /// <param name="toRecipients">The recipients to forward the appointment to.</param>
-  // void Forward(MessageBody bodyPrefix, params EmailAddress[] toRecipients)
-  //        {
-  //            this.Forward(bodyPrefix, (Iterable<EmailAddress>)toRecipients);
-  //        }
+  /// <remarks>
+  /// Covers both C# overloads (params EmailAddress[] and IEnumerable&lt;EmailAddress&gt;):
+  /// a Dart List is an Iterable.
+  /// </remarks>
+  Future<void> Forward(
+    MessageBody bodyPrefix,
+    Iterable<EmailAddress> toRecipients,
+  ) async {
+    ResponseMessage responseMessage = CreateForward();
 
-  /// <summary>
-  /// Forwards the appointment. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="bodyPrefix">The prefix to prepend to the original body of the message.</param>
-  /// <param name="toRecipients">The recipients to forward the appointment to.</param>
-  // void Forward(MessageBody bodyPrefix, Iterable<EmailAddress> toRecipients)
-  //        {
-  //            ResponseMessage responseMessage = this.CreateForward();
-  //
-  //            responseMessage.BodyPrefix = bodyPrefix;
-  //            responseMessage.ToRecipients.AddRange(toRecipients);
-  //
-  //            responseMessage.SendAndSaveCopy();
-  //        }
+    responseMessage.BodyPrefix = bodyPrefix;
+    responseMessage.ToRecipients.AddRange(toRecipients);
+
+    await responseMessage.SendAndSaveCopy();
+  }
 
   /// <summary>
   /// Saves this appointment in the specified folder. Calling this method results in at least one call to EWS.
@@ -424,29 +435,31 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// </summary>
   /// <param name="conflictResolutionMode">Specifies how conflicts should be resolved.</param>
   /// <param name="sendInvitationsOrCancellationsMode">Specifies if and how invitations or cancellations should be sent if this appointment is a meeting.</param>
-  // void Update(
-  //            ConflictResolutionMode conflictResolutionMode,
-  //            SendInvitationsOrCancellationsMode sendInvitationsOrCancellationsMode)
-  //        {
-  //            this.InternalUpdate(
-  //                null,
-  //                conflictResolutionMode,
-  //                null,
-  //                sendInvitationsOrCancellationsMode);
-  //        }
+  Future<void> UpdateWithSendInvitationsOrCancellationsMode(
+    ConflictResolutionMode conflictResolutionMode,
+    SendInvitationsOrCancellationsMode sendInvitationsOrCancellationsMode,
+  ) async {
+    // C# passes a null MessageDisposition here; ExchangeService.UpdateItem takes a
+    // non-nullable one in Dart, so SaveOnly is used (what Item.Update sends as well).
+    await InternalUpdate(
+      null,
+      conflictResolutionMode,
+      MessageDisposition.SaveOnly,
+      sendInvitationsOrCancellationsMode,
+    );
+  }
 
   /// <summary>
   /// Deletes this appointment. Calling this method results in a call to EWS.
   /// </summary>
   /// <param name="deleteMode">The deletion mode.</param>
   /// <param name="sendCancellationsMode">Specifies if and how cancellations should be sent if this appointment is a meeting.</param>
-  // Future<void> Delete(DeleteMode deleteMode, SendCancellationsMode sendCancellationsMode)
-  //        {
-  //            this.InternalDelete(
-  //                deleteMode,
-  //                sendCancellationsMode,
-  //                null);
-  //        }
+  Future<void> DeleteWithSendCancellationsMode(
+    DeleteMode deleteMode,
+    SendCancellationsMode sendCancellationsMode,
+  ) {
+    return InternalDelete(deleteMode, sendCancellationsMode, null);
+  }
 
   /// <summary>
   /// Creates a local meeting acceptance message that can be customized and sent.
@@ -514,17 +527,24 @@ class Appointment extends Item implements ICalendarActionProvider {
     bool tentative,
     bool sendResponse,
   ) {
-    throw NotImplementedException("InternalAccept");
-    //            AcceptMeetingInvitationMessage accept = this.CreateAcceptMessage(tentative);
-    //
-    //            if (sendResponse)
-    //            {
-    //                return accept.SendAndSaveCopy();
-    //            }
-    //            else
-    //            {
-    //                return accept.Save();
-    //            }
+    AcceptMeetingInvitationMessage accept = CreateAcceptMessage(tentative);
+
+    if (sendResponse) {
+      return accept.SendAndSaveCopy();
+    } else {
+      return accept.SaveCalendarResponse();
+    }
+  }
+
+  /// <summary>
+  /// Cancels the meeting and sends cancellation messages to all attendees. Calling this method results in a call to EWS.
+  /// </summary>
+  /// <returns>
+  /// A CalendarActionResults object containing the various items that were created or modified as a
+  /// results of this operation.
+  /// </returns>
+  Future<CalendarActionResults> CancelMeeting() {
+    return CreateCancelMeetingMessage().SendAndSaveCopy();
   }
 
   /// <summary>
@@ -535,13 +555,13 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-  Future<CalendarActionResults> CancelMeeting([
-    String? cancellationMessageText,
-  ]) {
-    throw NotImplementedException("CancelMeeting");
-    //            CancelMeetingMessage cancelMsg = this.CreateCancelMeetingMessage();
-    //            cancelMsg.Body = cancellationMessageText;
-    //            return cancelMsg.SendAndSaveCopy();
+  Future<CalendarActionResults> CancelMeetingWithMessageText(
+    String cancellationMessageText,
+  ) {
+    CancelMeetingMessage cancelMsg = CreateCancelMeetingMessage();
+    // C# relies on the implicit string -> MessageBody (HTML) conversion.
+    cancelMsg.Body = MessageBody.withText(cancellationMessageText);
+    return cancelMsg.SendAndSaveCopy();
   }
 
   /// <summary>
@@ -554,17 +574,13 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// </returns>
   @override
   Future<CalendarActionResults> Decline(bool sendResponse) {
-    throw NotImplementedException("Decline");
-    //            DeclineMeetingInvitationMessage decline = this.CreateDeclineMessage();
-    //
-    //            if (sendResponse)
-    //            {
-    //                return decline.SendAndSaveCopy();
-    //            }
-    //            else
-    //            {
-    //                return decline.Save();
-    //            }
+    DeclineMeetingInvitationMessage decline = CreateDeclineMessage();
+
+    if (sendResponse) {
+      return decline.SendAndSaveCopy();
+    } else {
+      return decline.SaveCalendarResponse();
+    }
   }
 
   /// <summary>
@@ -607,7 +623,8 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <summary>
   /// Gets the original start time of this appointment.
   /// </summary>
-  //        DateTime get OriginalStart => this.PropertyBag[AppointmentSchema.OriginalStart];
+  DateTime? get OriginalStart =>
+      PropertyBag[AppointmentSchema.OriginalStart] as DateTime?;
 
   /// <summary>
   /// Gets or sets a value indicating whether this appointment is an all day event.
@@ -621,8 +638,12 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <summary>
   /// Gets or sets a value indicating the free/busy status of the owner of this appointment.
   /// </summary>
-  //        LegacyFreeBusyStatus get LegacyFreeBusyStatus => this.PropertyBag[AppointmentSchema.LegacyFreeBusyStatus];
-  //        set LegacyFreeBusyStatus(LegacyFreeBusyStatus value) => this.PropertyBag[AppointmentSchema.LegacyFreeBusyStatus] = value;
+  enumerations.LegacyFreeBusyStatus? get LegacyFreeBusyStatus =>
+      PropertyBag[AppointmentSchema.LegacyFreeBusyStatus]
+          as enumerations.LegacyFreeBusyStatus?;
+
+  set LegacyFreeBusyStatus(enumerations.LegacyFreeBusyStatus? value) =>
+      PropertyBag[AppointmentSchema.LegacyFreeBusyStatus] = value;
 
   /// <summary>
   /// Gets or sets the location of this appointment.
@@ -782,34 +803,64 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <summary>
   /// Gets an OccurrenceInfo identifying the first occurrence of this meeting.
   /// </summary>
-  //        OccurrenceInfo get FirstOccurrence => this.PropertyBag[AppointmentSchema.FirstOccurrence];
+  OccurrenceInfo? get FirstOccurrence =>
+      PropertyBag[AppointmentSchema.FirstOccurrence] as OccurrenceInfo?;
 
   /// <summary>
   /// Gets an OccurrenceInfo identifying the last occurrence of this meeting.
   /// </summary>
-  //        OccurrenceInfo get LastOccurrence => this.PropertyBag[AppointmentSchema.LastOccurrence];
+  OccurrenceInfo? get LastOccurrence =>
+      PropertyBag[AppointmentSchema.LastOccurrence] as OccurrenceInfo?;
 
   /// <summary>
   /// Gets a list of modified occurrences for this meeting.
   /// </summary>
-  //        OccurrenceInfoCollection get ModifiedOccurrences => this.PropertyBag[AppointmentSchema.ModifiedOccurrences];
+  OccurrenceInfoCollection? get ModifiedOccurrences =>
+      PropertyBag[AppointmentSchema.ModifiedOccurrences]
+          as OccurrenceInfoCollection?;
 
   /// <summary>
   /// Gets a list of deleted occurrences for this meeting.
   /// </summary>
-  //        DeletedOccurrenceInfoCollection get DeletedOccurrences => this.PropertyBag[AppointmentSchema.DeletedOccurrences];
+  DeletedOccurrenceInfoCollection? get DeletedOccurrences =>
+      PropertyBag[AppointmentSchema.DeletedOccurrences]
+          as DeletedOccurrenceInfoCollection?;
 
   /// <summary>
   /// Gets or sets time zone of the start property of this appointment.
   /// </summary>
-  //        TimeZoneInfo get StartTimeZone => this.PropertyBag[AppointmentSchema.StartTimeZone];
-  //        set StartTimeZone(TimeZoneInfo value) => this.PropertyBag[AppointmentSchema.StartTimeZone] = value;
+  /// Values read from the server are [tz.Location]s built from the server's
+  /// time zone definition; a fixed-offset service [TimeZone] preset for
+  /// Exchange 2007 is reported as null.
+  tz.Location? get StartTimeZone =>
+      switch (PropertyBag[AppointmentSchema.StartTimeZone]) {
+        tz.Location location => location,
+        _ => null,
+      };
+
+  set StartTimeZone(tz.Location? value) =>
+      PropertyBag[AppointmentSchema.StartTimeZone] = value;
 
   /// <summary>
   /// Gets or sets time zone of the end property of this appointment.
   /// </summary>
-  //        TimeZoneInfo get EndTimeZone => this.PropertyBag[AppointmentSchema.EndTimeZone];
-  //        set EndTimeZone(TimeZoneInfo value) => this.PropertyBag[AppointmentSchema.EndTimeZone] = value;
+  tz.Location? get EndTimeZone =>
+      switch (PropertyBag[AppointmentSchema.EndTimeZone]) {
+        tz.Location location => location,
+        _ => null,
+      };
+
+  set EndTimeZone(tz.Location? value) =>
+      PropertyBag[AppointmentSchema.EndTimeZone] = value;
+
+  /// Exchange 2007 scopes start and end to UTC unless StartTimeZone is
+  /// sent, so preset it to the service's time zone, as C# does.
+  void _presetStartTimeZone(ExchangeServiceBase service) {
+    final timeZone = service.TimeZone;
+    if (timeZone != null) {
+      PropertyBag[AppointmentSchema.StartTimeZone] = timeZone;
+    }
+  }
 
   /// <summary>
   /// Gets or sets the type of conferencing that will be used during the meeting.
@@ -900,5 +951,7 @@ class Appointment extends Item implements ICalendarActionProvider {
   /// <summary>
   /// Gets the Online Meeting Settings
   /// </summary>
-  //        OnlineMeetingSettings get OnlineMeetingSettings => this.PropertyBag[AppointmentSchema.OnlineMeetingSettings];
+  complex.OnlineMeetingSettings? get OnlineMeetingSettings =>
+      PropertyBag[AppointmentSchema.OnlineMeetingSettings]
+          as complex.OnlineMeetingSettings?;
 }

@@ -1,0 +1,9 @@
+services:
+  gromox-core:
+    ports: !override
+      - "8443:8443"   # HTTPS (EWS at /EWS/Exchange.asmx)
+      - "8080:8081"   # HTTP
+      - "9443:9443"   # Admin UI / API
+    depends_on: !override
+      gromox-db:
+        condition: service_healthy

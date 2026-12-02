@@ -24,7 +24,9 @@
  */
 
 import 'package:ews/ComplexProperties/AttachmentCollection.dart';
+import 'package:ews/ComplexProperties/EmailAddress.dart';
 import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
+import 'package:ews/ComplexProperties/InternetMessageHeaderCollection.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/Core/ServiceObjects/Items/EmailMessage.dart'
     as service_objects;
@@ -104,11 +106,16 @@ abstract class CalendarResponseMessage<
       PropertyBag[ItemSchema.Attachments] as AttachmentCollection?;
 
   // TODO : Does this need to be exposed?
-  //               InternetMessageHeaderCollection get InternetMessageHeaders => this.PropertyBag[ItemSchema.InternetMessageHeaders];
+  InternetMessageHeaderCollection? get InternetMessageHeaders =>
+      PropertyBag[ItemSchema.InternetMessageHeaders]
+          as InternetMessageHeaderCollection?;
 
   /// <summary>
   /// Gets or sets the sender of this response.
   /// </summary>
-  //        EmailAddress get Sender => this.PropertyBag[EmailMessageSchema.Sender];
-  //        set Sender(EmailAddress value) => this.PropertyBag[EmailMessageSchema.Sender] = value;
+  EmailAddress? get Sender =>
+      PropertyBag[EmailMessageSchema.Sender] as EmailAddress?;
+
+  set Sender(EmailAddress? value) =>
+      PropertyBag[EmailMessageSchema.Sender] = value;
 }

@@ -34,6 +34,7 @@ import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
+import 'package:ews/Enumerations/DateTimePrecision.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/ServiceError.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
@@ -50,6 +51,7 @@ import 'package:ews/Http/WebHeaderCollection.dart';
 import 'package:ews/Interfaces/IEwsHttpWebRequest.dart';
 import 'package:ews/Interfaces/IEwsHttpWebResponse.dart';
 import 'package:ews/Xml/XmlException.dart';
+import 'package:xml/xml.dart' as xml_parser show XmlException;
 import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/HttpStatusCode.dart';
 import 'package:ews/misc/OutParam.dart';
@@ -74,10 +76,11 @@ abstract class ServiceRequestBase {
   static const String _AnchorMailboxHeaderName = "X-AnchorMailbox";
   static const String _ExplicitLogonUserHeaderName = "X-OWA-ExplicitLogonUser";
 
-  //  static const List<String> _RequestIdResponseHeaders = ["RequestId", "request-id"];
-  //  static const String _XMLSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
-  //  static const String _XMLSchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
-  //  static const String _ClientStatisticsRequestHeader = "X-ClientStatistics";
+  static const List<String> _RequestIdResponseHeaders = [
+    "RequestId",
+    "request-id",
+  ];
+  static const String _ClientStatisticsRequestHeader = "X-ClientStatistics";
 
   /// <summary>
   /// Gets or sets the anchor mailbox associated with the request
@@ -102,7 +105,6 @@ abstract class ServiceRequestBase {
   /// <param name="response">HttpWebResponse.</param>
   /// <returns>ResponseStream</returns>
   static Stream<List<int>> GetResponseStream(IEwsHttpWebResponse response) {
-    String contentEncoding = response.ContentEncoding;
     Stream<List<int>> responseStream = response.GetResponseStream();
 
     return _WrapStream(responseStream, response.ContentEncoding);
@@ -118,13 +120,14 @@ abstract class ServiceRequestBase {
     IEwsHttpWebResponse response,
     int readTimeout,
   ) {
-    Stream responseStream = response.GetResponseStream();
-
-    //            responseStream.ReadTimeout = readTimeout;
-    return _WrapStream(
-      responseStream as Stream<List<int>>,
-      response.ContentEncoding,
+    // C# sets Stream.ReadTimeout: a read that waits longer than readTimeout
+    // fails with a TimeoutException. Stream.timeout does the same between
+    // chunks (the TimeoutException is delivered as a stream error).
+    Stream<List<int>> responseStream = response.GetResponseStream().timeout(
+      Duration(milliseconds: readTimeout),
     );
+
+    return _WrapStream(responseStream, response.ContentEncoding);
   }
 
   static Stream<List<int>> _WrapStream(
@@ -330,13 +333,19 @@ abstract class ServiceRequestBase {
     //
     if ((Service.RequestedServerVersion == ExchangeVersion.Exchange2007_SP1 ||
             EmitTimeZoneHeader) &&
-        (!Service.Exchange2007CompatibilityMode)) {
-      //                writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.TimeZoneContext);
+        (!Service.Exchange2007CompatibilityMode) &&
+        // A Dart service has no time zone unless one is set (C# always has one,
+        // TimeZoneInfo.Local by default). Without one, the header is omitted and
+        // the server reads unbiased date/times as UTC.
+        Service.TimeZone != null) {
+      writer.WriteStartElement(
+        XmlNamespace.Types,
+        XmlElementNames.TimeZoneContext,
+      );
 
-      // todo("implement time zone definitions")
-      //                this.Service.TimeZoneDefinition.WriteToXml(writer);
+      Service.TimeZoneDefinition.WriteToXmlElementName(writer);
 
-      //                writer.WriteEndElement(); // TimeZoneContext
+      writer.WriteEndElement(); // TimeZoneContext
 
       writer.IsTimeZoneHeaderEmitted = true;
     }
@@ -352,29 +361,25 @@ abstract class ServiceRequestBase {
     //            }
 
     // Emit the DateTimePrecision header
-    // todo("restore this features")
-    //            if (this.Service.DateTimePrecision != DateTimePrecision.Default)
-    //            {
-    //                writer.WriteElementValueWithNamespace(
-    //                    XmlNamespace.Types,
-    //                    XmlElementNames.DateTimePrecision,
-    //                    this.Service.DateTimePrecision.ToString());
-    //            }
+    if (Service.DateTimePrecision != DateTimePrecision.Default) {
+      writer.WriteElementValueWithNamespace(
+        XmlNamespace.Types,
+        XmlElementNames.DateTimePrecision,
+        EnumToString.parse(Service.DateTimePrecision),
+      );
+    }
 
     // Emit the ExchangeImpersonation header
-    // todo("restore this features")
-    //            if (this.Service.ImpersonatedUserId != null)
-    //            {
-    //                this.Service.ImpersonatedUserId.WriteToXml(writer);
-    //            }
-    //            else if (this.Service.PrivilegedUserId != null)
-    //            {
-    //                this.Service.PrivilegedUserId.WriteToXml(writer, this.Service.RequestedServerVersion);
-    //            }
-    //            else if (this.Service.ManagementRoles != null)
-    //            {
-    //                this.Service.ManagementRoles.WriteToXml(writer);
-    //            }
+    if (Service.ImpersonatedUserId != null) {
+      Service.ImpersonatedUserId!.WriteToXml(writer);
+    } else if (Service.PrivilegedUserId != null) {
+      Service.PrivilegedUserId!.WriteToXml(
+        writer,
+        Service.RequestedServerVersion,
+      );
+    } else if (Service.ManagementRoles != null) {
+      Service.ManagementRoles!.WriteToXml(writer);
+    }
 
     if (Service.Credentials != null) {
       Service.Credentials!.SerializeExtraSoapHeaders(
@@ -458,9 +463,9 @@ abstract class ServiceRequestBase {
       TraceXmlRequest(memoryStream);
     }
 
-    StreamConsumer<List<int>> serviceRequestStream =
-        await (_GetWebRequestStream(request)
-            as FutureOr<StreamConsumer<List<int>>>);
+    StreamConsumer<List<int>> serviceRequestStream = await _GetWebRequestStream(
+      request,
+    );
 
     await EwsUtilities.CopyStream(memoryStream, serviceRequestStream);
     await serviceRequestStream.close();
@@ -657,6 +662,8 @@ abstract class ServiceRequestBase {
     } on XmlException {
       // If response doesn't contain a valid SOAP fault, just ignore exception and
       // return null for SOAP fault details.
+    } on xml_parser.XmlException {
+      // Malformed XML (raised by the XML parser): same as above.
     }
 
     return soapFaultDetails;
@@ -672,83 +679,67 @@ abstract class ServiceRequestBase {
   ) async {
     Validate();
 
-    // todo("implement validation")
     IEwsHttpWebRequest request = await BuildEwsHttpWebRequest();
     requestOut.param = request;
-    //
-    //            if (this.service.SendClientLatencies)
-    //            {
-    //                String clientStatisticsToAdd = null;
-    //
-    //                lock (clientStatisticsCache)
-    //                {
-    //                    if (clientStatisticsCache.Count > 0)
-    //                    {
-    //                        clientStatisticsToAdd = clientStatisticsCache[0];
-    //                        clientStatisticsCache.RemoveAt(0);
-    //                    }
-    //                }
-    //
-    //                if (!StringUtils.IsNullOrEmpty(clientStatisticsToAdd))
-    //                {
-    //                    if (request.Headers[ClientStatisticsRequestHeader] != null)
-    //                    {
-    //                        request.Headers[ClientStatisticsRequestHeader] =
-    //                            request.Headers[ClientStatisticsRequestHeader]
-    //                            + clientStatisticsToAdd;
-    //                    }
-    //                    else
-    //                    {
-    //                        request.Headers.Add(
-    //                            ClientStatisticsRequestHeader,
-    //                            clientStatisticsToAdd);
-    //                    }
-    //                }
-    //            }
-    //
-    //            DateTime startTime = DateTime.UtcNow;
+
+    if (Service.SendClientLatencies) {
+      String? clientStatisticsToAdd;
+
+      if (_clientStatisticsCache.isNotEmpty) {
+        clientStatisticsToAdd = _clientStatisticsCache.removeAt(0);
+      }
+
+      if (!StringUtils.IsNullOrEmpty(clientStatisticsToAdd)) {
+        final existing = request.Headers[_ClientStatisticsRequestHeader];
+        if (existing != null) {
+          request.Headers[_ClientStatisticsRequestHeader] =
+              existing + clientStatisticsToAdd!;
+        } else {
+          request.Headers.Add(
+            _ClientStatisticsRequestHeader,
+            clientStatisticsToAdd!,
+          );
+        }
+      }
+    }
+
+    DateTime startTime = DateTime.now().toUtc();
     IEwsHttpWebResponse? response;
-    //
-    //            try
-    //            {
-    response = await GetEwsHttpWebResponse(request);
-    //            }
-    //            finally
-    //            {
-    //                if (this.service.SendClientLatencies)
-    //                {
-    //                    int clientSideLatency = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
-    //                    String requestId = "";
-    //                    String soapAction = this.GetType().Name.Replace("Request", "");
-    //
-    //                    if (response != null && response.Headers != null)
-    //                    {
-    //                        for (String requestIdHeader in ServiceRequestBase.RequestIdResponseHeaders)
-    //                        {
-    //                            String requestIdValue = response.Headers.Get(requestIdHeader);
-    //                            if (!StringUtils.IsNullOrEmpty(requestIdValue))
-    //                            {
-    //                                requestId = requestIdValue;
-    //                                break;
-    //                            }
-    //                        }
-    //                    }
-    //
-    //                    StringBuffer sb = new StringBuffer();
-    //                    sb.write("MessageId=");
-    //                    sb.write(requestId);
-    //                    sb.write(",ResponseTime=");
-    //                    sb.write(clientSideLatency);
-    //                    sb.write(",SoapAction=");
-    //                    sb.write(soapAction);
-    //                    sb.write(";");
-    //
-    //                    lock (clientStatisticsCache)
-    //                    {
-    //                        clientStatisticsCache.Add(sb.toString());
-    //                    }
-    //                }
-    //            }
+
+    try {
+      response = await GetEwsHttpWebResponse(request);
+    } finally {
+      if (Service.SendClientLatencies) {
+        int clientSideLatency = DateTime.now()
+            .toUtc()
+            .difference(startTime)
+            .inMilliseconds;
+        String requestId = "";
+        String soapAction = runtimeType.toString().replaceAll("Request", "");
+
+        if (response != null) {
+          final headers = response.Headers;
+          for (String requestIdHeader in _RequestIdResponseHeaders) {
+            String? requestIdValue = headers[requestIdHeader];
+            if (!StringUtils.IsNullOrEmpty(requestIdValue)) {
+              requestId = requestIdValue!;
+              break;
+            }
+          }
+        }
+
+        StringBuffer sb = StringBuffer();
+        sb.write("MessageId=");
+        sb.write(requestId);
+        sb.write(",ResponseTime=");
+        sb.write(clientSideLatency);
+        sb.write(",SoapAction=");
+        sb.write(soapAction);
+        sb.write(";");
+
+        _clientStatisticsCache.add(sb.toString());
+      }
+    }
 
     return response;
   }
@@ -988,14 +979,10 @@ abstract class ServiceRequestBase {
     IEwsHttpWebResponse response,
     MemoryStream memoryStream,
   ) {
-    // todo("check OrdinalIgnoreCase argument");
-    if (!StringUtils.IsNullOrEmpty(response.ContentType) &&
-        (response.ContentType.startsWith(
-              "text/" /*, StringComparison.OrdinalIgnoreCase*/,
-            ) ||
-            response.ContentType.startsWith(
-              "application/soap" /*, StringComparison.OrdinalIgnoreCase)*/,
-            ))) {
+    final contentType = response.ContentType.toLowerCase();
+    if (!StringUtils.IsNullOrEmpty(contentType) &&
+        (contentType.startsWith("text/") ||
+            contentType.startsWith("application/soap"))) {
       Service.TraceXml(TraceFlags.EwsResponse, memoryStream);
     } else {
       Service.TraceMessage(TraceFlags.EwsResponse, "Non-textual response");
@@ -1010,6 +997,12 @@ abstract class ServiceRequestBase {
     try {
       await reader.Read(nodeType: XmlNodeType.XmlDeclaration);
     } on XmlException catch (ex, stacktrace) {
+      throw ServiceRequestException(
+        "ServiceResponseDoesNotContainXml",
+        ex,
+        stacktrace,
+      );
+    } on xml_parser.XmlException catch (ex, stacktrace) {
       throw ServiceRequestException(
         "ServiceResponseDoesNotContainXml",
         ex,

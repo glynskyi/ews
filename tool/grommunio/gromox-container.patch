@@ -1,0 +1,57 @@
+diff --git a/gromox-core/Dockerfile b/gromox-core/Dockerfile
+index 39af548..5aba301 100644
+--- a/gromox-core/Dockerfile
++++ b/gromox-core/Dockerfile
+@@ -57,17 +57,17 @@ RUN --mount=type=secret,id=grommunio_repo --mount=type=tmpfs,target=/etc/zypp/cr
+     zypper --non-interactive install -y vim mysql nginx \
+          gromox grommunio-admin-api grommunio-admin-web grommunio-antispam \
+          grommunio-common grommunio-web grommunio-index grommunio-sync grommunio-dav postfix postfix-mysql \
+-         grommunio-chat grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis \
++         grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis \
+        || { echo "Retry 1..."; zypper clean -a; sleep 5; \
+             zypper --non-interactive install -y vim mysql nginx \
+               gromox grommunio-admin-api grommunio-admin-web grommunio-antispam \
+               grommunio-common grommunio-web grommunio-index grommunio-sync grommunio-dav postfix postfix-mysql \
+-              grommunio-chat grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis; } \
++              grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis; } \
+        || { echo "Retry 2..."; zypper clean -a; sleep 10; \
+             zypper --non-interactive install -y vim mysql nginx \
+               gromox grommunio-admin-api grommunio-admin-web grommunio-antispam \
+               grommunio-common grommunio-web grommunio-index grommunio-sync grommunio-dav postfix postfix-mysql \
+-              grommunio-chat grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis; }
++              grommunio-keycloak grommunio-auth cyrus-sasl-saslauthd cyrus-sasl-plain jq redis; }
+ 
+ # The admin API's JWT signing key must not be baked into the image (it would be
+ # shared by every deployment using this image); configure.sh generates it on the
+diff --git a/gromox-core/configure.sh b/gromox-core/configure.sh
+index 0eeec8a..ec11108 100644
+--- a/gromox-core/configure.sh
++++ b/gromox-core/configure.sh
+@@ -519,9 +519,9 @@ if [ "${ENABLE_CHAT}" = "true" ] && [ -f "${CHAT_CONFIG}" ]; then
+   touch /var/log/grommunio-chat/mattermost.log
+   chown -R grochat:grochat /etc/grommunio-chat /var/lib/grommunio-chat /var/log/grommunio-chat 2>/dev/null || true
+   chmod 0640 "${CHAT_CONFIG}"
+-  sed -i 's/^autostart=false/autostart=true/' /etc/supervisor.d/grommunio-chat.conf
++  sed -i 's/^autostart=false/autostart=true/' /etc/supervisor.d/grommunio-chat.conf 2>/dev/null || true
+ else
+-  sed -i 's/^autostart=true/autostart=false/' /etc/supervisor.d/grommunio-chat.conf
++  sed -i 's/^autostart=true/autostart=false/' /etc/supervisor.d/grommunio-chat.conf 2>/dev/null || true
+ fi
+ 
+ # ── Keycloak ──────────────────────────────────────────────────────
+diff --git a/gromox-core/supervisor.d/grommunio-chat.conf b/gromox-core/supervisor.d/grommunio-chat.conf
+deleted file mode 100644
+index 48a91b8..0000000
+--- a/gromox-core/supervisor.d/grommunio-chat.conf
++++ /dev/null
+@@ -1,10 +0,0 @@
+-[program:grommunio-chat]
+-command=/usr/bin/grommunio-chat
+-; Same working directory as the packaged systemd unit; chat looks up i18n/ relative to it
+-directory=/usr/share/grommunio-chat/
+-autostart=false
+-autorestart=true
+-user=grochat
+-environment=HOME="/var/lib/grommunio-chat"
+-stdout_logfile=/var/log/supervisor-grommunio-chat.log
+-stderr_logfile=/var/log/supervisor-grommunio-chat-err.log

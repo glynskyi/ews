@@ -25,6 +25,7 @@
 
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
 import 'package:ews/ComplexProperties/TimeZones/AbsoluteDateTransition.dart';
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZonePeriod.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransitionGroup.dart';
@@ -36,10 +37,10 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/misc/StringUtils.dart';
-import 'package:timezone/standalone.dart';
+import 'package:ews/misc/TimeSpan.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// <summary>
 /// Represents a time zone as defined by the EWS schema.
@@ -91,100 +92,197 @@ class TimeZoneDefinition extends ComplexProperty {
   /// Initializes a new instance of the <see cref="TimeZoneDefinition"/> class.
   /// </summary>
   /// <param name="timeZoneInfo">The time zone info used to initialize this definition.</param>
-  TimeZoneDefinition.withTimeZone(TimeZone timeZoneInfo) {
-    throw NotImplementedException("TimeZoneDefinition.withTimeZone");
-    //            this.Id = timeZoneInfo.Id;
-    //            this.Name = timeZoneInfo.DisplayName;
-    //
-    //            // TimeZoneInfo only supports one standard period, which bias is the time zone's base
-    //            // offset to UTC.
-    //            TimeZonePeriod standardPeriod = new TimeZonePeriod();
-    //            standardPeriod.Id = TimeZonePeriod.StandardPeriodId;
-    //            standardPeriod.Name = TimeZonePeriod.StandardPeriodName;
-    //            standardPeriod.Bias = -timeZoneInfo.BaseUtcOffset;
-    //
-    //            TimeZoneInfo.AdjustmentRule[] adjustmentRules = timeZoneInfo.GetAdjustmentRules();
-    //
-    //            TimeZoneTransition transitionToStandardPeriod = new TimeZoneTransition(this, standardPeriod);
-    //
-    //            if (adjustmentRules.Length == 0)
-    //            {
-    //                this.periods.Add(standardPeriod.Id, standardPeriod);
-    //
-    //                // If the time zone info doesn't support Daylight Saving Time, we just need to
-    //                // create one transition to one group with one transition to the standard period.
-    //                TimeZoneTransitionGroup transitionGroup = new TimeZoneTransitionGroup(this, "0");
-    //                transitionGroup.Transitions.Add(transitionToStandardPeriod);
-    //
-    //                this.transitionGroups.Add(transitionGroup.Id, transitionGroup);
-    //
-    //                TimeZoneTransition initialTransition = new TimeZoneTransition(this, transitionGroup);
-    //
-    //                this.transitions.Add(initialTransition);
-    //            }
-    //            else
-    //            {
-    //                for (int i = 0; i < adjustmentRules.Length; i++)
-    //                {
-    //                    TimeZoneTransitionGroup transitionGroup = new TimeZoneTransitionGroup(this, this.transitionGroups.Count.ToString());
-    //                    transitionGroup.InitializeFromAdjustmentRule(adjustmentRules[i], standardPeriod);
-    //
-    //                    this.transitionGroups.Add(transitionGroup.Id, transitionGroup);
-    //
-    //                    TimeZoneTransition transition;
-    //
-    //                    if (i == 0)
-    //                    {
-    //                        // If the first adjustment rule's start date in not undefined (DateTime.MinValue)
-    //                        // we need to add a dummy group with a single, simple transition to the Standard
-    //                        // period and a group containing the transitions mapping to the adjustment rule.
-    //                        if (adjustmentRules[i].DateStart > DateTime.MinValue.Date)
-    //                        {
-    //                            TimeZoneTransition transitionToDummyGroup = new TimeZoneTransition(
-    //                                this,
-    //                                this.CreateTransitionGroupToPeriod(standardPeriod));
-    //
-    //                            this.transitions.Add(transitionToDummyGroup);
-    //
-    //                            AbsoluteDateTransition absoluteDateTransition = new AbsoluteDateTransition(this, transitionGroup);
-    //                            absoluteDateTransition.DateTime = adjustmentRules[i].DateStart;
-    //
-    //                            transition = absoluteDateTransition;
-    //                            this.periods.Add(standardPeriod.Id, standardPeriod);
-    //                        }
-    //                        else
-    //                        {
-    //                            transition = new TimeZoneTransition(this, transitionGroup);
-    //                        }
-    //                    }
-    //                    else
-    //                    {
-    //                        AbsoluteDateTransition absoluteDateTransition = new AbsoluteDateTransition(this, transitionGroup);
-    //                        absoluteDateTransition.DateTime = adjustmentRules[i].DateStart;
-    //
-    //                        transition = absoluteDateTransition;
-    //                    }
-    //
-    //                    this.transitions.Add(transition);
-    //                }
-    //
-    //                // If the last adjustment rule's end date is not undefined (DateTime.MaxValue),
-    //                // we need to create another absolute date transition that occurs the date after
-    //                // the last rule's end date. We target this additional transition to a group that
-    //                // contains a single simple transition to the Standard period.
-    //                DateTime lastAdjustmentRuleEndDate = adjustmentRules[adjustmentRules.Length - 1].DateEnd;
-    //
-    //                if (lastAdjustmentRuleEndDate < DateTime.MaxValue.Date)
-    //                {
-    //                    AbsoluteDateTransition transitionToDummyGroup = new AbsoluteDateTransition(
-    //                        this,
-    //                        this.CreateTransitionGroupToPeriod(standardPeriod));
-    //                    transitionToDummyGroup.DateTime = lastAdjustmentRuleEndDate.AddDays(1);
-    //
-    //                    this.transitions.Add(transitionToDummyGroup);
-    //                }
-    //            }
+  /// <remarks>
+  /// A timezone package [tz.TimeZone] is a fixed offset with no Id and no adjustment
+  /// rules; its abbreviation is used as Id and Name. Use [TimeZoneDefinition.withLocation]
+  /// for a time zone that observes daylight saving time.
+  /// </remarks>
+  TimeZoneDefinition.withTimeZone(tz.TimeZone timeZoneInfo) {
+    _InitializeFromRules(
+      timeZoneInfo.abbreviation,
+      timeZoneInfo.abbreviation,
+      TimeZoneRuleSet(timeZoneInfo.offset, const []),
+    );
   }
+
+  /// <summary>
+  /// Initializes a new instance of the <see cref="TimeZoneDefinition"/> class from a
+  /// timezone package [tz.Location], the Dart counterpart of TimeZoneInfo.
+  /// </summary>
+  /// <param name="location">The time zone used to initialize this definition.</param>
+  /// <param name="id">The Id to use; defaults to the location's name. Exchange identifies time zones by their Windows Id (e.g. "Pacific Standard Time").</param>
+  /// <param name="name">The display name to use; defaults to the Id.</param>
+  /// <param name="startYear">The first year whose rules are described; earlier years use the first rule.</param>
+  TimeZoneDefinition.withLocation(
+    tz.Location location, {
+    String? id,
+    String? name,
+    int startYear = 1970,
+  }) {
+    _InitializeFromRules(
+      id ?? location.name,
+      name ?? id ?? location.name,
+      TimeZoneRuleConverter.FromLocation(location, startYear: startYear),
+    );
+  }
+
+  /// <summary>
+  /// Initializes a new instance of the <see cref="TimeZoneDefinition"/> class from a
+  /// set of adjustment rules (the data of a TimeZoneInfo).
+  /// </summary>
+  /// <param name="id">The Id of the time zone.</param>
+  /// <param name="name">The display name of the time zone.</param>
+  /// <param name="ruleSet">The base offset and adjustment rules.</param>
+  TimeZoneDefinition.withRules(
+    String? id,
+    String? name,
+    TimeZoneRuleSet ruleSet,
+  ) {
+    _InitializeFromRules(id, name, ruleSet);
+  }
+
+  void _InitializeFromRules(String? id, String? name, TimeZoneRuleSet ruleSet) {
+    Id = id;
+    Name = name;
+
+    // TimeZoneInfo only supports one standard period, which bias is the time zone's base
+    // offset to UTC.
+    TimeZonePeriod standardPeriod = TimeZonePeriod();
+    standardPeriod.Id = TimeZonePeriod.StandardPeriodId;
+    standardPeriod.Name = TimeZonePeriod.StandardPeriodName;
+    standardPeriod.Bias = TimeSpan(-ruleSet.BaseUtcOffset.inMilliseconds);
+
+    List<TimeZoneAdjustmentRule> adjustmentRules = ruleSet.AdjustmentRules;
+
+    TimeZoneTransition transitionToStandardPeriod =
+        TimeZoneTransition.withTimeZonePeriod(this, standardPeriod);
+
+    if (adjustmentRules.isEmpty) {
+      _periods[standardPeriod.Id] = standardPeriod;
+
+      // If the time zone info doesn't support Daylight Saving Time, we just need to
+      // create one transition to one group with one transition to the standard period.
+      TimeZoneTransitionGroup transitionGroup = TimeZoneTransitionGroup.withId(
+        this,
+        "0",
+      );
+      transitionGroup.Transitions.add(transitionToStandardPeriod);
+
+      _transitionGroups[transitionGroup.Id] = transitionGroup;
+
+      TimeZoneTransition initialTransition =
+          TimeZoneTransition.withTimeZoneTransitionGroup(this, transitionGroup);
+
+      _transitions.add(initialTransition);
+    } else {
+      for (int i = 0; i < adjustmentRules.length; i++) {
+        TimeZoneTransitionGroup transitionGroup =
+            TimeZoneTransitionGroup.withId(
+              this,
+              _transitionGroups.length.toString(),
+            );
+        transitionGroup.InitializeFromAdjustmentRule(
+          adjustmentRules[i],
+          standardPeriod,
+        );
+
+        _transitionGroups[transitionGroup.Id] = transitionGroup;
+
+        TimeZoneTransition transition;
+
+        if (i == 0) {
+          // If the first adjustment rule's start date in not undefined (DateTime.MinValue)
+          // we need to add a dummy group with a single, simple transition to the Standard
+          // period and a group containing the transitions mapping to the adjustment rule.
+          if (adjustmentRules[i].DateStart != null) {
+            TimeZoneTransition transitionToDummyGroup =
+                TimeZoneTransition.withTimeZoneTransitionGroup(
+                  this,
+                  CreateTransitionGroupToPeriod(standardPeriod),
+                );
+
+            _transitions.add(transitionToDummyGroup);
+
+            AbsoluteDateTransition absoluteDateTransition =
+                AbsoluteDateTransition.withTimeZoneTransitionGroup(
+                  this,
+                  transitionGroup,
+                );
+            absoluteDateTransition.DateTime = _ToUnspecified(
+              adjustmentRules[i].DateStart!,
+            );
+
+            transition = absoluteDateTransition;
+            _periods[standardPeriod.Id] = standardPeriod;
+          } else {
+            transition = TimeZoneTransition.withTimeZoneTransitionGroup(
+              this,
+              transitionGroup,
+            );
+          }
+        } else {
+          AbsoluteDateTransition absoluteDateTransition =
+              AbsoluteDateTransition.withTimeZoneTransitionGroup(
+                this,
+                transitionGroup,
+              );
+          absoluteDateTransition.DateTime = _ToUnspecified(
+            adjustmentRules[i].DateStart!,
+          );
+
+          transition = absoluteDateTransition;
+        }
+
+        _transitions.add(transition);
+      }
+
+      // If the last adjustment rule's end date is not undefined (DateTime.MaxValue),
+      // we need to create another absolute date transition that occurs when the last
+      // rule ends (DateEnd is exclusive in Dart, so there is no AddDays(1)). We target
+      // this additional transition to a group that contains a single simple transition
+      // to the Standard period.
+      DateTime? lastAdjustmentRuleEndDate =
+          adjustmentRules[adjustmentRules.length - 1].DateEnd;
+
+      if (lastAdjustmentRuleEndDate != null) {
+        AbsoluteDateTransition transitionToDummyGroup =
+            AbsoluteDateTransition.withTimeZoneTransitionGroup(
+              this,
+              CreateTransitionGroupToPeriod(standardPeriod),
+            );
+        transitionToDummyGroup.DateTime = _ToUnspecified(
+          lastAdjustmentRuleEndDate,
+        );
+
+        _transitions.add(transitionToDummyGroup);
+        _periods.putIfAbsent(standardPeriod.Id, () => standardPeriod);
+      }
+    }
+  }
+
+  /// <summary>
+  /// Converts a wall-clock DateTime held in UTC fields to a local ("unspecified") DateTime.
+  /// </summary>
+  static DateTime _ToUnspecified(DateTime wallClock) => DateTime(
+    wallClock.year,
+    wallClock.month,
+    wallClock.day,
+    wallClock.hour,
+    wallClock.minute,
+    wallClock.second,
+  );
+
+  /// <summary>
+  /// Converts a local ("unspecified") DateTime to a wall-clock DateTime held in UTC fields.
+  /// </summary>
+  static DateTime _ToWallClock(DateTime value) => DateTime.utc(
+    value.year,
+    value.month,
+    value.day,
+    value.hour,
+    value.minute,
+    value.second,
+  );
 
   /// <summary>
   /// Adds a transition group with a single transition to the specified period.
@@ -450,84 +548,72 @@ class TimeZoneDefinition extends ComplexProperty {
   /// Converts this time zone definition into a TimeZoneInfo structure.
   /// </summary>
   /// <param name="service">The service.</param>
-  /// <returns>A TimeZoneInfo representing the same time zone as this definition.</returns>
-  TimeZone ToTimeZoneInfo(ExchangeService? service) {
-    throw NotImplementedException("TimeZoneDefinition.ToTimeZoneInfo");
-    //            this.Validate();
-    //
-    //            TimeZone result;
-    //
-    //            // Retrieve the base offset to UTC, standard and daylight display names from
-    //            // the last transition group, which is the one that currently applies given that
-    //            // transitions are ordered chronologically.
-    //            TimeZoneTransitionGroup.CustomTimeZoneCreateParams creationParams =
-    //                this.transitions[this.transitions.Count - 1].TargetGroup.GetCustomTimeZoneCreationParams();
-    //
-    //            List<TimeZoneInfo.AdjustmentRule> adjustmentRules = <TimeZoneInfo.AdjustmentRule> [];
-    //
-    //            DateTime startDate = DateTime.MinValue;
-    //            DateTime endDate;
-    //            DateTime effectiveEndDate;
-    //
-    //            for (int i = 0; i < this.transitions.Count; i++)
-    //            {
-    //                if (i < this.transitions.Count - 1)
-    //                {
-    //                    endDate = (this.transitions[i + 1] as AbsoluteDateTransition).DateTime;
-    //                    effectiveEndDate = endDate.AddDays(-1);
-    //                }
-    //                else
-    //                {
-    //                    endDate = DateTime.MaxValue;
-    //                    effectiveEndDate = endDate;
-    //                }
-    //
-    //                // OM:1648848 Due to bad timezone data from clients the
-    //                // startDate may not always come before the effectiveEndDate
-    //                if (startDate < effectiveEndDate)
-    //                {
-    //                    TimeZoneInfo.AdjustmentRule adjustmentRule = this.transitions[i].TargetGroup.CreateAdjustmentRule(startDate, effectiveEndDate);
-    //
-    //                    if (adjustmentRule != null)
-    //                    {
-    //                        adjustmentRules.Add(adjustmentRule);
-    //                    }
-    //
-    //                    startDate = endDate;
-    //                }
-    //                else
-    //                {
-    //                    service.TraceMessage(
-    //                        TraceFlags.EwsTimeZones,
-    //                            string.Format(
-    //                                "The startDate '{0}' is not before the effectiveEndDate '{1}'. Will skip creating adjustment rule.",
-    //                                startDate,
-    //                                effectiveEndDate));
-    //                }
-    //            }
-    //
-    //            if (adjustmentRules.Count == 0)
-    //            {
-    //                // If there are no adjustment rule, the time zone does not support Daylight
-    //                // saving time.
-    //                result = TimeZoneInfo.CreateCustomTimeZone(
-    //                    this.Id,
-    //                    creationParams.BaseOffsetToUtc,
-    //                    this.Name,
-    //                    creationParams.StandardDisplayName);
-    //            }
-    //            else
-    //            {
-    //                result = TimeZoneInfo.CreateCustomTimeZone(
-    //                    this.Id,
-    //                    creationParams.BaseOffsetToUtc,
-    //                    this.Name,
-    //                    creationParams.StandardDisplayName,
-    //                    creationParams.DaylightDisplayName,
-    //                    adjustmentRules.ToArray());
-    //            }
-    //
-    //            return result;
+  /// <returns>A timezone package Location (named after this definition's Id) representing the same time zone as this definition.</returns>
+  tz.Location ToTimeZoneInfo(ExchangeService? service) {
+    Validate();
+
+    // Retrieve the base offset to UTC, standard and daylight display names from
+    // the last transition group, which is the one that currently applies given that
+    // transitions are ordered chronologically.
+    CustomTimeZoneCreateParams creationParams =
+        _transitions[_transitions.length - 1].TargetGroup!
+            .GetCustomTimeZoneCreationParams();
+
+    List<TimeZoneAdjustmentRule> adjustmentRules = <TimeZoneAdjustmentRule>[];
+
+    // null stands for DateTime.MinValue / DateTime.MaxValue.
+    DateTime? startDate;
+    DateTime? endDate;
+
+    for (int i = 0; i < _transitions.length; i++) {
+      if (i < _transitions.length - 1) {
+        endDate = _ToWallClock(
+          (_transitions[i + 1] as AbsoluteDateTransition).DateTime!,
+        );
+      } else {
+        endDate = null;
+      }
+
+      // OM:1648848 Due to bad timezone data from clients the
+      // startDate may not always come before the effectiveEndDate
+      if (startDate == null || endDate == null || startDate.isBefore(endDate)) {
+        TimeZoneAdjustmentRule adjustmentRule = _transitions[i].TargetGroup!
+            .CreateAdjustmentRule(startDate, endDate);
+
+        adjustmentRules.add(adjustmentRule);
+
+        startDate = endDate;
+      } else {
+        service?.TraceMessage(
+          TraceFlags.EwsTimeZones,
+          "The startDate '$startDate' is not before the effectiveEndDate '$endDate'. Will skip creating adjustment rule.",
+        );
+      }
+    }
+
+    final Duration baseOffset = Duration(
+      milliseconds: creationParams.BaseOffsetToUtc!.time,
+    );
+
+    // If there are no adjustment rules with daylight saving time and the offset never
+    // changes, the time zone does not support Daylight saving time.
+    final bool hasRules = adjustmentRules.any(
+      (rule) => rule.SupportsDaylight || rule.StandardOffset != baseOffset,
+    );
+
+    return TimeZoneRuleConverter.ToLocation(
+      (StringUtils.IsNullOrEmpty(Id) ? Name : Id) ?? "",
+      TimeZoneRuleSet(
+        baseOffset,
+        hasRules ? adjustmentRules : <TimeZoneAdjustmentRule>[],
+      ),
+      standardName:
+          creationParams.StandardDisplayName ??
+          TimeZonePeriod.StandardPeriodName,
+      daylightName:
+          creationParams.DaylightDisplayName ??
+          TimeZonePeriod.DaylightPeriodName,
+    );
   }
 
   /// <summary>
@@ -554,4 +640,10 @@ class TimeZoneDefinition extends ComplexProperty {
   /// </summary>
   Map<String?, TimeZoneTransitionGroup> get TransitionGroups =>
       _transitionGroups;
+
+  /// <summary>
+  /// Gets the transitions of this time zone definition, in chronological order.
+  /// (Not exposed by the C# API; useful to inspect a definition.)
+  /// </summary>
+  List<TimeZoneTransition> get Transitions => _transitions;
 }

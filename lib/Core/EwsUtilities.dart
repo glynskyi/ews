@@ -41,6 +41,7 @@ import 'package:ews/Exceptions/ArgumentNullException.dart';
 import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Exceptions/ServiceVersionException.dart';
+import 'package:ews/Exceptions/TimeZoneConversionException.dart';
 import 'package:ews/Http/WebHeaderCollection.dart';
 import 'package:ews/Interfaces/IEwsHttpWebRequest.dart';
 import 'package:ews/Interfaces/IEwsHttpWebResponse.dart';
@@ -53,6 +54,7 @@ import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/standalone.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 typedef Converter<T, R> = R Function(T value);
 
@@ -835,6 +837,8 @@ class EwsUtilities {
   //
 
   static Map<Type, Converter<String?, Object?>> possibleEnumsConverter = {
+    IdFormat: (stringValue) =>
+        EnumToString.fromString(IdFormat.values, stringValue),
     ServiceResult: (stringValue) =>
         EnumToString.fromString(ServiceResult.values, stringValue),
     ServiceError: (stringValue) =>
@@ -851,8 +855,10 @@ class EwsUtilities {
         EnumToString.fromString(MeetingResponseType.values, stringValue),
     AppointmentType: (stringValue) =>
         EnumToString.fromString(AppointmentType.values, stringValue),
-    MailboxType: (stringValue) =>
-        EnumToString.fromString(MailboxType.values, stringValue),
+    MailboxType: (stringValue) => ewsEnumDictionaries[MailboxType]!.entries
+        .where((entry) => entry.value == stringValue)
+        .map((entry) => entry.key)
+        .firstOrNull,
     TaskStatus: (stringValue) =>
         EnumToString.fromString(TaskStatus.values, stringValue),
     BodyType: (stringValue) =>
@@ -879,10 +885,49 @@ class EwsUtilities {
         EnumToString.fromString(UserSettingName.values, stringValue),
     LegacyFreeBusyStatus: (stringValue) =>
         EnumToString.fromString(LegacyFreeBusyStatus.values, stringValue),
+    MeetingRequestType: (stringValue) =>
+        EnumToString.fromString(MeetingRequestType.values, stringValue),
+    PhysicalAddressIndex: (stringValue) =>
+        EnumToString.fromString(PhysicalAddressIndex.values, stringValue),
+    SuggestionQuality: (stringValue) =>
+        EnumToString.fromString(SuggestionQuality.values, stringValue),
+    FreeBusyViewType: (stringValue) =>
+        EnumToString.fromString(FreeBusyViewType.values, stringValue),
+    OofState: (stringValue) =>
+        EnumToString.fromString(OofState.values, stringValue),
+    OofExternalAudience: (stringValue) =>
+        EnumToString.fromString(OofExternalAudience.values, stringValue),
     ContactSource: (stringValue) =>
         EnumToString.fromString(ContactSource.values, stringValue),
     MemberStatus: (stringValue) =>
         EnumToString.fromString(MemberStatus.values, stringValue),
+    DayOfTheWeek: (stringValue) =>
+        EnumToString.fromString(DayOfTheWeek.values, stringValue),
+    DayOfTheWeekIndex: (stringValue) =>
+        EnumToString.fromString(DayOfTheWeekIndex.values, stringValue),
+    Month: (stringValue) => EnumToString.fromString(Month.values, stringValue),
+    DelegateFolderPermissionLevel: (stringValue) => EnumToString.fromString(
+      DelegateFolderPermissionLevel.values,
+      stringValue,
+    ),
+    MeetingRequestsDeliveryScope: (stringValue) => EnumToString.fromString(
+      MeetingRequestsDeliveryScope.values,
+      stringValue,
+    ),
+    FlaggedForAction: (stringValue) =>
+        EnumToString.fromString(FlaggedForAction.values, stringValue),
+    ConversationFlagStatus: (stringValue) =>
+        EnumToString.fromString(ConversationFlagStatus.values, stringValue),
+    IconIndex: (stringValue) =>
+        EnumToString.fromString(IconIndex.values, stringValue),
+    RuleErrorCode: (stringValue) =>
+        EnumToString.fromString(RuleErrorCode.values, stringValue),
+    SendPrompt: (stringValue) =>
+        EnumToString.fromString(SendPrompt.values, stringValue),
+    ElcFolderType: (stringValue) =>
+        EnumToString.fromString(ElcFolderType.values, stringValue),
+    RetentionActionType: (stringValue) =>
+        EnumToString.fromString(RetentionActionType.values, stringValue),
   };
 
   static const Map<Type, Map<Object, String>> ewsEnumDictionaries = {
@@ -1096,6 +1141,15 @@ class EwsUtilities {
   };
 
   static final serializedEnumDictionaries = [
+    MeetingAttendeeType,
+    PhysicalAddressIndex,
+    FreeBusyViewType,
+    SuggestionQuality,
+    OofState,
+    OofExternalAudience,
+    DayOfTheWeek,
+    DayOfTheWeekIndex,
+    Month,
     FolderTraversal,
     OffsetBasePoint,
     DefaultExtendedPropertySet,
@@ -1124,7 +1178,21 @@ class EwsUtilities {
     PermissionScope,
     FolderPermissionReadAccess,
     StandardUser,
+    DelegateFolderPermissionLevel,
+    MeetingRequestsDeliveryScope,
+    Sensitivity,
+    RetentionType,
+    ItemFlagStatus,
+    ConversationQueryTraversal,
+    ViewFilter,
+    MailboxSearchLocation,
+    ConversationSortOrder,
+    SortDirection,
+    FlaggedForAction,
+    IdFormat,
   ];
+
+  static Type _TypeOf<X>() => X;
 
   /// <summary>
   /// Parses specified value based on type.
@@ -1147,6 +1215,26 @@ class EwsUtilities {
       return (value!.toLowerCase() == "true") as T;
     } else if (T == DateTime) {
       return DateTime.parse(value!) as T;
+    } else if (T == _TypeOf<int?>()) {
+      return value == null ? null : int.parse(value) as T;
+    } else if (T == _TypeOf<double?>()) {
+      return value == null ? null : double.parse(value) as T;
+    } else if (T == _TypeOf<bool?>()) {
+      return value == null ? null : (value.toLowerCase() == "true") as T;
+    } else if (T == _TypeOf<DateTime?>()) {
+      return value == null ? null : DateTime.parse(value) as T;
+    } else if (T == num || T == _TypeOf<num?>()) {
+      return value == null ? null : num.parse(value) as T;
+    } else if (T == BigInt || T == _TypeOf<BigInt?>()) {
+      return value == null ? null : BigInt.parse(value) as T;
+    } else if (T == TimeSpan || T == _TypeOf<TimeSpan?>()) {
+      return value == null ? null : XSDurationToTimeSpan(value) as T;
+    } else if (T == _TypeOf<String?>() ||
+        T == Object ||
+        T == _TypeOf<Object?>() ||
+        T == dynamic) {
+      // Convert.ChangeType(value, typeof(object)) returns the string itself.
+      return value as T?;
     } else {
       throw NotImplementedException("Parse<$T>($value)");
     }
@@ -2766,31 +2854,77 @@ class EwsUtilities {
   /// <param name="sourceTimeZone">The source time zone.</param>
   /// <param name="destinationTimeZone">The destination time zone.</param>
   /// <returns>A DateTime that holds the converted</returns>
+  /// <remarks>
+  /// Time zones are timezone package [Location]s (the Dart counterpart of TimeZoneInfo).
+  /// Like TimeZoneInfo.ConvertTime, a UTC [dateTime] must have [UTC] as its source time
+  /// zone and a [TZDateTime] must be in [sourceTimeZone]; a plain local DateTime is read
+  /// as a wall-clock time ("unspecified" kind) in the source time zone. The result is a
+  /// [TZDateTime] in the destination time zone (a UTC DateTime when it is [UTC]).
+  /// </remarks>
   static DateTime ConvertTime(
     DateTime dateTime,
-    TimeZone sourceTimeZone,
-    TimeZone destinationTimeZone,
+    Location sourceTimeZone,
+    Location destinationTimeZone,
   ) {
-    // todo : fix timezones
-    print("!!! using unsafe ConvertTime");
-    return dateTime;
-    //            try
-    //            {
-    //                return TimeZoneInfo.ConvertTime(
-    //                    dateTime,
-    //                    sourceTimeZone,
-    //                    destinationTimeZone);
-    //            }
-    //            catch (ArgumentException e)
-    //            {
-    //                throw new TimeZoneConversionException(
-    //                    string.Format(
-    //                        Strings.CannotConvertBetweenTimeZones,
-    //                        EwsUtilities.DateTimeToXSDateTime(dateTime),
-    //                        sourceTimeZone.DisplayName,
-    //                        destinationTimeZone.DisplayName),
-    //                    e);
-    //            }
+    final bool sourceIsUtc = _IsUtcLocation(sourceTimeZone);
+    final bool kindMismatch = dateTime is TZDateTime
+        ? !(dateTime.location == sourceTimeZone ||
+              (dateTime.isUtc && sourceIsUtc))
+        : (dateTime.isUtc && !sourceIsUtc);
+    if (kindMismatch) {
+      throw TimeZoneConversionException(
+        "Cannot convert ${DateTimeToXSDateTime(dateTime)} from time zone $sourceTimeZone to $destinationTimeZone.",
+        ArgumentException(
+          "The DateTime's kind does not match the source time zone.",
+        ),
+      );
+    }
+
+    final TZDateTime source = dateTime is TZDateTime
+        ? dateTime
+        : TZDateTime(
+            sourceTimeZone,
+            dateTime.year,
+            dateTime.month,
+            dateTime.day,
+            dateTime.hour,
+            dateTime.minute,
+            dateTime.second,
+            dateTime.millisecond,
+            dateTime.microsecond,
+          );
+
+    if (_IsUtcLocation(destinationTimeZone)) {
+      return DateTime.fromMicrosecondsSinceEpoch(
+        source.microsecondsSinceEpoch,
+        isUtc: true,
+      );
+    }
+    return TZDateTime.from(source, destinationTimeZone);
+  }
+
+  /// <summary>
+  /// Determines whether the location is the UTC time zone.
+  /// </summary>
+  static bool _IsUtcLocation(Location location) =>
+      identical(location, tz.UTC) ||
+      location.name == "UTC" ||
+      location.name == "Etc/UTC" ||
+      (location.zones.length == 1 &&
+          location.zones.single.offset == Duration.zero);
+
+  /// <summary>
+  /// Gets a timezone package Location for a fixed-offset time zone (or [UTC] for UTC).
+  /// </summary>
+  /// <param name="timeZone">The fixed-offset time zone.</param>
+  /// <returns>A Location that always uses that offset.</returns>
+  static Location LocationFromTimeZone(TimeZone timeZone) {
+    if (timeZone.offset == Duration.zero && !timeZone.isDst) {
+      return tz.UTC;
+    }
+    return Location(timeZone.abbreviation, [-8640000000000000], [0], [
+      timeZone,
+    ]);
   }
 
   //
@@ -2801,25 +2935,35 @@ class EwsUtilities {
   //        /// <param name="dateString">The date string.</param>
   //        /// <param name="service">The service.</param>
   //        /// <returns>The string's value as a DateTime object.</returns>
-  //        static DateTime ParseAsUnbiasedDatetimescopedToServicetimeZone(String dateString, ExchangeService service)
-  //        {
-  //            // Convert the element's value to a DateTime with no adjustment.
-  //            DateTime tempDate = DateTime.Parse(dateString, CultureInfo.InvariantCulture);
-  //
-  //            // Set the kind according to the service's time zone
-  //            if (service.TimeZone == TimeZoneInfo.Utc)
-  //            {
-  //                return new DateTime(tempDate.Ticks, DateTimeKind.Utc);
-  //            }
-  //            else if (EwsUtilities.IsLocalTimeZone(service.TimeZone))
-  //            {
-  //                return new DateTime(tempDate.Ticks, DateTimeKind.Local);
-  //            }
-  //            else
-  //            {
-  //                return new DateTime(tempDate.Ticks, DateTimeKind.Unspecified);
-  //            }
-  //        }
+  static DateTime ParseAsUnbiasedDatetimescopedToServicetimeZone(
+    String dateString,
+    ExchangeService service,
+  ) {
+    // Convert the element's value to a DateTime with no adjustment.
+    DateTime tempDate = DateTime.parse(dateString.trim());
+    if (tempDate.isUtc) {
+      // A biased value was returned: like DateTime.Parse, adjust it to local time.
+      tempDate = tempDate.toLocal();
+    }
+
+    // Set the kind according to the service's time zone. Dart has no
+    // "unspecified" kind, so non-UTC values keep their wall-clock components
+    // as a local DateTime.
+    if (service.TimeZone != null && service.TimeZone == TimeZone.UTC) {
+      return DateTime.utc(
+        tempDate.year,
+        tempDate.month,
+        tempDate.day,
+        tempDate.hour,
+        tempDate.minute,
+        tempDate.second,
+        tempDate.millisecond,
+        tempDate.microsecond,
+      );
+    } else {
+      return tempDate;
+    }
+  }
   //
   //        /// <summary>
   //        /// Determines whether the specified time zone is the same as the system's local time zone.
@@ -2834,18 +2978,35 @@ class EwsUtilities {
   //        }
 
   /// <summary>
+  /// Formats an offset to UTC as "+hh:mm" / "-hh:mm" (the "zzz" .NET format).
+  /// </summary>
+  static String _FormatOffset(Duration offset) {
+    final sign = offset.isNegative ? "-" : "+";
+    final minutes = offset.inMinutes.abs();
+    final hh = (minutes ~/ 60).toString().padLeft(2, '0');
+    final mm = (minutes % 60).toString().padLeft(2, '0');
+    return "$sign$hh:$mm";
+  }
+
+  /// <summary>
   /// Convert DateTime to XML Schema date.
   /// </summary>
   /// <param name="date">The date to be converted.</param>
   /// <returns>String representation of DateTime.</returns>
+  /// <remarks>
+  /// C#'s DateTimeKind maps to Dart as follows: a UTC DateTime is Utc, a
+  /// [TZDateTime] outside UTC is Local (written with its offset) and a plain local
+  /// DateTime is Unspecified (written without suffix).
+  /// </remarks>
   static String DateTimeToXSDate(DateTime date) {
-    // TODO : check validity of DateTimeToXSDate
-    print(".. using unsafe DateTimeToXSDate");
-    //          if (date.isUtc) {
-    return DateFormat("yyyy-MM-dd'Z'").format(date);
-    //          } else {
-    //            return DateFormat("yyyy-MM-ddzzz").format(date);
-    //          }
+    final value = DateFormat("yyyy-MM-dd").format(date);
+    if (date.isUtc) {
+      return "${value}Z";
+    } else if (date is TZDateTime) {
+      return "$value${_FormatOffset(date.timeZoneOffset)}";
+    } else {
+      return value;
+    }
 
     // Depending on the current culture, DateTime formatter will
     // translate dates from one culture to another (e.g. Gregorian to Lunar).  The server
@@ -2873,15 +3034,19 @@ class EwsUtilities {
   /// </summary>
   /// <param name="dateTime">The date time.</param>
   /// <returns>String representation of DateTime.</returns>
+  /// <remarks>
+  /// Milliseconds are written only when present (C# always writes ".fff"). The
+  /// suffix follows the DateTimeKind mapping described on [DateTimeToXSDate].
+  /// </remarks>
   static String DateTimeToXSDateTime(DateTime dateTime) {
-    // TODO : fix DateTimeToXSDateTime
-    print(".. used incorret DateTimeToXSDateTime");
-
-    String format = "yyyy-MM-ddTHH:mm:ss";
-    var formatter = DateFormat(format);
-    final value = formatter.format(dateTime);
+    String value = DateFormat("yyyy-MM-ddTHH:mm:ss").format(dateTime);
+    if (dateTime.millisecond != 0) {
+      value += ".${dateTime.millisecond.toString().padLeft(3, '0')}";
+    }
     if (dateTime.isUtc) {
       return "${value}Z";
+    } else if (dateTime is TZDateTime) {
+      return "$value${_FormatOffset(dateTime.timeZoneOffset)}";
     } else {
       return value;
     }
@@ -2904,37 +3069,34 @@ class EwsUtilities {
     //            return dateTime.ToString(format, CultureInfo.InvariantCulture);
   }
 
-  //
-  //        /// <summary>
-  //        /// Convert EWS DayOfTheWeek enum to System.DayOfWeek.
-  //        /// </summary>
-  //        /// <param name="dayOfTheWeek">The day of the week.</param>
-  //        /// <returns>System.DayOfWeek value.</returns>
-  //        static DayOfWeek EwsToSystemDayOfWeek(DayOfTheWeek dayOfTheWeek)
-  //        {
-  //            if (dayOfTheWeek == DayOfTheWeek.Day ||
-  //                dayOfTheWeek == DayOfTheWeek.Weekday ||
-  //                dayOfTheWeek == DayOfTheWeek.WeekendDay)
-  //            {
-  //                throw new ArgumentException(
-  //                    string.Format("Cannot convert {0} to System.DayOfWeek enum value", dayOfTheWeek),
-  //                    "dayOfTheWeek");
-  //            }
-  //            else
-  //            {
-  //                return (DayOfWeek)dayOfTheWeek;
-  //            }
-  //        }
-  //
-  //        /// <summary>
-  //        /// Convert System.DayOfWeek type to EWS DayOfTheWeek.
-  //        /// </summary>
-  //        /// <param name="dayOfWeek">The dayOfWeek.</param>
-  //        /// <returns>EWS DayOfWeek value</returns>
-  //        static DayOfTheWeek SystemToEwsDayOfTheWeek(DayOfWeek dayOfWeek)
-  //        {
-  //            return (DayOfTheWeek)dayOfWeek;
-  //        }
+  /// <summary>
+  /// Convert EWS DayOfTheWeek enum to System.DayOfWeek.
+  /// </summary>
+  /// <param name="dayOfTheWeek">The day of the week.</param>
+  /// <returns>The Dart weekday value (DateTime.monday .. DateTime.sunday), the counterpart of System.DayOfWeek.</returns>
+  static int EwsToSystemDayOfWeek(DayOfTheWeek dayOfTheWeek) {
+    if (dayOfTheWeek == DayOfTheWeek.Day ||
+        dayOfTheWeek == DayOfTheWeek.Weekday ||
+        dayOfTheWeek == DayOfTheWeek.WeekendDay) {
+      throw ArgumentException(
+        "Cannot convert $dayOfTheWeek to System.DayOfWeek enum value",
+      );
+    } else {
+      // DayOfTheWeek starts with Sunday (0); Dart uses Monday = 1 .. Sunday = 7.
+      return dayOfTheWeek == DayOfTheWeek.Sunday
+          ? DateTime.sunday
+          : dayOfTheWeek.index;
+    }
+  }
+
+  /// <summary>
+  /// Convert System.DayOfWeek type to EWS DayOfTheWeek.
+  /// </summary>
+  /// <param name="dayOfWeek">The Dart weekday (DateTime.monday .. DateTime.sunday).</param>
+  /// <returns>EWS DayOfWeek value</returns>
+  static DayOfTheWeek SystemToEwsDayOfTheWeek(int dayOfWeek) {
+    return DayOfTheWeek.values[dayOfWeek % 7];
+  }
 
   /// <summary>
   /// Takes a System.TimeSpan structure and converts it into an
@@ -2951,7 +3113,7 @@ class EwsUtilities {
     // The TimeSpan structure does not have a Year or Month
     // property, therefore we wouldn't be able to return an xs:duration
     // String from a TimeSpan that included the nY or nM components.
-    return "${offsetStr}P${timeSpan.Days.abs}DT${timeSpan.Hours.abs}H${timeSpan.Minutes.abs}M${timeSpan.Seconds.abs}.${timeSpan.Milliseconds.abs}S";
+    return "${offsetStr}P${timeSpan.Days.abs()}DT${timeSpan.Hours.abs()}H${timeSpan.Minutes.abs()}M${timeSpan.Seconds.abs()}.${timeSpan.Milliseconds.abs()}S";
   }
 
   /// <summary>

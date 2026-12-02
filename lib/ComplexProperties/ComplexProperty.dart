@@ -65,7 +65,7 @@ abstract class ComplexProperty implements ISelfValidate {
     } else {
       if (field is Comparable<T>) {
         Comparable<T> c = field;
-        applyChange = value != null && c.compareTo(value) != 0;
+        applyChange = value == null || c.compareTo(value) != 0;
       } else {
         applyChange = true;
       }

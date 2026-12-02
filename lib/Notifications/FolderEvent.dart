@@ -88,7 +88,7 @@ class FolderEvent extends NotificationEvent {
             XmlNamespace.Types,
             XmlElementNames.UnreadCount,
           );
-          _unreadCount = int.parse(await reader.ReadValue());
+          _unreadCount = await reader.ReadValue<int>();
         }
         break;
 

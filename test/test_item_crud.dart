@@ -9,7 +9,7 @@ void main() {
     final exchangeService = prepareExchangeService(primaryUserCredential);
 
     await initializeTimeZone();
-    final kiev = getLocation('Europe/Kiev');
+    final kiev = getLocation('Europe/Kyiv');
 
     Task taskItem = Task(exchangeService);
     taskItem.Subject = "Monthly Review";

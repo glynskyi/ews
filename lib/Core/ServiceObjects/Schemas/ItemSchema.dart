@@ -23,12 +23,18 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ews/ComplexProperties/ArchiveTag.dart' as complex;
 import 'package:ews/ComplexProperties/ConversationId.dart' as complex;
+import 'package:ews/ComplexProperties/EmailAddressCollection.dart';
 import 'package:ews/ComplexProperties/Flag.dart' as complex;
 import 'package:ews/ComplexProperties/FolderId.dart';
+import 'package:ews/ComplexProperties/InternetMessageHeaderCollection.dart';
 import 'package:ews/ComplexProperties/ItemId.dart';
 import 'package:ews/ComplexProperties/MessageBody.dart';
 import 'package:ews/ComplexProperties/MimeContent.dart' as complex;
+import 'package:ews/ComplexProperties/MimeContentUTF8.dart' as complex;
+import 'package:ews/ComplexProperties/NormalizedBody.dart' as complex;
+import 'package:ews/ComplexProperties/PolicyTag.dart' as complex;
 import 'package:ews/ComplexProperties/StringList.dart';
 import 'package:ews/ComplexProperties/TextBody.dart' as complex;
 import 'package:ews/ComplexProperties/UniqueBody.dart' as complex;
@@ -36,6 +42,7 @@ import 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/Enumerations/IconIndex.dart' as enumerations;
 import 'package:ews/Enumerations/Importance.dart' as complex;
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/Enumerations/Sensitivity.dart' as enumerations;
@@ -48,6 +55,7 @@ import 'package:ews/PropertyDefinitions/EffectiveRightsPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/IntPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
+import 'package:ews/PropertyDefinitions/ResponseObjectsPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/ScopedDateTimePropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/StringPropertyDefinition.dart';
 
@@ -199,13 +207,20 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the MimeContentUTF8 property.
   /// </summary>
-  // static PropertyDefinition MimeContentUTF8 =
-  //            new ComplexPropertyDefinition<MimeContentUTF8>(
-  //                XmlElementNames.MimeContentUTF8,
-  //                ItemSchemaFieldUris.MimeContentUTF8,
-  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.MustBeExplicitlyLoaded,
-  //                ExchangeVersion.Exchange2013_SP1,
-  //                () { return new MimeContentUTF8(); });
+  static PropertyDefinition MimeContentUTF8 =
+      ComplexPropertyDefinition<complex.MimeContentUTF8>.withUriAndFlags(
+        XmlElementNames.MimeContentUTF8,
+        _ItemSchemaFieldUris.MimeContentUTF8,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.MustBeExplicitlyLoaded,
+        ],
+        ExchangeVersion.Exchange2013_SP1,
+        () {
+          return complex.MimeContentUTF8();
+        },
+      );
 
   /// <summary>
   /// Defines the ParentFolderId property.
@@ -378,12 +393,15 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the InternetMessageHeaders property.
   /// </summary>
-  // static PropertyDefinition InternetMessageHeaders =
-  //            new ComplexPropertyDefinition<InternetMessageHeaderCollection>(
-  //                XmlElementNames.InternetMessageHeaders,
-  //                ItemSchemaFieldUris.InternetMessageHeaders,
-  //                ExchangeVersion.Exchange2007_SP1,
-  //                () { return new InternetMessageHeaderCollection(); });
+  static PropertyDefinition InternetMessageHeaders =
+      ComplexPropertyDefinition<InternetMessageHeaderCollection>.withUri(
+        XmlElementNames.InternetMessageHeaders,
+        _ItemSchemaFieldUris.InternetMessageHeaders,
+        ExchangeVersion.Exchange2007_SP1,
+        () {
+          return InternetMessageHeaderCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the DateTimeSent property.
@@ -410,11 +428,12 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the AllowedResponseActions property.
   /// </summary>
-  // static PropertyDefinition AllowedResponseActions =
-  //            new ResponseObjectsPropertyDefinition(
-  //                XmlElementNames.ResponseObjects,
-  //                ItemSchemaFieldUris.ResponseObjects,
-  //                ExchangeVersion.Exchange2007_SP1);
+  static PropertyDefinition AllowedResponseActions =
+      ResponseObjectsPropertyDefinition(
+        XmlElementNames.ResponseObjects,
+        _ItemSchemaFieldUris.ResponseObjects,
+        ExchangeVersion.Exchange2007_SP1,
+      );
 
   /// <summary>
   /// Defines the ReminderDueBy property.
@@ -615,13 +634,16 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the NormalizedBody property.
   /// </summary>
-  // static PropertyDefinition NormalizedBody =
-  //            new ComplexPropertyDefinition<NormalizedBody>.withUriAndFlags(
-  //                XmlElementNames.NormalizedBody,
-  //                ItemSchemaFieldUris.NormalizedBody,
-  //                [PropertyDefinitionFlags.MustBeExplicitlyLoaded],
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new NormalizedBody(); });
+  static PropertyDefinition NormalizedBody =
+      ComplexPropertyDefinition<complex.NormalizedBody>.withUriAndFlags(
+        XmlElementNames.NormalizedBody,
+        _ItemSchemaFieldUris.NormalizedBody,
+        [PropertyDefinitionFlags.MustBeExplicitlyLoaded],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.NormalizedBody();
+        },
+      );
 
   /// <summary>
   /// Defines the EntityExtractionResult property.
@@ -655,35 +677,52 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the PolicyTag property.
   /// </summary>
-  // static PropertyDefinition PolicyTag =
-  //            new ComplexPropertyDefinition<PolicyTag>.withUriAndFlags(
-  //                XmlElementNames.PolicyTag,
-  //                ItemSchemaFieldUris.PolicyTag,
-  //                [PropertyDefinitionFlags.CanSet, PropertyDefinitionFlags.CanUpdate, PropertyDefinitionFlags.CanDelete, PropertyDefinitionFlags.CanFind],
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new PolicyTag(); });
+  static PropertyDefinition PolicyTag =
+      ComplexPropertyDefinition<complex.PolicyTag>.withUriAndFlags(
+        XmlElementNames.PolicyTag,
+        _ItemSchemaFieldUris.PolicyTag,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.PolicyTag();
+        },
+      );
 
   /// <summary>
   /// Defines the ArchiveTag property.
   /// </summary>
-  // static PropertyDefinition ArchiveTag =
-  //            new ComplexPropertyDefinition<ArchiveTag>(
-  //                XmlElementNames.ArchiveTag,
-  //                ItemSchemaFieldUris.ArchiveTag,
-  //                PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete | PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2013,
-  //                () { return new ArchiveTag(); });
+  static PropertyDefinition ArchiveTag =
+      ComplexPropertyDefinition<complex.ArchiveTag>.withUriAndFlags(
+        XmlElementNames.ArchiveTag,
+        _ItemSchemaFieldUris.ArchiveTag,
+        [
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+          PropertyDefinitionFlags.CanFind,
+        ],
+        ExchangeVersion.Exchange2013,
+        () {
+          return complex.ArchiveTag();
+        },
+      );
 
   /// <summary>
   /// Defines the RetentionDate property.
   /// </summary>
-  // static PropertyDefinition RetentionDate =
-  //            new DateTimePropertyDefinition(
-  //                XmlElementNames.RetentionDate,
-  //                ItemSchemaFieldUris.RetentionDate,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2013,
-  //                true);
+  static PropertyDefinition RetentionDate =
+      DateTimePropertyDefinition.withUriAndFlagsANdNullable(
+        XmlElementNames.RetentionDate,
+        _ItemSchemaFieldUris.RetentionDate,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2013,
+        true,
+      );
 
   /// <summary>
   /// Defines the Preview property.
@@ -712,45 +751,63 @@ class ItemSchema extends ServiceObjectSchema {
   /// <summary>
   /// Defines the IconIndex property.
   /// </summary>
-  // static PropertyDefinition IconIndex =
-  //            new GenericPropertyDefinition<IconIndex>(
-  //                XmlElementNames.IconIndex,
-  //                ItemSchemaFieldUris.IconIndex,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2013);
+  static PropertyDefinition IconIndex =
+      GenericPropertyDefinition<enumerations.IconIndex>.withUriAndFlags(
+        XmlElementNames.IconIndex,
+        _ItemSchemaFieldUris.IconIndex,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2013,
+      );
 
   /// <summary>
   /// Defines the Hashtags property.
   /// </summary>
-  // static PropertyDefinition Hashtags =
-  //            new ComplexPropertyDefinition<StringList>(
-  //                XmlElementNames.Hashtags,
-  //                ItemSchemaFieldUris.Hashtags,
-  //                PropertyDefinitionFlags.AutoInstantiateOnRead | PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete,
-  //                ExchangeVersion.Exchange2015,
-  //                () { return new StringList(); });
+  static PropertyDefinition Hashtags =
+      ComplexPropertyDefinition<StringList>.withUriAndFlags(
+        XmlElementNames.Hashtags,
+        _ItemSchemaFieldUris.Hashtags,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2015,
+        () {
+          return StringList();
+        },
+      );
 
   /// <summary>
   /// Defines the Mentions property.
   /// </summary>
-  // static PropertyDefinition Mentions =
-  //            new ComplexPropertyDefinition<EmailAddressCollection>(
-  //                XmlElementNames.Mentions,
-  //                ItemSchemaFieldUris.Mentions,
-  //                PropertyDefinitionFlags.AutoInstantiateOnRead | PropertyDefinitionFlags.CanSet | PropertyDefinitionFlags.CanUpdate | PropertyDefinitionFlags.CanDelete,
-  //                ExchangeVersion.Exchange2015,
-  //                () { return new EmailAddressCollection(); });
+  static PropertyDefinition Mentions =
+      ComplexPropertyDefinition<EmailAddressCollection>.withUriAndFlags(
+        XmlElementNames.Mentions,
+        _ItemSchemaFieldUris.Mentions,
+        [
+          PropertyDefinitionFlags.AutoInstantiateOnRead,
+          PropertyDefinitionFlags.CanSet,
+          PropertyDefinitionFlags.CanUpdate,
+          PropertyDefinitionFlags.CanDelete,
+        ],
+        ExchangeVersion.Exchange2015,
+        () {
+          return EmailAddressCollection();
+        },
+      );
 
   /// <summary>
   /// Defines the MentionedMe property.
   /// </summary>
-  // static PropertyDefinition MentionedMe =
-  //            new BoolPropertyDefinition(
-  //                XmlElementNames.MentionedMe,
-  //                ItemSchemaFieldUris.MentionedMe,
-  //                PropertyDefinitionFlags.CanFind,
-  //                ExchangeVersion.Exchange2015,
-  //                true);
+  static PropertyDefinition MentionedMe =
+      BoolPropertyDefinition.withFlagsAndNullable(
+        XmlElementNames.MentionedMe,
+        _ItemSchemaFieldUris.MentionedMe,
+        [PropertyDefinitionFlags.CanFind],
+        ExchangeVersion.Exchange2015,
+        true,
+      );
 
   // This must be declared after the property definitions
   static ItemSchema Instance = ItemSchema();
@@ -784,10 +841,10 @@ class ItemSchema extends ServiceObjectSchema {
     RegisterProperty(IsFromMe);
     RegisterProperty(IsResend);
     RegisterProperty(IsUnmodified);
-    //            this.RegisterProperty(InternetMessageHeaders);
+    RegisterProperty(InternetMessageHeaders);
     RegisterProperty(DateTimeSent);
     RegisterProperty(DateTimeCreated);
-    //            this.RegisterProperty(AllowedResponseActions);
+    RegisterProperty(AllowedResponseActions);
     RegisterProperty(ReminderDueBy);
     RegisterProperty(IsReminderSet);
     RegisterProperty(ReminderMinutesBeforeStart);
@@ -807,19 +864,19 @@ class ItemSchema extends ServiceObjectSchema {
     RegisterProperty(Flag);
     RegisterProperty(StoreEntryId);
     RegisterProperty(InstanceKey);
-    //            this.RegisterProperty(NormalizedBody);
+    RegisterProperty(NormalizedBody);
     //            this.RegisterProperty(EntityExtractionResult);
-    //            this.RegisterProperty(PolicyTag);
-    //            this.RegisterProperty(ArchiveTag);
-    //            this.RegisterProperty(RetentionDate);
+    RegisterProperty(PolicyTag);
+    RegisterProperty(ArchiveTag);
+    RegisterProperty(RetentionDate);
     RegisterProperty(Preview);
     RegisterProperty(TextBody);
-    //            this.RegisterProperty(IconIndex);
-    //            this.RegisterProperty(MimeContentUTF8);
-    //
-    //            this.RegisterProperty(Hashtags);
-    //            this.RegisterProperty(Mentions);
-    //            this.RegisterProperty(MentionedMe);
+    RegisterProperty(IconIndex);
+    RegisterProperty(MimeContentUTF8);
+
+    RegisterProperty(Hashtags);
+    RegisterProperty(Mentions);
+    RegisterProperty(MentionedMe);
   }
 
   /// <summary>

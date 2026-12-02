@@ -262,14 +262,14 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
         XmlNamespace.Autodiscover,
         XmlElementNames.PartnerToken,
       )) {
-        PartnerToken = reader.ReadInnerXml();
+        PartnerToken = await reader.ReadInnerXml();
       }
 
       if (reader.IsStartElementWithNamespace(
         XmlNamespace.Autodiscover,
         XmlElementNames.PartnerTokenReference,
       )) {
-        PartnerTokenReference = reader.ReadInnerXml();
+        PartnerTokenReference = await reader.ReadInnerXml();
       }
     }
   }

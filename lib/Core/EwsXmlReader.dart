@@ -58,21 +58,9 @@ class EwsXmlReader {
     // it will do so. EWS doesn't use DTD references so we want to turn this off. Also, the XmlResolver property is
     // set to an instance of XmlUrlResolver by default. We don't want XmlTextReader to try to resolve this DTD reference
     // so we disable the XmlResolver as well.
-    // todo("restore xml settings")
-    //            XmlReaderSettings settings = new XmlReaderSettings()
-    //            {
-    //                ConformanceLevel = ConformanceLevel.Auto,
-    //                ProhibitDtd = true,
-    //                IgnoreComments = true,
-    //                IgnoreProcessingInstructions = true,
-    //                IgnoreWhitespace = true,
-    //                XmlResolver = null
-    //            };
-    //
-    //            XmlTextReader xmlTextReader = SafeXmlFactory.CreateSafeXmlTextReader(stream);
-    //            xmlTextReader.Normalization = false;
-
-    //            return XmlReader.Create(xmlTextReader, settings);
+    // The C# XmlReaderSettings (IgnoreComments, IgnoreProcessingInstructions,
+    // IgnoreWhitespace, no DTD processing) are applied by XmlReader's event
+    // normalizer (XmlNormalizeEvents); entities are never resolved.
     return await XmlReader.Create(stream as Stream<List<int>>);
   }
 
@@ -111,7 +99,6 @@ class EwsXmlReader {
 
       if ((LocalName != localName) ||
           (NamespaceUri != EwsUtilities.GetNamespaceUri(xmlNamespace))) {
-        print("---- $NamespaceUri");
         throw ServiceXmlDeserializationException("""string.Format(
                             Strings.UnexpectedElement,
                             ${EwsUtilities.GetNamespacePrefix(xmlNamespace)},
@@ -159,6 +146,15 @@ class EwsXmlReader {
     // are no more nodes to read. The caller to EwsXmlReader.Read expects that there's another node to
     // read. Throw an exception if not true.
     bool nodeRead = await _xmlReader.Read();
+    // A hanging (streaming notifications) response is a sequence of SOAP
+    // documents read without a preamble. Exchange sends no XML declarations
+    // there, but other servers such as grommunio start every document with
+    // one, so skip a declaration unless the caller asked for it.
+    while (nodeRead &&
+        nodeType != XmlNodeType.XmlDeclaration &&
+        NodeType == XmlNodeType.XmlDeclaration) {
+      nodeRead = await _xmlReader.Read();
+    }
     if (!nodeRead) {
       throw ServiceXmlDeserializationException(
         "Strings.UnexpectedEndOfXmlDocument",
@@ -371,7 +367,8 @@ class EwsXmlReader {
     EnsureCurrentNodeIsStartElement();
 
     final content = await _xmlReader.ReadString();
-    return base64.decode(content);
+    // Like .NET ReadElementContentAsBase64, tolerate line-wrapped content.
+    return base64.decode(content.replaceAll(RegExp(r"\s"), ""));
 
     // todo : check base64 reading
 
@@ -660,7 +657,7 @@ class EwsXmlReader {
   /// <returns>
   /// Outer XML as string.
   /// </returns>
-  String ReadOuterXml() {
+  Future<String> ReadOuterXml() async {
     if (!IsStartElement()) {
       throw ServiceXmlDeserializationException(
         "Strings.CurrentPositionNotElementStart",
@@ -676,7 +673,7 @@ class EwsXmlReader {
   /// <returns>
   /// Inner XML as string.
   /// </returns>
-  String ReadInnerXml() {
+  Future<String> ReadInnerXml() async {
     if (!IsStartElement()) {
       throw ServiceXmlDeserializationException(
         "Strings.CurrentPositionNotElementStart",
@@ -690,7 +687,7 @@ class EwsXmlReader {
   /// Gets the XML reader for node.
   /// </summary>
   /// <returns></returns>
-  XmlReader GetXmlReaderForNode() {
+  Future<XmlReader> GetXmlReaderForNode() async {
     return _xmlReader.ReadSubtree();
   }
 
@@ -699,8 +696,11 @@ class EwsXmlReader {
   /// </summary>
   /// <param name="xmlNamespace">The namespace of the element you with to move to.</param>
   /// <param name="localName">The local name of the element you wish to move to.</param>
-  void ReadToDescendant(XmlNamespace xmlNamespace, String localName) {
-    _xmlReader.ReadToDescendant(
+  Future<void> ReadToDescendant(
+    XmlNamespace xmlNamespace,
+    String localName,
+  ) async {
+    await _xmlReader.ReadToDescendant(
       localName,
       EwsUtilities.GetNamespaceUri(xmlNamespace),
     );

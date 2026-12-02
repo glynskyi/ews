@@ -26,11 +26,14 @@
 import 'dart:core';
 import 'dart:core' as core;
 
+import 'package:ews/ComplexProperties/TimeZones/TimeZoneAdjustmentRule.dart';
 import 'package:ews/ComplexProperties/TimeZones/TimeZoneTransition.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
+import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
+import 'package:ews/Exceptions/ServiceLocalException.dart';
 
 /// <summary>
 /// Represents a time zone period transition that occurs on a fixed (absolute) date.
@@ -38,15 +41,16 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 class AbsoluteDateTransition extends TimeZoneTransition {
   core.DateTime? _dateTime;
 
-  //        /// <summary>
-  //        /// Initializes this transition based on the specified transition time.
-  //        /// </summary>
-  //        /// <param name="transitionTime">The transition time to initialize from.</param>
-  //@override
-  //        void InitializeFromTransitionTime(TimeZoneInfo.TransitionTime transitionTime)
-  //        {
-  //            throw new ServiceLocalException("Strings.UnsupportedTimeZonePeriodTransitionTarget");
-  //        }
+  /// <summary>
+  /// Initializes this transition based on the specified transition time.
+  /// </summary>
+  /// <param name="transitionTime">The transition time to initialize from.</param>
+  @override
+  void InitializeFromTransitionTime(TimeZoneTransitionTime transitionTime) {
+    throw ServiceLocalException(
+      "Strings.UnsupportedTimeZonePeriodTransitionTarget",
+    );
+  }
 
   /// <summary>
   /// Gets the XML element name associated with the transition.
@@ -68,8 +72,19 @@ class AbsoluteDateTransition extends TimeZoneTransition {
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.DateTime) {
-        _dateTime = core.DateTime.parse(
+        // The value is a local (unbiased) date/time, e.g. 2007-01-01T00:00:00.
+        // Keep its wall-clock fields regardless of any suffix.
+        final parsed = core.DateTime.parse(
           (await reader.ReadElementValue<String>())!,
+        );
+        _dateTime = core.DateTime(
+          parsed.year,
+          parsed.month,
+          parsed.day,
+          parsed.hour,
+          parsed.minute,
+          parsed.second,
+          parsed.millisecond,
         );
 
         result = true;
@@ -87,10 +102,22 @@ class AbsoluteDateTransition extends TimeZoneTransition {
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
     super.WriteElementsToXml(writer);
 
+    // C# passes the DateTime to WriteElementValue, which converts it to UTC using
+    // the service's time zone. The transition date is a local (unbiased) value,
+    // which is also how Exchange returns it, so it is written without conversion.
     writer.WriteElementValueWithNamespace(
       XmlNamespace.Types,
       XmlElementNames.DateTime,
-      _dateTime,
+      EwsUtilities.DateTimeToXSDateTime(
+        core.DateTime(
+          _dateTime!.year,
+          _dateTime!.month,
+          _dateTime!.day,
+          _dateTime!.hour,
+          _dateTime!.minute,
+          _dateTime!.second,
+        ),
+      ),
     );
   }
 

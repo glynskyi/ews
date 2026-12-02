@@ -31,11 +31,13 @@ import 'package:ews/ComplexProperties/Recurrence/Patterns/Recurrence.dart'
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/PropertySet.dart';
 import 'package:ews/Core/ServiceObjects/Items/MeetingMessage.dart';
+import 'package:ews/Core/ServiceObjects/ResponseObjects/RemoveFromCalendar.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/AppointmentSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/MeetingCancellationSchema.dart';
 import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
+import 'package:ews/misc/CalendarActionResults.dart';
 
 /// <summary>
 /// Represents a meeting cancellation message. Properties available on meeting messages are defined in the MeetingMessageSchema class.
@@ -105,10 +107,11 @@ class MeetingCancellation extends MeetingMessage {
   /// A CalendarActionResults object containing the various items that were created or modified as a
   /// results of this operation.
   /// </returns>
-  // CalendarActionResults RemoveMeetingFromCalendar()
-  //        {
-  //            return new CalendarActionResults(new RemoveFromCalendar(this).InternalCreate(null, null));
-  //        }
+  Future<CalendarActionResults> RemoveMeetingFromCalendar() async {
+    return CalendarActionResults(
+      await RemoveFromCalendar(this).InternalCreate(null, null),
+    );
+  }
 
   /// <summary>
   /// Gets the minimum required server version.
@@ -122,17 +125,19 @@ class MeetingCancellation extends MeetingMessage {
   /// <summary>
   /// Gets the start time of the appointment.
   /// </summary>
-  // DateTime get Start =>this.PropertyBag[MeetingCancellationSchema.Start];
+  DateTime? get Start =>
+      PropertyBag[MeetingCancellationSchema.Start] as DateTime?;
 
   /// <summary>
   /// Gets the end time of the appointment.
   /// </summary>
-  // DateTime get  End => this.PropertyBag[MeetingCancellationSchema.End];
+  DateTime? get End => PropertyBag[MeetingCancellationSchema.End] as DateTime?;
 
   /// <summary>
   /// Gets the location of this appointment.
   /// </summary>
-  // String get Location => this.PropertyBag[MeetingCancellationSchema.Location];
+  String? get Location =>
+      PropertyBag[MeetingCancellationSchema.Location] as String?;
 
   /// <summary>
   /// Gets the recurrence pattern for this meeting request.

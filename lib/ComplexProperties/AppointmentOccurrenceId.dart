@@ -44,11 +44,10 @@ class AppointmentOccurrenceId extends ItemId {
   /// </summary>
   /// <param name="recurringMasterUniqueId">The Id of the recurring master the Id represents an occurrence of.</param>
   /// <param name="occurrenceIndex">The index of the occurrence.</param>
-  // AppointmentOccurrenceId(String recurringMasterUniqueId, int occurrenceIndex)
-  //            : super(recurringMasterUniqueId)
-  //        {
-  //            this.OccurrenceIndex = occurrenceIndex;
-  //        }
+  AppointmentOccurrenceId(super.recurringMasterUniqueId, int occurrenceIndex)
+    : super.withUniqueId() {
+    OccurrenceIndex = occurrenceIndex;
+  }
 
   /// <summary>
   /// Gets or sets the index of the occurrence. Note that the occurrence index starts at one not zero.

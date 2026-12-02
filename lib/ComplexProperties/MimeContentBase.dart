@@ -65,7 +65,7 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    content = base64.decode(await reader.ReadValue());
+    content = base64.decode((await reader.ReadValue<String>())!);
   }
 
   /// <summary>

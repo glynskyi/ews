@@ -31,11 +31,16 @@ import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
-import 'package:timezone/standalone.dart';
+import 'package:timezone/timezone.dart';
 
 /// <summary>
 /// Represents a property definition for properties of type TimeZoneInfo.
 /// </summary>
+/// <remarks>
+/// Values read from the server are [Location]s named after the time zone's Id
+/// (e.g. "Pacific Standard Time"), built from the periods and transitions of its
+/// TimeZoneDefinition.
+/// </remarks>
 class TimeZonePropertyDefinition extends PropertyDefinition {
   /// <summary>
   /// Initializes a new instance of the <see cref="TimeZonePropertyDefinition"/> class.
@@ -79,16 +84,16 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
     PropertyBag propertyBag,
     bool isUpdateOperation,
   ) {
-    TimeZone? value = propertyBag[this] as TimeZone?;
+    Object? value = propertyBag[this];
 
     if (value != null) {
       // We emit time zone properties only if we have not emitted the time zone SOAP header
       // or if this time zone is different from that of the service through which the request
       // is being emitted.
       if (!writer.IsTimeZoneHeaderEmitted || value != writer.Service.TimeZone) {
-        TimeZoneDefinition timeZoneDefinition = TimeZoneDefinition.withTimeZone(
-          value,
-        );
+        TimeZoneDefinition timeZoneDefinition = value is TimeZone
+            ? TimeZoneDefinition.withTimeZone(value)
+            : TimeZoneDefinition.withLocation(value as Location);
 
         timeZoneDefinition.WriteToXml(writer, XmlElementName);
       }
@@ -96,8 +101,10 @@ class TimeZonePropertyDefinition extends PropertyDefinition {
   }
 
   /// <summary>
-  /// Gets the property type.
+  /// Gets the property type. Values are timezone package [Location]s (the Dart
+  /// counterpart of TimeZoneInfo); a fixed-offset [TimeZone] is also accepted when
+  /// writing.
   /// </summary>
   @override
-  core.Type get Type => TimeZone;
+  core.Type get Type => Location;
 }
