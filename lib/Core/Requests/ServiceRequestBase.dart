@@ -24,6 +24,7 @@
  */
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:ews/Core/EwsServiceXmlReader.dart';
@@ -59,6 +60,7 @@ import 'package:ews/misc/SoapFaultDetails.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
 import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents an service request.
@@ -92,10 +94,9 @@ abstract class ServiceRequestBase {
   /// </remarks>
   String? AnchorMailbox;
 
-  /// <summary>
-  /// Maintains the collection of client side statistics for requests already completed
-  /// </summary>
-  static final List<String> _clientStatisticsCache = <String>[];
+  // Keep completed request IDs with the service that produced them without
+  // retaining services after their mailbox session ends.
+  static final _statisticsByService = Expando<Queue<String>>();
 
   final ExchangeService _service;
 
@@ -682,25 +683,13 @@ abstract class ServiceRequestBase {
     IEwsHttpWebRequest request = await BuildEwsHttpWebRequest();
     requestOut.param = request;
 
-    if (Service.SendClientLatencies) {
-      String? clientStatisticsToAdd;
-
-      if (_clientStatisticsCache.isNotEmpty) {
-        clientStatisticsToAdd = _clientStatisticsCache.removeAt(0);
-      }
-
-      if (!StringUtils.IsNullOrEmpty(clientStatisticsToAdd)) {
-        final existing = request.Headers[_ClientStatisticsRequestHeader];
-        if (existing != null) {
-          request.Headers[_ClientStatisticsRequestHeader] =
-              existing + clientStatisticsToAdd!;
-        } else {
-          request.Headers.Add(
-            _ClientStatisticsRequestHeader,
-            clientStatisticsToAdd!,
-          );
-        }
-      }
+    final statistics = Service.SendClientLatencies
+        ? (_statisticsByService[Service] ??= Queue<String>())
+        : null;
+    if (statistics != null && statistics.isNotEmpty) {
+      final existing = request.Headers[_ClientStatisticsRequestHeader] ?? "";
+      request.Headers[_ClientStatisticsRequestHeader] =
+          existing + statistics.removeFirst();
     }
 
     DateTime startTime = DateTime.now().toUtc();
@@ -709,7 +698,7 @@ abstract class ServiceRequestBase {
     try {
       response = await GetEwsHttpWebResponse(request);
     } finally {
-      if (Service.SendClientLatencies) {
+      if (statistics != null) {
         int clientSideLatency = DateTime.now()
             .toUtc()
             .difference(startTime)
@@ -719,13 +708,12 @@ abstract class ServiceRequestBase {
 
         if (response != null) {
           final headers = response.Headers;
-          for (String requestIdHeader in _RequestIdResponseHeaders) {
-            String? requestIdValue = headers[requestIdHeader];
-            if (!StringUtils.IsNullOrEmpty(requestIdValue)) {
-              requestId = requestIdValue!;
-              break;
-            }
-          }
+          requestId =
+              _RequestIdResponseHeaders.firstNotNullOfOrNull((name) {
+                final value = headers[name];
+                return value != null && value.isNotEmpty ? value : null;
+              }) ??
+              "";
         }
 
         StringBuffer sb = StringBuffer();
@@ -737,7 +725,7 @@ abstract class ServiceRequestBase {
         sb.write(soapAction);
         sb.write(";");
 
-        _clientStatisticsCache.add(sb.toString());
+        statistics.addLast(sb.toString());
       }
     }
 

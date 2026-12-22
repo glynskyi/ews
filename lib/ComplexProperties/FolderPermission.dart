@@ -37,6 +37,7 @@ import 'package:ews/Enumerations/StandardUser.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a permission on a folder.
@@ -278,15 +279,10 @@ class FolderPermission extends ComplexProperty {
   /// and sets the PermissionLevel property accordingly.
   /// </summary>
   void _AdjustPermissionLevel() {
-    for (MapEntry<FolderPermissionLevel, FolderPermission> keyValuePair
-        in _defaultPermissions.Member!.entries) {
-      if (_IsEqualTo(keyValuePair.value)) {
-        _permissionLevel = keyValuePair.key;
-        return;
-      }
-    }
-
-    _permissionLevel = FolderPermissionLevel.Custom;
+    final match = _defaultPermissions.Member!.entries.find(
+      (entry) => _IsEqualTo(entry.value),
+    );
+    _permissionLevel = match?.key ?? FolderPermissionLevel.Custom;
   }
 
   /// <summary>
@@ -541,12 +537,8 @@ class FolderPermission extends ComplexProperty {
     // If permission level is set to Custom, see if there's a variant
     // that Outlook would map to the same permission level.
     if (_permissionLevel == FolderPermissionLevel.Custom) {
-      for (FolderPermission variant
-          in FolderPermission._levelVariants.Member!) {
-        if (_IsEqualTo(variant)) {
-          return variant.PermissionLevel;
-        }
-      }
+      final variant = _levelVariants.Member!.find(_IsEqualTo);
+      if (variant != null) return variant.PermissionLevel;
     }
 
     return _permissionLevel;

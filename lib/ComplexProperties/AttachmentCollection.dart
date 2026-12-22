@@ -50,6 +50,7 @@ import 'package:ews/Exceptions/DeleteAttachmentException.dart';
 import 'package:ews/Exceptions/InvalidOperationException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Interfaces/IOwnedProperty.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents an item's attachment collection.
@@ -276,28 +277,18 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// Saves this collection by creating new attachment and deleting removed ones.
   /// </summary>
   Future<void> Save() async {
-    List<Attachment?> attachments = <Attachment?>[];
-
-    // Retrieve a list of attachments that have to be deleted.
-    for (Attachment? attachment in RemovedItems) {
-      if (!attachment!.IsNew) {
-        attachments.add(attachment);
-      }
-    }
+    final attachments = RemovedItems.filterNot(
+      (attachment) => attachment!.IsNew,
+    );
 
     // If any, delete them by calling the DeleteAttachment web method.
     if (attachments.isNotEmpty) {
       await _InternalDeleteAttachments(attachments);
     }
 
-    attachments.clear();
-
-    // Retrieve a list of attachments that have to be created.
-    for (Attachment attachment in this) {
-      if (attachment.IsNew) {
-        attachments.add(attachment);
-      }
-    }
+    attachments
+      ..clear()
+      ..addAll(where((attachment) => attachment.IsNew));
 
     // If there are any, create them by calling the CreateAttachment web method.
     if (attachments.isNotEmpty) {
@@ -355,44 +346,26 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   @override
   void Validate() {
-    // Validate all added attachments
-    bool contactPhotoFound = false;
+    var contactPhotoFound = false;
+    AddedItems.forEachIndexed((index, attachment) {
+      if (!attachment.IsNew) return;
 
-    for (
-      int attachmentIndex = 0;
-      attachmentIndex < AddedItems.length;
-      attachmentIndex++
-    ) {
-      Attachment attachment = AddedItems[attachmentIndex];
-      if (attachment.IsNew) {
-        // At the server side, only the last attachment with IsContactPhoto is kept, all other IsContactPhoto
-        // attachments are removed. CreateAttachment will generate AttachmentId for each of such attachments (although
-        // only the last one is valid).
-        //
-        // With E14 SP2 CreateItemWithAttachment, such request will only return 1 AttachmentId; but the client
-        // expects to see all, so let us prevent such "invalid" request in the first place.
-        //
-        // The IsNew check is to still let CreateAttachmentRequest allow multiple IsContactPhoto attachments.
-        //
-        if (_owner!.IsNew &&
-            _owner!.Service.RequestedServerVersion.index >=
-                ExchangeVersion.Exchange2010_SP2.index) {
-          FileAttachment fileAttachment = attachment as FileAttachment;
-
-          if (fileAttachment.IsContactPhoto!) {
-            if (contactPhotoFound) {
-              throw ServiceValidationException(
-                "Strings.MultipleContactPhotosInAttachment",
-              );
-            }
-
-            contactPhotoFound = true;
-          }
+      // CreateItem on Exchange 2010 SP2 and later returns only one ID for
+      // multiple contact photos. Separate CreateAttachment calls allow them.
+      if (attachment is FileAttachment &&
+          _owner!.IsNew &&
+          _owner!.Service.RequestedServerVersion.index >=
+              ExchangeVersion.Exchange2010_SP2.index &&
+          attachment.IsContactPhoto == true) {
+        if (contactPhotoFound) {
+          throw ServiceValidationException(
+            "Strings.MultipleContactPhotosInAttachment",
+          );
         }
-
-        attachment.ValidateWithIndex(attachmentIndex);
+        contactPhotoFound = true;
       }
-    }
+      attachment.ValidateWithIndex(index);
+    });
   }
 
   /// <summary>

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
+import 'package:ews/Core/Requests/GetFolderRequest.dart';
 import 'package:ews/Core/Requests/GetStreamingEventsRequest.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/ObjectDisposedException.dart';
@@ -380,6 +381,41 @@ void main() {
 
     setUp(() async => server = await _RawServer.start());
     tearDown(() => server.close());
+
+    test(
+      'request objects retain statistics only from their own service',
+      () async {
+        final work = server.service();
+        final personal = server.service();
+        final statistics = <String?>[];
+        for (final service in [work, personal, work, personal]) {
+          server.handlers.add((request) async {
+            final headers = request.response.headers;
+            headers.contentType = ContentType('text', 'xml', charset: 'utf-8');
+            headers.set('RequestId', service == work ? '' : 'personal');
+            headers.set('request-id', service == work ? 'work' : 'ignored');
+            request.response.write(_prettyGetFolderResponse);
+            await request.response.close();
+          });
+          final operation =
+              GetFolderRequest(service, ServiceErrorHandling.ThrowOnError)
+                ..PropertySet = PropertySet.IdOnly
+                ..FolderIds.AddFolderId(
+                  FolderId.fromWellKnownFolder(WellKnownFolderName.Inbox),
+                );
+          final request = OutParam<IEwsHttpWebRequest>();
+          final response = await operation.ValidateAndEmitRequest(request);
+          response.Close();
+          statistics.add(request.param!.Headers['X-ClientStatistics']);
+        }
+        expect(statistics, [
+          null,
+          null,
+          startsWith('MessageId=work,'),
+          startsWith('MessageId=personal,'),
+        ]);
+      },
+    );
 
     test('GetFolder parses a pretty-printed response', () async {
       server.body = _prettyGetFolderResponse;

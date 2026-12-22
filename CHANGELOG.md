@@ -1,3 +1,13 @@
+## 3.1.2
+
+* Fix Outlook Autodiscover responses that include both internal and external
+  protocols or omit optional settings.
+* Handle contacts with a mix of file and item attachments when validating
+  attachments, finding photos and removing photos.
+* Keep pending request statistics separate for each Exchange service.
+* Simplify collection processing for folder permissions, attachment changes
+  and Autodiscover settings.
+
 ## 3.1.1
 
 * Use KTX 2.0 to index enum names on first use, look up properties and

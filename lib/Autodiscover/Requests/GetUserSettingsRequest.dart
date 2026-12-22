@@ -39,6 +39,7 @@ import 'package:ews/Enumerations/UserSettingName.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a GetUserSettings request.
@@ -136,9 +137,9 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
   /* private */
   void PostProcessResponses(GetUserSettingsResponseCollection responses) {
     // Note:The response collection may not include all of the requested users if the request has been throttled.
-    for (int index = 0; index < responses.Count; index++) {
-      responses[index].SmtpAddress = SmtpAddresses![index];
-    }
+    responses.forEachIndexed((index, response) {
+      response.SmtpAddress = SmtpAddresses![index];
+    });
   }
 
   /// <summary>

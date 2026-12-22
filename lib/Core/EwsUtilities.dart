@@ -2409,14 +2409,7 @@ class EwsUtilities {
   /// <param name="items">The collection.</param>
   /// <returns>A TItem instance or null if no instance of TItem could be found.</returns>
   static TItem? FindFirstItemOfType<TItem extends Item>(Iterable<Item> items) {
-    for (Item item in items) {
-      // We're looking for an exact class match here.
-      if (item.runtimeType == TItem) {
-        return item as TItem?;
-      }
-    }
-
-    return null;
+    return items.find((item) => item.runtimeType == TItem) as TItem?;
   }
 
   //        #region Tracing routines

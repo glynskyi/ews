@@ -35,6 +35,7 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a GetDomainSettings request.
@@ -109,9 +110,9 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
   /* private */
   void PostProcessResponses(GetDomainSettingsResponseCollection responses) {
     // Note:The response collection may not include all of the requested domains if the request has been throttled.
-    for (int index = 0; index < responses.Count; index++) {
-      responses[index].Domain = Domains![index];
-    }
+    responses.forEachIndexed((index, response) {
+      response.Domain = Domains![index];
+    });
   }
 
   /// <summary>

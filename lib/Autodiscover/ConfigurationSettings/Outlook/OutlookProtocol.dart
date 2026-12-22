@@ -36,6 +36,7 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/MapiTypeConverterMapEntry.dart';
 import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a supported Outlook protocol in an Outlook configurations settings account.
@@ -54,7 +55,7 @@ class OutlookProtocol {
   commonProtocolSettings =
       LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
         final Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
+            <UserSettingName, Func<OutlookProtocol, Object?>>{};
         results[UserSettingName.EcpDeliveryReportUrlFragment] = (p) =>
             p.ecpUrlMt;
         results[UserSettingName.EcpEmailSubscriptionsUrlFragment] = (p) =>
@@ -89,11 +90,11 @@ class OutlookProtocol {
   internalProtocolSettings =
       LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
         Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
+            <UserSettingName, Func<OutlookProtocol, Object?>>{};
         results[UserSettingName.ActiveDirectoryServer] = (p) =>
             p.activeDirectoryServer;
         results[UserSettingName.CrossOrganizationSharingEnabled] = (p) =>
-            p.sharingEnabled.toString();
+            p.sharingEnabled?.toString();
         results[UserSettingName.InternalEcpUrl] = (p) => p.ecpUrl;
         results[UserSettingName.InternalEcpDeliveryReportUrl] = (p) =>
             p.ConvertEcpFragmentToUrl(p.ecpUrlMt);
@@ -147,7 +148,7 @@ class OutlookProtocol {
   externalProtocolSettings =
       LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
         Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
+            <UserSettingName, Func<OutlookProtocol, Object?>>{};
         results[UserSettingName.ExternalEcpDeliveryReportUrl] = (p) =>
             p.ConvertEcpFragmentToUrl(p.ecpUrlRet);
         results[UserSettingName.ExternalEcpEmailSubscriptionsUrl] = (p) =>
@@ -184,7 +185,7 @@ class OutlookProtocol {
           p,
         ) => p.authPackage;
         results[UserSettingName.ExternalMailboxServerRequiresSSL] = (p) =>
-            p.sslEnabled.toString();
+            p.sslEnabled?.toString();
         results[UserSettingName.ExternalOABUrl] = (p) =>
             p.offlineAddressBookUrl;
         results[UserSettingName.ExternalUMUrl] = (p) => p.unifiedMessagingUrl;
@@ -192,7 +193,7 @@ class OutlookProtocol {
         results[UserSettingName.EwsPartnerUrl] = (p) =>
             p.exchangeWebServicesPartnerUrl;
         results[UserSettingName.ExternalServerExclusiveConnect] = (p) =>
-            p.serverExclusiveConnect.toString();
+            p.serverExclusiveConnect?.toString();
         results[UserSettingName.CertPrincipalName] = (p) => p.certPrincipalName;
         results[UserSettingName.GroupingInformation] = (p) =>
             p.groupingInformation;
@@ -206,17 +207,12 @@ class OutlookProtocol {
   /* private */
   static LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>
   internalProtocolConverterDictionary =
-      LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
-        Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
-        commonProtocolSettings.Member!.forEach(
-          (key, value) => results[key] = value,
-        );
-        internalProtocolSettings.Member!.forEach(
-          (key, value) => results[key] = value,
-        );
-        return results;
-      });
+      LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(
+        () => {
+          ...commonProtocolSettings.Member!,
+          ...internalProtocolSettings.Member!,
+        },
+      );
 
   /// <summary>
   /// Merged converter dictionary for translating external (EXPR) Outlook protocol settings.
@@ -225,17 +221,12 @@ class OutlookProtocol {
   /* private */
   static LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>
   externalProtocolConverterDictionary =
-      LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
-        Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
-        commonProtocolSettings.Member!.forEach(
-          (key, value) => results[key] = value,
-        );
-        externalProtocolSettings.Member!.forEach(
-          (key, value) => results[key] = value,
-        );
-        return results;
-      });
+      LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(
+        () => {
+          ...commonProtocolSettings.Member!,
+          ...externalProtocolSettings.Member!,
+        },
+      );
 
   /// <summary>
   /// Converters to translate Web (WEB) Outlook protocol settings.
@@ -246,7 +237,7 @@ class OutlookProtocol {
   webProtocolConverterDictionary =
       LazyMember<Map<UserSettingName, Func<OutlookProtocol, Object?>>>(() {
         Map<UserSettingName, Object? Function(OutlookProtocol)> results =
-            <UserSettingName, Func<OutlookProtocol, Object>>{};
+            <UserSettingName, Func<OutlookProtocol, Object?>>{};
         results[UserSettingName.InternalWebClientUrls] = (p) =>
             p.internalOutlookWebAccessUrls;
         results[UserSettingName.ExternalWebClientUrls] = (p) =>
@@ -259,14 +250,14 @@ class OutlookProtocol {
   /// </summary>
   /* private */
   static LazyMember<List<UserSettingName>> availableUserSettings =
-      LazyMember<List<UserSettingName>>(() {
-        var results = <UserSettingName>[];
-        results.addAll(commonProtocolSettings.Member!.keys);
-        results.addAll(internalProtocolSettings.Member!.keys);
-        results.addAll(externalProtocolSettings.Member!.keys);
-        results.addAll(webProtocolConverterDictionary.Member!.keys);
-        return results;
-      });
+      LazyMember<List<UserSettingName>>(
+        () => [
+          commonProtocolSettings.Member!.keys,
+          internalProtocolSettings.Member!.keys,
+          externalProtocolSettings.Member!.keys,
+          webProtocolConverterDictionary.Member!.keys,
+        ].flatten(),
+      );
 
   /// <summary>
   /// Map Outlook protocol name to type.
@@ -556,11 +547,8 @@ class OutlookProtocol {
   /// <returns>OutlookProtocolType</returns>
   /* private */
   static OutlookProtocolType? ProtocolNameToType(String? protocolName) {
-    OutlookProtocolType? protocolType;
-    if (!protocolNameToTypeMap.Member!.containsKey(protocolName)) {
-      protocolType = OutlookProtocolType.Unknown;
-    }
-    return protocolType;
+    return protocolNameToTypeMap.Member![protocolName] ??
+        OutlookProtocolType.Unknown;
   }
 
   /// <summary>
@@ -621,22 +609,15 @@ class OutlookProtocol {
     List<UserSettingName> requestedSettings,
     GetUserSettingsResponse response,
   ) {
-    if (ConverterDictionary != null) {
-      // In English: collect converters that are contained in the requested settings.
-      var converterQuery = ConverterDictionary!.entries.where(
-        (converter) => requestedSettings.contains(converter.key),
-      );
-      //                var converterQuery = from converter in this.ConverterDictionary
-      //                                     where requestedSettings.Contains(converter.Key)
-      //                                     select converter;
+    final converters = ConverterDictionary;
+    if (converters == null) return;
 
-      for (MapEntry<UserSettingName, Func<OutlookProtocol, Object?>> kv
-          in converterQuery) {
-        Object? value = kv.value(this);
-        if (value != null) {
-          response.Settings[kv.key] = value;
-        }
-      }
+    // Preserve converter order, and run each requested converter at most once.
+    final requested = requestedSettings.toSet();
+    for (final entry in converters.entries) {
+      if (!requested.contains(entry.key)) continue;
+      final value = entry.value(this);
+      if (value != null) response.Settings[entry.key] = value;
     }
   }
 

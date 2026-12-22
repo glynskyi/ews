@@ -540,7 +540,7 @@ class Item extends ServiceObject {
         (Service.RequestedServerVersion.index >=
             ExchangeVersion.Exchange2010_SP2.index)) {
       for (ItemAttachment itemAttachment
-          in Attachments.OfType<ItemAttachment>()) {
+          in Attachments.whereType<ItemAttachment>()) {
         if ((itemAttachment.Item != null) &&
             itemAttachment.Item!.GetIsTimeZoneHeaderRequired(
               false /* isUpdateOperation */,

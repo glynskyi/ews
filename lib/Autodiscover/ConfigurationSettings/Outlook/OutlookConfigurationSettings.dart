@@ -31,11 +31,11 @@ import 'package:ews/Autodiscover/Responses/GetUserSettingsResponse.dart';
 import 'package:ews/Autodiscover/UserSettingError.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/EwsXmlReader.dart';
-import 'package:ews/Core/LazyMember.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/AutodiscoverErrorCode.dart';
 import 'package:ews/Enumerations/AutodiscoverResponseType.dart';
 import 'package:ews/Enumerations/UserSettingName.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents Outlook configuration settings.
@@ -44,14 +44,11 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <summary>
   /// All user settings that are available from the Outlook provider.
   /// </summary>
-  static final LazyMember<List<UserSettingName>> _allOutlookProviderSettings =
-      LazyMember<List<UserSettingName>>(() {
-        List<UserSettingName> results = <UserSettingName>[];
-        results.addAll(OutlookUser.AvailableUserSettings);
-        results.addAll(OutlookProtocol.AvailableUserSettings!);
-        results.add(UserSettingName.AlternateMailboxes);
-        return results;
-      });
+  static final _supportedSettings = buildSet<UserSettingName>((settings) {
+    settings.addAll(OutlookUser.AvailableUserSettings);
+    settings.addAll(OutlookProtocol.AvailableUserSettings!);
+    settings.add(UserSettingName.AlternateMailboxes);
+  });
 
   late OutlookUser _user;
   OutlookAccount? _account;
@@ -71,7 +68,7 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
   /// <returns>True if user setting is available, otherwise, false.
   /// </returns>
   static bool IsAvailableUserSetting(UserSettingName setting) {
-    return _allOutlookProviderSettings.Member!.contains(setting);
+    return _supportedSettings.contains(setting);
   }
 
   /// <summary>
@@ -179,24 +176,14 @@ class OutlookConfigurationSettings extends ConfigurationSettingsBase {
     List<UserSettingName> requestedSettings,
     GetUserSettingsResponse response,
   ) {
-    // In English: find settings listed in requestedSettings that are not supported by the Legacy provider.
-    Iterable<UserSettingName> invalidSettingQuery = requestedSettings.where(
-      (setting) =>
-          !OutlookConfigurationSettings.IsAvailableUserSetting(setting),
-    );
-    //          Iterable<UserSettingName> invalidSettingQuery = from setting in requestedSettings
-    //                                                               where
-    //                                                               select setting;
-
-    // Add any unsupported settings to the UserSettingsError collection.
-    for (UserSettingName invalidSetting in invalidSettingQuery) {
-      UserSettingError settingError = UserSettingError()
+    requestedSettings.mapNotNullTo(response.UserSettingErrors, (setting) {
+      if (IsAvailableUserSetting(setting)) return null;
+      return UserSettingError()
         ..ErrorCode = AutodiscoverErrorCode.InvalidSetting
-        ..SettingName = invalidSetting.toString()
+        ..SettingName = setting.toString()
         ..ErrorMessage =
-            "Strings.AutodiscoverInvalidSettingForOutlookProvider, invalidSetting.toString())";
-      response.UserSettingErrors.add(settingError);
-    }
+            "The Outlook provider does not support ${setting.name}.";
+    });
   }
 
   /// <summary>

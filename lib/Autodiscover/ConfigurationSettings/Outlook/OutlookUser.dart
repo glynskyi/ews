@@ -43,16 +43,15 @@ class OutlookUser {
   /// </summary>
   static final LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>
   _converterDictionary =
-      LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>(() {
-        Map<UserSettingName, String? Function(OutlookUser)> results =
-            <UserSettingName, Func<OutlookUser, String>>{};
-        results[UserSettingName.UserDisplayName] = (u) => u._displayName;
-        results[UserSettingName.UserDN] = (u) => u._legacyDN;
-        results[UserSettingName.UserDeploymentId] = (u) => u._deploymentId;
-        results[UserSettingName.AutoDiscoverSMTPAddress] = (u) =>
-            u._autodiscoverAMTPAddress;
-        return results;
-      });
+      LazyMember<Map<UserSettingName, Func<OutlookUser, String?>>>(
+        () => {
+          UserSettingName.UserDisplayName: (u) => u._displayName,
+          UserSettingName.UserDN: (u) => u._legacyDN,
+          UserSettingName.UserDeploymentId: (u) => u._deploymentId,
+          UserSettingName.AutoDiscoverSMTPAddress: (u) =>
+              u._autodiscoverAMTPAddress,
+        },
+      );
 
   String? _displayName;
   String? _legacyDN;
@@ -106,20 +105,11 @@ class OutlookUser {
     List<UserSettingName> requestedSettings,
     GetUserSettingsResponse response,
   ) {
-    // In English: collect converters that are contained in the requested settings.
-
-    var converterQuery = _converterDictionary.Member!.entries.where(
-      (converter) => requestedSettings.contains(converter.key),
-    );
-    //            var converterQuery = from converter in _converterDictionary.Member
-    //                                 where requestedSettings.Contains(converter.Key)
-    //                                 select converter;
-
-    for (MapEntry<UserSettingName, Func<OutlookUser, String?>> kv
-        in converterQuery) {
-      String? value = kv.value(this);
+    for (final entry in _converterDictionary.Member!.entries) {
+      if (!requestedSettings.contains(entry.key)) continue;
+      final value = entry.value(this);
       if (!StringUtils.IsNullOrEmpty(value)) {
-        response.Settings[kv.key] = value;
+        response.Settings[entry.key] = value;
       }
     }
   }

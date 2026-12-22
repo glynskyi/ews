@@ -31,6 +31,7 @@ import 'package:ews/Core/ServiceObjects/Folders/CalendarFolder.dart';
 import 'package:ews/Core/ServiceObjects/Folders/Folder.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a collection of folder permissions.
@@ -128,17 +129,9 @@ class FolderPermissionCollection
   /// </summary>
   @override
   void Validate() {
-    for (
-      int permissionIndex = 0;
-      permissionIndex < Items.length;
-      permissionIndex++
-    ) {
-      FolderPermission permission = Items[permissionIndex];
-      permission.ValidateWithPermissionIndex(
-        _isCalendarFolder,
-        permissionIndex,
-      );
-    }
+    Items.forEachIndexed((index, permission) {
+      permission.ValidateWithPermissionIndex(_isCalendarFolder, index);
+    });
   }
 
   /// <summary>

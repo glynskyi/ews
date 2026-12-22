@@ -52,6 +52,7 @@ import 'package:ews/Enumerations/FileAsMapping.dart' as enumerations;
 import 'package:ews/Enumerations/PhysicalAddressIndex.dart' as enumerations;
 import 'package:ews/Exceptions/PropertyException.dart';
 import 'package:ews/misc/OutParam.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a contact. Properties available on contacts are defined in the ContactSchema class.
@@ -182,13 +183,9 @@ class Contact extends Item {
       throw PropertyException("AttachmentCollectionNotLoaded", "Attachments");
     }
 
-    for (FileAttachment fileAttachment
-        in Attachments as Iterable<FileAttachment>) {
-      if (fileAttachment.IsContactPhoto!) {
-        return fileAttachment;
-      }
-    }
-    return null;
+    return Attachments.whereType<FileAttachment>().find(
+      (file) => file.IsContactPhoto == true,
+    );
   }
 
   /// <summary>
@@ -198,9 +195,9 @@ class Contact extends Item {
   void InternalRemoveContactPicture() {
     // Iterates in reverse order to remove file attachments that have IsContactPhoto set to true.
     for (int index = Attachments.Count - 1; index >= 0; index--) {
-      FileAttachment fileAttachment = Attachments[index] as FileAttachment;
-      if (fileAttachment.IsContactPhoto!) {
-        Attachments.Remove(fileAttachment);
+      final attachment = Attachments[index];
+      if (attachment is FileAttachment && attachment.IsContactPhoto == true) {
+        Attachments.RemoveAt(index);
       }
     }
   }
