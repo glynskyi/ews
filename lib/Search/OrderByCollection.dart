@@ -33,6 +33,7 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/misc/OutParam.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents an ordered collection of property definitions qualified with a sort direction.
@@ -86,11 +87,13 @@ class OrderByCollection
   /// </summary>
   /// <param name="propertyDefinition">The property definition.</param>
   /// <returns>True if the collection contains the specified property definition; otherwise, false.</returns>
-  bool Contains(PropertyDefinitionBase propertyDefinition) {
-    return _propDefSortOrderPairList.any(
-      (pair) => pair.key == propertyDefinition,
-    );
-  }
+  bool Contains(PropertyDefinitionBase propertyDefinition) =>
+      _indexOf(propertyDefinition) != -1;
+
+  int _indexOf(PropertyDefinitionBase propertyDefinition) =>
+      _propDefSortOrderPairList.indexOfFirst(
+        (pair) => pair.key == propertyDefinition,
+      );
 
   /// <summary>
   /// Gets the number of elements contained in the collection.
@@ -103,12 +106,10 @@ class OrderByCollection
   /// <param name="propertyDefinition">The property definition.</param>
   /// <returns>True if the property definition is successfully removed; otherwise, false</returns>
   bool Remove(PropertyDefinitionBase propertyDefinition) {
-    final forRemove = _propDefSortOrderPairList.where(
-      (pair) => pair.key == propertyDefinition,
-    );
-    forRemove.forEach(_propDefSortOrderPairList.remove);
-    int count = forRemove.length;
-    return count > 0;
+    final index = _indexOf(propertyDefinition);
+    if (index == -1) return false;
+    RemoveAt(index);
+    return true;
   }
 
   /// <summary>
@@ -132,17 +133,11 @@ class OrderByCollection
     PropertyDefinitionBase propertyDefinition,
     OutParam<SortDirection> sortDirectionOutParam,
   ) {
-    for (MapEntry<PropertyDefinitionBase, SortDirection> pair
-        in _propDefSortOrderPairList) {
-      if (pair.key == propertyDefinition) {
-        sortDirectionOutParam.param = pair.value;
-        return true;
-      }
-    }
-
-    sortDirectionOutParam.param =
-        SortDirection.Ascending; // out parameter has to be set to some value.
-    return false;
+    final index = _indexOf(propertyDefinition);
+    sortDirectionOutParam.param = index == -1
+        ? SortDirection.Ascending
+        : this[index].value;
+    return index != -1;
   }
 
   /// <summary>

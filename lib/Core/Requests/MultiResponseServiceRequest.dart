@@ -61,7 +61,8 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
       XmlElementNames.ResponseMessages,
     );
 
-    for (int i = 0; i < GetExpectedResponseMessageCount(); i++) {
+    final expectedCount = GetExpectedResponseMessageCount();
+    for (int i = 0; i < expectedCount; i++) {
       // Read ahead to see if we've reached the end of the response messages early.
       await reader.Read();
       if (reader.IsEndElementWithNamespace(
@@ -85,7 +86,7 @@ abstract class MultiResponseServiceRequest<TResponse extends ServiceResponse>
     // (for example, if the SavedItemFolderId is bogus in a batch CreateItem
     // call). In this case, throw a ServiceResponseException. Otherwise this
     // is an unexpected server error.
-    if (serviceResponses.Count < GetExpectedResponseMessageCount()) {
+    if (serviceResponses.Count < expectedCount) {
       if ((serviceResponses.Count == 1) &&
           (serviceResponses[0].Result == ServiceResult.Error)) {
         throw ServiceResponseException(serviceResponses[0]);

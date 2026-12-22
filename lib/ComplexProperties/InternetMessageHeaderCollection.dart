@@ -26,6 +26,7 @@
 import 'package:ews/ComplexProperties/ComplexPropertyCollection.dart';
 import 'package:ews/ComplexProperties/InternetMessageHeader.dart';
 import 'package:ews/Core/XmlElementNames.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a collection of Internet message headers.
@@ -65,12 +66,7 @@ class InternetMessageHeaderCollection
   /// <param name="name">The name of the header to locate.</param>
   /// <returns>An InternetMessageHeader representing the header with the specified name; null if no header with the specified name was found.</returns>
   InternetMessageHeader? Find(String? name) {
-    for (InternetMessageHeader internetMessageHeader in this) {
-      if (name?.toLowerCase() == internetMessageHeader.Name?.toLowerCase()) {
-        return internetMessageHeader;
-      }
-    }
-
-    return null;
+    final lowerName = name?.toLowerCase();
+    return Items.find((header) => header.Name?.toLowerCase() == lowerName);
   }
 }

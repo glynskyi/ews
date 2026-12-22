@@ -37,6 +37,7 @@ import 'package:ews/Interfaces/ICustomUpdateSerializer.dart';
 import 'package:ews/PropertyDefinitions/GroupMemberPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a collection of members of GroupMember type.
@@ -64,13 +65,7 @@ class GroupMemberCollection extends ComplexPropertyCollection<GroupMember>
   GroupMember? Find(String key) {
     EwsUtilities.ValidateParam(key, "key");
 
-    for (GroupMember item in Items) {
-      if (item.Key == key) {
-        return item;
-      }
-    }
-
-    return null;
+    return Items.find((item) => item.Key == key);
   }
 
   /// <summary>

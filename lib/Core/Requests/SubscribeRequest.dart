@@ -55,8 +55,7 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
     FolderIds!.Validate(Service.RequestedServerVersion);
 
     // Check that caller isn't trying to subscribe to Status events.
-    if (EventTypes.where((eventType) => (eventType == EventType.Status))
-        .isNotEmpty) {
+    if (EventTypes.contains(EventType.Status)) {
       throw ServiceValidationException("Strings.CannotSubscribeToStatusEvents");
     }
 

@@ -230,6 +230,27 @@ void main() {
       },
     );
 
+    test('namespaced attributes follow the nearest prefix binding', () async {
+      final reader = _chunkedReader([
+        '<r xmlns="urn:default" xmlns:p="urn:outer" xmlns:q="urn:outer">',
+        '<p:x xmlns:p="urn:inner" p:id="a&amp;b" id="plain"/>',
+        '<p:y q:id="outer"/></r>',
+      ]);
+      await _readTo(reader, 'x');
+      expect(reader.NamespaceURI, 'urn:inner');
+      expect(reader.GetAttributeWithNamespace('id', 'urn:inner'), 'a&b');
+      expect(reader.GetAttributeWithNamespace('id', 'urn:outer'), isNull);
+      expect(reader.GetAttributeWithNamespace('id', 'urn:default'), isNull);
+      expect(reader.GetAttributeWithNamespace('id', ''), 'plain');
+      await _readTo(reader, 'y');
+      expect(reader.NamespaceURI, 'urn:outer');
+      expect(reader.GetAttributeWithNamespace('id', 'urn:outer'), 'outer');
+      expect(await reader.Read(), isTrue);
+      expect(reader.NamespaceURI, 'urn:default');
+      expect(await reader.Read(), isFalse);
+      expect(await reader.Read(), isFalse);
+    });
+
     test('merges text split across chunks, CDATA and entities', () async {
       final reader = _chunkedReader([
         '<a><b>hel',

@@ -1,3 +1,12 @@
+## 3.1.1
+
+* Use KTX 2.0 to index enum names on first use, look up properties and
+  headers, flatten stream chunks and process time zone transitions.
+* Read XML events in sequence and avoid repeated scans of batch requests.
+* Resolve namespaced XML attributes using the nearest declaration of their
+  prefix, including when multiple prefixes share a namespace.
+* Fix `OrderByCollection.Remove` throwing while removing an existing field.
+
 ## 3.1.0
 
 **New features** (ported from the EWS Managed API)

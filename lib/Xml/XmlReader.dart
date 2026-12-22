@@ -1,22 +1,21 @@
 import 'dart:convert';
 
 import 'package:async/async.dart';
-import 'package:collection/collection.dart' show IterableExtension;
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Xml/XmlNodeType.dart' as xml;
 import 'package:html_unescape/html_unescape.dart';
+import 'package:ktx/collections.dart';
 import 'package:xml/xml.dart';
 import 'package:xml/xml_events.dart';
 
 class XmlReader {
-  // late Stream<List<XmlEvent>> _events;
   late StreamQueue<List<XmlEvent>> _queue;
   final _htmlUnescape = HtmlUnescape();
   final _namespaces = <Map<String, String>>[];
   var _isStarted = false;
   var _isFinished = false;
-  List<XmlEvent> _retrieved = [];
+  Iterator<XmlEvent>? _events;
   XmlEvent? _previous;
   XmlEvent? _current;
 
@@ -36,7 +35,7 @@ class XmlReader {
     List<XmlEvent> events,
     Map<String, String> inheritedNamespaces,
   ) {
-    _queue = StreamQueue(Stream.value(List<XmlEvent>.of(events)));
+    _queue = StreamQueue(Stream.value(events));
     _namespaces.add(inheritedNamespaces);
   }
 
@@ -103,18 +102,14 @@ class XmlReader {
     }
   }
 
+  String? _resolvePrefix(String prefix) =>
+      _namespaces.reversed.firstNotNullOfOrNull((scope) => scope[prefix]);
+
   String? get NamespaceURI {
-    for (final namespaces in _namespaces) {
-      if (namespaces.containsKey(Prefix)) {
-        return namespaces[Prefix];
-      }
-    }
-    for (final namespaces in _namespaces) {
-      if (namespaces.containsKey("xmlns")) {
-        return namespaces["xmlns"];
-      }
-    }
-    return null;
+    if (_namespaces.isEmpty) return null;
+    final prefix = Prefix;
+    if (prefix == null) return _resolvePrefix("xmlns");
+    return _resolvePrefix(prefix) ?? _resolvePrefix("xmlns");
   }
 
   String? get Prefix {
@@ -152,26 +147,20 @@ class XmlReader {
   }
 
   Future<bool> Read() async {
+    if (_isFinished) return false;
     _isStarted = true;
-
-    if (_retrieved.isNotEmpty) {
-      _current = _retrieved.removeAt(0);
-      _parseAttributesAndNamespaces();
-      return true;
-    }
-    // _isFinished = !_events.moveNext();
-
-    if (!_isFinished) {
-      if (await _queue.hasNext) {
-        _retrieved = List.from(await _queue.next);
-        _current = _retrieved.removeAt(0);
-        _parseAttributesAndNamespaces();
-      } else {
+    // Walk each chunk without copying it or shifting the remaining events.
+    while (_events?.moveNext() != true) {
+      _events = null;
+      if (!await _queue.hasNext) {
         _isFinished = true;
+        return false;
       }
+      _events = (await _queue.next).iterator;
     }
-
-    return !_isFinished;
+    _current = _events!.current;
+    _parseAttributesAndNamespaces();
+    return true;
   }
 
   void _parseAttributesAndNamespaces() {
@@ -179,18 +168,16 @@ class XmlReader {
     // A self-closing start element has no end event, so its scope ends with it.
     if (previous is XmlEndElementEvent ||
         (previous is XmlStartElementEvent && previous.isSelfClosing)) {
-      _namespaces.removeAt(0);
+      _namespaces.removeLast();
     }
-    if (_current is XmlStartElementEvent) {
-      _namespaces.insert(0, {});
-      final attributes = (_current as XmlStartElementEvent).attributes
-          .where(
-            (attr) => attr.namespacePrefix == "xmlns" || attr.name == "xmlns",
-          )
-          .toList();
-      for (var attr in attributes) {
-        _namespaces.first[attr.localName] = attr.value;
+    if (_current case XmlStartElementEvent(:final attributes)) {
+      Map<String, String>? declarations;
+      for (final attr in attributes) {
+        if (attr.namespacePrefix == "xmlns" || attr.name == "xmlns") {
+          (declarations ??= {})[attr.localName] = attr.value;
+        }
       }
+      _namespaces.add(declarations ?? const {});
     }
     _previous = _current;
   }
@@ -198,7 +185,7 @@ class XmlReader {
   String? GetAttribute(String attributeName) {
     return _unescapeAttribute(
       (_current as XmlStartElementEvent).attributes
-          .firstWhereOrNull((attr) => attr.localName == attributeName)
+          .find((attr) => attr.localName == attributeName)
           ?.value,
     );
   }
@@ -211,24 +198,17 @@ class XmlReader {
       : _htmlUnescape.convert(value);
 
   String? GetAttributeWithNamespace(String attributeName, String namespace) {
-    final resolvedNamespaces = <String, String>{};
-    for (final namespaces in _namespaces) {
-      for (final namespace in namespaces.entries) {
-        resolvedNamespaces[namespace.key] = namespace.value;
-      }
-    }
-    var namespacePrefix = resolvedNamespaces.keys.firstWhereOrNull(
-      (prefix) => resolvedNamespaces[prefix] == namespace,
-    );
-    return _unescapeAttribute(
-      (_current as XmlStartElementEvent).attributes
-          .firstWhereOrNull(
-            (attr) =>
-                attr.localName == attributeName &&
-                attr.namespacePrefix == namespacePrefix,
-          )
-          ?.value,
-    );
+    final attributes = (_current as XmlStartElementEvent).attributes;
+    final match = attributes.find((attr) {
+      if (attr.localName != attributeName) return false;
+      // Only the prefix on this attribute matters. The default namespace
+      // applies to elements, never to unprefixed attributes.
+      final prefix = attr.namespacePrefix;
+      return prefix == null
+          ? namespace.isEmpty
+          : _resolvePrefix(prefix) == namespace;
+    });
+    return _unescapeAttribute(match?.value);
   }
 
   Future<String> ReadString() async {
@@ -275,7 +255,7 @@ class XmlReader {
     if (_current is! XmlStartElementEvent) {
       return "";
     }
-    final inherited = _outerNamespaces();
+    final inherited = _inScopeNamespaces(excludeCurrent: true);
     final events = await _readElementEvents();
     await Read();
     return _serialize(events, inherited);
@@ -289,7 +269,7 @@ class XmlReader {
     if (_current is! XmlStartElementEvent) {
       throw ArgumentException("ReadSubtree requires an element node");
     }
-    final inherited = _outerNamespaces();
+    final inherited = _inScopeNamespaces(excludeCurrent: true);
     final events = await _readElementEvents();
     return XmlReader._fromEvents(events, inherited);
   }
@@ -360,23 +340,12 @@ class XmlReader {
     return events;
   }
 
-  /// All namespace declarations in scope at the current node (the key
-  /// "xmlns" is the default namespace).
-  Map<String, String> _inScopeNamespaces() => _mergeScopes(_namespaces);
-
-  /// The namespace declarations in scope around the current element, i.e.
-  /// excluding the ones the element declares itself.
-  Map<String, String> _outerNamespaces() => _mergeScopes(
-    _current is XmlStartElementEvent && _namespaces.isNotEmpty
-        ? _namespaces.sublist(1)
-        : _namespaces,
-  );
-
-  static Map<String, String> _mergeScopes(List<Map<String, String>> scopes) {
+  /// Merge the scopes from outermost to innermost so inner declarations win.
+  Map<String, String> _inScopeNamespaces({bool excludeCurrent = false}) {
     final result = <String, String>{};
-    // Scopes are stored innermost first; inner declarations win.
-    for (final scope in scopes.reversed) {
-      result.addAll(scope);
+    final count = _namespaces.length - (excludeCurrent ? 1 : 0);
+    for (var i = 0; i < count; i++) {
+      result.addAll(_namespaces[i]);
     }
     return result;
   }

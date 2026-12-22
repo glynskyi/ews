@@ -31,6 +31,7 @@ import 'package:ews/Enumerations/DayOfTheWeek.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/Availability/LegacyAvailabilityTimeZoneTime.dart';
 import 'package:ews/misc/TimeSpan.dart';
+import 'package:ktx/collections.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:uuid/uuid.dart';
 
@@ -222,35 +223,30 @@ class LegacyAvailabilityTimeZone extends ComplexProperty {
 
       // TimeZoneInfo adjustment rules apply from DateTime.MinValue to DateTime.MaxValue;
       // a Location needs explicit transitions, so they are generated for a wide range of years.
-      final transitions = <MapEntry<int, int>>[];
+      final transitions = <(int, int)>[];
       for (int year = 1900; year <= 2200; year++) {
-        transitions.add(
-          MapEntry(
-            _daylightTime!
-                .ToTransitionDateTime(year)
-                .subtract(standardOffset)
-                .millisecondsSinceEpoch,
-            1,
-          ),
-        );
-        transitions.add(
-          MapEntry(
-            _standardTime!
-                .ToTransitionDateTime(year)
-                .subtract(daylightOffset)
-                .millisecondsSinceEpoch,
-            0,
-          ),
-        );
+        transitions.add((
+          _daylightTime!
+              .ToTransitionDateTime(year)
+              .subtract(standardOffset)
+              .millisecondsSinceEpoch,
+          1,
+        ));
+        transitions.add((
+          _standardTime!
+              .ToTransitionDateTime(year)
+              .subtract(daylightOffset)
+              .millisecondsSinceEpoch,
+          0,
+        ));
       }
-      transitions.sort((a, b) => a.key.compareTo(b.key));
+      transitions.sortBy((transition) => transition.$1);
+      final (transitionAt, transitionZone) = transitions.unzip();
 
-      return tz.Location(
-        const Uuid().v4(),
-        transitions.map((t) => t.key).toList(),
-        transitions.map((t) => t.value).toList(),
-        [standardZone, daylightZone],
-      );
+      return tz.Location(const Uuid().v4(), transitionAt, transitionZone, [
+        standardZone,
+        daylightZone,
+      ]);
     } else {
       // Create no DST time zone
       return tz.Location(const Uuid().v4(), [], [], [standardZone]);

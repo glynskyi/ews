@@ -333,30 +333,12 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   /// </summary>
   /// <returns>True if attachment adds or deletes haven't been processed yet.</returns>
   bool HasUnprocessedChanges() {
-    // Any new attachments?
-    for (Attachment attachment in this) {
-      if (attachment.IsNew) {
-        return true;
-      }
-    }
-
-    // Any pending deletions?
-    for (Attachment? attachment in RemovedItems) {
-      if (!attachment!.IsNew) {
-        return true;
-      }
-    }
-
-    // Recurse: process item attachments to check for new or deleted sub-attachments.
-    for (ItemAttachment itemAttachment in OfType<ItemAttachment>()) {
-      if (itemAttachment.Item != null) {
-        if (itemAttachment.Item!.Attachments.HasUnprocessedChanges()) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    return any((attachment) => attachment.IsNew) ||
+        RemovedItems.any((attachment) => !attachment!.IsNew) ||
+        whereType<ItemAttachment>().any(
+          (attachment) =>
+              attachment.Item?.Attachments.HasUnprocessedChanges() ?? false,
+        );
   }
 
   /// <summary>
@@ -470,6 +452,6 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
   }
 
   List<T> OfType<T extends Attachment>() {
-    return whereType<T>().map((attachment) => attachment).toList();
+    return whereType<T>().toList();
   }
 }

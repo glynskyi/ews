@@ -27,7 +27,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 
-import 'package:ews/Attributes/EwsEnumAttribute.dart';
 import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/Core/ExchangeService.dart';
 import 'package:ews/Core/LazyMember.dart';
@@ -53,6 +52,7 @@ import 'package:ews/misc/Std/MemoryStream.dart';
 import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
 import 'package:intl/intl.dart';
+import 'package:ktx/collections.dart';
 import 'package:timezone/standalone.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -836,98 +836,63 @@ class EwsUtilities {
   //        }
   //
 
+  // Index each enum once, on first use. Large enums such as ServiceError
+  // are parsed for every response in a batch.
+  static Converter<String?, T?> _enumConverter<T extends Enum>(List<T> values) {
+    late final byName = values.associateBy((value) => value.name);
+    return (name) => name == null ? null : byName[name];
+  }
+
   static Map<Type, Converter<String?, Object?>> possibleEnumsConverter = {
-    IdFormat: (stringValue) =>
-        EnumToString.fromString(IdFormat.values, stringValue),
-    ServiceResult: (stringValue) =>
-        EnumToString.fromString(ServiceResult.values, stringValue),
-    ServiceError: (stringValue) =>
-        EnumToString.fromString(ServiceError.values, stringValue),
-    MapiPropertyType: (stringValue) =>
-        EnumToString.fromString(MapiPropertyType.values, stringValue),
-    Sensitivity: (stringValue) =>
-        EnumToString.fromString(Sensitivity.values, stringValue),
-    Importance: (stringValue) =>
-        EnumToString.fromString(Importance.values, stringValue),
-    ItemFlagStatus: (stringValue) =>
-        EnumToString.fromString(ItemFlagStatus.values, stringValue),
-    MeetingResponseType: (stringValue) =>
-        EnumToString.fromString(MeetingResponseType.values, stringValue),
-    AppointmentType: (stringValue) =>
-        EnumToString.fromString(AppointmentType.values, stringValue),
-    MailboxType: (stringValue) => ewsEnumDictionaries[MailboxType]!.entries
-        .where((entry) => entry.value == stringValue)
-        .map((entry) => entry.key)
-        .firstOrNull,
-    TaskStatus: (stringValue) =>
-        EnumToString.fromString(TaskStatus.values, stringValue),
-    BodyType: (stringValue) =>
-        EnumToString.fromString(BodyType.values, stringValue),
-    StandardUser: (stringValue) =>
-        EnumToString.fromString(StandardUser.values, stringValue),
-    PermissionScope: (stringValue) =>
-        EnumToString.fromString(PermissionScope.values, stringValue),
-    FolderPermissionReadAccess: (stringValue) =>
-        EnumToString.fromString(FolderPermissionReadAccess.values, stringValue),
-    FolderPermissionLevel: (stringValue) =>
-        EnumToString.fromString(FolderPermissionLevel.values, stringValue),
-    EmailAddressKey: (stringValue) =>
-        EnumToString.fromString(EmailAddressKey.values, stringValue),
-    PhoneNumberKey: (stringValue) =>
-        EnumToString.fromString(PhoneNumberKey.values, stringValue),
-    PhysicalAddressKey: (stringValue) =>
-        EnumToString.fromString(PhysicalAddressKey.values, stringValue),
-    ImAddressKey: (stringValue) =>
-        EnumToString.fromString(ImAddressKey.values, stringValue),
-    AutodiscoverErrorCode: (stringValue) =>
-        EnumToString.fromString(AutodiscoverErrorCode.values, stringValue),
-    UserSettingName: (stringValue) =>
-        EnumToString.fromString(UserSettingName.values, stringValue),
-    LegacyFreeBusyStatus: (stringValue) =>
-        EnumToString.fromString(LegacyFreeBusyStatus.values, stringValue),
-    MeetingRequestType: (stringValue) =>
-        EnumToString.fromString(MeetingRequestType.values, stringValue),
-    PhysicalAddressIndex: (stringValue) =>
-        EnumToString.fromString(PhysicalAddressIndex.values, stringValue),
-    SuggestionQuality: (stringValue) =>
-        EnumToString.fromString(SuggestionQuality.values, stringValue),
-    FreeBusyViewType: (stringValue) =>
-        EnumToString.fromString(FreeBusyViewType.values, stringValue),
-    OofState: (stringValue) =>
-        EnumToString.fromString(OofState.values, stringValue),
-    OofExternalAudience: (stringValue) =>
-        EnumToString.fromString(OofExternalAudience.values, stringValue),
-    ContactSource: (stringValue) =>
-        EnumToString.fromString(ContactSource.values, stringValue),
-    MemberStatus: (stringValue) =>
-        EnumToString.fromString(MemberStatus.values, stringValue),
-    DayOfTheWeek: (stringValue) =>
-        EnumToString.fromString(DayOfTheWeek.values, stringValue),
-    DayOfTheWeekIndex: (stringValue) =>
-        EnumToString.fromString(DayOfTheWeekIndex.values, stringValue),
-    Month: (stringValue) => EnumToString.fromString(Month.values, stringValue),
-    DelegateFolderPermissionLevel: (stringValue) => EnumToString.fromString(
+    IdFormat: _enumConverter(IdFormat.values),
+    ServiceResult: _enumConverter(ServiceResult.values),
+    ServiceError: _enumConverter(ServiceError.values),
+    MapiPropertyType: _enumConverter(MapiPropertyType.values),
+    Sensitivity: _enumConverter(Sensitivity.values),
+    Importance: _enumConverter(Importance.values),
+    ItemFlagStatus: _enumConverter(ItemFlagStatus.values),
+    MeetingResponseType: _enumConverter(MeetingResponseType.values),
+    AppointmentType: _enumConverter(AppointmentType.values),
+    MailboxType: (name) => schemaToEnumDictionaries.Member![MailboxType]![name],
+    TaskStatus: _enumConverter(TaskStatus.values),
+    BodyType: _enumConverter(BodyType.values),
+    StandardUser: _enumConverter(StandardUser.values),
+    PermissionScope: _enumConverter(PermissionScope.values),
+    FolderPermissionReadAccess: _enumConverter(
+      FolderPermissionReadAccess.values,
+    ),
+    FolderPermissionLevel: _enumConverter(FolderPermissionLevel.values),
+    EmailAddressKey: _enumConverter(EmailAddressKey.values),
+    PhoneNumberKey: _enumConverter(PhoneNumberKey.values),
+    PhysicalAddressKey: _enumConverter(PhysicalAddressKey.values),
+    ImAddressKey: _enumConverter(ImAddressKey.values),
+    AutodiscoverErrorCode: _enumConverter(AutodiscoverErrorCode.values),
+    UserSettingName: _enumConverter(UserSettingName.values),
+    LegacyFreeBusyStatus: _enumConverter(LegacyFreeBusyStatus.values),
+    MeetingRequestType: _enumConverter(MeetingRequestType.values),
+    PhysicalAddressIndex: _enumConverter(PhysicalAddressIndex.values),
+    SuggestionQuality: _enumConverter(SuggestionQuality.values),
+    FreeBusyViewType: _enumConverter(FreeBusyViewType.values),
+    OofState: _enumConverter(OofState.values),
+    OofExternalAudience: _enumConverter(OofExternalAudience.values),
+    ContactSource: _enumConverter(ContactSource.values),
+    MemberStatus: _enumConverter(MemberStatus.values),
+    DayOfTheWeek: _enumConverter(DayOfTheWeek.values),
+    DayOfTheWeekIndex: _enumConverter(DayOfTheWeekIndex.values),
+    Month: _enumConverter(Month.values),
+    DelegateFolderPermissionLevel: _enumConverter(
       DelegateFolderPermissionLevel.values,
-      stringValue,
     ),
-    MeetingRequestsDeliveryScope: (stringValue) => EnumToString.fromString(
+    MeetingRequestsDeliveryScope: _enumConverter(
       MeetingRequestsDeliveryScope.values,
-      stringValue,
     ),
-    FlaggedForAction: (stringValue) =>
-        EnumToString.fromString(FlaggedForAction.values, stringValue),
-    ConversationFlagStatus: (stringValue) =>
-        EnumToString.fromString(ConversationFlagStatus.values, stringValue),
-    IconIndex: (stringValue) =>
-        EnumToString.fromString(IconIndex.values, stringValue),
-    RuleErrorCode: (stringValue) =>
-        EnumToString.fromString(RuleErrorCode.values, stringValue),
-    SendPrompt: (stringValue) =>
-        EnumToString.fromString(SendPrompt.values, stringValue),
-    ElcFolderType: (stringValue) =>
-        EnumToString.fromString(ElcFolderType.values, stringValue),
-    RetentionActionType: (stringValue) =>
-        EnumToString.fromString(RetentionActionType.values, stringValue),
+    FlaggedForAction: _enumConverter(FlaggedForAction.values),
+    ConversationFlagStatus: _enumConverter(ConversationFlagStatus.values),
+    IconIndex: _enumConverter(IconIndex.values),
+    RuleErrorCode: _enumConverter(RuleErrorCode.values),
+    SendPrompt: _enumConverter(SendPrompt.values),
+    ElcFolderType: _enumConverter(ElcFolderType.values),
+    RetentionActionType: _enumConverter(RetentionActionType.values),
   };
 
   static const Map<Type, Map<Object, String>> ewsEnumDictionaries = {
@@ -1201,8 +1166,9 @@ class EwsUtilities {
   /// <param name="value">The value.</param>
   /// <returns>Value of type T.</returns>
   static T? Parse<T>(String? value) {
-    if (possibleEnumsConverter.containsKey(T)) {
-      return possibleEnumsConverter[T]!(value) as T?;
+    final converter = possibleEnumsConverter[T];
+    if (converter != null) {
+      return converter(value) as T?;
     } else if (schemaToEnumDictionaries.Member!.containsKey(T)) {
       return schemaToEnumDictionaries.Member![T]![value!] as T?;
     } else if (T == int) {
@@ -1932,35 +1898,12 @@ class EwsUtilities {
   /// <param name="enumName">The enum name.</param>
   /// <returns>The name for the enum used in the protocol, or null if it is the same as the enum's toString().</returns>
   static String? GetEnumSchemaName(Type enumType, Object enumValue) {
-    final ewsEnumAttribute = {
-      MailboxType: {
-        MailboxType.PublicGroup: EwsEnumAttribute("PublicDL"),
-        MailboxType.ContactGroup: EwsEnumAttribute("PrivateDL"),
-      },
-    };
-
-    if (ewsEnumAttribute.containsKey(enumType) &&
-        ewsEnumAttribute[enumType]!.containsKey(enumValue)) {
-      return ewsEnumAttribute[enumType]![enumValue as MailboxType]!.schemaName;
-    } else {
-      return null;
+    if (enumType == MailboxType &&
+        (enumValue == MailboxType.PublicGroup ||
+            enumValue == MailboxType.ContactGroup)) {
+      return ewsEnumDictionaries[MailboxType]![enumValue];
     }
-
-    //            MemberInfo[] memberInfo = enumType.GetMember(enumName);
-    //            EwsUtilities.Assert(
-    //                                (memberInfo != null) && (memberInfo.Length > 0),
-    //                                "EwsUtilities.GetEnumSchemaName",
-    //                                "Enum member " + enumName + " not found in " + enumType);
-    //
-    //            object[] attrs = memberInfo[0].GetCustomAttributes(typeof(EwsEnumAttribute), false);
-    //            if (attrs != null && attrs.Length > 0)
-    //            {
-    //                return ((EwsEnumAttribute)attrs[0]).SchemaName;
-    //            }
-    //            else
-    //            {
-    //                return null;
-    //            }
+    return null;
   }
 
   /// <summary>
@@ -3629,12 +3572,7 @@ class EwsUtilities {
     Type enumType,
     List<dynamic> enumValues,
   ) {
-    Map<dynamic, ExchangeVersion?> dict = {};
-    for (dynamic enumValue in enumValues) {
-      ExchangeVersion? version = GetEnumVersion(enumType, enumValue);
-      dict[enumValue] = version;
-    }
-    return dict;
+    return enumValues.associateWith((value) => GetEnumVersion(enumType, value));
   }
 
   //        /// <summary>
@@ -3693,22 +3631,9 @@ class EwsUtilities {
     Type enumType,
     List<Object> enumValues,
   ) {
-    final Map<Object, String?> dict = {};
-    for (var enumValue in enumValues) {
-      dict[enumValue] = GetEnumSchemaName(enumType, enumValue);
-    }
-    //            string[] names = Enum.GetNames(enumType);
-    //            for (String name in names)
-    //            {
-    //                Enum value = (Enum)Enum.Parse(enumType, name, false);
-    //                String schemaName = EwsUtilities.GetEnumSchemaName(enumType, name);
-    //
-    //                if (!StringUtils.IsNullOrEmpty(schemaName))
-    //                {
-    //                    dict.Add(value, schemaName);
-    //                }
-    //            }
-    return dict;
+    return enumValues.associateWith(
+      (value) => GetEnumSchemaName(enumType, value),
+    );
   }
 
   //        #endregion
@@ -3721,13 +3646,7 @@ class EwsUtilities {
   /// <param name="objects">The objects.</param>
   /// <returns>Count of objects in Iterable.</returns>
   static int GetEnumeratedObjectCount(Iterable objects) {
-    int count = 0;
-
-    for (Object obj in objects as Iterable<Object>) {
-      count++;
-    }
-
-    return count;
+    return objects.length;
   }
 
   /// <summary>
@@ -3737,23 +3656,7 @@ class EwsUtilities {
   /// <param name="index">The index.</param>
   /// <returns>Object at index.</returns>
   static Object GetEnumeratedObjectAt(Iterable objects, int index) {
-    int count = 0;
-
-    for (Object obj in objects as Iterable<Object>) {
-      if (count == index) {
-        return obj;
-      }
-
-      count++;
-    }
-
-    throw RangeError.range(
-      index,
-      0,
-      count,
-      "index",
-      "Strings.IterableDoesNotContainThatManyObject",
-    );
+    return objects.elementAt(index) as Object;
   }
   //
   //        #endregion

@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'package:ktx/collections.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// <summary>
@@ -383,7 +384,7 @@ class TimeZoneRuleConverter {
       }
     }
 
-    events.sort((a, b) => a.key.compareTo(b.key));
+    events.sortBy((event) => event.key);
 
     final transitionAt = <int>[];
     final transitionZone = <int>[];
@@ -472,14 +473,10 @@ class TimeZoneRuleConverter {
           changes[0].Before == changes[1].After &&
           changes[0].After == changes[1].Before;
       if (regular) {
-        final daylightOffset = changes[0].Before > changes[0].After
-            ? changes[0].Before
-            : changes[0].After;
-        final standardOffset = changes[0].Before > changes[0].After
-            ? changes[0].After
-            : changes[0].Before;
-        final toDaylight = changes.firstWhere((c) => c.After == daylightOffset);
-        final toStandard = changes.firstWhere((c) => c.After == standardOffset);
+        final toDaylight = changes.maxBy((change) => change.After);
+        final toStandard = changes.minBy((change) => change.After);
+        final daylightOffset = toDaylight.After;
+        final standardOffset = toStandard.After;
         final startCandidates = _Candidates(toDaylight.WallBefore);
         final endCandidates = _Candidates(toStandard.WallBefore);
         final delta = daylightOffset - standardOffset;
@@ -532,24 +529,20 @@ class TimeZoneRuleConverter {
       return TimeZoneRuleSet(runs.single.StandardOffset, []);
     }
 
-    final rules = <TimeZoneAdjustmentRule>[];
-    for (int i = 0; i < runs.length; i++) {
-      final run = runs[i];
+    final rules = runs.mapIndexed((i, run) {
       final start = i == 0 ? null : run.Start;
-      final end = i + 1 < runs.length ? runs[i + 1].Start : null;
-      rules.add(
-        run.SupportsDaylight
-            ? TimeZoneAdjustmentRule(
-                start,
-                end,
-                run.StandardOffset,
-                run.DaylightDelta,
-                run.StartCandidates.first,
-                run.EndCandidates.first,
-              )
-            : TimeZoneAdjustmentRule.Standard(start, end, run.StandardOffset),
-      );
-    }
+      final end = runs.elementAtOrNull(i + 1)?.Start;
+      return run.SupportsDaylight
+          ? TimeZoneAdjustmentRule(
+              start,
+              end,
+              run.StandardOffset,
+              run.DaylightDelta,
+              run.StartCandidates.first,
+              run.EndCandidates.first,
+            )
+          : TimeZoneAdjustmentRule.Standard(start, end, run.StandardOffset);
+    });
 
     return TimeZoneRuleSet(runs.last.StandardOffset, rules);
   }

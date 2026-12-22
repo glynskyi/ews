@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:ktx/collections.dart';
+
 class MemoryStream extends Stream<List<int>>
     implements StreamConsumer<Uint8List> {
   int? Position;
@@ -8,14 +10,10 @@ class MemoryStream extends Stream<List<int>>
 
   @override
   Future<void> addStream(Stream<List<int>> stream) async {
-    await stream.forEach((element) {
-      elements.add(element);
-    });
+    await stream.forEach(elements.add);
   }
 
-  List<int> get AllElements => elements.expand((portion) {
-    return portion;
-  }).toList();
+  List<int> get AllElements => elements.flatten();
 
   @override
   Future close() async {}

@@ -47,7 +47,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "3.0.0"
+    version: "3.1.1"
   fixnum:
     dependency: transitive
     description:
@@ -88,6 +88,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.20.3"
+  ktx:
+    dependency: transitive
+    description:
+      name: ktx
+      sha256: e47973d36aac98ed7014697da553858292f5ef493f9c6f047bda58027bffb1ff
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.1"
   lints:
     dependency: "direct dev"
     description:

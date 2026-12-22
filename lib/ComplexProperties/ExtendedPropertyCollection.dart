@@ -35,6 +35,7 @@ import 'package:ews/Interfaces/ICustomUpdateSerializer.dart';
 import 'package:ews/PropertyDefinitions/ExtendedPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/misc/OutParam.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents a collection of extended properties.
@@ -99,16 +100,11 @@ class ExtendedPropertyCollection
   ExtendedProperty _GetOrAddExtendedProperty(
     ExtendedPropertyDefinition propertyDefinition,
   ) {
-    ExtendedProperty? extendedProperty;
-    OutParam<ExtendedProperty> extendedPropertyOut =
-        OutParam<ExtendedProperty>();
-    if (!_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
-      extendedProperty = ExtendedProperty.withDefinition(propertyDefinition);
-      InternalAdd(extendedProperty);
-    } else {
-      extendedProperty = extendedPropertyOut.param;
-    }
-    return extendedProperty!;
+    final existing = _findProperty(propertyDefinition);
+    if (existing != null) return existing;
+    final property = ExtendedProperty.withDefinition(propertyDefinition);
+    InternalAdd(property);
+    return property;
   }
 
   /// <summary>
@@ -134,38 +130,12 @@ class ExtendedPropertyCollection
   bool RemoveExtendedProperty(ExtendedPropertyDefinition propertyDefinition) {
     EwsUtilities.ValidateParam(propertyDefinition, "propertyDefinition");
 
-    ExtendedProperty? extendedProperty;
-    OutParam<ExtendedProperty> extendedPropertyOut =
-        OutParam<ExtendedProperty>();
-    if (_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
-      extendedProperty = extendedPropertyOut.param;
-      return InternalRemove(extendedProperty);
-    } else {
-      return false;
-    }
+    final property = _findProperty(propertyDefinition);
+    return property != null && InternalRemove(property);
   }
 
-  /// <summary>
-  /// Tries to get property.
-  /// </summary>
-  /// <param name="propertyDefinition">The property definition.</param>
-  /// <param name="extendedProperty">The extended property.</param>
-  /// <returns>True of property exists in collection.</returns>
-  bool _TryGetProperty(
-    ExtendedPropertyDefinition propertyDefinition,
-    OutParam<ExtendedProperty> extendedPropertyOut,
-  ) {
-    bool found = false;
-    extendedPropertyOut.param = null;
-    for (ExtendedProperty prop in Items) {
-      if (prop.PropertyDefinition == propertyDefinition) {
-        found = true;
-        extendedPropertyOut.param = prop;
-        break;
-      }
-    }
-    return found;
-  }
+  ExtendedProperty? _findProperty(ExtendedPropertyDefinition definition) =>
+      Items.find((property) => property.PropertyDefinition == definition);
 
   /// <summary>
   /// Tries to get property value.
@@ -178,46 +148,9 @@ class ExtendedPropertyCollection
     ExtendedPropertyDefinition propertyDefinition,
     OutParam<T> propertyValueOut,
   ) {
-    ExtendedProperty? extendedProperty;
-    OutParam<ExtendedProperty> extendedPropertyOut =
-        OutParam<ExtendedProperty>();
-    if (_TryGetProperty(propertyDefinition, extendedPropertyOut)) {
-      extendedProperty = extendedPropertyOut.param;
-      // todo ("implement runtimeType check")
-      //      if (T.runtimeType is propertyDefinition.Type) {
-      //        String errorMessage = String.format(
-      //            "Property definition type '%s' and type parameter '%s' aren't compatible.",
-      //            propertyDefinition.getType().getSimpleName(),
-      //            cls.getSimpleName());
-      //        throw new ArgumentException(errorMessage, "propertyDefinition");
-      //      }
-      propertyValueOut.param = extendedProperty!.Value as T?;
-      return true;
-    } else {
-      propertyValueOut.param = null;
-      return false;
-    }
-    //  ExtendedProperty extendedProperty;
-    //  if (this.TryGetProperty(propertyDefinition, out extendedProperty))
-    //  {
-    //  // Verify that the type parameter and property definition's type are compatible.
-    //  if (!typeof(T).IsAssignableFrom(propertyDefinition.Type))
-    //  {
-    //  String errorMessage = string.Format(
-    //  Strings.PropertyDefinitionTypeMismatch,
-    //  EwsUtilities.GetPrintableTypeName(propertyDefinition.Type),
-    //  EwsUtilities.GetPrintableTypeName(typeof(T)));
-    //  throw new ArgumentException(errorMessage, "propertyDefinition");
-    //  }
-    //
-    //  propertyValue = (T)extendedProperty.Value;
-    //  return true;
-    //  }
-    //  else
-    //  {
-    //  propertyValue = default(T);
-    //  return false;
-    //  }
+    final property = _findProperty(propertyDefinition);
+    propertyValueOut.param = property?.Value as T?;
+    return property != null;
   }
 
   /// <summary>
@@ -235,11 +168,7 @@ class ExtendedPropertyCollection
     ServiceObject? ewsObject,
     PropertyDefinition propertyDefinition,
   ) {
-    List<ExtendedProperty> propertiesToSet = <ExtendedProperty>[];
-
-    propertiesToSet.addAll(AddedItems);
-    propertiesToSet.addAll(ModifiedItems);
-
+    final propertiesToSet = AddedItems.followedBy(ModifiedItems);
     for (ExtendedProperty extendedProperty in propertiesToSet) {
       writer.WriteStartElement(
         XmlNamespace.Types,
