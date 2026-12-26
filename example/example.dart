@@ -7,7 +7,7 @@ void main() async {
     "---domain---",
   );
   final service = ExchangeService.withVersion(ExchangeVersion.Exchange2007_SP1)
-    ..Url = Uri.parse("https://outlook.office365.com/ews/exchange.asmx")
+    ..Url = Uri.parse("https://mail.example.com/EWS/Exchange.asmx")
     ..Credentials = credentials
     ..TraceFlags = [TraceFlags.EwsRequest, TraceFlags.EwsResponse]
     ..TraceEnabled = true;

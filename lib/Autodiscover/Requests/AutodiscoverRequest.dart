@@ -53,8 +53,8 @@ import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/HttpStatusCode.dart';
 import 'package:ews/misc/SoapFaultDetails.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/UriHelper.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the base class for all requested made to the Autodiscover service.
@@ -337,7 +337,7 @@ abstract class AutodiscoverRequest {
     IEwsHttpWebResponse httpWebResponse,
   ) {
     String? location = httpWebResponse.Headers["Location"];
-    if (!StringUtils.IsNullOrEmpty(location)) {
+    if (!location.isNullOrEmpty()) {
       try {
         Uri redirectionUri = UriHelper.concat(Url, location!);
         if ((redirectionUri.scheme == "http") ||

@@ -33,7 +33,7 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Notifications/PushSubscription.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a "push" Subscribe request.
@@ -89,7 +89,7 @@ class SubscribeToPushNotificationsRequest
 
     if (Service.RequestedServerVersion.index >=
             ExchangeVersion.Exchange2013.index &&
-        !StringUtils.IsNullOrEmpty(CallerData)) {
+        !CallerData.isNullOrEmpty()) {
       writer.WriteElementValueWithNamespace(
         XmlNamespace.Types,
         XmlElementNames.CallerData,

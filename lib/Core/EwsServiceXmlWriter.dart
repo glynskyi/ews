@@ -37,9 +37,9 @@ import 'package:ews/Xml/XmlNode.dart';
 import 'package:ews/Xml/XmlWriter.dart';
 import 'package:ews/misc/IDisposable.dart';
 import 'package:ews/misc/OutParam.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
 import 'package:ews/misc/Uuid.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// XML writer
@@ -216,7 +216,7 @@ class EwsServiceXmlWriter implements IDisposable {
   ) {
     OutParam<String> stringValue = OutParam();
     if (TryConvertObjectToString(value, stringValue)) {
-      if (!StringUtils.IsNullOrEmpty(stringValue.param)) {
+      if (!stringValue.param.isNullOrEmpty()) {
         WriteAttributeStringWithPrefix(
           namespacePrefix,
           localName,

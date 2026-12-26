@@ -32,7 +32,7 @@ import 'package:ews/Enumerations/ContainmentMode.dart' as enumerations;
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Search/Filters/SearchFilter.PropertyBasedFilter.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 ///// <content>
 //    /// Contains nested type Recurrence.ContainsSubstring.
@@ -93,7 +93,7 @@ class ContainsSubString extends PropertyBasedFilter {
   void InternalValidate() {
     super.InternalValidate();
 
-    if (StringUtils.IsNullOrEmpty(value)) {
+    if (value.isNullOrEmpty()) {
       throw ServiceValidationException("Strings.ValuePropertyMustBeSet");
     }
   }

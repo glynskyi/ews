@@ -36,7 +36,7 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Notifications/SubscriptionBase.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an abstract Subscribe request.
@@ -60,7 +60,7 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
     }
 
     // If Watermark was specified, make sure it's not a blank string.
-    if (!StringUtils.IsNullOrEmpty(Watermark)) {
+    if (!Watermark.isNullOrEmpty()) {
       EwsUtilities.ValidateNonBlankStringParam(Watermark, "Watermark");
     }
 
@@ -151,7 +151,7 @@ abstract class SubscribeRequest<TSubscription extends SubscriptionBase>
     }
     writer.WriteEndElement();
 
-    if (!StringUtils.IsNullOrEmpty(Watermark)) {
+    if (!Watermark.isNullOrEmpty()) {
       writer.WriteElementValueWithNamespace(
         XmlNamespace.Types,
         XmlElementNames.Watermark,

@@ -6,6 +6,7 @@ import 'package:ews/Exceptions/NotImplementedException.dart';
 import 'package:ews/Xml/XmlNodeType.dart' as xml;
 import 'package:html_unescape/html_unescape.dart';
 import 'package:ktx/collections.dart';
+import 'package:ktx/strings.dart';
 import 'package:xml/xml.dart';
 import 'package:xml/xml_events.dart';
 
@@ -494,7 +495,7 @@ class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
     final text = _pendingText.toString();
     _pendingText.clear();
     _hasPendingText = false;
-    if (text.trim().isNotEmpty) {
+    if (text.isNotBlank()) {
       buffer.add(XmlTextEvent(text));
     }
   }

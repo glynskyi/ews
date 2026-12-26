@@ -28,6 +28,7 @@ import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the Id of an Exchange object.
@@ -99,7 +100,7 @@ abstract class ServiceId extends ComplexProperty {
   /// True if this instance is valid, false otherthise.
   /// </summary>
   /// <value><c>true</c> if this instance is valid; otherwise, <c>false</c>.</value>
-  bool get IsValid => _uniqueId != null && _uniqueId!.isNotEmpty;
+  bool get IsValid => !_uniqueId.isNullOrEmpty();
 
   /// <summary>
   /// Gets the unique Id of the Exchange object.

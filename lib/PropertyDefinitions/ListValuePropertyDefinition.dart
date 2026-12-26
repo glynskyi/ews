@@ -25,7 +25,6 @@
 
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/PropertyDefinitions/GenericPropertyDefinition.dart';
-import 'package:ews/misc/StringUtils.dart';
 
 /// <summary>
 /// Represents property definition for type represented by xs:list of values in schema.
@@ -55,9 +54,6 @@ class ListValuePropertyDefinition<TPropertyValue>
   @override
   Object? Parse(String? value) {
     // xs:list values are sent as a space-separated list; convert to comma-separated for EwsUtilities.Parse.
-    String? commaSeparatedValue = StringUtils.IsNullOrEmpty(value)
-        ? value
-        : value!.replaceAll(' ', ',');
-    return EwsUtilities.Parse<TPropertyValue>(commaSeparatedValue);
+    return EwsUtilities.Parse<TPropertyValue>(value?.replaceAll(' ', ','));
   }
 }

@@ -39,7 +39,7 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/InvalidOperationException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an attachment to an item.
@@ -235,7 +235,7 @@ abstract class Attachment extends ComplexProperty {
   /// <summary>
   /// True if the attachment has not yet been saved, false otherwise.
   /// </summary>
-  bool get IsNew => StringUtils.IsNullOrEmpty(Id);
+  bool get IsNew => Id.isNullOrEmpty();
 
   /// <summary>
   /// Gets the owner of the attachment.
@@ -269,7 +269,7 @@ abstract class Attachment extends ComplexProperty {
             XmlAttributeNames.RootItemChangeKey,
           );
 
-          if (!StringUtils.IsNullOrEmpty(rootItemChangeKey)) {
+          if (!rootItemChangeKey.isNullOrEmpty()) {
             Owner!.RootItemId!.ChangeKey = rootItemChangeKey;
           }
         }

@@ -30,6 +30,7 @@ import 'package:ews/Core/ServiceObjects/Schemas/ServiceObjectSchema.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/PropertyDefinitionFlags.dart';
 import 'package:ews/PropertyDefinitions/ServiceObjectPropertyDefinition.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the definition of a folder or item property.
@@ -184,7 +185,7 @@ abstract class PropertyDefinition extends ServiceObjectPropertyDefinition {
   /// Gets the name of the property.
   /// </summary>
   String? get Name {
-    if (_name == null || _name!.isEmpty) {
+    if (_name.isNullOrEmpty()) {
       ServiceObjectSchema.InitializeSchemaPropertyNames();
     }
 

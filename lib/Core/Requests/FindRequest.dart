@@ -37,7 +37,7 @@ import 'package:ews/Search/Grouping.dart';
 import 'package:ews/Search/SeekToConditionItemView.dart';
 import 'package:ews/Search/ViewBase.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an abstract Find request.
@@ -78,7 +78,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
 
     // query String parameter is only valid for Exchange2010 or higher
     //
-    if (!StringUtils.IsNullOrEmpty(queryString) &&
+    if (!queryString.isNullOrEmpty() &&
         Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2010.index) {
       throw ServiceVersionException("""string.Format(
@@ -109,7 +109,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
                         ExchangeVersion.Exchange2013)""");
     }
 
-    if (!StringUtils.IsNullOrEmpty(queryString) && searchFilter != null) {
+    if (!queryString.isNullOrEmpty() && searchFilter != null) {
       throw ServiceLocalException(
         "Strings.BothSearchFilterAndQueryStringCannotBeSpecified",
       );
@@ -169,7 +169,7 @@ abstract class FindRequest<TResponse extends ServiceResponse>
       XmlElementNames.ParentFolderIds,
     );
 
-    if (!StringUtils.IsNullOrEmpty(queryString)) {
+    if (!queryString.isNullOrEmpty()) {
       // Emit the QueryString
       //
       writer.WriteStartElement(

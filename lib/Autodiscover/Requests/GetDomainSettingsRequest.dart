@@ -34,7 +34,6 @@ import 'package:ews/Enumerations/DomainSettingName.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ktx/collections.dart';
 
 /// <summary>
@@ -84,7 +83,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
     }
 
     for (String domain in _domains!) {
-      if (StringUtils.IsNullOrEmpty(domain)) {
+      if (domain.isEmpty) {
         throw ServiceValidationException("Strings.InvalidAutodiscoverDomain");
       }
     }
@@ -181,7 +180,7 @@ class GetDomainSettingsRequest extends AutodiscoverRequest {
     );
 
     for (String domain in Domains!) {
-      if (!StringUtils.IsNullOrEmpty(domain)) {
+      if (domain.isNotEmpty) {
         writer.WriteElementValueWithNamespace(
           XmlNamespace.Autodiscover,
           XmlElementNames.Domain,

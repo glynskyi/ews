@@ -31,7 +31,7 @@ import 'package:ews/Enumerations/PrivilegedLogonType.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an privileged user Id.
@@ -73,7 +73,7 @@ class PrivilegedUserId {
     EwsServiceXmlWriter writer,
     ExchangeVersion requestedServerVersion,
   ) {
-    if (StringUtils.IsNullOrEmpty(_id)) {
+    if (_id.isNullOrEmpty()) {
       throw ArgumentException("The Id property must be set.");
     }
 

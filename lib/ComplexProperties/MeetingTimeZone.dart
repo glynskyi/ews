@@ -34,7 +34,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/DayOfTheWeek.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/TimeSpan.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 import 'package:timezone/standalone.dart';
 
 /// <summary>
@@ -163,7 +163,7 @@ class MeetingTimeZone extends ComplexProperty {
   Location? ToTimeZoneInfo() {
     // MeetingTimeZone.ToTimeZoneInfo throws ArgumentNullException if name is null
     // TimeZoneName is optional, may not show in the response.
-    if (StringUtils.IsNullOrEmpty(Name)) {
+    if (Name.isNullOrEmpty()) {
       return null;
     }
 

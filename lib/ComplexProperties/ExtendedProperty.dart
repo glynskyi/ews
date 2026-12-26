@@ -31,6 +31,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/ExtendedPropertyDefinition.dart';
 import 'package:ews/misc/MapiTypeConverter.dart';
+import 'package:ktx/strings.dart';
 
 import 'StringList.dart';
 
@@ -112,13 +113,13 @@ class ExtendedProperty extends ComplexProperty {
     if (MapiTypeConverter.IsArrayType(PropertyDefinition!.MapiType)) {
       List array = Value as List;
       writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Values);
-      for (int index = 0; index < array.length; index++) {
+      for (final value in array) {
         writer.WriteElementValueWithNamespace(
           XmlNamespace.Types,
           XmlElementNames.Value,
           MapiTypeConverter.ConvertToString(
             PropertyDefinition!.MapiType,
-            array[index],
+            value,
           ),
         );
       }
@@ -163,22 +164,20 @@ class ExtendedProperty extends ComplexProperty {
       List? array = Value as List?;
       if (array == null) {
         return "";
-      } else {
-        StringBuffer sb = StringBuffer();
+      }
+      return buildString((sb) {
         sb.write("[");
-        for (int index = 0; index <= array.length; index++) {
+        for (final value in array) {
           sb.write(
             MapiTypeConverter.ConvertToString(
               PropertyDefinition!.MapiType,
-              array[index],
+              value,
             ),
           );
           sb.write(",");
         }
         sb.write("]");
-
-        return sb.toString();
-      }
+      });
     } else {
       return MapiTypeConverter.ConvertToString(
         PropertyDefinition!.MapiType,

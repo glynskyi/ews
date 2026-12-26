@@ -1,3 +1,18 @@
+## 3.1.3
+
+* Fix extended properties with an array value, such as
+  `MapiPropertyType.StringArray`. `SetExtendedProperty` always threw a
+  `RangeError` for them, and so did comparing two of them.
+* Use KTX 2.2 to check for empty values, take apart durations, type names, URLs
+  and entity tags, skip blank XML text and build time zone transitions.
+* Replace an `XmlName` constructor that `package:xml` 7.2.0 deprecates. The
+  requests sent to Exchange are unchanged.
+* Fix the examples. The README used a class that does not exist, and both signed
+  in to Exchange Online with a password, which it no longer accepts.
+* Document that Microsoft turns off EWS in Exchange Online on April 1, 2027.
+  On-premises Exchange Server is not affected.
+* Rewrite the package description and add topics.
+
 ## 3.1.2
 
 * Fix Outlook Autodiscover responses that include both internal and external

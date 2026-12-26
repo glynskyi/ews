@@ -25,7 +25,7 @@
 
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Interfaces/ISelfValidate.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a mobile phone.
@@ -74,7 +74,7 @@ class MobilePhone implements ISelfValidate {
   /// </summary>
   @override
   void Validate() {
-    if (StringUtils.IsNullOrEmpty(PhoneNumber)) {
+    if (PhoneNumber.isNullOrEmpty()) {
       throw ServiceValidationException("PhoneNumber cannot be empty.");
     }
   }

@@ -28,7 +28,7 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/PropertyBag.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents typed property definition.
@@ -118,7 +118,7 @@ abstract class TypedPropertyDefinition extends PropertyDefinition {
       XmlElementName,
     );
 
-    if (!StringUtils.IsNullOrEmpty(value)) {
+    if (!value.isNullOrEmpty()) {
       propertyBag[this] = Parse(value);
     }
   }

@@ -35,8 +35,8 @@ import 'package:ews/Enumerations/UserSettingName.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/MapiTypeConverterMapEntry.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ktx/collections.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a supported Outlook protocol in an Outlook configurations settings account.
@@ -594,8 +594,7 @@ class OutlookProtocol {
   /// <returns>Full URL String (or null if either portion is empty.</returns>
   /* private */
   String? ConvertEcpFragmentToUrl(String? fragment) {
-    return (StringUtils.IsNullOrEmpty(ecpUrl) ||
-            StringUtils.IsNullOrEmpty(fragment))
+    return (ecpUrl.isNullOrEmpty() || fragment.isNullOrEmpty())
         ? null
         : (ecpUrl! + fragment!);
   }

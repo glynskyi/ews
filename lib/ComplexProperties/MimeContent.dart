@@ -27,7 +27,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ews/ComplexProperties/MimeContentBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the MIME content of an item.
@@ -63,7 +63,7 @@ class MimeContent extends MimeContentBase {
         // return the Base64 representation of the content.
         // Note: Encoding.GetString can throw DecoderFallbackException which is a subclass
         // of ArgumentException.
-        String? charSet = StringUtils.IsNullOrEmpty(CharacterSet)
+        String? charSet = CharacterSet.isNullOrEmpty()
             ? utf8.name
             : CharacterSet;
         Encoding encoding = Encoding.getByName(charSet)!;

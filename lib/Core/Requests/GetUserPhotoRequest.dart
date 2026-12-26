@@ -38,7 +38,7 @@ import 'package:ews/Exceptions/ServiceRequestException.dart';
 import 'package:ews/Http/WebException.dart';
 import 'package:ews/Http/WebHeaderCollection.dart';
 import 'package:ews/misc/HttpStatusCode.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a request of a get user photo operation
@@ -80,11 +80,11 @@ class GetUserPhotoRequest extends SimpleServiceRequestBase {
   /// </summary>
   @override
   void Validate() {
-    if (StringUtils.IsNullOrEmpty(EmailAddress)) {
+    if (EmailAddress.isNullOrEmpty()) {
       throw ServiceLocalException("The e-mail address is invalid.");
     }
 
-    if (StringUtils.IsNullOrEmpty(UserPhotoSize)) {
+    if (UserPhotoSize.isNullOrEmpty()) {
       throw ServiceLocalException("The user photo size must be specified.");
     }
 
@@ -126,18 +126,10 @@ class GetUserPhotoRequest extends SimpleServiceRequestBase {
   @override
   void AddHeaders(WebHeaderCollection? webHeaderCollection) {
     // Check if the ETag was specified
-    if (!StringUtils.IsNullOrEmpty(EntityTag)) {
+    if (!EntityTag.isNullOrEmpty()) {
       // Ensure the ETag is wrapped in quotes
-      String quotedETag = EntityTag!;
-      if (!EntityTag!.startsWith("\"")) {
-        quotedETag = "\"$quotedETag";
-      }
-
-      if (!EntityTag!.endsWith("\"")) {
-        quotedETag = "$quotedETag\"";
-      }
-
-      webHeaderCollection![HttpHeaders.ifNoneMatchHeader] = quotedETag;
+      final etag = EntityTag!.removePrefix('"').removeSuffix('"');
+      webHeaderCollection![HttpHeaders.ifNoneMatchHeader] = '"$etag"';
     }
   }
 

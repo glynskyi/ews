@@ -46,7 +46,7 @@ import 'package:ews/PropertyDefinitions/ExtendedPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/misc/OutParam.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../EwsUtilities.dart';
@@ -113,10 +113,10 @@ abstract class ServiceObject {
   /// </summary>
   /// <returns>The XML element name associated with this type.</returns>
   String? GetXmlElementName() {
-    if (StringUtils.IsNullOrEmpty(_xmlElementName)) {
+    if (_xmlElementName.isNullOrEmpty()) {
       _xmlElementName = GetXmlElementNameOverride();
 
-      if (StringUtils.IsNullOrEmpty(_xmlElementName)) {
+      if (_xmlElementName.isNullOrEmpty()) {
         _lockObject.synchronized(() {
           //                        for (Attribute attribute in this.GetType().GetCustomAttributes(false))
           //                        {
@@ -132,7 +132,7 @@ abstract class ServiceObject {
     }
 
     EwsUtilities.Assert(
-      !StringUtils.IsNullOrEmpty(_xmlElementName),
+      !_xmlElementName.isNullOrEmpty(),
       "EwsObject.GetXmlElementName",
       "The class $runtimeType does not have an associated XML element name.",
     );

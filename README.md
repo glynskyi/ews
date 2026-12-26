@@ -15,9 +15,11 @@ To perform an operation by using the library, you must set up the ExchangeServic
 
 ```Dart
 final service = ExchangeService.withVersion(ExchangeVersion.Exchange2007_SP1)
-    ..Url = Uri.parse("https://outlook.office365.com/ews/exchange.asmx")
-    ..Credentials = WebCredentials("---USER_NAME---", "---USER_PASSWORD---", "---USER_DOMAIN---");
+    ..Url = Uri.parse("https://mail.example.com/EWS/Exchange.asmx")
+    ..Credentials = BasicCredentials("---USER_NAME---", "---USER_PASSWORD---", "---USER_DOMAIN---");
 ```
+
+This signs in to an Exchange Server that allows Basic authentication. Exchange Online does not: there, use the URL `https://outlook.office365.com/EWS/Exchange.asmx` and an OAuth 2.0 access token, `OAuthCredentials("---ACCESS_TOKEN---")`.
 
 ### Creating folders
 
@@ -65,6 +67,8 @@ await appointment.SaveWithSendInvitationsMode(SendInvitationsMode.SendToNone);
 ```
 
 ## Support statement
+
+Microsoft is shutting down EWS in Exchange Online (Microsoft 365, Office 365). It began to disable EWS there in October 2026 and [turns it off for good on April 1, 2027](https://techcommunity.microsoft.com/blog/exchange/exchange-online-ews-your-time-is-almost-up/4492361). EWS in an on-premises Exchange Server is not affected.
 
 Starting July 19th 2018, Exchange Web Services (EWS) will no longer receive feature updates. While the service will continue to receive security updates and certain non-security updates, product design and features will remain unchanged. This change also applies to the EWS SDKs for Java and .NET. More information here: https://developer.microsoft.com/en-us/graph/blogs/upcoming-changes-to-exchange-web-services-ews-api-for-office-365/
 

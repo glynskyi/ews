@@ -30,6 +30,7 @@ import 'package:ews/ComplexProperties/ComplexProperty.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents the MIME content of an item.
@@ -83,7 +84,7 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (Content != null && Content!.isNotEmpty) {
+    if (!Content.isNullOrEmpty()) {
       writer.WriteBase64ElementValue(Content!);
     }
   }

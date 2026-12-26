@@ -30,7 +30,7 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Interfaces/ISearchStringProvider.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a mailbox reference.
@@ -58,7 +58,7 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// True if this instance is valid, false otherthise.
   /// </summary>
   /// <value><c>true</c> if this instance is valid; otherwise, <c>false</c>.</value>
-  bool get IsValid => !StringUtils.IsNullOrEmpty(Address);
+  bool get IsValid => !Address.isNullOrEmpty();
 
   /// <summary>
   /// Gets or sets the address used to refer to the user mailbox.
@@ -175,10 +175,10 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   /// </returns>
   @override
   int get hashCode {
-    if (!StringUtils.IsNullOrEmpty(Address)) {
+    if (!Address.isNullOrEmpty()) {
       int hashCode = Address.hashCode;
 
-      if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+      if (!RoutingType.isNullOrEmpty()) {
         hashCode ^= RoutingType.hashCode;
       }
 
@@ -198,7 +198,7 @@ class Mailbox extends ComplexProperty implements ISearchStringProvider {
   String toString() {
     if (!IsValid) {
       return "";
-    } else if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+    } else if (!RoutingType.isNullOrEmpty()) {
       return "${RoutingType!}:${Address!}";
     } else {
       return Address!;

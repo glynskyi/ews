@@ -29,7 +29,7 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/misc/IdConversion/AlternateIdBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an Id expressed in a specific format.
@@ -130,7 +130,7 @@ class AlternateId extends AlternateIdBase {
       XmlAttributeNames.IsArchive,
     );
 
-    if (!StringUtils.IsNullOrEmpty(isArchive)) {
+    if (!isArchive.isNullOrEmpty()) {
       IsArchive =
           reader.ReadAttributeValue<bool>(XmlAttributeNames.IsArchive) ?? false;
     } else {

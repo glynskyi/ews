@@ -331,7 +331,8 @@ class TimeZoneRuleConverter {
                   .millisecondsSinceEpoch,
     ];
 
-    final events = <MapEntry<int, int>>[];
+    // The UTC instant and the zone index of each transition.
+    final events = <(int, int)>[];
     for (int i = 0; i < rules.length; i++) {
       final rule = rules[i];
       final startMs = ruleStarts[i];
@@ -342,17 +343,15 @@ class TimeZoneRuleConverter {
 
       final initialIsDst =
           rule.DateStart != null && rule.IsDaylightSavingTime(rule.DateStart!);
-      events.add(
-        MapEntry(
-          startMs,
-          zoneIndex(
-            initialIsDst
-                ? rule.StandardOffset + rule.DaylightDelta
-                : rule.StandardOffset,
-            initialIsDst,
-          ),
+      events.add((
+        startMs,
+        zoneIndex(
+          initialIsDst
+              ? rule.StandardOffset + rule.DaylightDelta
+              : rule.StandardOffset,
+          initialIsDst,
         ),
-      );
+      ));
 
       if (!rule.SupportsDaylight) {
         continue;
@@ -374,27 +373,22 @@ class TimeZoneRuleConverter {
             .subtract(daylightOffset)
             .millisecondsSinceEpoch;
         if (toDaylight > startMs && toDaylight < endMs) {
-          events.add(MapEntry(toDaylight, zoneIndex(daylightOffset, true)));
+          events.add((toDaylight, zoneIndex(daylightOffset, true)));
         }
         if (toStandard > startMs && toStandard < endMs) {
-          events.add(
-            MapEntry(toStandard, zoneIndex(rule.StandardOffset, false)),
-          );
+          events.add((toStandard, zoneIndex(rule.StandardOffset, false)));
         }
       }
     }
 
-    events.sortBy((event) => event.key);
+    events.sortBy((event) => event.$1);
 
-    final transitionAt = <int>[];
-    final transitionZone = <int>[];
-    for (final event in events) {
-      if (transitionZone.isNotEmpty && transitionZone.last == event.value) {
-        continue;
-      }
-      transitionAt.add(event.key);
-      transitionZone.add(event.value);
-    }
+    // Leave out transitions to the zone that already applies.
+    final (transitionAt, transitionZone) = events
+        .filterIndexed(
+          (index, event) => index == 0 || event.$2 != events[index - 1].$2,
+        )
+        .unzip();
 
     return tz.Location(name, transitionAt, transitionZone, zones);
   }

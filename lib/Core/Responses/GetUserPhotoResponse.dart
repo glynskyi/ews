@@ -33,6 +33,7 @@ import 'package:ews/Enumerations/GetUserPhotoStatus.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Http/WebHeaderCollection.dart';
 import 'package:ews/Search/GetUserPhotoResults.dart';
+import 'package:ktx/collections.dart';
 
 /// <summary>
 /// Represents the response to GetUserPhoto operation.
@@ -82,7 +83,7 @@ class GetUserPhotoResponse extends ServiceResponse {
     }
 
     if (hasChanged) {
-      if (Results.Photo == null || Results.Photo!.isEmpty) {
+      if (Results.Photo.isNullOrEmpty()) {
         Results.Status = GetUserPhotoStatus.PhotoOrUserNotFound;
       } else {
         Results.Status = GetUserPhotoStatus.PhotoReturned;

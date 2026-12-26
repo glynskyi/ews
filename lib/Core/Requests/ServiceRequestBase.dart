@@ -59,8 +59,9 @@ import 'package:ews/misc/OutParam.dart';
 import 'package:ews/misc/SoapFaultDetails.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ktx/collections.dart';
+import 'package:ktx/standard.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an service request.
@@ -235,7 +236,7 @@ abstract class ServiceRequestBase {
   /// </summary>
   /// <param name="webHeaderCollection">The HTTP request headers</param>
   void AddHeaders(WebHeaderCollection? webHeaderCollection) {
-    if (!StringUtils.IsNullOrEmpty(AnchorMailbox)) {
+    if (!AnchorMailbox.isNullOrEmpty()) {
       webHeaderCollection!.Set(_AnchorMailboxHeaderName, AnchorMailbox);
       webHeaderCollection.Set(_ExplicitLogonUserHeaderName, AnchorMailbox);
     }
@@ -709,23 +710,16 @@ abstract class ServiceRequestBase {
         if (response != null) {
           final headers = response.Headers;
           requestId =
-              _RequestIdResponseHeaders.firstNotNullOfOrNull((name) {
-                final value = headers[name];
-                return value != null && value.isNotEmpty ? value : null;
-              }) ??
+              _RequestIdResponseHeaders.firstNotNullOfOrNull(
+                (name) => headers[name]?.takeIf((value) => value.isNotEmpty),
+              ) ??
               "";
         }
 
-        StringBuffer sb = StringBuffer();
-        sb.write("MessageId=");
-        sb.write(requestId);
-        sb.write(",ResponseTime=");
-        sb.write(clientSideLatency);
-        sb.write(",SoapAction=");
-        sb.write(soapAction);
-        sb.write(";");
-
-        statistics.addLast(sb.toString());
+        statistics.addLast(
+          "MessageId=$requestId,ResponseTime=$clientSideLatency,"
+          "SoapAction=$soapAction;",
+        );
       }
     }
 
@@ -968,9 +962,8 @@ abstract class ServiceRequestBase {
     MemoryStream memoryStream,
   ) {
     final contentType = response.ContentType.toLowerCase();
-    if (!StringUtils.IsNullOrEmpty(contentType) &&
-        (contentType.startsWith("text/") ||
-            contentType.startsWith("application/soap"))) {
+    if (contentType.startsWith("text/") ||
+        contentType.startsWith("application/soap")) {
       Service.TraceXml(TraceFlags.EwsResponse, memoryStream);
     } else {
       Service.TraceMessage(TraceFlags.EwsResponse, "Non-textual response");

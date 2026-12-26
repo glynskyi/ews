@@ -1,7 +1,17 @@
 name: ews
-description: A Dart client library to access Microsoft Exchange web services. The library works against Office 365 Exchange Online as well as on premises Exchange.
-version: 3.1.2
+description: >-
+  Microsoft Exchange Server API client for Dart and Flutter. Read and send
+  email, sync the Outlook calendar, contacts and tasks through Exchange Web
+  Services (EWS).
+version: 3.1.3
 homepage: https://github.com/glynskyi/ews
+
+topics:
+  - exchange
+  - email
+  - calendar
+  - contacts
+  - mail
 
 environment:
   sdk: ^3.14.0
@@ -13,7 +23,7 @@ dependencies:
   intl: ^0.20.3
   timezone: ^0.11.2
   uuid: ^4.6.0
-  ktx: ^2.0.0
+  ktx: ^2.2.2
   html_unescape: ^2.0.0
 
 dev_dependencies:

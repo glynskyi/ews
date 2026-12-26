@@ -33,7 +33,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a file attachment.
@@ -77,7 +77,7 @@ class FileAttachment extends Attachment {
   /// <param name="attachmentIndex">Index of this attachment.</param>
   @override
   void ValidateWithIndex(int attachmentIndex) {
-    if (StringUtils.IsNullOrEmpty(_fileName) &&
+    if (_fileName.isNullOrEmpty() &&
         (_content == null) &&
         (_contentStream == null)) {
       throw ServiceValidationException(
@@ -151,7 +151,7 @@ class FileAttachment extends Attachment {
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Content);
 
-    if (!StringUtils.IsNullOrEmpty(FileName)) {
+    if (!FileName.isNullOrEmpty()) {
       throw UnsupportedError("Can't send attachment with a file");
       //                {
       //                    writer.WriteBase64ElementValue(fileStream);

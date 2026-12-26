@@ -34,6 +34,7 @@ import 'package:ews/misc/IdConversion/AlternateId.dart';
 import 'package:ews/misc/IdConversion/AlternateIdBase.dart';
 import 'package:ews/misc/IdConversion/AlternatePublicFolderId.dart';
 import 'package:ews/misc/IdConversion/AlternatePublicFolderItemId.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the response to an individual Id conversion operation.
@@ -59,18 +60,11 @@ class ConvertIdResponse extends ServiceResponse {
       XmlElementNames.AlternateId,
     );
 
-    String alternateIdClass =
-        reader.ReadAttributeValueWithNamespace(
-          XmlNamespace.XmlSchemaInstance,
-          XmlAttributeNames.Type,
-        ) ??
-        "";
-
-    int aliasSeparatorIndex = alternateIdClass.indexOf(':');
-
-    if (aliasSeparatorIndex > -1) {
-      alternateIdClass = alternateIdClass.substring(aliasSeparatorIndex + 1);
-    }
+    // The type is a qualified name, such as "t:AlternateIdType".
+    String alternateIdClass = reader.ReadAttributeValueWithNamespace(
+      XmlNamespace.XmlSchemaInstance,
+      XmlAttributeNames.Type,
+    ).orEmpty().substringAfter(':');
 
     // Alternate Id classes are responsible fro reading the AlternateId end element when necessary
     switch (alternateIdClass) {

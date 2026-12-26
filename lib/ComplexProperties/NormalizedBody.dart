@@ -29,7 +29,7 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/BodyType.dart' as enumerations;
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the normalized body of an item - the HTML fragment representation of the body.
@@ -67,7 +67,7 @@ class NormalizedBody extends ComplexProperty {
     String? attributeValue = reader.ReadAttributeValue<String>(
       XmlAttributeNames.IsTruncated,
     );
-    if (!StringUtils.IsNullOrEmpty(attributeValue)) {
+    if (!attributeValue.isNullOrEmpty()) {
       _isTruncated = attributeValue!.toLowerCase() == 'true';
     }
   }
@@ -96,7 +96,7 @@ class NormalizedBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(Text)) {
+    if (!Text.isNullOrEmpty()) {
       writer.WriteValue(Text, XmlElementNames.NormalizedBody);
     }
   }

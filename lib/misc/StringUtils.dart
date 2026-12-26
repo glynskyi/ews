@@ -1,4 +1,5 @@
 class StringUtils {
+  @Deprecated('Use isNullOrEmpty() from package:ktx/strings.dart')
   static bool IsNullOrEmpty(String? value) {
     return value == null || value.isEmpty;
   }

@@ -30,7 +30,7 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an impersonated user Id.
@@ -59,7 +59,7 @@ class ImpersonatedUserId {
   /// </summary>
   /// <param name="writer">The writer.</param>
   void WriteToXml(EwsServiceXmlWriter writer) {
-    if (StringUtils.IsNullOrEmpty(_id)) {
+    if (_id.isNullOrEmpty()) {
       throw ArgumentException("The Id property must be set.");
     }
 

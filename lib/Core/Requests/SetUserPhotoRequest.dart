@@ -35,7 +35,8 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/Http/WebHeaderCollection.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/collections.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a request of a set user photo operation
@@ -62,11 +63,11 @@ class SetUserPhotoRequest extends SimpleServiceRequestBase {
   /// </summary>
   @override
   void Validate() {
-    if (StringUtils.IsNullOrEmpty(EmailAddress)) {
+    if (EmailAddress.isNullOrEmpty()) {
       throw ServiceLocalException("The e-mail address is invalid.");
     }
 
-    if (Photo == null || Photo!.isEmpty) {
+    if (Photo.isNullOrEmpty()) {
       throw ServiceLocalException("The user photo must be specified.");
     }
 

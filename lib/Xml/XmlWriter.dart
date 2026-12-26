@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ews/Exceptions/ArgumentException.dart';
+import 'package:ktx/strings.dart';
 import 'package:xml/xml.dart'
     show
         XmlAttribute,
@@ -267,7 +268,7 @@ class XmlBuilder {
       meta.used = true;
       return XmlName.parts(name, prefix: meta.prefix);
     } else {
-      return XmlName.qualified(name);
+      return XmlName.parse(name);
     }
   }
 
@@ -322,7 +323,7 @@ class NamespaceData {
 
   NamespaceData(this.prefix, [this.used = false]);
 
-  XmlName get name => prefix == null || prefix!.isEmpty
+  XmlName get name => prefix.isNullOrEmpty()
       ? XmlName.parts(xmlns)
       : XmlName.parts(prefix!, prefix: xmlns);
 }

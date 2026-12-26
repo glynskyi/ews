@@ -35,7 +35,7 @@ import 'package:ews/Enumerations/ResolveNameSearchLocation.dart';
 import 'package:ews/Enumerations/ServiceErrorHandling.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/misc/FolderIdWrapperList.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 import '../XmlAttributeNames.dart';
 import '../XmlElementNames.dart';
@@ -145,7 +145,7 @@ class ResolveNamesRequest
     searchScope = _searchScopeMap.Member![SearchLocation!];
 
     EwsUtilities.Assert(
-      !StringUtils.IsNullOrEmpty(searchScope),
+      !searchScope.isNullOrEmpty(),
       "ResolveNameRequest.WriteAttributesToXml",
       "The specified search location cannot be mapped to an EWS search scope.",
     );
@@ -160,7 +160,7 @@ class ResolveNamesRequest
     if (!Service.Exchange2007CompatibilityMode) {
       writer.WriteAttributeValue(XmlAttributeNames.SearchScope, searchScope);
     }
-    if (!StringUtils.IsNullOrEmpty(propertySet)) {
+    if (!propertySet.isNullOrEmpty()) {
       writer.WriteAttributeValue(
         XmlAttributeNames.ContactDataShape,
         propertySet,

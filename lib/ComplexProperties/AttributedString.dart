@@ -29,7 +29,7 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Xml/XmlNodeType.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an attributed string, a String with a value and a list of attributions.
@@ -122,7 +122,7 @@ class AttributedString extends ComplexProperty {
         if (reader.NodeType == XmlNodeType.Element &&
             reader.LocalName == XmlElementNames.Attribution) {
           String? s = await reader.ReadElementValue<String>();
-          if (!StringUtils.IsNullOrEmpty(s)) {
+          if (!s.isNullOrEmpty()) {
             _attributionList.add(s);
           }
         }

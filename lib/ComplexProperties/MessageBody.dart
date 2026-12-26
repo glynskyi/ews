@@ -29,7 +29,7 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/BodyType.dart' as enumerations;
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the body of a message.
@@ -114,7 +114,7 @@ class MessageBody extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(Text)) {
+    if (!Text.isNullOrEmpty()) {
       writer.WriteValue(Text, XmlElementNames.Body);
     }
   }

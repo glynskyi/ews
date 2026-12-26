@@ -42,7 +42,7 @@ import 'package:ews/Exceptions/ServiceVersionException.dart';
 import 'package:ews/Interfaces/ISelfValidate.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a set of item or folder properties. Property sets are used to indicate what properties of an item or
@@ -500,7 +500,7 @@ class PropertySet
       }
     }
 
-    if (!StringUtils.IsNullOrEmpty(InlineImageUrlTemplate)) {
+    if (!InlineImageUrlTemplate.isNullOrEmpty()) {
       if (request.Service.RequestedServerVersion.index <
           ExchangeVersion.Exchange2013.index) {
         throw ServiceVersionException("""string.Format(
@@ -603,7 +603,7 @@ class PropertySet
         );
       }
 
-      if (!StringUtils.IsNullOrEmpty(InlineImageUrlTemplate) &&
+      if (!InlineImageUrlTemplate.isNullOrEmpty() &&
           writer.Service.RequestedServerVersion.index >=
               ExchangeVersion.Exchange2013.index) {
         writer.WriteElementValueWithNamespace(

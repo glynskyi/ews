@@ -31,7 +31,7 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a rule that automatically handles incoming messages.
@@ -237,7 +237,7 @@ class Rule extends ComplexProperty {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(Id)) {
+    if (!Id.isNullOrEmpty()) {
       writer.WriteElementValueWithNamespace(
         XmlNamespace.Types,
         XmlElementNames.RuleId,

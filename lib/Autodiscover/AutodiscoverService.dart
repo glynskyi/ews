@@ -53,8 +53,8 @@ import 'package:ews/Interfaces/IEwsHttpWebResponse.dart';
 import 'package:ews/Xml/XmlException.dart';
 import 'package:ews/misc/OutParam.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/UriHelper.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Defines a delegate that is used by the AutodiscoverService to ask whether a redirectionUrl can be used.
@@ -396,7 +396,7 @@ class AutodiscoverService extends ExchangeServiceBase {
       // Get the redirect location and verify that it's valid.
       String? location = response.Headers["Location"];
 
-      if (!StringUtils.IsNullOrEmpty(location)) {
+      if (!location.isNullOrEmpty()) {
         try {
           redirectUrlOutParam.param = UriHelper.concat(
             response.ResponseUri,
@@ -458,7 +458,7 @@ class AutodiscoverService extends ExchangeServiceBase {
       );
     }
     // If Domain is specified, figure out the endpoint Url and call service.
-    else if (!StringUtils.IsNullOrEmpty(Domain)) {
+    else if (!Domain.isNullOrEmpty()) {
       Uri autodiscoverUrl = Uri.parse(
         _AutodiscoverLegacyHttpsUrl.replaceAll("{0}", Domain!),
       );
@@ -1023,7 +1023,7 @@ class AutodiscoverService extends ExchangeServiceBase {
       return response;
     }
     // If Domain is specified, determine endpoint Url and call service.
-    else if (!StringUtils.IsNullOrEmpty(Domain)) {
+    else if (!Domain.isNullOrEmpty()) {
       OutParam<String> hostOutParam = OutParam()..param = Domain;
       OutParam<Uri> autodiscoverUrl = OutParam();
       autodiscoverUrl.param = await _GetAutodiscoverEndpointUrl(hostOutParam);
@@ -1564,29 +1564,23 @@ class AutodiscoverService extends ExchangeServiceBase {
     IEwsHttpWebResponse response,
   ) {
     Set<AutodiscoverEndpoints> endpoints = {AutodiscoverEndpoints.Legacy};
-    if (!StringUtils.IsNullOrEmpty(
-      response.Headers[_AutodiscoverSoapEnabledHeaderName],
-    )) {
+    if (!response.Headers[_AutodiscoverSoapEnabledHeaderName].isNullOrEmpty()) {
       endpoints.add(AutodiscoverEndpoints.Soap);
     }
-    if (!StringUtils.IsNullOrEmpty(
-      response.Headers[_AutodiscoverWsSecurityEnabledHeaderName],
-    )) {
+    if (!response.Headers[_AutodiscoverWsSecurityEnabledHeaderName]
+        .isNullOrEmpty()) {
       endpoints.add(AutodiscoverEndpoints.WsSecurity);
     }
-    if (!StringUtils.IsNullOrEmpty(
-      response.Headers[_AutodiscoverWsSecuritySymmetricKeyEnabledHeaderName],
-    )) {
+    if (!response.Headers[_AutodiscoverWsSecuritySymmetricKeyEnabledHeaderName]
+        .isNullOrEmpty()) {
       endpoints.add(AutodiscoverEndpoints.WSSecuritySymmetricKey);
     }
-    if (!StringUtils.IsNullOrEmpty(
-      response.Headers[_AutodiscoverWsSecurityX509CertEnabledHeaderName],
-    )) {
+    if (!response.Headers[_AutodiscoverWsSecurityX509CertEnabledHeaderName]
+        .isNullOrEmpty()) {
       endpoints.add(AutodiscoverEndpoints.WSSecurityX509Cert);
     }
-    if (!StringUtils.IsNullOrEmpty(
-      response.Headers[_AutodiscoverOAuthEnabledHeaderName],
-    )) {
+    if (!response.Headers[_AutodiscoverOAuthEnabledHeaderName]
+        .isNullOrEmpty()) {
       endpoints.add(AutodiscoverEndpoints.OAuth);
     }
     return endpoints;
@@ -1604,11 +1598,9 @@ class AutodiscoverService extends ExchangeServiceBase {
     );
 
     if (TraceEnabled) {
-      if (!StringUtils.IsNullOrEmpty(response.ContentType) &&
-          (response.ContentType.toLowerCase().startsWith("text/") ||
-              response.ContentType.toLowerCase().startsWith(
-                "application/soap",
-              ))) {
+      final contentType = response.ContentType.toLowerCase();
+      if (contentType.startsWith("text/") ||
+          contentType.startsWith("application/soap")) {
         TraceXml(enumerations.TraceFlags.AutodiscoverResponse, memoryStream);
       } else {
         TraceMessage(
@@ -1796,7 +1788,7 @@ class AutodiscoverService extends ExchangeServiceBase {
   ) async {
     List<UserSettingName> requestedSettings = List.from(userSettingNames);
 
-    if (StringUtils.IsNullOrEmpty(userSmtpAddress)) {
+    if (userSmtpAddress.isEmpty) {
       throw ServiceValidationException(
         "Strings.InvalidAutodiscoverSmtpAddress",
       );

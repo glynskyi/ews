@@ -199,7 +199,7 @@ import 'package:ews/Sync/FolderChange.dart';
 import 'package:ews/Sync/ItemChange.dart';
 import 'package:ews/misc/NameResolutionCollection.dart';
 import 'package:ews/misc/OutParam.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 import 'ExchangeServiceBase.dart';
 import 'Requests/DeleteItemRequest.dart';
@@ -4819,7 +4819,7 @@ class ExchangeService extends ExchangeServiceBase {
               UserSettingName.ExternalEwsUrl,
               uriStringOutParam,
             )) &&
-        !StringUtils.IsNullOrEmpty(uriStringOutParam.param)) {
+        !uriStringOutParam.param.isNullOrEmpty()) {
       return Uri.parse(uriStringOutParam.param!);
     } else if ((response.TryGetSettingValue<String>(
               UserSettingName.InternalEwsUrl,
@@ -4829,7 +4829,7 @@ class ExchangeService extends ExchangeServiceBase {
               UserSettingName.ExternalEwsUrl,
               uriStringOutParam,
             )) &&
-        !StringUtils.IsNullOrEmpty(uriStringOutParam.param)) {
+        !uriStringOutParam.param.isNullOrEmpty()) {
       return Uri.parse(uriStringOutParam.param!);
     }
 
@@ -5219,7 +5219,7 @@ class ExchangeService extends ExchangeServiceBase {
     const String ParameterValueSeparator = '=';
     const String ParameterName = "minimum";
 
-    if (StringUtils.IsNullOrEmpty(version)) {
+    if (version.isNullOrEmpty()) {
       throw ArgumentException("Target version must not be empty.");
     }
 
@@ -5384,7 +5384,7 @@ class ExchangeService extends ExchangeServiceBase {
       true,
     );
 
-    if (!StringUtils.IsNullOrEmpty(TargetServerVersion)) {
+    if (!TargetServerVersion.isNullOrEmpty()) {
       request.Headers.Set(
         ExchangeService.TargetServerVersionHeaderName,
         TargetServerVersion,

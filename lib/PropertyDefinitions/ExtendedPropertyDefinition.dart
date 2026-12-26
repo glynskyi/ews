@@ -37,8 +37,8 @@ import 'package:ews/Enumerations/MapiPropertyType.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
 import 'package:ews/misc/MapiTypeConverter.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/Uuid.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the definition of an extended property.
@@ -204,7 +204,7 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
     if (_tag != null) {
       writer.WriteAttributeValue(XmlAttributeNames.PropertyTag, _tag);
     }
-    if (!StringUtils.IsNullOrEmpty(_name)) {
+    if (!_name.isNullOrEmpty()) {
       writer.WriteAttributeValue(XmlAttributeNames.PropertyName, _name);
     }
     if (_id != null) {
@@ -223,7 +223,7 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
     attributeValue = reader.ReadAttributeValue(
       XmlAttributeNames.DistinguishedPropertySetId,
     );
-    if (!StringUtils.IsNullOrEmpty(attributeValue)) {
+    if (!attributeValue.isNullOrEmpty()) {
       _propertySet = EnumToString.fromString(
         DefaultExtendedPropertySet.values,
         attributeValue,
@@ -231,19 +231,19 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
     }
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertySetId);
-    if (!StringUtils.IsNullOrEmpty(attributeValue)) {
+    if (!attributeValue.isNullOrEmpty()) {
       _propertySetId = Uuid(attributeValue);
     }
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertyTag);
-    if (!StringUtils.IsNullOrEmpty(attributeValue)) {
+    if (!attributeValue.isNullOrEmpty()) {
       _tag = int.parse(attributeValue!);
     }
 
     _name = reader.ReadAttributeValue(XmlAttributeNames.PropertyName);
 
     attributeValue = reader.ReadAttributeValue(XmlAttributeNames.PropertyId);
-    if (!StringUtils.IsNullOrEmpty(attributeValue)) {
+    if (!attributeValue.isNullOrEmpty()) {
       _id = int.parse(attributeValue!);
     }
 

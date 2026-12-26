@@ -36,8 +36,8 @@ import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/Interfaces/ICustomUpdateSerializer.dart';
 import 'package:ews/PropertyDefinitions/GroupMemberPropertyDefinition.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinition.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ktx/collections.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a collection of members of GroupMember type.
@@ -418,7 +418,7 @@ class GroupMemberCollection extends ComplexPropertyCollection<GroupMember>
     super.InternalValidate();
 
     for (GroupMember groupMember in ModifiedItems) {
-      if (StringUtils.IsNullOrEmpty(groupMember.Key)) {
+      if (groupMember.Key.isNullOrEmpty()) {
         throw ServiceValidationException(
           "Strings.ContactGroupMemberCannotBeUpdatedWithoutBeingLoadedFirst",
         );

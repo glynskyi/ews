@@ -38,7 +38,6 @@ import 'package:ews/Enumerations/AutodiscoverErrorCode.dart';
 import 'package:ews/Enumerations/UserSettingName.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ktx/collections.dart';
 
 /// <summary>
@@ -109,7 +108,7 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
     }
 
     for (String smtpAddress in SmtpAddresses!) {
-      if (StringUtils.IsNullOrEmpty(smtpAddress)) {
+      if (smtpAddress.isEmpty) {
         throw ServiceValidationException(
           "Strings.InvalidAutodiscoverSmtpAddress",
         );
@@ -222,7 +221,7 @@ class GetUserSettingsRequest extends AutodiscoverRequest {
     for (String smtpAddress in SmtpAddresses!) {
       writer.WriteStartElement(XmlNamespace.Autodiscover, XmlElementNames.User);
 
-      if (!StringUtils.IsNullOrEmpty(smtpAddress)) {
+      if (smtpAddress.isNotEmpty) {
         writer.WriteElementValueWithNamespace(
           XmlNamespace.Autodiscover,
           XmlElementNames.Mailbox,

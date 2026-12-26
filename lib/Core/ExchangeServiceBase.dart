@@ -53,8 +53,8 @@ import 'package:ews/misc/ManagementRole.dart' as misc;
 import 'package:ews/misc/OutParam.dart';
 import 'package:ews/misc/PrivilegedUserId.dart' as misc;
 import 'package:ews/misc/Std/MemoryStream.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:intl/intl.dart';
+import 'package:ktx/strings.dart';
 import 'package:timezone/timezone.dart' as datetime;
 
 import 'EwsUtilities.dart';
@@ -165,7 +165,7 @@ abstract class ExchangeServiceBase {
       request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip,deflate");
     }
 
-    if (!StringUtils.IsNullOrEmpty(_clientRequestId)) {
+    if (!_clientRequestId.isNullOrEmpty()) {
       request.Headers.Add("client-request-id", _clientRequestId);
       if (_returnClientRequestId) {
         request.Headers.Add("return-client-request-id", "true");
@@ -390,7 +390,7 @@ abstract class ExchangeServiceBase {
   /// returned. Otherwise the result is a [datetime.TZDateTime] in the service's time zone.
   /// </remarks>
   DateTime? ConvertUniversalDateTimeStringToLocalDateTime(String? value) {
-    if (StringUtils.IsNullOrEmpty(value)) {
+    if (value.isNullOrEmpty()) {
       return null;
     } else {
       // Assume an unbiased date/time is in UTC. Convert to UTC otherwise.
@@ -419,11 +419,7 @@ abstract class ExchangeServiceBase {
   /// Determines whether an xs:dateTime value ends with "Z" or a "+hh:mm" / "-hh:mm" bias.
   /// </summary>
   static bool _HasTimeZoneDesignator(String value) {
-    final timeIndex = value.indexOf('T');
-    if (timeIndex < 0) {
-      return false;
-    }
-    final time = value.substring(timeIndex);
+    final time = value.substringAfter('T', '');
     return time.endsWith('Z') ||
         time.endsWith('z') ||
         RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(time);
@@ -467,7 +463,7 @@ abstract class ExchangeServiceBase {
   /// <param name="value">The String value to parse.</param>
   /// <returns>The parsed DateTime value.</returns>
   DateTime? ConvertStartDateToUnspecifiedDateTime(String? value) {
-    if (StringUtils.IsNullOrEmpty(value)) {
+    if (value.isNullOrEmpty()) {
       return null;
     } else {
       // Keep only the date part (yyyy-MM-dd) and ignore any "Z" / "+hh:mm"

@@ -32,7 +32,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/MailboxType.dart' as enumerations;
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Interfaces/ISearchStringProvider.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an e-mail address.
@@ -279,17 +279,17 @@ class EmailAddress extends ComplexProperty implements ISearchStringProvider {
   String toString() {
     String? addressPart;
 
-    if (StringUtils.IsNullOrEmpty(Address)) {
+    if (Address.isNullOrEmpty()) {
       return "";
     }
 
-    if (!StringUtils.IsNullOrEmpty(RoutingType)) {
+    if (!RoutingType.isNullOrEmpty()) {
       addressPart = "${RoutingType!}:${Address!}";
     } else {
       addressPart = Address;
     }
 
-    if (!StringUtils.IsNullOrEmpty(Name)) {
+    if (!Name.isNullOrEmpty()) {
       return "${Name!} <${addressPart!}>";
     } else {
       return addressPart!;

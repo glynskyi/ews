@@ -49,10 +49,10 @@ import 'package:ews/Xml/XmlWriter.dart';
 import 'package:ews/misc/OutParam.dart';
 import 'package:ews/misc/Std/EnumToString.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
 import 'package:intl/intl.dart';
 import 'package:ktx/collections.dart';
+import 'package:ktx/strings.dart';
 import 'package:timezone/standalone.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -3068,13 +3068,8 @@ class EwsUtilities {
   /// <param name="xsDuration">xs:duration String to convert</param>
   /// <returns>System.TimeSpan structure</returns>
   static TimeSpan XSDurationToTimeSpan(String xsDuration) {
-    String xsDateDuration = xsDuration.contains("T")
-        ? xsDuration.split("T").first
-        : xsDuration;
-
-    String xsTimeDuration = xsDuration.split("T").length > 1
-        ? xsDuration.split("T")[1]
-        : "";
+    String xsDateDuration = xsDuration.substringBefore("T");
+    String xsTimeDuration = xsDuration.substringAfter("T", "");
 
     RegExpMatch? m = PATTERN_TIME_SPAN.firstMatch(xsDateDuration);
     bool negative = false;
@@ -3088,7 +3083,7 @@ class EwsUtilities {
 
     int year = 0;
     if (m != null) {
-      year = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("Y")));
+      year = int.parse(m.group(0)!.removeSuffix("Y"));
     }
 
     // Month
@@ -3096,7 +3091,7 @@ class EwsUtilities {
 
     int month = 0;
     if (m != null) {
-      month = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("M")));
+      month = int.parse(m.group(0)!.removeSuffix("M"));
     }
 
     // Day
@@ -3104,7 +3099,7 @@ class EwsUtilities {
 
     int day = 0;
     if (m != null) {
-      day = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("D")));
+      day = int.parse(m.group(0)!.removeSuffix("D"));
     }
 
     // Hour
@@ -3112,7 +3107,7 @@ class EwsUtilities {
 
     int hour = 0;
     if (m != null) {
-      hour = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("H")));
+      hour = int.parse(m.group(0)!.removeSuffix("H"));
     }
 
     // Minute
@@ -3120,7 +3115,7 @@ class EwsUtilities {
 
     int minute = 0;
     if (m != null) {
-      minute = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("M")));
+      minute = int.parse(m.group(0)!.removeSuffix("M"));
     }
 
     // Seconds
@@ -3128,7 +3123,7 @@ class EwsUtilities {
 
     int seconds = 0;
     if (m != null) {
-      seconds = int.parse(m.group(0)!.substring(0, m.group(0)!.indexOf("S")));
+      seconds = int.parse(m.group(0)!.removeSuffix("S"));
     }
 
     int milliseconds = 0;
@@ -3335,8 +3330,7 @@ class EwsUtilities {
   static String DomainFromEmailAddress(String emailAddress) {
     List<String> emailAddressParts = emailAddress.split('@');
 
-    if (emailAddressParts.length != 2 ||
-        StringUtils.IsNullOrEmpty(emailAddressParts[1])) {
+    if (emailAddressParts.length != 2 || emailAddressParts[1].isEmpty) {
       throw FormatException("Strings.InvalidEmailAddress");
     }
 
@@ -3391,7 +3385,7 @@ class EwsUtilities {
     bool isValid;
 
     if (param is String) {
-      isValid = !StringUtils.IsNullOrEmpty(param);
+      isValid = param.isNotEmpty;
     } else {
       isValid = param != null;
     }

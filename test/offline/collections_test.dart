@@ -201,6 +201,25 @@ void main() {
     expect(value.param, isNull);
   });
 
+  test('extended properties with array values compare by content', () {
+    final definition = ExtendedPropertyDefinition.withTag(
+      0x1234,
+      MapiPropertyType.StringArray,
+    );
+    ExtendedProperty property(List<String> value) =>
+        ExtendedProperty.withDefinition(definition)..Value = value;
+
+    expect(property(['a', 'b']) == property(['a', 'b']), isTrue);
+    expect(property(['a', 'b']).hashCode, property(['a', 'b']).hashCode);
+    expect(property(['a', 'b']) == property(['a', 'c']), isFalse);
+    expect(property(['a']) == property(['a', '']), isFalse);
+
+    final properties = ExtendedPropertyCollection()
+      ..SetExtendedProperty(definition, ['a', 'b']);
+    expect(properties.RemoveExtendedProperty(definition), isTrue);
+    expect(properties.Count, 0);
+  });
+
   test('attachment snapshots are independent and deletions are detected', () {
     final service = ExchangeService.withVersion(
       ExchangeVersion.Exchange2013_SP1,

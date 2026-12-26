@@ -30,7 +30,7 @@ import 'package:ews/Core/Responses/ServiceResponse.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the response to an individual attachment deletion operation.
@@ -68,7 +68,7 @@ class DeleteAttachmentResponse extends ServiceResponse {
     String? changeKey = reader.ReadAttributeValue(
       XmlAttributeNames.RootItemChangeKey,
     );
-    if (!StringUtils.IsNullOrEmpty(changeKey) && _attachment!.Owner != null) {
+    if (!changeKey.isNullOrEmpty() && _attachment!.Owner != null) {
       _attachment!.Owner!.RootItemId!.ChangeKey = changeKey;
     }
 

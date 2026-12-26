@@ -34,7 +34,7 @@ import 'package:ews/Enumerations/BodyType.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an item attachment.
@@ -159,7 +159,7 @@ class ItemAttachment extends Attachment {
   /// <param name="attachmentIndex">Index of this attachment.</param>
   @override
   void ValidateWithIndex(int attachmentIndex) {
-    if (StringUtils.IsNullOrEmpty(Name)) {
+    if (Name.isNullOrEmpty()) {
       throw ServiceValidationException(
         "ItemAttachmentMustBeNamed($attachmentIndex)",
       );

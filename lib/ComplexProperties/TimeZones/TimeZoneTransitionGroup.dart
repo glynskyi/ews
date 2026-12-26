@@ -34,8 +34,8 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents custom time zone creation parameters.
@@ -77,8 +77,7 @@ class CustomTimeZoneCreateParams {
   /// <value>
   ///     <c>true</c> if the custom time zone should have a daylight period; otherwise, <c>false</c>.
   /// </value>
-  bool get HasDaylightPeriod =>
-      !StringUtils.IsNullOrEmpty(_daylightDisplayName);
+  bool get HasDaylightPeriod => !_daylightDisplayName.isNullOrEmpty();
 }
 
 /// <summary>

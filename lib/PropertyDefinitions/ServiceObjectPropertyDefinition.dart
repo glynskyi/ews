@@ -29,7 +29,7 @@ import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/PropertyDefinitions/PropertyDefinitionBase.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a property definition for a service object.
@@ -73,7 +73,7 @@ abstract class ServiceObjectPropertyDefinition extends PropertyDefinitionBase {
   /// <param name="uri">The URI.</param>
   ServiceObjectPropertyDefinition.withUri(String? uri) : super() {
     EwsUtilities.Assert(
-      !StringUtils.IsNullOrEmpty(uri),
+      !uri.isNullOrEmpty(),
       "ServiceObjectPropertyDefinition.ctor",
       "uri is null or empty",
     );

@@ -37,7 +37,7 @@ import 'package:ews/Exceptions/ServiceVersionException.dart';
 import 'package:ews/Search/SeekToConditionItemView.dart';
 import 'package:ews/Search/ViewBase.dart';
 import 'package:ews/misc/FolderIdWrapper.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a request to a Find Conversation operation
@@ -106,7 +106,7 @@ class FindConversationRequest extends SimpleServiceRequestBase {
 
     // query String parameter is only valid for Exchange2013 or higher
     //
-    if (!StringUtils.IsNullOrEmpty(_queryString) &&
+    if (!_queryString.isNullOrEmpty() &&
         Service.RequestedServerVersion.index <
             ExchangeVersion.Exchange2013.index) {
       throw ServiceVersionException("""string.Format(
@@ -191,7 +191,7 @@ class FindConversationRequest extends SimpleServiceRequestBase {
       );
     }
 
-    if (!StringUtils.IsNullOrEmpty(_queryString)) {
+    if (!_queryString.isNullOrEmpty()) {
       // Emit the QueryString
       //
       writer.WriteStartElement(

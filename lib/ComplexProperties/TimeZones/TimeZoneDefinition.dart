@@ -38,8 +38,8 @@ import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/TraceFlags.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
-import 'package:ews/misc/StringUtils.dart';
 import 'package:ews/misc/TimeSpan.dart';
+import 'package:ktx/strings.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// <summary>
@@ -317,9 +317,8 @@ class TimeZoneDefinition extends ComplexProperty {
     _id = reader.ReadAttributeValue(XmlAttributeNames.Id);
 
     // EWS can return a TimeZone definition with no Id. Generate a new Id in this case.
-    if (StringUtils.IsNullOrEmpty(_id)) {
-      String? nameValue = StringUtils.IsNullOrEmpty(Name) ? "" : Name;
-      Id = _NoIdPrefix + Abs(nameValue.hashCode).toString();
+    if (_id.isNullOrEmpty()) {
+      Id = _NoIdPrefix + Abs(Name.orEmpty().hashCode).toString();
     }
   }
 
@@ -602,7 +601,7 @@ class TimeZoneDefinition extends ComplexProperty {
     );
 
     return TimeZoneRuleConverter.ToLocation(
-      (StringUtils.IsNullOrEmpty(Id) ? Name : Id) ?? "",
+      Id.orEmpty().ifEmpty(Name.orEmpty),
       TimeZoneRuleSet(
         baseOffset,
         hasRules ? adjustmentRules : <TimeZoneAdjustmentRule>[],

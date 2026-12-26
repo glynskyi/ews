@@ -29,7 +29,7 @@ import 'package:ews/Core/EwsServiceXmlWriter.dart';
 import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/StandardUser.dart' as enumerations;
 import 'package:ews/Enumerations/XmlNamespace.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the Id of a user.
@@ -66,8 +66,8 @@ class UserId extends ComplexProperty {
   /// <returns><c>true</c> if this instance is valid; otherwise, <c>false</c>.</returns>
   bool IsValid() {
     return StandardUser != null ||
-        !StringUtils.IsNullOrEmpty(PrimarySmtpAddress) ||
-        !StringUtils.IsNullOrEmpty(SID);
+        !PrimarySmtpAddress.isNullOrEmpty() ||
+        !SID.isNullOrEmpty();
   }
 
   /// <summary>

@@ -34,7 +34,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/EmailAddressKey.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/MailboxType.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents an entry of an EmailAddressDictionary.
@@ -86,7 +86,7 @@ class EmailAddressEntry extends DictionaryEntryProperty<EmailAddressKey> {
     String? mailboxTypeString = reader.ReadAttributeValue(
       XmlAttributeNames.MailboxType,
     );
-    if (!StringUtils.IsNullOrEmpty(mailboxTypeString)) {
+    if (!mailboxTypeString.isNullOrEmpty()) {
       EmailAddress!.MailboxType = EwsUtilities.Parse<MailboxType>(
         mailboxTypeString,
       );

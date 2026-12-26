@@ -31,7 +31,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Notifications/StreamingSubscription.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a "Streaming" Subscribe request.
@@ -51,7 +51,7 @@ class SubscribeToStreamingNotificationsRequest
   void Validate() {
     super.Validate();
 
-    if (!StringUtils.IsNullOrEmpty(Watermark)) {
+    if (!Watermark.isNullOrEmpty()) {
       throw ArgumentException(
         "Watermarks cannot be used with StreamingSubscriptions., Watermark",
       );

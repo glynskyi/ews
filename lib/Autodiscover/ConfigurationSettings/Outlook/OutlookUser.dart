@@ -31,7 +31,7 @@ import 'package:ews/Enumerations/UserSettingName.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Xml/XmlNodeType.dart';
 import 'package:ews/misc/MapiTypeConverterMapEntry.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents the user Outlook configuration settings apply to.
@@ -108,7 +108,7 @@ class OutlookUser {
     for (final entry in _converterDictionary.Member!.entries) {
       if (!requestedSettings.contains(entry.key)) continue;
       final value = entry.value(this);
-      if (!StringUtils.IsNullOrEmpty(value)) {
+      if (!value.isNullOrEmpty()) {
         response.Settings[entry.key] = value;
       }
     }

@@ -27,6 +27,7 @@ import 'package:ews/Http/ICredentials.dart';
 import 'package:ews/Interfaces/IEwsHttpWebRequest.dart';
 import 'package:ews/Xml/XmlWriter.dart';
 import 'package:ews/misc/Std/MemoryStream.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Base class of Exchange credential types.
@@ -80,14 +81,7 @@ abstract class ExchangeCredentials implements ICredentials {
   /// <param name="url">The url</param>
   /// <returns>The absolute uri base.</returns>
   static String GetUriWithoutSuffix(Uri url) {
-    String absoluteUri = url.toString();
-
-    int index = absoluteUri.indexOf(WsSecurityPathSuffix);
-    if (index != -1) {
-      return absoluteUri.substring(0, index);
-    }
-
-    return absoluteUri;
+    return url.toString().substringBefore(WsSecurityPathSuffix);
   }
 
   /// <summary>

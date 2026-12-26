@@ -35,7 +35,7 @@ import 'package:ews/Enumerations/ServiceResult.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ArgumentException.dart';
 import 'package:ews/Exceptions/UpdateInboxRulesException.dart';
-import 'package:ews/misc/StringUtils.dart';
+import 'package:ktx/strings.dart';
 
 /// <summary>
 /// Represents a UpdateInboxRulesRequest request.
@@ -80,7 +80,7 @@ class UpdateInboxRulesRequest extends SimpleServiceRequestBase {
   /// <param name="writer">The writer.</param>
   @override
   void WriteElementsToXml(EwsServiceXmlWriter writer) {
-    if (!StringUtils.IsNullOrEmpty(mailboxSmtpAddress)) {
+    if (!mailboxSmtpAddress.isNullOrEmpty()) {
       writer.WriteElementValueWithNamespace(
         XmlNamespace.Messages,
         XmlElementNames.MailboxSmtpAddress,

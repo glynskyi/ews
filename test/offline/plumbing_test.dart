@@ -268,6 +268,33 @@ void main() {
       expect(await reader.ReadString(), 'x <y> & z &lt; A');
     });
 
+    test(
+      'skips blank text and keeps the whitespace around other text',
+      () async {
+        final reader = _reader(
+          '<a>\r\n\t <b>\u00A0 </b><c>\u2003x\n</c>\n</a>',
+        );
+        final nodes = <(XmlNodeType?, String)>[];
+        while (await reader.Read()) {
+          nodes.add((
+            reader.NodeType,
+            reader.NodeType == XmlNodeType.Text
+                ? reader.Value
+                : reader.LocalName,
+          ));
+        }
+        expect(nodes, [
+          (XmlNodeType.Element, 'a'),
+          (XmlNodeType.Element, 'b'),
+          (XmlNodeType.EndElement, 'b'),
+          (XmlNodeType.Element, 'c'),
+          (XmlNodeType.Text, '\u2003x\n'),
+          (XmlNodeType.EndElement, 'c'),
+          (XmlNodeType.EndElement, 'a'),
+        ]);
+      },
+    );
+
     test('Value returns the decoded text of a text node', () async {
       final reader = _reader('<a>1 &lt; 2</a>');
       await reader.Read();
@@ -521,6 +548,13 @@ void main() {
       server.body = 'plain text failure';
       expect(await bindError(server.service()), isA<ServiceRequestException>());
     });
+  });
+
+  test('credentials remove the WS-Security suffix from the URL', () {
+    final credentials = BasicCredentials('user', 'password', null);
+    const url = 'https://mail.example.com/EWS/Exchange.asmx';
+    expect(credentials.AdjustUrl(Uri.parse('$url/wssecurity')).toString(), url);
+    expect(credentials.AdjustUrl(Uri.parse(url)).toString(), url);
   });
 
   group('EwsHttpWebResponse', () {
