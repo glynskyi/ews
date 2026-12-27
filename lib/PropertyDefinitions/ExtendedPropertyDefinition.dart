@@ -60,6 +60,9 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
 
   Uuid? _propertySetId;
 
+  // Exchange can return the same GUID with different letter casing.
+  String? get _propertySetKey => _propertySetId?.value?.toLowerCase();
+
   int? _tag;
 
   String? _name;
@@ -132,8 +135,6 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
     this._mapiType,
   ) {
     EwsUtilities.ValidateParam(_name, "name");
-
-    _propertySetId = _propertySetId;
   }
 
   /// <summary>
@@ -164,7 +165,7 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
             extPropDef1.Tag == extPropDef2.Tag &&
             extPropDef1.Name == extPropDef2.Name &&
             extPropDef1.PropertySet == extPropDef2.PropertySet &&
-            extPropDef1._propertySetId == extPropDef2._propertySetId);
+            extPropDef1._propertySetKey == extPropDef2._propertySetKey);
   }
 
   /// <summary>
@@ -198,7 +199,7 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
     if (_propertySetId != null) {
       writer.WriteAttributeValue(
         XmlAttributeNames.PropertySetId,
-        _propertySetId.toString(),
+        _propertySetId,
       );
     }
     if (_tag != null) {
@@ -272,9 +273,8 @@ class ExtendedPropertyDefinition extends PropertyDefinitionBase {
   /// </returns>
 
   @override
-  int get hashCode {
-    return GetPrintableName().hashCode;
-  }
+  int get hashCode =>
+      Object.hash(Id, MapiType, Tag, Name, PropertySet, _propertySetKey);
 
   /// <summary>
   /// Gets the property definition's printable name.

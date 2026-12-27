@@ -513,15 +513,11 @@ class UserConfiguration {
             break;
 
           case XmlElementNames.XmlData:
-            _xmlData = base64.decode(
-              await reader.ReadElementValue<String>() ?? "",
-            );
+            _xmlData = await reader.ReadBase64ElementValue();
             break;
 
           case XmlElementNames.BinaryData:
-            _binaryData = base64.decode(
-              await reader.ReadElementValue<String>() ?? "",
-            );
+            _binaryData = await reader.ReadBase64ElementValue();
             break;
 
           default:
@@ -534,7 +530,6 @@ class UserConfiguration {
         }
       }
 
-      // If XmlData was loaded, read is skipped because GetXmlData positions the reader at the next property.
       await reader.Read();
     } while (!reader.IsEndElementWithNamespace(
       XmlNamespace.Messages,

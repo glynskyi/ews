@@ -697,7 +697,7 @@ class UserConfigurationDictionary extends ComplexProperty
         break;
 
       case UserConfigurationDictionaryObjectType.ByteArray:
-        dictionaryObject = base64.decode(value[0]!);
+        dictionaryObject = EwsUtilities.DecodeBase64(value[0]!);
         break;
 
       case UserConfigurationDictionaryObjectType.DateTime:

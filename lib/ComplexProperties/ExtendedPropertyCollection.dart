@@ -77,7 +77,7 @@ class ExtendedPropertyCollection
     ExtendedProperty extendedProperty = ExtendedProperty();
 
     await extendedProperty.LoadFromXml(reader, reader.LocalName);
-    InternalAdd(extendedProperty);
+    InternalAdd(extendedProperty, true);
   }
 
   /// <summary>
@@ -93,21 +93,6 @@ class ExtendedPropertyCollection
   }
 
   /// <summary>
-  /// Gets existing or adds new extended property.
-  /// </summary>
-  /// <param name="propertyDefinition">The property definition.</param>
-  /// <returns>ExtendedProperty.</returns>
-  ExtendedProperty _GetOrAddExtendedProperty(
-    ExtendedPropertyDefinition propertyDefinition,
-  ) {
-    final existing = _findProperty(propertyDefinition);
-    if (existing != null) return existing;
-    final property = ExtendedProperty.withDefinition(propertyDefinition);
-    InternalAdd(property);
-    return property;
-  }
-
-  /// <summary>
   /// Sets an extended property.
   /// </summary>
   /// <param name="propertyDefinition">The property definition.</param>
@@ -116,10 +101,26 @@ class ExtendedPropertyCollection
     ExtendedPropertyDefinition propertyDefinition,
     Object value,
   ) {
-    ExtendedProperty extendedProperty = _GetOrAddExtendedProperty(
-      propertyDefinition,
+    final existing = _findProperty(propertyDefinition);
+    if (existing != null) {
+      existing.Value = value;
+      return;
+    }
+
+    // Validate before changing the collection or its pending updates.
+    final property = ExtendedProperty.withDefinition(propertyDefinition)
+      ..Value = value;
+    final removed = RemovedItems.indexWhere(
+      (item) => item?.PropertyDefinition == propertyDefinition,
     );
-    extendedProperty.Value = value;
+    if (removed < 0) {
+      InternalAdd(property);
+    } else {
+      // Restoring a saved field cancels its deletion, even if its value changed.
+      RemovedItems.removeAt(removed);
+      ModifiedItems.add(property);
+      InternalAdd(property, true);
+    }
   }
 
   /// <summary>

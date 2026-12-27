@@ -4,14 +4,18 @@
 [![CI](https://github.com/glynskyi/ews/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/glynskyi/ews/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/glynskyi/ews/blob/master/LICENSE)
 
-This project is a Dart client library to access Microsoft Exchange web services. The library works against Office 365 Exchange Online as well as on premises Exchange.
-By using it you can access almost all the information stored in an Office 365, Exchange Online, or Exchange Server mailbox.
-However, this API is in sustaining mode, the recommended access pattern for Office 365 and Exchange online data is [Microsoft Graph](https://graph.microsoft.com)
+`ews` connects Dart and Flutter apps to Microsoft Exchange Web Services (EWS).
+Use it to search a mailbox, send email with attachments, sync a calendar,
+manage contacts and tasks, or receive streaming notifications for new mail.
+
+For Exchange Online, see the [EWS retirement dates](#support-statement).
+Microsoft recommends [Microsoft Graph](https://graph.microsoft.com) for new Microsoft 365 apps.
 
 ## Getting started
 
-In the library the ExchangeService class contains the methods and properties that are used to set user credentials, identify the Exchange Web Services endpoint, send and receive SOAP messages, and configure the connection with Exchange Web Services.
-To perform an operation by using the library, you must set up the ExchangeService class.
+Run `dart pub add ews` or `flutter pub add ews`, then import
+`package:ews/ews.dart`. Configure an `ExchangeService` with the EWS endpoint
+and credentials for your server. Run the examples below inside an async function.
 
 ```Dart
 final service = ExchangeService.withVersion(ExchangeVersion.Exchange2007_SP1)
@@ -19,7 +23,10 @@ final service = ExchangeService.withVersion(ExchangeVersion.Exchange2007_SP1)
     ..Credentials = BasicCredentials("---USER_NAME---", "---USER_PASSWORD---", "---USER_DOMAIN---");
 ```
 
-This signs in to an Exchange Server that allows Basic authentication. Exchange Online does not: there, use the URL `https://outlook.office365.com/EWS/Exchange.asmx` and an OAuth 2.0 access token, `OAuthCredentials("---ACCESS_TOKEN---")`.
+This example assumes an Exchange Server that allows Basic authentication.
+For Exchange Online mailboxes that still have EWS access, use
+`https://outlook.office365.com/EWS/Exchange.asmx` and an OAuth 2.0 access
+token with `OAuthCredentials("---ACCESS_TOKEN---")`.
 
 ### Creating folders
 
@@ -32,24 +39,34 @@ final folder = new Folder(service)
 await folder.SaveWithWellKnownFolderName(WellKnownFolderName.Notes);
 ```
 
-### Creating custom extended properties 
+### Saving and reading custom properties
 
-The following code example shows how to create a new extended property, set a value for the extended property, and add it to a message.
+Save a ticket number on a draft, then request the same extended property
+when loading the message from Exchange.
 
 ```Dart
-// Create a definition for the extended property.
-final extendedPropertyDefinition = ExtendedPropertyDefinition.withDefaultPropertySetAndName(DefaultExtendedPropertySet.Common, "custom:MeetingDescription", MapiPropertyType.String);
+final ticket = ExtendedPropertyDefinition.withDefaultPropertySetAndName(
+  DefaultExtendedPropertySet.PublicStrings,
+  'TicketNumber',
+  MapiPropertyType.String,
+);
+final message = EmailMessage(service)
+  ..Subject = 'Support request'
+  ..ToRecipients.Add(EmailAddress(smtpAddress: 'user@example.com'))
+  ..SetExtendedProperty(ticket, 'SUP-42');
+await message.Save();
 
-// Create an e-mail message that you will add the extended property to.
-final message = new EmailMessage(service)
-    ..Subject = "Saved with the meeting description"
-    ..Body = MessageBody.withText("The meeting description is contained within the extended property.")
-    ..ToRecipients.Add(EmailAddress(smtpAddress: "user@contoso.com"))
-    ..SetExtendedProperty(extendedPropertyDefinition, "The meeting purpose is make the right decision");
-
-// Save the e-mail message.
-await message.SendAndSaveCopy();
+final saved = await EmailMessage.Bind(
+  service,
+  message.Id,
+  PropertySet.fromPropertyDefinitions([ticket]),
+);
+print(saved[ticket]); // SUP-42
 ```
+
+Use `TryGetProperty` with an `OutParam<Object>` from
+`package:ews/misc/OutParam.dart` if the field might be absent.
+To send the draft and keep a copy in Sent Items, call `await message.SendAndSaveCopy()`.
 
 ### Creating an appointment
 

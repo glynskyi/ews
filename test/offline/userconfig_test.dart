@@ -134,6 +134,23 @@ void main() {
   tearDown(() => server.close());
 
   group('GetUserConfiguration', () {
+    test('reads wrapped Base64 in dictionary, XML and binary data', () async {
+      server.nextResponse = _getResponse('''
+<t:Dictionary>
+  ${_entry(_typed('String', ['Blob']), _typed('ByteArray', ['AAEC\n+v8=']))}
+</t:Dictionary>
+<t:XmlData>PGEv\r\n Pg==</t:XmlData>
+<t:BinaryData>AAEC\t+v8=</t:BinaryData>''');
+      final request = GetUserConfigurationRequest(server.service())
+        ..Name = 'Cfg'
+        ..ParentFolderId = FolderId.fromUniqueId('AAMkRoot')
+        ..Properties = UserConfigurationProperties.All;
+      final config = (await request.Execute())[0].UserConfiguration;
+      expect(config.Dictionary['Blob'], _binaryBytes);
+      expect(utf8.decode(config.XmlData!), '<a/>');
+      expect(config.BinaryData, _binaryBytes);
+    });
+
     test(
       'writes request and parses dictionary, XmlData and BinaryData',
       () async {

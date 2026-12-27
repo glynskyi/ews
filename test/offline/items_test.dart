@@ -387,6 +387,50 @@ void main() {
   }
 
   group('Item properties', () {
+    test('GetItem reads line-wrapped MIME and binary properties', () async {
+      server.nextResponse = soapEnvelope('''
+<m:GetItemResponse>
+  <m:ResponseMessages>
+    <m:GetItemResponseMessage ResponseClass="Success">
+      <m:ResponseCode>NoError</m:ResponseCode>
+      <m:Items>
+        <t:Message>
+          <t:MimeContent CharacterSet="UTF-8">U3ViamVj\r\n dDogTHVuY2g=</t:MimeContent>
+          <t:ItemId Id="AAMkMsg1" ChangeKey="ck1"/>
+          <t:ExtendedProperty>
+            <t:ExtendedFieldURI PropertyTag="0x1234" PropertyType="Binary"/>
+            <t:Value>AAEC\n+v8=</t:Value>
+          </t:ExtendedProperty>
+          <t:InstanceKey> AQ\tID </t:InstanceKey>
+          <t:MimeContentUTF8 CharacterSet="UTF-8">U3ViamVjdDog\nTHVuY2g=</t:MimeContentUTF8>
+          <t:IsRead>true</t:IsRead>
+        </t:Message>
+      </m:Items>
+    </m:GetItemResponseMessage>
+  </m:ResponseMessages>
+</m:GetItemResponse>''');
+      final blob = ExtendedPropertyDefinition.withTag(
+        0x1234,
+        MapiPropertyType.Binary,
+      );
+      final message = await EmailMessage.Bind(
+        server.service(),
+        ItemId.withUniqueId('AAMkMsg1'),
+        PropertySet.fromPropertyDefinitions([
+          ItemSchema.MimeContent,
+          blob,
+          ItemSchema.InstanceKey,
+          ItemSchema.MimeContentUTF8,
+          EmailMessageSchema.IsRead,
+        ]),
+      );
+      expect(message.MimeContent!.toString(), 'Subject: Lunch');
+      expect(message[blob], [0, 1, 2, 250, 255]);
+      expect(message.InstanceKey, [1, 2, 3]);
+      expect(message.MimeContentUTF8!.toString(), 'Subject: Lunch');
+      expect(message.IsRead, isTrue);
+    });
+
     test('binding a message reads headers, normalized body, policy tag, '
         'voting information and response objects', () async {
       final message = await bindMessage(server.service());

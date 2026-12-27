@@ -329,28 +329,19 @@ abstract class ServiceObject {
   /// <exception cref="ServiceVersionException">Raised if this property requires a later version of Exchange.</exception>
   /// <exception cref="PropertyException">Raised if this property hasn't been assigned or loaded. Raised for set if property cannot be updated or deleted.</exception>
   Object? operator [](PropertyDefinitionBase propertyDefinition) {
-    Object? propertyValue;
-
     if (propertyDefinition is PropertyDefinition) {
       return PropertyBag[propertyDefinition];
-    } else {
-      if (propertyDefinition is ExtendedPropertyDefinition) {
-        OutParam<Object> propertyValueOutParam = OutParam();
-        if (TryGetExtendedProperty(propertyDefinition, propertyValueOutParam)) {
-          return propertyValue;
-        } else {
-          throw ServiceObjectPropertyException(
-            /*Strings.MustLoadOrAssignPropertyBeforeAccess,*/
-            propertyDefinition,
-          );
-        }
-      } else {
-        // Other subclasses of PropertyDefinitionBase are not supported.
-        throw NotSupportedException("""string.Format(
-                        Strings.OperationNotSupportedForPropertyDefinitionType,
-                        propertyDefinition.GetType().Name)""");
-      }
     }
+    if (propertyDefinition is ExtendedPropertyDefinition) {
+      final value = OutParam<Object>();
+      if (TryGetExtendedProperty(propertyDefinition, value)) {
+        return value.param;
+      }
+      throw ServiceObjectPropertyException(propertyDefinition);
+    }
+    throw NotSupportedException(
+      "Unsupported property definition type ${propertyDefinition.runtimeType}",
+    );
   }
 
   /// <summary>
@@ -405,11 +396,17 @@ abstract class ServiceObject {
     PropertyDefinitionBase propertyDefinition,
     OutParam<T> propertyValueOutParam,
   ) {
-    PropertyDefinition propDef = propertyDefinition as PropertyDefinition;
-    return PropertyBag.TryGetPropertyTypeGeneric<T>(
-      propDef,
-      propertyValueOutParam,
-    );
+    if (propertyDefinition is ExtendedPropertyDefinition) {
+      return TryGetExtendedProperty(propertyDefinition, propertyValueOutParam);
+    }
+    if (propertyDefinition is PropertyDefinition) {
+      return PropertyBag.TryGetPropertyTypeGeneric(
+        propertyDefinition,
+        propertyValueOutParam,
+      );
+    }
+    propertyValueOutParam.param = null;
+    return false;
   }
 
   /// <summary>

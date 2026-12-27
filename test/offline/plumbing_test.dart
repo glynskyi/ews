@@ -196,6 +196,18 @@ const _generalError = '''
 </m:GetStreamingEventsResponseMessage>''';
 
 void main() {
+  test('the default user agent reports the package version', () {
+    final version = File('pubspec.yaml')
+        .readAsLinesSync()
+        .singleWhere((line) => line.startsWith('version:'))
+        .substring('version:'.length)
+        .trim();
+    final service = ExchangeService.withVersion(
+      ExchangeVersion.Exchange2013_SP1,
+    );
+    expect(service.UserAgent, 'ExchangeServicesClient/dart/$version');
+  });
+
   group('XmlReader', () {
     test(
       'drops whitespace-only text, comments and PIs between elements',
@@ -653,6 +665,26 @@ void main() {
   });
 
   group('MapiTypeConverter', () {
+    test('binary arrays allow whitespace but reject malformed Base64', () {
+      expect(
+        MapiTypeConverter.ConvertToValue(MapiPropertyType.BinaryArray, [
+          'A Q==',
+          'Ag\n==',
+        ]),
+        [
+          Uint8List.fromList([1]),
+          Uint8List.fromList([2]),
+        ],
+      );
+      expect(
+        () => MapiTypeConverter.ConvertToValueWithStringValue(
+          MapiPropertyType.Binary,
+          'A!ID',
+        ),
+        throwsA(isA<ServiceXmlDeserializationException>()),
+      );
+    });
+
     test('scalar types parse and format like the C# converters', () {
       expect(
         MapiTypeConverter.ConvertToValueWithStringValue(

@@ -23,12 +23,12 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ews/ComplexProperties/ComplexProperty.dart';
 import 'package:ews/Core/EwsServiceXmlReader.dart';
 import 'package:ews/Core/EwsServiceXmlWriter.dart';
+import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/XmlAttributeNames.dart';
 import 'package:ktx/collections.dart';
 
@@ -66,7 +66,7 @@ abstract class MimeContentBase extends ComplexProperty {
   /// <param name="reader">The reader.</param>
   @override
   Future<void> ReadTextValueFromXml(EwsServiceXmlReader reader) async {
-    content = base64.decode((await reader.ReadValue<String>())!);
+    content = EwsUtilities.DecodeBase64(await reader.ReadStringValue());
   }
 
   /// <summary>

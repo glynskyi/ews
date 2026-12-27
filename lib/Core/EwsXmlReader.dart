@@ -23,7 +23,6 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ews/Core/EwsUtilities.dart';
@@ -365,18 +364,7 @@ class EwsXmlReader {
   /// <returns>Byte array.</returns>
   Future<Uint8List> ReadBase64ElementValue() async {
     EnsureCurrentNodeIsStartElement();
-
-    final content = await _xmlReader.ReadString();
-    // Like .NET ReadElementContentAsBase64, tolerate line-wrapped content.
-    return base64.decode(content.replaceAll(RegExp(r"\s"), ""));
-
-    // todo : check base64 reading
-
-    //          // Can use MemoryStream.GetBuffer() if the buffer's capacity and the number of bytes read
-    //          // are identical. Otherwise need to convert to byte array that's the size of the number of bytes read.
-    //          return (memoryStream.Length == memoryStream.Capacity) ? memoryStream.GetBuffer() : memoryStream.ToArray();
-
-    //          memoryStream.Close();
+    return EwsUtilities.DecodeBase64(await ReadStringValue());
   }
 
   /// <summary>

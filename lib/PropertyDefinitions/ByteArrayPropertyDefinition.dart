@@ -23,11 +23,11 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-import 'dart:convert';
 import 'dart:core';
 import 'dart:core' as core;
 import 'dart:typed_data';
 
+import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/PropertyDefinitions/TypedPropertyDefinition.dart';
 
 /// <summary>
@@ -55,7 +55,7 @@ class ByteArrayPropertyDefinition extends TypedPropertyDefinition {
   /// <returns>Byte array value.</returns>
   @override
   Object Parse(String? value) {
-    return base64.decode(value!);
+    return EwsUtilities.DecodeBase64(value!);
   }
 
   /// <summary>

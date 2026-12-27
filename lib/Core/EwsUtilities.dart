@@ -26,6 +26,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
+import 'dart:typed_data';
 
 import 'package:ews/ComplexProperties/ItemAttachment.dart';
 import 'package:ews/Core/ExchangeService.dart';
@@ -73,7 +74,7 @@ class EwsUtilities {
   /// <summary>
   /// Version of API binary.
   /// </summary>
-  static const BuildVersion = "dart/1.0.0";
+  static const BuildVersion = "dart/3.1.4";
 
   static final RegExp PATTERN_TIME_SPAN = RegExp("-P");
   static final RegExp PATTERN_YEAR = RegExp("(\\d+)Y");
@@ -2665,6 +2666,12 @@ class EwsUtilities {
   static String BoolToXSBool(bool value) {
     return value ? EwsUtilities.XSTrue : EwsUtilities.XSFalse;
   }
+
+  static final _base64Whitespace = RegExp(r'\s+');
+
+  /// Decodes a Base64 value that may span multiple lines in a SOAP response.
+  static Uint8List DecodeBase64(String value) =>
+      base64.decode(value.replaceAll(_base64Whitespace, ''));
 
   //
   //        /// <summary>

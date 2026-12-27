@@ -31,7 +31,6 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/PropertyDefinitions/ExtendedPropertyDefinition.dart';
 import 'package:ews/misc/MapiTypeConverter.dart';
-import 'package:ktx/strings.dart';
 
 import 'StringList.dart';
 
@@ -155,61 +154,39 @@ class ExtendedProperty extends ComplexProperty {
     }
   }
 
-  /// <summary>
-  /// Gets the String value.
-  /// </summary>
-  /// <returns>Value as string.</returns>
-  String _GetStringValue() {
-    if (MapiTypeConverter.IsArrayType(PropertyDefinition!.MapiType)) {
-      List? array = Value as List?;
-      if (array == null) {
-        return "";
-      }
-      return buildString((sb) {
-        sb.write("[");
-        for (final value in array) {
-          sb.write(
-            MapiTypeConverter.ConvertToString(
-              PropertyDefinition!.MapiType,
-              value,
-            ),
-          );
-          sb.write(",");
-        }
-        sb.write("]");
-      });
-    } else {
-      return MapiTypeConverter.ConvertToString(
-        PropertyDefinition!.MapiType,
-        Value,
-      );
-    }
-  }
+  // Compare each value in its wire format. A comma in a string must not
+  // become an array separator, and a single Binary value is itself a list.
+  String _format(Object? value) =>
+      MapiTypeConverter.ConvertToString(PropertyDefinition?.MapiType, value);
 
-  /// <summary>
-  /// Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:System.Object"/>.
-  /// </summary>
-  /// <param name="obj">The <see cref="T:System.Object"/> to compare with the current <see cref="T:System.Object"/>.</param>
-  /// <returns>
-  /// true if the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:System.Object"/>; otherwise, false.
-  /// </returns>
-  /// <exception cref="T:System.NullReferenceException">The <paramref name="obj"/> parameter is null.</exception>
+  bool get _hasArrayValue =>
+      Value != null &&
+      MapiTypeConverter.IsArrayType(PropertyDefinition!.MapiType);
+
   @override
-  bool operator ==(obj) {
-    ExtendedProperty? other = obj is ExtendedProperty ? obj : null;
-    if ((other != null) && other.PropertyDefinition == PropertyDefinition) {
-      return _GetStringValue() == other._GetStringValue();
-    } else {
+  bool operator ==(Object other) {
+    if (other is! ExtendedProperty ||
+        other.PropertyDefinition != PropertyDefinition) {
       return false;
     }
+    if (identical(Value, other.Value)) return true;
+    if (Value == null || other.Value == null) return false;
+    if (!_hasArrayValue) return _format(Value) == _format(other.Value);
+
+    final left = Value as List;
+    final right = other.Value as List;
+    if (left.length != right.length) return false;
+    for (var i = 0; i < left.length; i++) {
+      if (_format(left[i]) != _format(right[i])) return false;
+    }
+    return true;
   }
 
   @override
-  int get hashCode {
-    final part1 = (PropertyDefinition != null)
-        ? PropertyDefinition!.GetPrintableName()
-        : "";
-    final part2 = _GetStringValue();
-    return (part1 + part2).hashCode;
-  }
+  int get hashCode => Object.hash(
+    PropertyDefinition,
+    _hasArrayValue
+        ? Object.hashAll((Value as List).map(_format))
+        : _format(Value),
+  );
 }

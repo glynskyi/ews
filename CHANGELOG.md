@@ -1,3 +1,20 @@
+## 3.1.4
+
+* Fix reading extended properties on items and folders through `object[definition]`,
+  `TryGetProperty` and `TryGetPropertyGeneric`.
+* Send the plain GUID for a custom property set and match it regardless of
+  letter case in the response.
+* Keep invalid values out of the pending changes. Removing a saved extended
+  property and setting it again now sends a single update.
+* Compare array elements individually so that commas in strings do not
+  cause different extended properties to compare equal.
+* Read line-wrapped Base64 in MIME content, binary properties and user
+  configurations.
+* Report the package version in the default HTTP user agent and trace output.
+* Keep C# reference sources and the local test server setup out of the pub.dev
+  archive. Both remain available on GitHub.
+* Pin Flutter 3.50.4 for development. The minimum Dart SDK remains 3.14.0.
+
 ## 3.1.3
 
 * Fix extended properties with an array value, such as

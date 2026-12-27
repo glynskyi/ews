@@ -156,7 +156,7 @@ class MapiTypeConverter {
   });
 
   static Uint8List? _ParseBase64(String? s) =>
-      (s == null || s.isEmpty) ? null : base64.decode(s);
+      (s == null || s.isEmpty) ? null : EwsUtilities.DecodeBase64(s);
 
   static String _ToBase64(Object o) => base64.encode(o as List<int>);
 
