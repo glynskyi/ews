@@ -422,27 +422,9 @@ abstract class ServiceRequestBase {
     }
   }
 
-  /// <summary>
-  /// Emits the request.
-  /// </summary>
-  /// <param name="request">The request.</param>
-  Future<void> _EmitRequest(IEwsHttpWebRequest request) async {
-    StreamConsumer<List<int>>? requestStream = await _GetWebRequestStream(
-      request,
-    );
-    EwsServiceXmlWriter writer = EwsServiceXmlWriter(Service, requestStream);
-    WriteToXml(writer);
-    await writer.Flush();
-    await writer.Dispose();
-  }
-
-  /// <summary>
-  /// Traces the and emits the request.
-  /// </summary>
-  /// <param name="request">The request.</param>
-  /// <param name="needSignature"></param>
-  /// <param name="needTrace"></param>
-  Future<void> _TraceAndEmitRequest(
+  /// Finish reading attachment sources before opening the HTTP request.
+  /// The memory stream holds the writer's encoded bytes without copying them.
+  Future<void> _EmitRequest(
     IEwsHttpWebRequest request,
     bool needSignature,
     bool needTrace,
@@ -469,10 +451,7 @@ abstract class ServiceRequestBase {
       request,
     );
 
-    await EwsUtilities.CopyStream(memoryStream, serviceRequestStream);
-    await serviceRequestStream.close();
-
-    await memoryStream.close();
+    await memoryStream.pipe(serviceRequestStream);
   }
 
   /// <summary>
@@ -747,14 +726,7 @@ abstract class ServiceRequestBase {
       // The request might need to add additional headers
       AddHeaders(request.Headers);
 
-      // If tracing is enabled, we generate the request in-memory so that we
-      // can pass it along to the ITraceListener. Then we copy the stream to
-      // the request stream.
-      if (needSignature || needTrace) {
-        await _TraceAndEmitRequest(request, needSignature, needTrace);
-      } else {
-        await _EmitRequest(request);
-      }
+      await _EmitRequest(request, needSignature, needTrace);
 
       return request;
     } on WebException catch (ex, stacktrace) {

@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ews/ComplexProperties/Attachment.dart';
@@ -80,46 +81,35 @@ class AttachmentCollection extends ComplexPropertyCollection<Attachment>
     _owner = item;
   }
 
-  /// <summary>
-  /// Adds a file attachment to the collection.
-  /// </summary>
-  /// <param name="fileName">The name of the file representing the content of the attachment.</param>
-  /// <returns>A FileAttachment instance.</returns>
-  // FileAttachment AddFileAttachment(String fileName)
-  //        {
-  //            return this.AddFileAttachment(Path.GetFileName(fileName), fileName);
-  //        }
+  /// Attaches a local file, reading it when the item is saved or sent.
+  ///
+  /// The display [name] defaults to the last component of [fileName].
+  /// Only the display name and file contents are sent to Exchange.
+  FileAttachment AddFileAttachment(String fileName, {String? name}) {
+    EwsUtilities.ValidateParam(fileName, 'fileName');
+    final displayName = name ?? File(fileName).uri.pathSegments.lastOrNull;
+    EwsUtilities.ValidateParam(displayName, 'name');
+    final attachment = FileAttachment.withOwner(_owner!)
+      ..Name = displayName
+      ..FileName = fileName;
+    InternalAdd(attachment);
+    return attachment;
+  }
 
-  /// <summary>
-  /// Adds a file attachment to the collection.
-  /// </summary>
-  /// <param name="name">The display name of the new attachment.</param>
-  /// <param name="fileName">The name of the file representing the content of the attachment.</param>
-  /// <returns>A FileAttachment instance.</returns>
-  // FileAttachment AddFileAttachment(String name, String fileName)
-  //        {
-  //            FileAttachment fileAttachment = new FileAttachment.withOwner(this.owner);
-  //            fileAttachment.Name = name;
-  //            fileAttachment.FileName = fileName;
-  //
-  //            this.InternalAdd(fileAttachment);
-  //
-  //            return fileAttachment;
-  //        }
-
-  /// <summary>
-  /// Adds a file attachment to the collection.
-  /// </summary>
-  /// <param name="name">The display name of the new attachment.</param>
-  /// <param name="contentStream">The stream from which to read the content of the attachment.</param>
-  /// <returns>A FileAttachment instance.</returns>
+  /// Attaches a stream of byte chunks (`Stream<List<int>>`).
+  ///
+  /// The stream is read when the item is saved or sent. The SOAP request is
+  /// buffered in memory. If the stream fails, replace [FileAttachment.ContentStream]
+  /// before retrying.
   FileAttachment AddFileAttachmentWithStream(
     String name,
     Stream contentStream,
   ) {
     FileAttachment fileAttachment = FileAttachment.withOwner(_owner!);
     fileAttachment.Name = name;
-    fileAttachment.ContentStream = contentStream as Stream<List<int>>?;
+    fileAttachment.ContentStream = contentStream is Stream<List<int>>
+        ? contentStream
+        : contentStream.cast<List<int>>();
 
     InternalAdd(fileAttachment);
 

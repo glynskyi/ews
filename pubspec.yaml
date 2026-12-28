@@ -3,7 +3,7 @@ description: >-
   Microsoft Exchange Server API client for Dart and Flutter. Read and send
   email, sync the Outlook calendar, contacts and tasks through Exchange Web
   Services (EWS).
-version: 3.1.4
+version: 3.2.0
 repository: https://github.com/glynskyi/ews
 
 topics:

@@ -23,6 +23,8 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ews/ComplexProperties/Attachment.dart';
@@ -41,7 +43,7 @@ import 'package:ktx/strings.dart';
 class FileAttachment extends Attachment {
   String? _fileName;
 
-  Stream? _contentStream;
+  _StreamUpload? _upload;
 
   Uint8List? _content;
 
@@ -77,9 +79,7 @@ class FileAttachment extends Attachment {
   /// <param name="attachmentIndex">Index of this attachment.</param>
   @override
   void ValidateWithIndex(int attachmentIndex) {
-    if (_fileName.isNullOrEmpty() &&
-        (_content == null) &&
-        (_contentStream == null)) {
+    if (_fileName.isNullOrEmpty() && (_content == null) && (_upload == null)) {
       throw ServiceValidationException(
         "FileAttachmentContentIsNotSet($attachmentIndex)",
       );
@@ -93,7 +93,7 @@ class FileAttachment extends Attachment {
   /// <returns>True if element was read.</returns>
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
-    bool result = await super.TryReadElementFromXml(reader);
+    bool result = await _readAttachmentElement(reader);
 
     if (!result) {
       if (reader.LocalName == XmlElementNames.IsContactPhoto) {
@@ -122,14 +122,17 @@ class FileAttachment extends Attachment {
     return result;
   }
 
-  /// <summary>
-  /// For FileAttachment, the only thing need to patch is the AttachmentId.
-  /// </summary>
-  /// <param name="reader"></param>
-  /// <returns></returns>
+  /// CreateItem patches the ID, while CreateAttachment loads the attachment.
   @override
-  Future<bool> TryReadElementFromXmlToPatch(EwsServiceXmlReader reader) async {
-    return super.TryReadElementFromXml(reader);
+  Future<bool> TryReadElementFromXmlToPatch(EwsServiceXmlReader reader) =>
+      _readAttachmentElement(reader);
+
+  Future<bool> _readAttachmentElement(EwsServiceXmlReader reader) async {
+    final read = await super.TryReadElementFromXml(reader);
+    if (read && !IsNew) {
+      _upload = null;
+    }
+    return read;
   }
 
   /// <summary>
@@ -151,14 +154,14 @@ class FileAttachment extends Attachment {
 
     writer.WriteStartElement(XmlNamespace.Types, XmlElementNames.Content);
 
-    if (!FileName.isNullOrEmpty()) {
-      throw UnsupportedError("Can't send attachment with a file");
-      //                {
-      //                    writer.WriteBase64ElementValue(fileStream);
-      //                }
-    } else if (ContentStream != null) {
-      throw UnsupportedError("Can't send attachment with a stream");
-      //                writer.WriteBase64ElementValue(this.ContentStream);
+    final fileName = FileName;
+    final upload = _upload;
+    if (fileName != null && fileName.isNotEmpty) {
+      writer.WriteDeferredValue(
+        () => base64.encoder.bind(File(fileName).openRead()).join(),
+      );
+    } else if (upload != null) {
+      writer.WriteDeferredValue(() => upload.encoded);
     } else if (Content != null) {
       writer.WriteBase64ElementValue(Content!);
     } else {
@@ -209,9 +212,7 @@ class FileAttachment extends Attachment {
   //            this.contentStream = null;
   //        }
 
-  /// <summary>
-  /// Gets the name of the file the attachment is linked to.
-  /// </summary>
+  /// The local path to read when saving or sending this attachment.
   String? get FileName => _fileName;
 
   set FileName(String? value) {
@@ -219,19 +220,16 @@ class FileAttachment extends Attachment {
 
     _fileName = value;
     _content = null;
-    _contentStream = null;
+    _upload = null;
   }
 
-  /// <summary>
-  /// Gets or sets the content stream.
-  /// </summary>
-  /// <value>The content stream.</value>
-  Stream<List<int>>? get ContentStream => _contentStream as Stream<List<int>>?;
+  /// The pending byte stream, released when Exchange assigns an attachment ID.
+  Stream<List<int>>? get ContentStream => _upload?.stream;
 
   set ContentStream(Stream<List<int>>? value) {
     ThrowIfThisIsNotNew();
 
-    _contentStream = value;
+    _upload = value == null ? null : _StreamUpload(value);
     _content = null;
     _fileName = null;
   }
@@ -246,7 +244,7 @@ class FileAttachment extends Attachment {
 
     _content = value;
     _fileName = null;
-    _contentStream = null;
+    _upload = null;
   }
 
   /// <summary>
@@ -270,4 +268,13 @@ class FileAttachment extends Attachment {
     ThrowIfThisIsNotNew();
     _isContactPhoto = value;
   }
+}
+
+/// One encoder carries incomplete triples across chunks. Keep the result until
+/// Exchange assigns an ID so retrying the request never rereads a one-shot stream.
+class _StreamUpload {
+  _StreamUpload(this.stream);
+
+  final Stream<List<int>> stream;
+  late final Future<String> encoded = base64.encoder.bind(stream).join();
 }

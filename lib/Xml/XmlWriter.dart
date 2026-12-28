@@ -34,6 +34,10 @@ class XmlWriter {
   }
 
   Future<void> Flush() async {
+    for (final (node, readValue) in builder._pendingValues) {
+      node.value = await readValue();
+    }
+    builder._pendingValues.clear();
     final xml = builder.build().toString();
     List<int> data = utf8.encode(xml);
     await _output!.addStream(Stream.fromIterable([data]));
@@ -49,6 +53,12 @@ class XmlWriter {
 
   void WriteValue(String? value) {
     builder.text(value);
+  }
+
+  /// Reserves the current element's text while the SOAP tree is built
+  /// synchronously. Read sources in document order when the writer flushes.
+  void WriteDeferredValue(Future<String> Function() readValue) {
+    builder._deferText(readValue);
   }
 
   void WriteAttributeString({
@@ -81,12 +91,19 @@ class XmlBuilder {
 
   /// The current node stack of this builder.
   final List<XmlNodeBuilder> _stack = List.from([XmlDocumentBuilder()]);
+  final _pendingValues = <(XmlText, Future<String> Function())>[];
 
   /// Construct a new [XmlBuilder].
   ///
   /// For the meaning of the [optimizeNamespaces] parameter, read the
   /// documentation of the [optimizeNamespaces] property.
   XmlBuilder({this.optimizeNamespaces = false});
+
+  void _deferText(Future<String> Function() readValue) {
+    final node = XmlText('');
+    _stack.last.children.add(node);
+    _pendingValues.add((node, readValue));
+  }
 
   /// Adds a [XmlText] node with the provided [text].
   ///
@@ -96,7 +113,9 @@ class XmlBuilder {
   ///
   void text(Object? text) {
     final children = _stack.last.children;
-    if (children.isNotEmpty && children.last is XmlText) {
+    if (children.isNotEmpty &&
+        children.last is XmlText &&
+        (_pendingValues.isEmpty || children.last != _pendingValues.last.$1)) {
       // Merge consecutive text nodes into one
       final previous = children.removeLast();
       children.add(XmlText('${(previous as XmlText).value}${text.toString()}'));

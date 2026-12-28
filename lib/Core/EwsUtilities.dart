@@ -74,7 +74,7 @@ class EwsUtilities {
   /// <summary>
   /// Version of API binary.
   /// </summary>
-  static const BuildVersion = "dart/3.1.4";
+  static const BuildVersion = "dart/3.2.0";
 
   static final RegExp PATTERN_TIME_SPAN = RegExp("-P");
   static final RegExp PATTERN_YEAR = RegExp("(\\d+)Y");

@@ -1,3 +1,13 @@
+## 3.2.0
+
+* Attach a local file with `message.Attachments.AddFileAttachment(path)`.
+  Pass `name:` to change the file name recipients see.
+* Fix `AddFileAttachmentWithStream` and `FileAttachment.FileName` throwing
+  `UnsupportedError` when saving or sending a message. Files and byte streams
+  are read asynchronously when building the SOAP request.
+* Reuse successfully encoded streams when retrying an upload. If a stream
+  itself fails, set `ContentStream` to a new stream before retrying.
+
 ## 3.1.4
 
 * Fix reading extended properties on items and folders through `object[definition]`,

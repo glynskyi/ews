@@ -28,9 +28,33 @@ For Exchange Online mailboxes that still have EWS access, use
 `https://outlook.office365.com/EWS/Exchange.asmx` and an OAuth 2.0 access
 token with `OAuthCredentials("---ACCESS_TOKEN---")`.
 
+### Sending email with attachments
+
+Attach a local file by path or pass a `Stream<List<int>>` of byte chunks.
+By default, recipients see only the file name. Use `name:` to give the
+attachment a different display name. The CSV example uses `utf8` from
+`dart:convert`.
+
+```dart
+final message = EmailMessage(service)
+  ..Subject = 'Monthly report'
+  ..ToRecipients.Add(EmailAddress(smtpAddress: 'user@example.com'));
+message.Attachments.AddFileAttachment('reports/june.pdf', name: 'Report.pdf');
+message.Attachments.AddFileAttachmentWithStream(
+  'totals.csv',
+  Stream.value(utf8.encode('month,total\nJune,42\n')),
+);
+await message.SendAndSaveCopy();
+```
+
+Keep the file available until `Save()` or `SendAndSaveCopy()` completes.
+The client reads each source asynchronously and buffers the encoded SOAP
+request in memory. If you already have a `Uint8List`, use
+`AddFileAttachmentWithContent(name, bytes)`.
+
 ### Creating folders
 
-The following code example shows how to create a folder with a custom folder class.
+Create a folder with a custom folder class.
 
 ```Dart
 final folder = new Folder(service)
@@ -70,7 +94,7 @@ To send the draft and keep a copy in Sent Items, call `await message.SendAndSave
 
 ### Creating an appointment
 
-The following code shows how to create an appointment and set a subject, a body, a start time, and an end time to one.
+Save a two-hour appointment without sending invitations.
 
 ```Dart
 final startTime = new DateTime(2019, 9, 9, 9, 10, 0);

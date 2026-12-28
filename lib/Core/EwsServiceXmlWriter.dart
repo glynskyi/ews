@@ -46,11 +46,6 @@ import 'package:ktx/strings.dart';
 /// </summary>
 class EwsServiceXmlWriter implements IDisposable {
   /// <summary>
-  /// Buffer size for writing Base64 encoded content.
-  /// </summary>
-  static const int _BufferSize = 4096;
-
-  /// <summary>
   /// UTF-8 encoding that does not create leading Byte order marks
   /// </summary>
   static final Encoding? _utf8Encoding = Encoding.getByName("utf8");
@@ -365,29 +360,10 @@ class EwsServiceXmlWriter implements IDisposable {
     _xmlWriter!.WriteValue(base64.encode(buffer));
   }
 
-  /// <summary>
-  /// Writes the base64-encoded element value.
-  /// </summary>
-  /// <param name="stream">The stream.</param>
-  // void WriteBase64ElementValue(Stream stream)
-  //        {
-  //            Uint8List buffer = new byte[BufferSize];
-  //            int bytesRead;
-  //
-  //
-  //            {
-  //                do
-  //                {
-  //                    bytesRead = reader.Read(buffer, 0, BufferSize);
-  //
-  //                    if (bytesRead > 0)
-  //                    {
-  //                        this.xmlWriter.WriteBase64(buffer, 0, bytesRead);
-  //                    }
-  //                }
-  //                while (bytesRead > 0);
-  //            }
-  //        }
+  /// Writes an element whose text becomes available when [Flush] is awaited.
+  void WriteDeferredValue(Future<String> Function() readValue) {
+    _xmlWriter!.WriteDeferredValue(readValue);
+  }
 
   /// <summary>
   /// Gets the XML writer.
