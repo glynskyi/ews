@@ -23,6 +23,8 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ews/Core/EwsUtilities.dart';
@@ -36,8 +38,6 @@ import 'package:ews/misc/OutParam.dart';
 /// XML reader.
 /// </summary>
 class EwsXmlReader {
-  static const int _ReadWriteBufferSize = 4096;
-
   XmlNodeType? _prevNodeType;
   final XmlReader _xmlReader;
 
@@ -358,38 +358,51 @@ class EwsXmlReader {
     return EwsUtilities.Parse<T>(await ReadStringValue());
   }
 
-  /// <summary>
-  /// Reads the base64 element value.
-  /// </summary>
-  /// <returns>Byte array.</returns>
-  Future<Uint8List> ReadBase64ElementValue() async {
+  Stream<String> _base64Text() async* {
     EnsureCurrentNodeIsStartElement();
-    return EwsUtilities.DecodeBase64(await ReadStringValue());
+    if (IsEmptyElement) return;
+    final name = _xmlReader.Name;
+    while (true) {
+      await Read();
+      if (NodeType == XmlNodeType.EndElement && _xmlReader.Name == name) return;
+      if (NodeType != XmlNodeType.Text) {
+        throw ServiceXmlDeserializationException(
+          'Invalid Base64 element $name',
+        );
+      }
+      yield _xmlReader.Value;
+    }
   }
 
-  /// <summary>
-  /// Reads the base64 element value.
-  /// </summary>
-  /// <param name="outputStream">The output stream.</param>
-  void ReadBase64ElementValueWithStream(Stream? outputStream) {
-    throw UnimplementedError("ReadBase64ElementValueWithStream");
-    //            this.EnsureCurrentNodeIsStartElement();
-    //
-    //            Uint8List buffer = new byte[ReadWriteBufferSize];
-    //            int bytesRead;
-    //
-    //            do
-    //            {
-    //                bytesRead = this.xmlReader.ReadElementContentAsBase64(buffer, 0, ReadWriteBufferSize);
-    //
-    //                if (bytesRead > 0)
-    //                {
-    //                    outputStream.Write(buffer, 0, bytesRead);
-    //                }
-    //            }
-    //            while (bytesRead > 0);
-    //
-    //            outputStream.Flush();
+  /// Decodes a Base64 element into memory.
+  Future<Uint8List> ReadBase64ElementValue() async {
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in EwsUtilities.DecodeBase64Stream(_base64Text())) {
+      bytes.add(chunk);
+    }
+    return bytes.takeBytes();
+  }
+
+  /// Writes the decoded element to a byte sink or a writable stream.
+  /// The caller retains ownership of the destination.
+  Future<void> ReadBase64ElementValueWithStream(Object? outputStream) async {
+    final bytes = EwsUtilities.DecodeBase64Stream(_base64Text());
+    if (outputStream is Sink<List<int>>) {
+      // Forward data only. Passing a decoder error to IOSink.addStream can
+      // close the caller's file and mask the original exception on close.
+      await for (final chunk in bytes) {
+        outputStream.add(chunk);
+        if (outputStream is IOSink) await outputStream.flush();
+      }
+    } else if (outputStream is StreamConsumer<List<int>>) {
+      await outputStream.addStream(bytes);
+    } else {
+      throw ArgumentError.value(
+        outputStream,
+        'outputStream',
+        'Expected a writable byte sink',
+      );
+    }
   }
 
   /// <summary>

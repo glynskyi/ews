@@ -23,6 +23,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -35,6 +36,7 @@ import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/ExchangeVersion.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceValidationException.dart';
+import 'package:ews/Exceptions/ServiceXmlDeserializationException.dart';
 import 'package:ktx/strings.dart';
 
 /// <summary>
@@ -46,8 +48,6 @@ class FileAttachment extends Attachment {
   _StreamUpload? _upload;
 
   Uint8List? _content;
-
-  Stream<Uint8List>? _loadToStream;
 
   bool? _isContactPhoto = false;
 
@@ -93,33 +93,29 @@ class FileAttachment extends Attachment {
   /// <returns>True if element was read.</returns>
   @override
   Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
-    bool result = await _readAttachmentElement(reader);
-
-    if (!result) {
-      if (reader.LocalName == XmlElementNames.IsContactPhoto) {
-        _isContactPhoto = await reader.ReadElementValue<bool>();
-      } else if (reader.LocalName == XmlElementNames.Content) {
-        if (_loadToStream != null) {
-          reader.ReadBase64ElementValueWithStream(_loadToStream);
-        } else {
-          // If there's a file attachment content handler, use it. Otherwise
-          // load the content into a byte array.
-          // TODO: Should we mark the attachment to indicate that content is stored elsewhere?
-          if (reader.Service.FileAttachmentContentHandler != null) {
-            Stream outputStream = reader.Service.FileAttachmentContentHandler!
-                .GetOutputStream(Id);
-
-            reader.ReadBase64ElementValueWithStream(outputStream);
-          } else {
-            _content = await reader.ReadBase64ElementValue();
-          }
-        }
-
-        result = true;
-      }
+    if (await _readAttachmentElement(reader)) return true;
+    if (reader.LocalName == XmlElementNames.IsContactPhoto) {
+      _isContactPhoto = await reader.ReadElementValue<bool>();
+      return true;
     }
-
-    return result;
+    if (reader.IsStartElementWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.Content,
+    )) {
+      final service = reader.Service;
+      final output =
+          service.FileAttachmentSinkProvider?.call(Id) ??
+          service.FileAttachmentContentHandler?.GetOutputStream(Id);
+      if (output == null) {
+        _content = await reader.ReadBase64ElementValue();
+      } else {
+        await reader.ReadBase64ElementValueWithStream(output);
+        _content = null;
+      }
+      _fileName = null;
+      return true;
+    }
+    return false;
   }
 
   /// CreateItem patches the ID, while CreateAttachment loads the attachment.
@@ -175,44 +171,55 @@ class FileAttachment extends Attachment {
     writer.WriteEndElement();
   }
 
-  /// <summary>
-  /// Loads the content of the file attachment into the specified stream. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="stream">The stream to load the content of the attachment into.</param>
-  Future<void> LoadWithStream(Stream stream) {
-    _loadToStream = stream as Stream<Uint8List>?;
+  /// Downloads this attachment into [sink] without retaining [Content].
+  /// An [IOSink] is flushed. The caller is responsible for closing the sink.
+  /// Bytes already written remain in the sink if the request fails.
+  Future<void> LoadWithSink(Sink<List<int>> sink) => LoadWithStream(sink);
 
+  /// Downloads into a writable byte sink or [StreamConsumer]. A read-only
+  /// [Stream] cannot receive data. Prefer [LoadWithSink] for new code.
+  Future<void> LoadWithStream(Object stream) async {
+    if (stream is! Sink<List<int>> && stream is! StreamConsumer<List<int>>) {
+      throw ArgumentError.value(
+        stream,
+        'stream',
+        'Expected a writable byte sink',
+      );
+    }
+    await _FileDownload(
+      this,
+      (reader) => reader.ReadBase64ElementValueWithStream(stream),
+    ).Load();
+    _fileName = null;
+    _content = null;
+  }
+
+  /// Downloads to a path chosen by the caller. The parent directory must exist.
+  /// Replaces an existing file only after the full response has been read and
+  /// the download has closed successfully.
+  Future<void> LoadWithFileName(String fileName) async {
+    EwsUtilities.ValidateParam(fileName, 'fileName');
+    final destination = File(fileName).absolute;
+    final staging = await destination.parent.createTemp('.ews-');
     try {
-      return Load();
+      final file = File.fromUri(staging.uri.resolve('attachment'));
+      await _FileDownload(this, (reader) async {
+        final sink = file.openWrite();
+        try {
+          await reader.ReadBase64ElementValueWithStream(sink);
+        } finally {
+          await sink.close();
+        }
+      }).Load();
+      await file.rename(destination.path);
+      _fileName = fileName;
+      _content = null;
     } finally {
-      _loadToStream = null;
+      await staging.delete(recursive: true);
     }
   }
 
-  /// <summary>
-  /// Loads the content of the file attachment into the specified file. Calling this method results in a call to EWS.
-  /// </summary>
-  /// <param name="fileName">The name of the file to load the content of the attachment into. If the file already exists, it is overwritten.</param>
-  // void LoadWithFileName(String fileName)
-  //        {
-  //            this.loadToStream = new FileStream(fileName, FileMode.Create);
-  //
-  //            try
-  //            {
-  //                this.Load();
-  //            }
-  //            finally
-  //            {
-  //                this.loadToStream.Dispose();
-  //                this.loadToStream = null;
-  //            }
-  //
-  //            this.fileName = fileName;
-  //            this.content = null;
-  //            this.contentStream = null;
-  //        }
-
-  /// The local path to read when saving or sending this attachment.
+  /// The path supplied for an upload or a successful [LoadWithFileName].
   String? get FileName => _fileName;
 
   set FileName(String? value) {
@@ -234,9 +241,7 @@ class FileAttachment extends Attachment {
     _fileName = null;
   }
 
-  /// <summary>
-  /// Gets the content of the attachment into memory. Content is set only when Load() is called.
-  /// </summary>
+  /// In-memory attachment bytes. File and sink downloads leave this null.
   Uint8List? get Content => _content;
 
   set Content(Uint8List? value) {
@@ -267,6 +272,49 @@ class FileAttachment extends Attachment {
     );
     ThrowIfThisIsNotNew();
     _isContactPhoto = value;
+  }
+}
+
+/// Scope the destination to a single GetAttachment request. Concurrent loads
+/// can share attachment metadata without sending bytes to each other's sinks.
+class _FileDownload extends FileAttachment {
+  _FileDownload(this.attachment, this.writeContent)
+    : super.withExchangeService(attachment.Service) {
+    EwsUtilities.ValidateParam(attachment.Id, 'attachment.Id');
+    Id = attachment.Id;
+  }
+
+  final FileAttachment attachment;
+  final Future<void> Function(EwsServiceXmlReader) writeContent;
+  bool _received = false;
+
+  @override
+  Future<bool> TryReadElementFromXml(EwsServiceXmlReader reader) async {
+    if (reader.LocalName != XmlElementNames.Content) {
+      return attachment.TryReadElementFromXml(reader);
+    }
+    reader.EnsureCurrentNodeIsStartElementWithNamespace(
+      XmlNamespace.Types,
+      XmlElementNames.Content,
+    );
+    if (_received) {
+      throw ServiceXmlDeserializationException(
+        'Duplicate file attachment content',
+      );
+    }
+    await writeContent(reader);
+    _received = true;
+    return true;
+  }
+
+  @override
+  Future<void> Load() async {
+    await super.Load();
+    if (!_received) {
+      throw ServiceXmlDeserializationException(
+        'Missing file attachment content',
+      );
+    }
   }
 }
 

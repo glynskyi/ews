@@ -1,3 +1,16 @@
+## 3.3.0
+
+* Download a file attachment with `LoadWithFileName(path)`. The client replaces
+  an existing file only after it has read the complete response and closed
+  the download successfully.
+* Add `LoadWithSink(sink)` and fix `LoadWithStream` so writable destinations
+  receive decoded bytes. The caller retains ownership of the sink. Passing
+  a read-only stream raises `ArgumentError`.
+* Route batch downloads by attachment ID with
+  `ExchangeService.FileAttachmentSinkProvider`.
+* Decode attachment content as it arrives, including Base64 split across
+  response chunks. Response tracing still buffers the complete SOAP response.
+
 ## 3.2.0
 
 * Attach a local file with `message.Attachments.AddFileAttachment(path)`.

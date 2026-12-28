@@ -27,6 +27,7 @@ import 'package:ews/Core/EwsUtilities.dart';
 import 'package:ews/Core/ExchangeServiceBase.dart';
 import 'package:ews/Core/Responses/IGetObjectInstanceDelegate.dart';
 import 'package:ews/Core/ServiceObjects/ServiceObject.dart';
+import 'package:ews/Core/XmlElementNames.dart';
 import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Exceptions/ServiceLocalException.dart';
 import 'package:ews/Xml/XmlReader.dart';
@@ -52,7 +53,10 @@ class EwsServiceXmlReader extends EwsXmlReader {
     Stream<List<int>> stream,
     ExchangeServiceBase service,
   ) async {
-    final xmlReader = await XmlReader.Create(stream);
+    final xmlReader = await XmlReader.Create(
+      stream,
+      chunkedTextElement: XmlElementNames.Content,
+    );
     return EwsServiceXmlReader(xmlReader, service);
   }
 

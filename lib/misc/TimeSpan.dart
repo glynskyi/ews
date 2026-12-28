@@ -135,12 +135,9 @@ class TimeSpan
   @override
   int get hashCode => time.hashCode;
 
-  /// Returns a string representation of the object in the format.
-  /// "[-]d.hh:mm:ss.ff" where "-" is an optional sign for negative TimeSpan
-  /// values, the "d" component is days, "hh" is hours, "mm" is minutes, "ss"
-  /// is seconds, and "ff" is milliseconds
-  ///
-  /// @return a string containing the number of milliseconds.
+  /// Formats the duration with unit labels for hours, minutes and seconds.
+  /// Nonzero days and remaining milliseconds are included. Negative durations
+  /// start with a minus sign.
   @override
   String toString() {
     StringBuffer sb = StringBuffer();

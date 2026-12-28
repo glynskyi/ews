@@ -52,6 +52,33 @@ The client reads each source asynchronously and buffers the encoded SOAP
 request in memory. If you already have a `Uint8List`, use
 `AddFileAttachmentWithContent(name, bytes)`.
 
+### Downloading a file attachment
+
+Request the attachment list when loading a message, then download the file
+you want. Choose the destination path in your app. An existing file is
+replaced only after the download succeeds.
+
+```dart
+final message = await EmailMessage.Bind(
+  service,
+  ItemId.withUniqueId('---ITEM_ID---'),
+  PropertySet.fromPropertyDefinitions([ItemSchema.Attachments]),
+);
+final file = message.Attachments.whereType<FileAttachment>().firstOrNull;
+if (file != null) {
+  await file.LoadWithFileName('download.bin');
+}
+```
+
+Use `await file.LoadWithSink(sink)` to write to a byte sink you own. Close it
+when you're done. File and sink downloads leave `Content` null. To keep the
+bytes in memory, call `await file.Load()` and read `file.Content`.
+
+For batch downloads, set `service.FileAttachmentSinkProvider` to a function
+that returns a sink for each attachment ID or `null` for the default behavior.
+Leave `TraceFlags.EwsResponse` disabled when streaming large files because
+response tracing buffers the entire message.
+
 ### Creating folders
 
 Create a folder with a custom folder class.

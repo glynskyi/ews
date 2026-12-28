@@ -74,7 +74,7 @@ class EwsUtilities {
   /// <summary>
   /// Version of API binary.
   /// </summary>
-  static const BuildVersion = "dart/3.2.0";
+  static const BuildVersion = "dart/3.3.0";
 
   static final RegExp PATTERN_TIME_SPAN = RegExp("-P");
   static final RegExp PATTERN_YEAR = RegExp("(\\d+)Y");
@@ -2672,6 +2672,12 @@ class EwsUtilities {
   /// Decodes a Base64 value that may span multiple lines in a SOAP response.
   static Uint8List DecodeBase64(String value) =>
       base64.decode(value.replaceAll(_base64Whitespace, ''));
+
+  /// Keeps partial Base64 groups and padding across SOAP response chunks.
+  static Stream<Uint8List> DecodeBase64Stream(Stream<String> chunks) => base64
+      .decoder
+      .bind(chunks.map((text) => text.replaceAll(_base64Whitespace, '')))
+      .map((bytes) => bytes is Uint8List ? bytes : Uint8List.fromList(bytes));
 
   //
   //        /// <summary>

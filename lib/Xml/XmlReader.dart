@@ -20,13 +20,15 @@ class XmlReader {
   XmlEvent? _previous;
   XmlEvent? _current;
 
-  XmlReader(Stream<String> inputStream) {
+  XmlReader(Stream<String> inputStream, {String? chunkedTextElement}) {
     _queue = StreamQueue(
       inputStream
           // Entities are left undecoded (text and attribute values keep their
           // escaped source form) and are decoded once when a value is read.
           .toXmlEvents(entityMapping: const XmlNullEntityMapping())
-          .transform(XmlNormalizeEvents()),
+          .transform(
+            XmlNormalizeEvents(chunkedTextElement: chunkedTextElement),
+          ),
     );
   }
 
@@ -419,8 +421,14 @@ class XmlReader {
       .replaceAll("<", "&lt;")
       .replaceAll('"', "&quot;");
 
-  static Future<XmlReader> Create(Stream<List<int>> inputStream) async {
-    return XmlReader(inputStream.transform(utf8.decoder));
+  static Future<XmlReader> Create(
+    Stream<List<int>> inputStream, {
+    String? chunkedTextElement,
+  }) async {
+    return XmlReader(
+      inputStream.transform(utf8.decoder),
+      chunkedTextElement: chunkedTextElement,
+    );
   }
 }
 
@@ -433,18 +441,24 @@ class XmlReader {
 ///   and text outside the root element are dropped;
 /// - comments, processing instructions and doctype declarations are dropped.
 class XmlNormalizeEvents extends XmlListConverter<XmlEvent, XmlEvent> {
-  const XmlNormalizeEvents();
+  /// Emit text inside this element as it arrives, for large binary fields.
+  /// As with other text, whitespace-only events are ignored.
+  final String? chunkedTextElement;
+
+  const XmlNormalizeEvents({this.chunkedTextElement});
 
   @override
   ChunkedConversionSink<List<XmlEvent>> startChunkedConversion(
     Sink<List<XmlEvent>> sink,
-  ) => _XmlNormalizeEventsSink(sink);
+  ) => _XmlNormalizeEventsSink(sink, chunkedTextElement);
 }
 
 class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
-  _XmlNormalizeEventsSink(this.sink);
+  _XmlNormalizeEventsSink(this.sink, this._chunkedTextElement);
 
   int _nestingLevel = 0;
+  final String? _chunkedTextElement;
+  bool _chunked = false;
 
   final Sink<List<XmlEvent>> sink;
   final List<XmlEvent> buffer = <XmlEvent>[];
@@ -466,6 +480,11 @@ class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
         // Ignored, like .NET IgnoreComments/IgnoreProcessingInstructions.
       } else {
         _flushText();
+        _chunked =
+            _chunkedTextElement != null &&
+            xmlEvent is XmlStartElementEvent &&
+            !xmlEvent.isSelfClosing &&
+            xmlEvent.localName == _chunkedTextElement;
         if (xmlEvent is XmlStartElementEvent && !xmlEvent.isSelfClosing) {
           _nestingLevel++;
         } else if (xmlEvent is XmlEndElementEvent) {
@@ -474,7 +493,8 @@ class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
         buffer.add(xmlEvent);
       }
     }
-    // Pending text is held back: the next chunk may continue it.
+    // Keep ordinary text together, but let binary decoders start immediately.
+    if (_chunked) _flushText(partial: true);
     if (buffer.isNotEmpty) {
       sink.add(buffer.toList(growable: false));
       buffer.clear();
@@ -488,13 +508,25 @@ class _XmlNormalizeEventsSink implements ChunkedConversionSink<List<XmlEvent>> {
     }
   }
 
-  void _flushText() {
+  void _flushText({bool partial = false}) {
     if (!_hasPendingText) {
       return;
     }
-    final text = _pendingText.toString();
+    var text = _pendingText.toString();
     _pendingText.clear();
     _hasPendingText = false;
+    if (partial) {
+      // The decoder leaves entities escaped. Keep a split reference such as
+      // "&#1" + "0;" together so the reader can unescape it exactly once.
+      final start = text.lastIndexOf('&');
+      // Bound the carry so an unclosed reference cannot buffer the whole file.
+      if (start >= 0 &&
+          text.length - start <= 32 &&
+          !text.contains(';', start)) {
+        _addText(text.substring(start));
+        text = text.substring(0, start);
+      }
+    }
     if (text.isNotBlank()) {
       buffer.add(XmlTextEvent(text));
     }

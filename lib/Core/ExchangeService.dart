@@ -5442,9 +5442,13 @@ class ExchangeService extends ExchangeServiceBase {
   //            set { this.preferredCulture = value; }
   //        }
 
-  /// <summary>
-  /// Gets or sets a file attachment content handler.
-  /// </summary>
+  /// Selects a caller-owned byte sink for each downloaded file attachment.
+  /// Return null to use the existing handler or load the bytes into memory.
+  /// Explicit file and sink downloads take precedence.
+  Sink<List<int>>? Function(String? attachmentId)? FileAttachmentSinkProvider;
+
+  /// Legacy content handler for streams that also accept bytes. For ordinary
+  /// Dart sinks, use [FileAttachmentSinkProvider].
   IFileAttachmentContentHandler? get FileAttachmentContentHandler =>
       _fileAttachmentContentHandler;
 
