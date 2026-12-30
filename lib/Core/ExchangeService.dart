@@ -196,6 +196,7 @@ import 'package:ews/Search/Grouping.dart';
 import 'package:ews/Search/ItemView.dart';
 import 'package:ews/Search/PagedView.dart';
 import 'package:ews/Search/ViewBase.dart';
+import 'package:ews/Sync/Change.dart';
 import 'package:ews/Sync/ChangeCollection.dart';
 import 'package:ews/Sync/FolderChange.dart';
 import 'package:ews/Sync/ItemChange.dart';
@@ -2942,6 +2943,98 @@ class ExchangeService extends ExchangeServiceBase {
     request.EventTypes.addAll(eventTypes);
 
     return request;
+  }
+
+  /// Streams batches of item changes in [syncFolderId] until caught up.
+  ///
+  /// Omit [syncState] for the initial sync. For subsequent runs, supply the
+  /// last state saved for this folder and scope. Apply each batch before
+  /// saving its [ChangeCollection.SyncState], even when the batch is empty.
+  ///
+  /// By default, requests IDs for up to 100 normal items per batch.
+  /// [maxChangesReturned] can be 1 through 512. Use [propertySet] to request
+  /// additional summary properties and [ignoredItemIds] to exclude items.
+  /// [numberOfDays] limits the lookback on Exchange 2013 or later.
+  ///
+  /// Listening starts the first request. Breaking out of an `await for` loop
+  /// prevents further requests. A blank state or a repeated continuation
+  /// from Exchange raises a [FormatException].
+  Stream<ChangeCollection<ItemChange>> StreamItemChanges(
+    FolderId syncFolderId, {
+    String? syncState,
+    PropertySet? propertySet,
+    Iterable<ItemId>? ignoredItemIds,
+    int maxChangesReturned = 100,
+    SyncFolderItemsScope syncScope = SyncFolderItemsScope.NormalItems,
+    int numberOfDays = 0,
+  }) {
+    late final ignored = ignoredItemIds?.toList(growable: false);
+    return _streamChanges<ItemChange>(
+      syncState,
+      (state) => SyncFolderItemsWithNumberOfDays(
+        syncFolderId,
+        propertySet ?? PropertySet.IdOnly,
+        ignored,
+        maxChangesReturned,
+        numberOfDays,
+        syncScope,
+        state,
+      ),
+    );
+  }
+
+  /// Streams batches of folder changes until the hierarchy is up to date.
+  ///
+  /// Omit [syncFolderId] to start at the mailbox root. The default [propertySet]
+  /// requests only folder IDs. Use a separate [syncState] for each hierarchy,
+  /// independent of the states used by [StreamItemChanges].
+  ///
+  /// Save [ChangeCollection.SyncState] after applying each batch, including
+  /// empty batches. Canceling stops further requests. A blank state or a
+  /// repeated continuation from Exchange raises a [FormatException].
+  Stream<ChangeCollection<FolderChange>> StreamFolderChanges({
+    FolderId? syncFolderId,
+    String? syncState,
+    PropertySet? propertySet,
+  }) {
+    return _streamChanges<FolderChange>(
+      syncState,
+      (state) => SyncFolderHierarchy(
+        syncFolderId,
+        propertySet ?? PropertySet.IdOnly,
+        state,
+      ),
+    );
+  }
+
+  static Stream<ChangeCollection<T>> _streamChanges<T extends Change>(
+    String? state,
+    Future<ChangeCollection<T>> Function(String?) fetch,
+  ) async* {
+    if (state != null && state.trim().isEmpty) {
+      throw ArgumentError(
+        'Use null for an initial sync or supply a non-empty syncState.',
+      );
+    }
+
+    final seen = <String>{?state};
+    while (true) {
+      final batch = await fetch(state);
+      // Capture the continuation before handing the mutable batch to the caller.
+      final next = batch.SyncState;
+      final more = batch.MoreChangesAvailable;
+      if (next == null || next.trim().isEmpty) {
+        throw const FormatException('Exchange returned an empty SyncState.');
+      }
+      if (more && !seen.add(next)) {
+        throw const FormatException(
+          'Exchange repeated a SyncState with more changes available.',
+        );
+      }
+      yield batch;
+      if (!more) return;
+      state = next;
+    }
   }
 
   /// <summary>

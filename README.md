@@ -58,6 +58,36 @@ by Exchange and leave your view unchanged. Breaking out of the loop stops
 further requests. Mailbox changes between pages can cause results to repeat
 or be skipped.
 
+### Resuming mailbox sync
+
+Use `StreamItemChanges` to keep a local copy of a folder up to date. Pass
+`null` on the first run and the last saved `SyncState` on later runs. In
+this example, your `commit` function applies the changes and saves the new
+state in one transaction.
+
+```dart
+Future<void> syncInbox(
+  String? savedState,
+  Future<void> Function(Iterable<ItemChange> changes, String nextState) commit,
+) async {
+  final inbox = FolderId.fromWellKnownFolder(WellKnownFolderName.Inbox);
+  final batches = service.StreamItemChanges(inbox, syncState: savedState);
+  await for (final batch in batches) {
+    await commit(batch, batch.SyncState!);
+  }
+}
+```
+
+By default, each request asks for IDs for up to 100 items. Check
+`change.ChangeType` and `change.ItemId` for creates, updates and deletes.
+For read-status changes, use `change.IsRead`. Pass `propertySet` to request
+additional summary fields for creates and updates.
+
+Use `service.StreamFolderChanges(syncState: savedState)` for the folder
+hierarchy. Keep its state separate from each folder's item state. Save the
+state even for an empty batch. Both streams finish when caught up. If
+`commit` throws or you break out of the loop, no further pages are requested.
+
 ### Sending email with attachments
 
 Attach a local file by path or pass a `Stream<List<int>>` of byte chunks.

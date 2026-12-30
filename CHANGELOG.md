@@ -1,3 +1,15 @@
+## 3.5.0
+
+* Add `ExchangeService.StreamItemChanges` and `StreamFolderChanges` for
+  incremental mailbox sync. Each stream returns batches with their own
+  `SyncState` and finishes when caught up. Cancel and resume from the last
+  batch you saved, including an empty batch.
+* Stop with a `FormatException` if Exchange returns a blank sync state or
+  repeats a state while reporting more changes.
+* Handle sync responses that omit the change list, contain extension
+  elements or use numeric XML booleans. Reject missing change IDs and
+  invalid flags before returning a batch.
+
 ## 3.4.0
 
 * Add `ExchangeService.StreamItems` and `StreamFolders` to search a mailbox

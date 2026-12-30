@@ -34,10 +34,10 @@ import 'package:ews/Enumerations/XmlNamespace.dart';
 import 'package:ews/Sync/Change.dart';
 import 'package:ews/Sync/ChangeCollection.dart';
 import 'package:ews/Sync/ItemChange.dart';
-import 'package:ews/misc/Std/EnumToString.dart';
+import 'package:ews/Xml/XmlNodeType.dart';
 
 /// <summary>
-/// Represents the base response class for synchronuization operations.
+/// Represents the base response class for synchronization operations.
 /// </summary>
 /// <typeparam name="TServiceObject">ServiceObject type.</typeparam>
 /// <typeparam name="TChange">Change type.</typeparam>
@@ -98,95 +98,100 @@ abstract class SyncResponse<
       XmlNamespace.Messages,
       XmlElementNames.SyncState,
     );
-    Changes.MoreChangesAvailable =
-        !(await reader.ReadElementValueWithNamespace<bool>(
-          XmlNamespace.Messages,
-          GetIncludesLastInRangeXmlElementName(),
-        ))!;
+    Changes.MoreChangesAvailable = !await _readBoolean(
+      reader,
+      XmlNamespace.Messages,
+      GetIncludesLastInRangeXmlElementName(),
+    );
 
-    await reader.ReadStartElementWithNamespace(
+    // A server can omit Changes altogether when only the sync state changed.
+    await reader.Read();
+    if (reader.NodeType == XmlNodeType.EndElement) return;
+    reader.EnsureCurrentNodeIsStartElementWithNamespace(
       XmlNamespace.Messages,
       XmlElementNames.Changes,
     );
-    if (!reader.IsEmptyElement) {
-      do {
-        await reader.Read();
+    if (reader.IsEmptyElement) return;
 
-        if (reader.IsStartElement()) {
-          TChange change = CreateChangeInstance();
-
-          switch (reader.LocalName) {
-            case XmlElementNames.Create:
-              change.ChangeType = ChangeType.Create;
-              break;
-            case XmlElementNames.Update:
-              change.ChangeType = ChangeType.Update;
-              break;
-            case XmlElementNames.Delete:
-              change.ChangeType = ChangeType.Delete;
-              break;
-            case XmlElementNames.ReadFlagChange:
-              change.ChangeType = ChangeType.ReadFlagChange;
-              break;
-            default:
-              await reader.SkipCurrentElement();
-              break;
-          }
-
-          await reader.Read();
-          reader.EnsureCurrentNodeIsStartElement();
-
-          switch (change.ChangeType) {
-            case ChangeType.Delete:
-            case ChangeType.ReadFlagChange:
-              change.Id = change.CreateId();
-              await change.Id!.LoadFromXml(
-                reader,
-                change.Id!.GetXmlElementName(),
-              );
-
-              if (change.ChangeType == ChangeType.ReadFlagChange) {
-                await reader.Read();
-                reader.EnsureCurrentNodeIsStartElement();
-
-                ItemChange itemChange = change as ItemChange;
-
-                itemChange.IsRead =
-                    await reader.ReadElementValueWithNamespace<bool>(
-                      XmlNamespace.Types,
-                      XmlElementNames.IsRead,
-                    );
-              }
-
-              break;
-            default:
-              change.ServiceObject =
-                  EwsUtilities.CreateEwsObjectFromXmlElementName<
-                    TServiceObject
-                  >(reader.Service, reader.LocalName);
-
-              await change.ServiceObject!.LoadFromXmlWithPropertySet(
-                reader,
-                true,
-                /* clearPropertyBag */
-                _propertySet,
-                SummaryPropertiesOnly,
-              );
-              break;
-          }
-
-          await reader.ReadEndElementIfNecessary(
-            XmlNamespace.Types,
-            EnumToString.parse(change.ChangeType),
-          );
-
-          _changes.Add(change);
-        }
-      } while (!reader.IsEndElementWithNamespace(
+    while (true) {
+      await reader.Read();
+      if (reader.IsEndElementWithNamespace(
         XmlNamespace.Messages,
         XmlElementNames.Changes,
-      ));
+      )) {
+        return;
+      }
+      reader.EnsureCurrentNodeIsStartElement();
+      if (reader.NamespaceUri != EwsUtilities.EwsTypesNamespace) {
+        await reader.SkipCurrentElement();
+        continue;
+      }
+
+      final name = reader.LocalName;
+      final change = CreateChangeInstance();
+      change.ChangeType = switch (name) {
+        XmlElementNames.Create => ChangeType.Create,
+        XmlElementNames.Update => ChangeType.Update,
+        XmlElementNames.Delete => ChangeType.Delete,
+        XmlElementNames.ReadFlagChange when change is ItemChange =>
+          ChangeType.ReadFlagChange,
+        _ => throw FormatException('Unexpected EWS sync change $name.'),
+      };
+
+      await reader.Read();
+      reader.EnsureCurrentNodeIsStartElement();
+      if (change.ChangeType == ChangeType.Delete ||
+          change.ChangeType == ChangeType.ReadFlagChange) {
+        final id = change.CreateId();
+        await id.LoadFromXml(reader, GetChangeIdElementName());
+        change.Id = id;
+        if (change is ItemChange &&
+            change.ChangeType == ChangeType.ReadFlagChange) {
+          change.IsRead = await _readBoolean(
+            reader,
+            XmlNamespace.Types,
+            XmlElementNames.IsRead,
+          );
+        }
+      } else {
+        final object =
+            EwsUtilities.CreateEwsObjectFromXmlElementName<TServiceObject>(
+              reader.Service,
+              reader.LocalName,
+            );
+        await object.LoadFromXmlWithPropertySet(
+          reader,
+          true,
+          _propertySet,
+          SummaryPropertiesOnly,
+        );
+        change.ServiceObject = object;
+      }
+      await reader.ReadEndElementIfNecessary(XmlNamespace.Types, name);
+      if (change.Id?.IsValid != true) {
+        throw FormatException(
+          'Missing ${GetChangeIdElementName()} in $name change.',
+        );
+      }
+      _changes.Add(change);
     }
+  }
+
+  // Invalid flags must not cause another request or mark an item unread.
+  static Future<bool> _readBoolean(
+    EwsServiceXmlReader reader,
+    XmlNamespace namespace,
+    String name,
+  ) async {
+    final text = await reader.ReadElementValueWithNamespace<String>(
+      namespace,
+      name,
+    );
+    return switch (text?.trim().toLowerCase()) {
+      'true' || '1' => true,
+      'false' || '0' => false,
+      _ => throw FormatException('Invalid boolean in $name.'),
+    };
   }
 
   /// <summary>
