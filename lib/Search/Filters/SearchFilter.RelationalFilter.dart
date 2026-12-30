@@ -85,17 +85,6 @@ abstract class RelationalFilter extends PropertyBasedFilter {
       throw ServiceValidationException(
         "Strings.EqualityComparisonFilterIsInvalid",
       );
-    } else if (_value != null) {
-      // All common value types (String, Int32, DateTime, ...) implement IConvertible.
-      // Value types that don't implement IConvertible must implement ISearchStringProvider
-      // in order to be used in a search filter.
-      // todo fix IConvertible validation
-      print(".. not implemented IConvertible");
-      //             if (!((value is IConvertible) ||
-      //                 (value is ISearchStringProvider))) {
-      //                 throw new ServiceValidationException(
-      //                     "string.Format(Strings.SearchFilterComparisonValueTypeIsNotSupported, value.GetType().Name)");
-      //             }
     }
   }
 

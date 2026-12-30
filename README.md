@@ -28,6 +28,36 @@ For Exchange Online mailboxes that still have EWS access, use
 `https://outlook.office365.com/EWS/Exchange.asmx` and an OAuth 2.0 access
 token with `OAuthCredentials("---ACCESS_TOKEN---")`.
 
+### Searching a mailbox one page at a time
+
+Use `StreamItems` to read results across pages. This example prints up to
+50 unread subjects, newest first, in requests of up to 25 items each.
+
+```dart
+final inbox = FolderId.fromWellKnownFolder(WellKnownFolderName.Inbox);
+final view = ItemView.withPageSize(25)
+  ..PropertySet = PropertySet.fromPropertyDefinitions([ItemSchema.Subject])
+  ..OrderBy.Add(ItemSchema.DateTimeReceived, SortDirection.Descending);
+final unread = service.StreamItems(
+  inbox,
+  view: view,
+  searchFilter: IsEqualTo.withPropertyAndValue(EmailMessageSchema.IsRead, false),
+);
+await for (final item in unread.take(50)) {
+  print(item.Subject);
+}
+```
+
+For a text search on Exchange 2010 or later, replace `searchFilter` with
+`queryString`, for example `queryString: 'subject:invoice'`. To list child
+folders, use `service.StreamFolders(inbox)`. To include descendants, pass
+`view: FolderView.withPageSize(100)..Traversal = FolderTraversal.Deep`.
+
+Both streams default to 100 results per page. They follow the offset returned
+by Exchange and leave your view unchanged. Breaking out of the loop stops
+further requests. Mailbox changes between pages can cause results to repeat
+or be skipped.
+
 ### Sending email with attachments
 
 Attach a local file by path or pass a `Stream<List<int>>` of byte chunks.

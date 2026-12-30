@@ -193,6 +193,8 @@ import 'package:ews/Search/FindItemsResults.dart';
 import 'package:ews/Search/FolderView.dart';
 import 'package:ews/Search/GroupedFindItemsResults.dart';
 import 'package:ews/Search/Grouping.dart';
+import 'package:ews/Search/ItemView.dart';
+import 'package:ews/Search/PagedView.dart';
 import 'package:ews/Search/ViewBase.dart';
 import 'package:ews/Sync/ChangeCollection.dart';
 import 'package:ews/Sync/FolderChange.dart';
@@ -210,6 +212,7 @@ import 'Responses/UpdateItemResponse.dart';
 /// </summary>
 class ExchangeService extends ExchangeServiceBase {
   static const TargetServerVersionHeaderName = "X-EWS-TargetVersion";
+  static const _defaultSearchPageSize = 100;
 
   Uri? _url;
 
@@ -329,6 +332,59 @@ class ExchangeService extends ExchangeServiceBase {
         await request.Execute();
 
     return responses[0].Folder;
+  }
+
+  /// Streams folders matching [searchFilter] under [parentFolderId].
+  ///
+  /// The default [view] requests up to 100 direct children per page. Set
+  /// `FolderView.Traversal` to `FolderTraversal.Deep` to include descendants.
+  /// The stream leaves the supplied view's offset unchanged. It starts when
+  /// listened to and stops requesting pages when canceled.
+  ///
+  /// A missing or non-advancing continuation raises a [FormatException].
+  Stream<Folder> StreamFolders(
+    FolderId parentFolderId, {
+    FolderView? view,
+    SearchFilter? searchFilter,
+  }) {
+    final paging = FolderView.withPageSize(
+      view?.PageSize ?? _defaultSearchPageSize,
+    );
+    if (view != null) {
+      paging
+        ..Offset = view.Offset
+        ..OffsetBasePoint = view.OffsetBasePoint
+        ..PropertySet = view.PropertySet
+        ..Traversal = view.Traversal;
+    }
+
+    return _streamSearch<Folder>(paging, () async {
+      final page = await FindFoldersWithFolderId(
+        parentFolderId,
+        searchFilter,
+        paging,
+      );
+      return (page.Folders, page.MoreAvailable, page.NextPageOffset);
+    });
+  }
+
+  static Stream<T> _streamSearch<T>(
+    PagedView view,
+    Future<(Iterable<T>, bool, int?)> Function() fetchPage,
+  ) async* {
+    while (true) {
+      final (results, moreAvailable, nextOffset) = await fetchPage();
+      yield* Stream.fromIterable(results);
+      if (!moreAvailable) return;
+
+      // Exchange can return a short page. Only the server knows where to resume.
+      if (nextOffset == null || nextOffset <= view.Offset) {
+        throw FormatException(
+          'Expected IndexedPagingOffset greater than ${view.Offset}, got $nextOffset.',
+        );
+      }
+      view.Offset = nextOffset;
+    }
   }
 
   /// <summary>
@@ -1050,6 +1106,50 @@ class ExchangeService extends ExchangeServiceBase {
     request.SourceFolderId = sourceFolderId;
 
     return request.Execute();
+  }
+
+  /// Streams items in [parentFolderId] in the order returned by Exchange.
+  ///
+  /// Use [searchFilter] or [queryString] to narrow the results. Query strings
+  /// require Exchange 2010 or later. The default [view] requests up to 100
+  /// items per page. The supplied view's offset and sort order are unchanged.
+  ///
+  /// The first request runs when the stream is listened to. Canceling the
+  /// subscription (for example with `take(10)`) prevents further requests.
+  /// A missing or non-advancing continuation raises a [FormatException].
+  /// Mailbox changes between pages can cause skipped or repeated items.
+  Stream<Item> StreamItems(
+    FolderId parentFolderId, {
+    ItemView? view,
+    SearchFilter? searchFilter,
+    String? queryString,
+  }) {
+    final paging = ItemView.withPageSize(
+      view?.PageSize ?? _defaultSearchPageSize,
+    );
+    if (view != null) {
+      paging
+        ..Offset = view.Offset
+        ..OffsetBasePoint = view.OffsetBasePoint
+        ..PropertySet = view.PropertySet
+        ..Traversal = view.Traversal;
+      for (final order in view.OrderBy) {
+        paging.OrderBy.Add(order.key, order.value);
+      }
+    }
+
+    return _streamSearch<Item>(paging, () async {
+      final responses = await FindItemsGeneric<Item>(
+        [parentFolderId],
+        searchFilter,
+        queryString,
+        paging,
+        null,
+        ServiceErrorHandling.ThrowOnError,
+      );
+      final page = responses[0].Results!;
+      return (page.Items, page.MoreAvailable, page.NextPageOffset);
+    });
   }
 
   /// <summary>

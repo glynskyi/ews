@@ -136,19 +136,21 @@ class ServiceResponse {
         );
       }
     } else {
-      _errorMessage = await reader.ReadElementValueWithNamespace(
+      // Some servers send only the response code. Both MessageText and
+      // DescriptiveLinkKey are optional in an EWS error response.
+      await reader.Read();
+      if (reader.IsStartElementWithNamespace(
         XmlNamespace.Messages,
         XmlElementNames.MessageText,
-      );
+      )) {
+        _errorMessage = await reader.ReadElementValue<String>();
+      }
       _errorCode = await reader.ReadElementValueWithNamespace<ServiceError>(
         XmlNamespace.Messages,
         XmlElementNames.ResponseCode,
       );
-      await reader.ReadElementValueWithNamespace<int>(
-        XmlNamespace.Messages,
-        XmlElementNames.DescriptiveLinkKey,
-      );
 
+      // The loop also skips DescriptiveLinkKey when present.
       while (!reader.IsEndElementWithNamespace(
         XmlNamespace.Messages,
         xmlElementName,

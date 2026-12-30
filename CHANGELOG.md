@@ -1,3 +1,15 @@
+## 3.4.0
+
+* Add `ExchangeService.StreamItems` and `StreamFolders` to search a mailbox
+  one page at a time. Both follow Exchange's next offset, leave the supplied
+  view unchanged and stop requesting pages when the listener cancels.
+* Report a `FormatException` if Exchange indicates more results but omits
+  the next offset or returns one that would repeat an earlier page.
+* Send the documented default `Shallow` traversal for folder searches and
+  remove a debug print from comparison filters.
+* Preserve the Exchange error code and details when an error response omits
+  `MessageText` or `DescriptiveLinkKey`.
+
 ## 3.3.0
 
 * Download a file attachment with `LoadWithFileName(path)`. The client replaces

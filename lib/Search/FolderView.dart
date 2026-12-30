@@ -34,7 +34,7 @@ import 'package:ews/Search/PagedView.dart';
 /// Represents the view settings in a folder search operation.
 /// </summary>
 class FolderView extends PagedView {
-  FolderTraversal? _traversal;
+  FolderTraversal? _traversal = FolderTraversal.Shallow;
 
   /// <summary>
   /// Gets the name of the view XML element.
